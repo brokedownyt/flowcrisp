@@ -26,6 +26,8 @@ const CreatePostSchema = z.object({
         shareToFeed: z.boolean().optional(),
         tags: z.array(z.string()).optional(),
         categoryId: z.string().optional(),
+        thumbnailUrl: z.string().optional(),
+        altText: z.string().optional(),
         link: z.string().optional(),
       })
       .optional(),

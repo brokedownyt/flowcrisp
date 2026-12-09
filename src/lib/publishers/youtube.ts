@@ -11,9 +11,10 @@ export interface YouTubeTargetConfig {
   isMadeForKids?: boolean;
   tags?: string[];
   categoryId?: string;
+  thumbnailUrl?: string;
 }
 
-async function getValidYouTubeAccessToken(
+export async function getValidYouTubeAccessToken(
   account: SocialAccountRow
 ): Promise<string> {
   const now = Date.now();
@@ -182,6 +183,32 @@ export async function publishToYouTube(
     throw new Error(
       `YouTube video upload failed: ${data.error?.message || JSON.stringify(data)}`
     );
+  }
+
+  // Step 3: Optional custom thumbnail upload (uses the same youtube.upload scope)
+  if (target.thumbnailUrl?.trim()) {
+    try {
+      const thumb = await fetchVideoBinary(target.thumbnailUrl.trim());
+      const thumbContentType = thumb.contentType.startsWith("image/")
+        ? thumb.contentType
+        : target.thumbnailUrl.toLowerCase().endsWith(".png")
+          ? "image/png"
+          : "image/jpeg";
+      await fetch(
+        `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(data.id)}&uploadType=media`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": thumbContentType,
+            "Content-Length": String(thumb.buffer.byteLength),
+          },
+          body: new Uint8Array(thumb.buffer),
+        }
+      );
+    } catch {
+      // Non-fatal: video is already published even if channel isn't eligible for custom thumbnails
+    }
   }
 
   return {

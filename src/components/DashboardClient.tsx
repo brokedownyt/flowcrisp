@@ -26,6 +26,8 @@ import {
   X,
   ChevronRight,
   KeyRound,
+  BarChart3,
+  TrendingUp,
 } from "lucide-react";
 import {
   APPS,
@@ -39,6 +41,7 @@ type TabId =
   | "overview"
   | "compose"
   | "queue"
+  | "analytics"
   | "accounts"
   | "ai"
   | "billing"
@@ -219,15 +222,59 @@ export default function DashboardClient() {
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
   const [scheduleMode, setScheduleMode] = useState<"now" | "later">("later");
   const [scheduledAt, setScheduledAt] = useState("");
+  // YouTube-specific
   const [ytTitle, setYtTitle] = useState("");
+  const [ytTags, setYtTags] = useState("");
+  const [ytCategoryId, setYtCategoryId] = useState("22");
+  const [ytThumbnailUrl, setYtThumbnailUrl] = useState("");
+  const [ytMadeForKids, setYtMadeForKids] = useState(false);
+  const [ytNotifySubscribers, setYtNotifySubscribers] = useState(true);
   const [ytPrivacy, setYtPrivacy] = useState<"public" | "unlisted" | "private">(
     "public"
   );
+  // Instagram-specific
   const [igMediaType, setIgMediaType] = useState<"post" | "reel" | "story">(
     "reel"
   );
+  const [igShareToFeed, setIgShareToFeed] = useState(true);
+  const [igAltText, setIgAltText] = useState("");
+  // Facebook-specific
+  const [fbTitle, setFbTitle] = useState("");
+  const [fbLink, setFbLink] = useState("");
   const [submittingPost, setSubmittingPost] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
+
+  // Analytics & SEO state
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [analyticsChannels, setAnalyticsChannels] = useState<
+    Array<{
+      accountId: string;
+      channelId: string;
+      title: string;
+      handle: string;
+      avatarUrl: string | null;
+      subscribers: number;
+      totalViews: number;
+      videoCount: number;
+      avgEngagementRate: number;
+      error?: string;
+      videos: Array<{
+        id: string;
+        title: string;
+        publishedAt: string;
+        thumbnail: string;
+        views: number;
+        likes: number;
+        comments: number;
+        engagementRate: number;
+        tags: string[];
+        url: string;
+      }>;
+    }>
+  >([]);
+  const [selectedAnalyticsIdx, setSelectedAnalyticsIdx] = useState(0);
+  const [seoInput, setSeoInput] = useState("");
 
   const [queueFilter, setQueueFilter] = useState<string>("all");
   const [showConnectModal, setShowConnectModal] = useState(false);
@@ -314,12 +361,37 @@ export default function DashboardClient() {
     }
   }, []);
 
+  const loadAnalytics = useCallback(async () => {
+    setAnalyticsLoading(true);
+    try {
+      const res = await fetch("/api/dashboard/analytics");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load analytics");
+      setAnalyticsChannels(data.youtubeChannels || []);
+      setSelectedAnalyticsIdx(0);
+    } catch (err) {
+      showToast(
+        "error",
+        err instanceof Error ? err.message : "Failed to load analytics"
+      );
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    if (activeTab === "analytics") {
+      loadAnalytics();
+    }
+  }, [activeTab, loadAnalytics]);
+
   useEffect(() => {
     const tab = searchParams.get("tab") as TabId | null;
     const validTabs: TabId[] = [
       "overview",
       "compose",
       "queue",
+      "analytics",
       "accounts",
       "ai",
       "billing",
@@ -387,6 +459,31 @@ export default function DashboardClient() {
     }
   };
 
+  const handleThumbnailUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingThumb(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/media/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Thumbnail upload failed");
+      setYtThumbnailUrl(data.url);
+      showToast("success", "Custom thumbnail uploaded!");
+    } catch (err) {
+      showToast(
+        "error",
+        err instanceof Error ? err.message : "Thumbnail upload failed"
+      );
+    } finally {
+      setUploadingThumb(false);
+      e.target.value = "";
+    }
+  };
+
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedAccounts.length === 0) {
@@ -399,6 +496,10 @@ export default function DashboardClient() {
         scheduleMode === "later" && scheduledAt
           ? new Date(scheduledAt).toISOString()
           : null;
+      const parsedTags = ytTags
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
       const res = await fetch("/api/dashboard/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -408,9 +509,18 @@ export default function DashboardClient() {
           mediaUrls,
           scheduledTime,
           target: {
-            title: ytTitle || undefined,
+            title: ytTitle.trim() || undefined,
+            tags: parsedTags.length > 0 ? parsedTags : undefined,
+            categoryId: ytCategoryId || "22",
+            thumbnailUrl: ytThumbnailUrl.trim() || undefined,
+            isMadeForKids: ytMadeForKids,
+            shouldNotifySubscribers: ytNotifySubscribers,
             privacyStatus: ytPrivacy,
             mediaType: igMediaType,
+            shareToFeed: igShareToFeed,
+            altText: igAltText.trim() || undefined,
+            fbTitle: fbTitle.trim() || undefined,
+            link: fbLink.trim() || undefined,
           },
         }),
       });
@@ -432,6 +542,11 @@ export default function DashboardClient() {
         setCaption("");
         setMediaUrls([]);
         setYtTitle("");
+        setYtTags("");
+        setYtThumbnailUrl("");
+        setIgAltText("");
+        setFbTitle("");
+        setFbLink("");
       }
       await loadAll();
       selectTab("queue");
@@ -671,10 +786,22 @@ export default function DashboardClient() {
     2
   );
 
+  const selectedAccountObjs = accounts.filter((a) =>
+    selectedAccounts.includes(a.id)
+  );
+  const hasYouTube = selectedAccountObjs.some((a) => a.platform === "youtube");
+  const hasInstagram = selectedAccountObjs.some(
+    (a) => a.platform === "instagram"
+  );
+  const hasFacebook = selectedAccountObjs.some(
+    (a) => a.platform === "facebook"
+  );
+
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
     { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: "compose", label: "Compose & Schedule", icon: <Send className="h-4 w-4" /> },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-4 w-4" /> },
+    { id: "analytics", label: "Analytics & SEO", icon: <BarChart3 className="h-4 w-4" /> },
     { id: "accounts", label: "Social Accounts", icon: <Users className="h-4 w-4" /> },
     { id: "ai", label: "Connect Your AI (MCP)", icon: <Bot className="h-4 w-4" /> },
     { id: "billing", label: "Plans & Billing", icon: <CreditCard className="h-4 w-4" /> },
@@ -1039,51 +1166,269 @@ export default function DashboardClient() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-zinc-800">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1">
-                    YouTube Title
-                  </label>
-                  <input
-                    type="text"
-                    value={ytTitle}
-                    onChange={(e) => setYtTitle(e.target.value)}
-                    placeholder="Defaults to first line"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1">
-                    YouTube Privacy
-                  </label>
-                  <select
-                    value={ytPrivacy}
-                    onChange={(e) =>
-                      setYtPrivacy(e.target.value as "public" | "unlisted" | "private")
-                    }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
-                  >
-                    <option value="public">Public</option>
-                    <option value="unlisted">Unlisted</option>
-                    <option value="private">Private</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1">
-                    Instagram Format
-                  </label>
-                  <select
-                    value={igMediaType}
-                    onChange={(e) =>
-                      setIgMediaType(e.target.value as "post" | "reel" | "story")
-                    }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
-                  >
-                    <option value="reel">Reel / Video</option>
-                    <option value="post">Feed Post / Carousel</option>
-                    <option value="story">Story</option>
-                  </select>
-                </div>
+              {/* Dynamic Platform-Specific Settings */}
+              <div className="space-y-4 pt-3 border-t border-zinc-800">
+                {!hasYouTube && !hasInstagram && !hasFacebook && (
+                  <p className="text-xs text-zinc-500">
+                    Select one or more target accounts above to see platform-specific options (YouTube Tags/Thumbnail, Instagram Format, Facebook Link).
+                  </p>
+                )}
+
+                {hasYouTube && (
+                  <div className="rounded-xl border border-red-500/25 bg-red-500/[0.04] p-4 space-y-3.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-red-300">
+                        YouTube Options
+                      </span>
+                      <span className="text-[11px] text-zinc-400">
+                        Applies to selected YouTube channel(s)
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="text-xs font-medium text-zinc-300">
+                            Video Title
+                          </label>
+                          <span className="text-[11px] text-zinc-500">
+                            {ytTitle.length}/100
+                          </span>
+                        </div>
+                        <input
+                          type="text"
+                          maxLength={100}
+                          value={ytTitle}
+                          onChange={(e) => setYtTitle(e.target.value)}
+                          placeholder="Defaults to first line of description"
+                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-red-500/60 focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="text-xs font-medium text-zinc-300">
+                            Tags (comma-separated)
+                          </label>
+                          <span className="text-[11px] text-zinc-500">
+                            {ytTags
+                              .split(",")
+                              .map((t) => t.trim())
+                              .filter(Boolean).length}{" "}
+                            tags
+                          </span>
+                        </div>
+                        <input
+                          type="text"
+                          value={ytTags}
+                          onChange={(e) => setYtTags(e.target.value)}
+                          placeholder="e.g. finance, shorts, business tips"
+                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-red-500/60 focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-300 mb-1">
+                          Privacy
+                        </label>
+                        <select
+                          value={ytPrivacy}
+                          onChange={(e) =>
+                            setYtPrivacy(
+                              e.target.value as "public" | "unlisted" | "private"
+                            )
+                          }
+                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                        >
+                          <option value="public">Public</option>
+                          <option value="unlisted">Unlisted</option>
+                          <option value="private">Private</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-300 mb-1">
+                          Category
+                        </label>
+                        <select
+                          value={ytCategoryId}
+                          onChange={(e) => setYtCategoryId(e.target.value)}
+                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                        >
+                          <option value="22">People &amp; Blogs</option>
+                          <option value="27">Education</option>
+                          <option value="24">Entertainment</option>
+                          <option value="26">Howto &amp; Style</option>
+                          <option value="28">Science &amp; Technology</option>
+                          <option value="20">Gaming</option>
+                          <option value="25">News &amp; Politics</option>
+                          <option value="23">Comedy</option>
+                          <option value="1">Film &amp; Animation</option>
+                          <option value="10">Music</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-zinc-300 mb-1">
+                        Custom Thumbnail (Optional — 1280×720 JPG/PNG)
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        <input
+                          type="url"
+                          value={ytThumbnailUrl}
+                          onChange={(e) => setYtThumbnailUrl(e.target.value)}
+                          placeholder="Paste thumbnail image URL or upload"
+                          className="flex-1 min-w-[200px] rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                        />
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700">
+                          <Upload className="h-3.5 w-3.5" />
+                          {uploadingThumb ? "Uploading..." : "Upload Thumbnail"}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handleThumbnailUpload}
+                            className="hidden"
+                            disabled={uploadingThumb}
+                          />
+                        </label>
+                        {ytThumbnailUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setYtThumbnailUrl("")}
+                            className="rounded-lg border border-zinc-800 px-2.5 py-2 text-xs text-rose-400 hover:bg-zinc-800"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-5 pt-1 text-xs text-zinc-300">
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={ytNotifySubscribers}
+                          onChange={(e) => setYtNotifySubscribers(e.target.checked)}
+                          className="rounded border-zinc-700 bg-zinc-950 text-indigo-500"
+                        />
+                        Notify subscribers
+                      </label>
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={ytMadeForKids}
+                          onChange={(e) => setYtMadeForKids(e.target.checked)}
+                          className="rounded border-zinc-700 bg-zinc-950 text-indigo-500"
+                        />
+                        Made for Kids (COPPA)
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                {hasInstagram && (
+                  <div className="rounded-xl border border-pink-500/25 bg-pink-500/[0.04] p-4 space-y-3.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-pink-300">
+                        Instagram Options
+                      </span>
+                      <span className="text-[11px] text-zinc-400">
+                        Applies to selected Instagram account(s)
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-300 mb-1">
+                          Post Format
+                        </label>
+                        <select
+                          value={igMediaType}
+                          onChange={(e) =>
+                            setIgMediaType(
+                              e.target.value as "post" | "reel" | "story"
+                            )
+                          }
+                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                        >
+                          <option value="reel">Reel / Video</option>
+                          <option value="post">Feed Post / Carousel</option>
+                          <option value="story">Story</option>
+                        </select>
+                      </div>
+
+                      {igMediaType === "reel" && (
+                        <div className="flex items-end pb-2">
+                          <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={igShareToFeed}
+                              onChange={(e) => setIgShareToFeed(e.target.checked)}
+                              className="rounded border-zinc-700 bg-zinc-950 text-pink-500"
+                            />
+                            Share Reel to main profile grid
+                          </label>
+                        </div>
+                      )}
+
+                      {igMediaType === "post" && (
+                        <div>
+                          <label className="block text-xs font-medium text-zinc-300 mb-1">
+                            Alt Text (Optional Accessibility / SEO)
+                          </label>
+                          <input
+                            type="text"
+                            value={igAltText}
+                            onChange={(e) => setIgAltText(e.target.value)}
+                            placeholder="Describe your image for accessibility"
+                            className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {hasFacebook && (
+                  <div className="rounded-xl border border-blue-500/25 bg-blue-500/[0.04] p-4 space-y-3.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-blue-300">
+                        Facebook Page Options
+                      </span>
+                      <span className="text-[11px] text-zinc-400">
+                        Applies to selected Facebook Page(s)
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-300 mb-1">
+                          Video Title (Optional — for Video Posts)
+                        </label>
+                        <input
+                          type="text"
+                          value={fbTitle}
+                          onChange={(e) => setFbTitle(e.target.value)}
+                          placeholder="Optional Facebook video title"
+                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-zinc-300 mb-1">
+                          Link Attachment URL (Optional — for Text Posts)
+                        </label>
+                        <input
+                          type="url"
+                          value={fbLink}
+                          onChange={(e) => setFbLink(e.target.value)}
+                          placeholder="https://example.com (used when no media attached)"
+                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-zinc-800">
@@ -1215,6 +1560,369 @@ export default function DashboardClient() {
             </div>
           </div>
         )}
+
+        {/* ANALYTICS & SEO */}
+        {activeTab === "analytics" && (() => {
+          const activeChannel = analyticsChannels[selectedAnalyticsIdx] || null;
+          const cleanTopic = seoInput.trim();
+          const words = cleanTopic
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, " ")
+            .split(/\s+/)
+            .filter((w) => w.length > 2 && !["the", "and", "for", "with", "that", "this", "from", "your", "into", "about"].includes(w));
+          const uniqueWords = Array.from(new Set(words));
+          const generatedTags = cleanTopic
+            ? Array.from(
+                new Set([
+                  cleanTopic.toLowerCase(),
+                  ...uniqueWords.slice(0, 6),
+                  ...(uniqueWords.length >= 2
+                    ? [
+                        `${uniqueWords[0]} ${uniqueWords[1]}`,
+                        `${uniqueWords[0]} explained`,
+                        `${uniqueWords[0]} tips`,
+                        `how to ${uniqueWords.slice(0, 2).join(" ")}`,
+                      ]
+                    : []),
+                  "youtube shorts",
+                  "viral",
+                  "2026",
+                ])
+              ).slice(0, 12)
+            : [];
+
+          let seoScore = 0;
+          const seoChecks: Array<{ ok: boolean; label: string }> = [];
+          if (cleanTopic) {
+            const lenOk = cleanTopic.length >= 35 && cleanTopic.length <= 70;
+            const hasNumber = /\d/.test(cleanTopic);
+            const hasHook = /(how|why|secret|truth|mistake|best|top|stop|never|explained|guide|money|real|hidden)/i.test(cleanTopic);
+            const notAllCaps = cleanTopic !== cleanTopic.toUpperCase();
+            if (lenOk) seoScore += 30;
+            else if (cleanTopic.length >= 20) seoScore += 15;
+            if (hasNumber) seoScore += 25;
+            if (hasHook) seoScore += 25;
+            if (notAllCaps) seoScore += 20;
+            seoChecks.push(
+              { ok: lenOk, label: `Ideal length 35–70 chars (currently ${cleanTopic.length})` },
+              { ok: hasHook, label: "Includes curiosity / hook keyword (How, Why, Truth, Best, etc.)" },
+              { ok: hasNumber, label: "Includes a specific number or year for higher CTR" },
+              { ok: notAllCaps, label: "Clean capitalization (not ALL-CAPS spam)" }
+            );
+          }
+
+          return (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-2xl font-bold text-white">Analytics &amp; YouTube SEO</h2>
+                  <p className="text-sm text-zinc-400">
+                    Live YouTube channel performance, recent video stats, and built-in Title &amp; Tag optimizer.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={loadAnalytics}
+                  disabled={analyticsLoading}
+                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${analyticsLoading ? "animate-spin" : ""}`} />
+                  {analyticsLoading ? "Refreshing..." : "Refresh Live Stats"}
+                </button>
+              </div>
+
+              {analyticsLoading && analyticsChannels.length === 0 ? (
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">
+                  Loading live YouTube channel analytics...
+                </div>
+              ) : analyticsChannels.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 p-8 text-center space-y-3">
+                  <p className="text-sm text-zinc-300">
+                    No YouTube channel connected yet.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowConnectModal(true)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Connect YouTube Channel
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {analyticsChannels.length > 1 && (
+                    <div className="flex flex-wrap gap-2">
+                      {analyticsChannels.map((ch, idx) => (
+                        <button
+                          key={ch.accountId}
+                          type="button"
+                          onClick={() => setSelectedAnalyticsIdx(idx)}
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                            selectedAnalyticsIdx === idx
+                              ? "border-indigo-500 bg-indigo-500/20 text-indigo-200"
+                              : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                          }`}
+                        >
+                          {ch.title} (@{ch.handle})
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeChannel && (
+                    <div className="space-y-5">
+                      {activeChannel.error && (
+                        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+                          {activeChannel.error}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+                          <p className="text-xs text-zinc-400">Subscribers</p>
+                          <p className="mt-1 text-2xl font-bold text-white">
+                            {activeChannel.subscribers.toLocaleString()}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                            @{activeChannel.handle}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+                          <p className="text-xs text-zinc-400">Total Channel Views</p>
+                          <p className="mt-1 text-2xl font-bold text-indigo-300">
+                            {activeChannel.totalViews.toLocaleString()}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                            Lifetime views
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+                          <p className="text-xs text-zinc-400">Published Videos</p>
+                          <p className="mt-1 text-2xl font-bold text-emerald-300">
+                            {activeChannel.videoCount.toLocaleString()}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                            Showing latest {activeChannel.videos.length}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+                          <p className="text-xs text-zinc-400">Avg Engagement Rate</p>
+                          <p className="mt-1 text-2xl font-bold text-amber-300">
+                            {activeChannel.avgEngagementRate}%
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                            (Likes + Comments) / Views
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Recent Videos Table */}
+                      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+                        <div className="border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+                          <h3 className="text-sm font-semibold text-white">
+                            Recent Videos Performance
+                          </h3>
+                          <span className="text-xs text-zinc-400">
+                            Live from YouTube Data API
+                          </span>
+                        </div>
+                        {activeChannel.videos.length === 0 ? (
+                          <div className="p-6 text-center text-xs text-zinc-400">
+                            No uploaded videos found on this channel yet.
+                          </div>
+                        ) : (
+                          <div className="divide-y divide-zinc-800/80">
+                            {activeChannel.videos.map((v) => (
+                              <div
+                                key={v.id}
+                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-zinc-900/80"
+                              >
+                                <div className="flex items-start gap-3 min-w-0">
+                                  {v.thumbnail && (
+                                    <img
+                                      src={v.thumbnail}
+                                      alt={v.title}
+                                      className="h-14 w-24 shrink-0 rounded-lg object-cover border border-zinc-800"
+                                    />
+                                  )}
+                                  <div className="min-w-0">
+                                    <p className="truncate text-sm font-medium text-white">
+                                      {v.title}
+                                    </p>
+                                    <p className="text-[11px] text-zinc-500 mt-0.5">
+                                      {v.publishedAt
+                                        ? new Date(v.publishedAt).toLocaleDateString()
+                                        : ""}
+                                      {v.tags.length > 0
+                                        ? ` • ${v.tags.length} tags`
+                                        : " • No tags"}
+                                    </p>
+                                    {v.tags.length > 0 && (
+                                      <div className="mt-1.5 flex flex-wrap gap-1">
+                                        {v.tags.slice(0, 4).map((t) => (
+                                          <span
+                                            key={t}
+                                            className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300"
+                                          >
+                                            #{t}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-4 shrink-0 text-xs">
+                                  <div className="text-right">
+                                    <p className="font-semibold text-white">
+                                      {v.views.toLocaleString()}
+                                    </p>
+                                    <p className="text-[10px] text-zinc-500">Views</p>
+                                  </div>
+                                  <div className="text-right">
+                                    <p className="font-semibold text-emerald-300">
+                                      {v.likes.toLocaleString()}
+                                    </p>
+                                    <p className="text-[10px] text-zinc-500">Likes</p>
+                                  </div>
+                                  <div className="text-right">
+                                    <p className="font-semibold text-indigo-300">
+                                      {v.comments.toLocaleString()}
+                                    </p>
+                                    <p className="text-[10px] text-zinc-500">Comments</p>
+                                  </div>
+                                  <div className="text-right">
+                                    <p className="font-semibold text-amber-300">
+                                      {v.engagementRate}%
+                                    </p>
+                                    <p className="text-[10px] text-zinc-500">Eng.</p>
+                                  </div>
+                                  <a
+                                    href={v.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-700 inline-flex items-center gap-1"
+                                  >
+                                    Watch <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Built-in YouTube SEO & Tag Optimizer */}
+              <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/[0.04] p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4 text-indigo-400" />
+                  <h3 className="text-sm font-semibold text-white">
+                    YouTube Title SEO Checker &amp; Tag Generator
+                  </h3>
+                </div>
+                <p className="text-xs text-zinc-400">
+                  Test your video title before publishing — get an instant SEO score, tag pack, and send directly to Compose.
+                </p>
+                <input
+                  type="text"
+                  value={seoInput}
+                  onChange={(e) => setSeoInput(e.target.value)}
+                  placeholder="Enter a video title or topic (e.g. Why 90% of Startups Fail in Year 1)"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                />
+
+                {cleanTopic && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                    <div className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-4 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium text-zinc-400">
+                          Title SEO Score
+                        </span>
+                        <span
+                          className={`text-lg font-bold ${
+                            seoScore >= 75
+                              ? "text-emerald-400"
+                              : seoScore >= 50
+                                ? "text-amber-400"
+                                : "text-rose-400"
+                          }`}
+                        >
+                          {seoScore}/100
+                        </span>
+                      </div>
+                      <ul className="space-y-1.5 text-xs">
+                        {seoChecks.map((c) => (
+                          <li
+                            key={c.label}
+                            className={`flex items-center gap-2 ${
+                              c.ok ? "text-emerald-300" : "text-zinc-400"
+                            }`}
+                          >
+                            {c.ok ? (
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                            ) : (
+                              <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                            )}
+                            {c.label}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium text-zinc-400">
+                          Suggested YouTube Tags ({generatedTags.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyText(generatedTags.join(", "), "seo-tags")}
+                          className="inline-flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300"
+                        >
+                          {copiedId === "seo-tags" ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          Copy Tags
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {generatedTags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-200"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setYtTitle(cleanTopic.slice(0, 100));
+                          setYtTags(generatedTags.join(", "));
+                          const ytAcc = accounts.find((a) => a.platform === "youtube");
+                          if (ytAcc && !selectedAccounts.includes(ytAcc.id)) {
+                            setSelectedAccounts((prev) => [...prev, ytAcc.id]);
+                          }
+                          selectTab("compose");
+                          showToast("success", "Title & tags sent to Compose!");
+                        }}
+                        className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                      >
+                        Apply Title &amp; Tags to Compose →
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* ACCOUNTS */}
         {activeTab === "accounts" && (

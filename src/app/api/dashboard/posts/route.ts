@@ -112,6 +112,11 @@ export async function POST(req: NextRequest) {
 
       const platform = String(acctRes.rows[0].platform);
       const postId = crypto.randomUUID();
+      const rawTarget = (body.target || {}) as Record<string, unknown>;
+      const platformTarget: Record<string, unknown> = { ...rawTarget };
+      if (platform === "facebook" && rawTarget.fbTitle) {
+        platformTarget.title = rawTarget.fbTitle;
+      }
 
       await db.execute({
         sql: `INSERT INTO posts (
@@ -125,7 +130,7 @@ export async function POST(req: NextRequest) {
           platform,
           body.text || "",
           JSON.stringify(body.mediaUrls || []),
-          JSON.stringify(body.target || {}),
+          JSON.stringify(platformTarget),
           scheduledTime,
           now,
           now,
