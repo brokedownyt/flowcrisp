@@ -5,6 +5,37 @@ import { getAllSettings } from "@/lib/settings";
 import { getCurrentUser } from "@/lib/session";
 
 const GRAPH_BASE = "https://graph.facebook.com/v21.0";
+const PAGE_FIELDS =
+  "id,name,access_token,picture{url},instagram_business_account{id,username,name,profile_picture_url},connected_instagram_account{id,username,name,profile_picture_url}";
+
+interface MetaIgAccount {
+  id: string;
+  username?: string;
+  name?: string;
+  profile_picture_url?: string;
+}
+
+interface MetaPageItem {
+  id: string;
+  name?: string;
+  access_token?: string;
+  picture?: { data?: { url?: string } };
+  instagram_business_account?: MetaIgAccount;
+  connected_instagram_account?: MetaIgAccount;
+  error?: { message?: string };
+}
+
+interface DebugTokenResponse {
+  data?: {
+    is_valid?: boolean;
+    scopes?: string[];
+    granular_scopes?: Array<{
+      scope: string;
+      target_ids?: string[];
+    }>;
+  };
+  error?: { message?: string };
+}
 
 export async function GET(req: NextRequest) {
   const settings = await getAllSettings();
@@ -59,22 +90,15 @@ export async function GET(req: NextRequest) {
       Date.now() + (longData.expires_in || 60 * 24 * 3600) * 1000
     ).toISOString();
 
+    const pagesMap = new Map<string, MetaPageItem>();
+    const diagnosticNotes: string[] = [];
+
+    // Layer 1: Standard /me/accounts discovery
     const pagesRes = await fetch(
-      `${GRAPH_BASE}/me/accounts?fields=id,name,access_token,picture{url},instagram_business_account{id,username,name,profile_picture_url}&access_token=${encodeURIComponent(userAccessToken)}`
+      `${GRAPH_BASE}/me/accounts?limit=100&fields=${encodeURIComponent(PAGE_FIELDS)}&access_token=${encodeURIComponent(userAccessToken)}`
     );
     const pagesData = (await pagesRes.json()) as {
-      data?: Array<{
-        id: string;
-        name: string;
-        access_token: string;
-        picture?: { data?: { url?: string } };
-        instagram_business_account?: {
-          id: string;
-          username?: string;
-          name?: string;
-          profile_picture_url?: string;
-        };
-      }>;
+      data?: MetaPageItem[];
       error?: { message?: string };
     };
 
@@ -82,11 +106,104 @@ export async function GET(req: NextRequest) {
       throw new Error(pagesData.error?.message || "Failed to fetch Facebook Pages");
     }
 
+    for (const page of pagesData.data || []) {
+      if (page.id && page.access_token) {
+        pagesMap.set(page.id, page);
+      }
+    }
+
+    // Layer 2: Inspect debug_token granular_scopes (handles Meta Business Suite pages hidden from /me/accounts)
+    let grantedScopes: string[] = [];
+    const granularPageIds = new Set<string>();
+    const granularIgIds = new Set<string>();
+
+    try {
+      const appAccessToken = `${settings.metaAppId}|${settings.metaAppSecret}`;
+      const debugRes = await fetch(
+        `${GRAPH_BASE}/debug_token?input_token=${encodeURIComponent(userAccessToken)}&access_token=${encodeURIComponent(appAccessToken)}`
+      );
+      const debugData = (await debugRes.json()) as DebugTokenResponse;
+      if (debugRes.ok && debugData.data) {
+        grantedScopes = debugData.data.scopes || [];
+        for (const gs of debugData.data.granular_scopes || []) {
+          if (
+            ["pages_show_list", "pages_read_engagement", "pages_manage_posts"].includes(
+              gs.scope
+            )
+          ) {
+            for (const tid of gs.target_ids || []) {
+              granularPageIds.add(String(tid));
+            }
+          }
+          if (["instagram_basic", "instagram_content_publish"].includes(gs.scope)) {
+            for (const tid of gs.target_ids || []) {
+              granularIgIds.add(String(tid));
+            }
+          }
+        }
+      }
+    } catch {
+      // Non-fatal; continue with discovered pages
+    }
+
+    for (const pageId of granularPageIds) {
+      if (pagesMap.has(pageId)) continue;
+      try {
+        const directRes = await fetch(
+          `${GRAPH_BASE}/${encodeURIComponent(pageId)}?fields=${encodeURIComponent(PAGE_FIELDS)}&access_token=${encodeURIComponent(userAccessToken)}`
+        );
+        const directData = (await directRes.json()) as MetaPageItem;
+        if (directRes.ok && directData.id && directData.access_token) {
+          pagesMap.set(directData.id, directData);
+        } else if (directData.error?.message) {
+          diagnosticNotes.push(`Page ${pageId}: ${directData.error.message}`);
+        } else if (directRes.ok && directData.id && !directData.access_token) {
+          diagnosticNotes.push(`Page ${pageId} returned without Page access_token (check Full Control on Page)`);
+        }
+      } catch {
+        // Ignore individual page fetch errors
+      }
+    }
+
+    // Layer 3: Business Portfolio fallback when business_management is granted
+    if (grantedScopes.includes("business_management")) {
+      try {
+        const bizFields = `id,name,owned_pages{${PAGE_FIELDS}},client_pages{${PAGE_FIELDS}}`;
+        const bizRes = await fetch(
+          `${GRAPH_BASE}/me/businesses?fields=${encodeURIComponent(bizFields)}&access_token=${encodeURIComponent(userAccessToken)}`
+        );
+        const bizData = (await bizRes.json()) as {
+          data?: Array<{
+            owned_pages?: { data?: MetaPageItem[] };
+            client_pages?: { data?: MetaPageItem[] };
+          }>;
+        };
+        if (bizRes.ok && Array.isArray(bizData.data)) {
+          for (const biz of bizData.data) {
+            const bizPages = [
+              ...(biz.owned_pages?.data || []),
+              ...(biz.client_pages?.data || []),
+            ];
+            for (const page of bizPages) {
+              if (page.id && page.access_token && !pagesMap.has(page.id)) {
+                pagesMap.set(page.id, page);
+              }
+            }
+          }
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
+
     const db = await ensureDb();
     const now = new Date().toISOString();
     let count = 0;
+    const savedIgIds = new Set<string>();
 
-    for (const page of pagesData.data || []) {
+    for (const page of pagesMap.values()) {
+      if (!page.access_token) continue;
+      const pageName = page.name || `Facebook Page ${page.id}`;
       await db.execute({
         sql: `INSERT INTO social_accounts (
                 id, user_id, platform, external_id, username, fullname, avatar_url,
@@ -102,8 +219,8 @@ export async function GET(req: NextRequest) {
           crypto.randomUUID(),
           user.id,
           page.id,
-          page.name.toLowerCase().replace(/\s+/g, "_"),
-          page.name,
+          pageName.toLowerCase().replace(/\s+/g, "_"),
+          pageName,
           page.picture?.data?.url || null,
           page.access_token,
           expiresAt,
@@ -113,7 +230,7 @@ export async function GET(req: NextRequest) {
       });
       count++;
 
-      const ig = page.instagram_business_account;
+      const ig = page.instagram_business_account || page.connected_instagram_account;
       if (ig?.id) {
         await db.execute({
           sql: `INSERT INTO social_accounts (
@@ -137,13 +254,78 @@ export async function GET(req: NextRequest) {
             ig.profile_picture_url || null,
             page.access_token,
             expiresAt,
-            JSON.stringify({ linkedPageId: page.id, linkedPageName: page.name }),
+            JSON.stringify({ linkedPageId: page.id, linkedPageName: pageName }),
             now,
             now,
           ],
         });
+        savedIgIds.add(ig.id);
         count++;
       }
+    }
+
+    // Layer 4: If user selected IG accounts in granular_scopes that weren't returned on a Page object
+    for (const igId of granularIgIds) {
+      if (savedIgIds.has(igId)) continue;
+      try {
+        const igRes = await fetch(
+          `${GRAPH_BASE}/${encodeURIComponent(igId)}?fields=id,username,name,profile_picture_url&access_token=${encodeURIComponent(userAccessToken)}`
+        );
+        const igData = (await igRes.json()) as MetaIgAccount & {
+          error?: { message?: string };
+        };
+        if (igRes.ok && igData.id) {
+          await db.execute({
+            sql: `INSERT INTO social_accounts (
+                    id, user_id, platform, external_id, parent_account_id, username, fullname, avatar_url,
+                    access_token, token_expires_at, metadata, created_at, updated_at
+                  ) VALUES (?, ?, 'instagram', ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)
+                  ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
+                    username = excluded.username,
+                    fullname = excluded.fullname,
+                    avatar_url = excluded.avatar_url,
+                    access_token = excluded.access_token,
+                    token_expires_at = excluded.token_expires_at,
+                    updated_at = excluded.updated_at`,
+            args: [
+              crypto.randomUUID(),
+              user.id,
+              igData.id,
+              igData.username || igData.id,
+              igData.name || igData.username || "Instagram Account",
+              igData.profile_picture_url || null,
+              userAccessToken,
+              expiresAt,
+              JSON.stringify({ discoveredVia: "granular_scopes" }),
+              now,
+              now,
+            ],
+          });
+          savedIgIds.add(igData.id);
+          count++;
+        }
+      } catch {
+        // Ignore individual IG lookup errors
+      }
+    }
+
+    if (count === 0) {
+      const scopeSummary =
+        grantedScopes.length > 0 ? grantedScopes.join(", ") : "none";
+      const detailParts = [
+        `Meta returned 0 Facebook Pages or Instagram accounts (granted scopes: ${scopeSummary}; selected Page IDs: ${granularPageIds.size}, IG IDs: ${granularIgIds.size}).`,
+      ];
+      if (diagnosticNotes.length > 0) {
+        detailParts.push(diagnosticNotes.slice(0, 2).join(" | "));
+      }
+      detailParts.push(
+        "Tip: Click 'Connect IG & FB' again, choose 'Opt in to all current and future Pages' (and Instagram accounts), and confirm you have Full Control on the Facebook Page."
+      );
+      return NextResponse.redirect(
+        `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
+          detailParts.join(" ")
+        )}`
+      );
     }
 
     return NextResponse.redirect(

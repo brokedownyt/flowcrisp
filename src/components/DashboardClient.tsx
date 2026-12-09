@@ -237,7 +237,9 @@ export default function DashboardClient() {
 
   const showToast = useCallback((type: "success" | "error", text: string) => {
     setToast({ type, text });
-    setTimeout(() => setToast(null), 5000);
+    if (type === "success") {
+      setTimeout(() => setToast(null), 6000);
+    }
   }, []);
 
   const copyText = (text: string, id: string) => {
@@ -308,7 +310,20 @@ export default function DashboardClient() {
     if (err) showToast("error", err);
     const connected = searchParams.get("connected");
     if (connected) {
-      showToast("success", `Connected ${connected} account(s) successfully!`);
+      const countParam = searchParams.get("count");
+      if (countParam === "0") {
+        showToast(
+          "error",
+          `No ${connected} accounts were returned. Please reconnect and select your Facebook Page & Instagram Business account in the Meta popup.`
+        );
+      } else {
+        showToast(
+          "success",
+          countParam
+            ? `Connected ${countParam} ${connected} account(s) successfully!`
+            : `Connected ${connected} account(s) successfully!`
+        );
+      }
     }
     const upgraded = searchParams.get("upgraded");
     if (upgraded) {
