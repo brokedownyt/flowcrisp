@@ -7,7 +7,7 @@ let initialized = false;
 
 export function getDb(): Client {
   if (!client) {
-    const url = process.env.DATABASE_URL || "file:./data/postflow.db";
+    const url = process.env.DATABASE_URL || "file:./data/flowcrisp.db";
     if (url.startsWith("file:")) {
       const filePath = url.replace(/^file:/, "");
       const dir = path.dirname(

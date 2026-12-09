@@ -30,10 +30,10 @@ export default async function LandingPage() {
             </div>
             <div>
               <span className="text-base font-bold tracking-tight text-white">
-                Bonzer AI
+                FlowCrisp
               </span>
               <span className="ml-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-300">
-                ai.bonzerindia.com
+                flowcrisp.com
               </span>
             </div>
           </Link>
@@ -110,7 +110,7 @@ export default async function LandingPage() {
               href={user ? "/app" : "/signup"}
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition"
             >
-              {user ? "Go to PostFlow Studio" : "Create Free Account"}
+              {user ? "Go to FlowCrisp Social" : "Create Free Account"}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <a
@@ -129,19 +129,19 @@ export default async function LandingPage() {
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-              Bonzer AI Suite
+              FlowCrisp Suite
             </p>
             <h2 className="mt-1 text-3xl font-bold text-white">
-              Web Apps Live on ai.bonzerindia.com
+              AI Apps Live on flowcrisp.com
             </h2>
           </div>
           <p className="text-sm text-zinc-400">
-            One account & one subscription unlocks all tools.
+            Subscribe to a single app or unlock everything with All-Access.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* App 1: PostFlow (LIVE) */}
+          {/* App 1: FlowCrisp Social (LIVE) */}
           <div className="rounded-2xl border border-indigo-500/40 bg-gradient-to-b from-indigo-500/10 to-zinc-900/70 p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
@@ -153,7 +153,7 @@ export default async function LandingPage() {
                 </span>
               </div>
               <h3 className="text-lg font-bold text-white">
-                PostFlow Auto-Poster
+                FlowCrisp Social
               </h3>
               <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
                 Schedule & publish to Instagram, Facebook & YouTube. Includes a
@@ -165,7 +165,7 @@ export default async function LandingPage() {
               href={user ? "/app" : "/signup"}
               className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-300 hover:text-indigo-200"
             >
-              Launch PostFlow <ArrowRight className="h-4 w-4" />
+              Launch FlowCrisp Social <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -185,11 +185,11 @@ export default async function LandingPage() {
               </h3>
               <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
                 Turn any YouTube video or prompt into ready-to-publish Instagram
-                carousels and send them directly to PostFlow.
+                carousels and send them directly to FlowCrisp Social.
               </p>
             </div>
             <span className="mt-6 text-xs text-zinc-500">
-              Included in Pro & Agency plans
+              Included in FlowCrisp All-Access
             </span>
           </div>
 
@@ -213,7 +213,7 @@ export default async function LandingPage() {
               </p>
             </div>
             <span className="mt-6 text-xs text-zinc-500">
-              Included in Pro & Agency plans
+              Included in FlowCrisp All-Access
             </span>
           </div>
         </div>
@@ -291,10 +291,10 @@ export default async function LandingPage() {
             <pre className="overflow-x-auto text-xs text-zinc-300 leading-relaxed">
 {`{
   "mcpServers": {
-    "bonzer-postflow": {
-      "url": "https://ai.bonzerindia.com/api/mcp",
+    "flowcrisp": {
+      "url": "https://flowcrisp.com/api/mcp",
       "headers": {
-        "Authorization": "Bearer pf_live_YOUR_API_KEY"
+        "Authorization": "Bearer fc_live_YOUR_API_KEY"
       }
     }
   }
@@ -302,10 +302,10 @@ export default async function LandingPage() {
             </pre>
             <div className="mt-4 border-t border-zinc-800 pt-3 text-xs text-zinc-400">
               Tools unlocked for your AI:{" "}
-              <code className="text-indigo-300">postflow_list_accounts</code>,{" "}
-              <code className="text-indigo-300">postflow_publish_post</code>,{" "}
-              <code className="text-indigo-300">postflow_list_posts</code>,{" "}
-              <code className="text-indigo-300">postflow_get_post_status</code>
+              <code className="text-indigo-300">flowcrisp_list_accounts</code>,{" "}
+              <code className="text-indigo-300">flowcrisp_publish_post</code>,{" "}
+              <code className="text-indigo-300">flowcrisp_list_posts</code>,{" "}
+              <code className="text-indigo-300">flowcrisp_get_post_status</code>
             </div>
           </div>
         </div>
@@ -385,8 +385,8 @@ export default async function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-zinc-800/80 py-8 text-center text-xs text-zinc-500">
-        © {new Date().getFullYear()} Bonzer India AI Hub (ai.bonzerindia.com) —
-        Built for Creators, Agencies & AI Agents.
+        © {new Date().getFullYear()} FlowCrisp (flowcrisp.com) — Built for
+        Creators, Agencies & AI Agents.
       </footer>
     </div>
   );

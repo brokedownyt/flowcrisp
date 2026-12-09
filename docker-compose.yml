@@ -1,7 +1,7 @@
 services:
-  bonzer-ai:
+  flowcrisp:
     build: .
-    container_name: bonzer-ai-hub
+    container_name: flowcrisp
     restart: unless-stopped
     ports:
       - "3000:3000"

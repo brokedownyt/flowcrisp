@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     body: JSON.stringify({
       amount: amountPaise,
       currency: "INR",
-      receipt: `pf_${user.id.slice(0, 8)}_${Date.now()}`,
+      receipt: `fc_${user.id.slice(0, 8)}_${Date.now()}`,
       notes: { userId: user.id, plan: planId },
     }),
   });

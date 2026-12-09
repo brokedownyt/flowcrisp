@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { ensureDb } from "./db";
 
 export function generateApiKey(): string {
-  return `pf_live_${crypto.randomBytes(24).toString("hex")}`;
+  return `fc_live_${crypto.randomBytes(24).toString("hex")}`;
 }
 
 export function extractApiKey(req: NextRequest): string | null {

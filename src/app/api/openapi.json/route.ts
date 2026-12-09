@@ -8,7 +8,7 @@ export async function GET() {
   const spec = {
     openapi: "3.1.0",
     info: {
-      title: "Bonzer AI — PostFlow Social Automation API",
+      title: "FlowCrisp — FlowCrisp Social Automation API",
       version: "2.0.0",
       description:
         "Publish and schedule posts, Reels, and Shorts to Instagram, Facebook, and YouTube. Drop-in Blotato v2 compatible API for ChatGPT Custom GPT Actions, AI Agents, and automation tools.",

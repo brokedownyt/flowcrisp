@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     success_url: `${settings.appUrl}/app?tab=billing&upgraded=${planId}`,
     cancel_url: `${settings.appUrl}/app?tab=billing&cancelled=1`,
     "line_items[0][price_data][currency]": "usd",
-    "line_items[0][price_data][product_data][name]": `Bonzer AI — ${plan.name} (30 Days)`,
+    "line_items[0][price_data][product_data][name]": `FlowCrisp — ${plan.name} (30 Days)`,
     "line_items[0][price_data][unit_amount]": String(plan.priceUsd * 100),
     "line_items[0][quantity]": "1",
     "metadata[userId]": user.id,

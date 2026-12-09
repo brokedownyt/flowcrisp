@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Bonzer AI (ai.bonzerindia.com) — AI-Native Web Apps, Social Automation & MCP Hub",
+  title: "FlowCrisp (flowcrisp.com) — AI-Native SaaS Platform, Social Automation & MCP Hub",
   description:
     "Automate Instagram, Facebook & YouTube from our dashboard or directly from Claude, ChatGPT, Cursor, and AI agents via MCP & Blotato-compatible /v2 REST API.",
 };

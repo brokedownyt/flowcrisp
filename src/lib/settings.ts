@@ -47,7 +47,7 @@ export async function getAllSettings(): Promise<AppSettings> {
   };
 
   return {
-    appUrl: pick("APP_URL", "https://ai.bonzerindia.com").replace(/\/+$/, ""),
+    appUrl: pick("APP_URL", "https://flowcrisp.com").replace(/\/+$/, ""),
     cronSecret: pick("CRON_SECRET", ""),
     metaAppId: pick("META_APP_ID", ""),
     metaAppSecret: pick("META_APP_SECRET", ""),

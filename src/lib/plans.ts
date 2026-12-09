@@ -62,7 +62,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       "3,000 Posts / Reels / Shorts per month",
       "Priority Scheduler Queue",
       "Full REST API + MCP + OpenAPI Actions",
-      "Access to all upcoming Bonzer AI apps",
+      "Access to all upcoming FlowCrisp apps",
     ],
   },
 };

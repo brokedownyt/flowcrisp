@@ -1,4 +1,4 @@
-// Custom Node.js entrypoint for cPanel / BonzerIndia Node.js App (Passenger) & VPS
+// Custom Node.js entrypoint for cPanel Node.js App (Passenger) & VPS
 const { createServer } = require("http");
 const { parse } = require("url");
 const next = require("next");
@@ -21,6 +21,6 @@ app.prepare().then(() => {
       res.end("Internal Server Error");
     }
   }).listen(port, hostname, () => {
-    console.log(`> PostFlow Hub ready on http://${hostname}:${port}`);
+    console.log(`> FlowCrisp ready on http://${hostname}:${port}`);
   });
 });

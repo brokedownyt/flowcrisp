@@ -44,14 +44,14 @@ export default function SignupPage() {
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white">
             <Sparkles className="h-5 w-5" />
           </div>
-          <span className="text-lg font-bold text-white">Bonzer AI</span>
+          <span className="text-lg font-bold text-white">FlowCrisp</span>
         </Link>
 
         <h1 className="text-center text-xl font-bold text-white">
           Create your free account
         </h1>
         <p className="mt-1 text-center text-xs text-zinc-400">
-          Get instant access to PostFlow Auto-Poster + MCP Server for your AI
+          Get instant access to FlowCrisp Social + MCP Server for your AI
         </p>
 
         {error && (

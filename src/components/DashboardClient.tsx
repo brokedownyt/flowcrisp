@@ -173,7 +173,7 @@ export default function DashboardClient() {
   const [adminUsers, setAdminUsers] = useState<AdminUserRow[]>([]);
   const [adminStats, setAdminStats] = useState<AdminStats | null>(null);
   const [settings, setSettings] = useState<AppSettings>({
-    appUrl: "https://ai.bonzerindia.com",
+    appUrl: "https://flowcrisp.com",
     cronSecret: "",
     metaAppId: "",
     metaAppSecret: "",
@@ -512,7 +512,7 @@ export default function DashboardClient() {
         key: data.keyId,
         amount: data.amount,
         currency: data.currency,
-        name: "Bonzer AI",
+        name: "FlowCrisp",
         description: `${data.planName} (30 Days)`,
         order_id: data.orderId,
         prefill: data.user,
@@ -594,7 +594,7 @@ export default function DashboardClient() {
   const publishedCount = posts.filter((p) => p.status === "published").length;
   const failedCount = posts.filter((p) => p.status === "failed").length;
   const primaryKey = apiKeys[0]?.keyValue || "YOUR_API_KEY";
-  const baseUrl = settings.appUrl || "https://ai.bonzerindia.com";
+  const baseUrl = settings.appUrl || "https://flowcrisp.com";
 
   const filteredPosts =
     queueFilter === "all"
@@ -604,7 +604,7 @@ export default function DashboardClient() {
   const mcpSnippet = JSON.stringify(
     {
       mcpServers: {
-        "bonzer-postflow": {
+        flowcrisp: {
           url: `${baseUrl}/api/mcp`,
           headers: {
             Authorization: `Bearer ${primaryKey}`,
@@ -639,9 +639,9 @@ export default function DashboardClient() {
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-white">
-                Bonzer AI
+                FlowCrisp
               </h1>
-              <p className="text-[11px] text-zinc-400">PostFlow Studio</p>
+              <p className="text-[11px] text-zinc-400">FlowCrisp Social</p>
             </div>
           </div>
 
@@ -779,7 +779,7 @@ export default function DashboardClient() {
               <div>
                 <h3 className="text-sm font-semibold text-indigo-300 flex items-center gap-2">
                   <Bot className="h-4 w-4" />
-                  Control PostFlow from Claude, ChatGPT, Cursor or Antigravity
+                  Control FlowCrisp Social from Claude, ChatGPT, Cursor or Antigravity
                 </h3>
                 <p className="mt-1 text-xs text-zinc-400">
                   MCP Endpoint: <code className="text-indigo-300">{baseUrl}/api/mcp</code>{" "}
@@ -1413,7 +1413,7 @@ export default function DashboardClient() {
   -d '{
     "post": {
       "accountId": "${accounts[0]?.id || "YOUR_ACCOUNT_ID"}",
-      "content": { "text": "Hello from Bonzer AI!", "mediaUrls": ["https://example.com/reel.mp4"] },
+      "content": { "text": "Hello from FlowCrisp!", "mediaUrls": ["https://example.com/reel.mp4"] },
       "target": { "targetType": "instagram", "mediaType": "reel" }
     }
   }'`}
@@ -1516,7 +1516,7 @@ export default function DashboardClient() {
               </h2>
               <p className="text-sm text-zinc-400">
                 Manage users, subscriptions, revenue, and global OAuth / Payment
-                keys for ai.bonzerindia.com.
+                keys for flowcrisp.com.
               </p>
             </div>
 
@@ -1606,7 +1606,7 @@ export default function DashboardClient() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {(
                   [
-                    ["appUrl", "Public App URL", "text", "https://ai.bonzerindia.com"],
+                    ["appUrl", "Public App URL", "text", "https://flowcrisp.com"],
                     ["cronSecret", "Cron Secret", "text", "random-secret"],
                     ["metaAppId", "Meta App ID (IG + FB)", "text", ""],
                     ["metaAppSecret", "Meta App Secret", "password", ""],

@@ -3,14 +3,14 @@ import { cookies } from "next/headers";
 import { ensureDb, type UserRow } from "./db";
 import { getPlan } from "./plans";
 
-const COOKIE_NAME = "bonzer_ai_session";
+const COOKIE_NAME = "flowcrisp_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 function getSecret(): string {
   return (
     process.env.AUTH_SECRET ||
     process.env.CRON_SECRET ||
-    "bonzer-ai-default-dev-secret-change-in-prod"
+    "flowcrisp-default-dev-secret-change-in-prod"
   );
 }
 

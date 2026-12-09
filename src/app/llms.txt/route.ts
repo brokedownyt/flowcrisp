@@ -5,9 +5,9 @@ export async function GET() {
   const settings = await getAllSettings();
   const baseUrl = settings.appUrl;
 
-  const content = `# Bonzer AI (${baseUrl}) — AI Agent & MCP Integration Guide
+  const content = `# FlowCrisp (${baseUrl}) — AI Agent & MCP Integration Guide
 
-Bonzer AI provides self-hosted social media automation (Instagram, Facebook, YouTube) that AI agents (Claude, ChatGPT, Cursor, Antigravity, OpenAI Agents) can control directly via MCP or REST API.
+FlowCrisp provides AI-native social media automation (Instagram, Facebook, YouTube) and automation apps that AI agents (Claude, ChatGPT, Cursor, Antigravity, OpenAI Agents) can control directly via MCP or REST API.
 
 ## 1. MCP Server (Recommended for Claude, Cursor, Antigravity, Windsurf)
 - Endpoint: ${baseUrl}/api/mcp
@@ -15,12 +15,12 @@ Bonzer AI provides self-hosted social media automation (Instagram, Facebook, You
 - Auth Header: Authorization: Bearer YOUR_API_KEY (or blotato-api-key: YOUR_API_KEY)
 
 Available MCP Tools:
-- postflow_list_accounts: List connected Instagram, Facebook, and YouTube accounts.
-- postflow_publish_post: Publish immediately or schedule a post with mediaUrls and caption.
-- postflow_list_posts: List scheduled, published, or failed posts.
-- postflow_get_post_status: Check status and live public URL of a post.
-- postflow_delete_post: Cancel or delete a scheduled post.
-- postflow_account_usage: Check current plan limits and monthly post usage.
+- flowcrisp_list_accounts: List connected Instagram, Facebook, and YouTube accounts.
+- flowcrisp_publish_post: Publish immediately or schedule a post with mediaUrls and caption.
+- flowcrisp_list_posts: List scheduled, published, or failed posts.
+- flowcrisp_get_post_status: Check status and live public URL of a post.
+- flowcrisp_delete_post: Cancel or delete a scheduled post.
+- flowcrisp_account_usage: Check current plan limits and monthly post usage.
 
 ## 2. ChatGPT Custom GPT Actions (OpenAPI 3.1)
 - Import OpenAPI URL: ${baseUrl}/api/openapi.json

@@ -6,13 +6,13 @@ import { checkUserUsageLimits } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
 
 const SERVER_INFO = {
-  name: "bonzer-ai-postflow-mcp",
+  name: "flowcrisp-mcp",
   version: "1.0.0",
 };
 
 const MCP_TOOLS = [
   {
-    name: "postflow_list_accounts",
+    name: "flowcrisp_list_accounts",
     description:
       "List all connected Instagram, Facebook, and YouTube social media accounts for the authenticated user. Call this first to get valid accountId values.",
     inputSchema: {
@@ -27,7 +27,7 @@ const MCP_TOOLS = [
     },
   },
   {
-    name: "postflow_publish_post",
+    name: "flowcrisp_publish_post",
     description:
       "Publish a post immediately or schedule it for later to Instagram (Image, Reel, Story, Carousel), Facebook Page (Text, Photo, Video), or YouTube (Video/Shorts).",
     inputSchema: {
@@ -36,7 +36,7 @@ const MCP_TOOLS = [
       properties: {
         accountId: {
           type: "string",
-          description: "The connected accountId returned by postflow_list_accounts",
+          description: "The connected accountId returned by flowcrisp_list_accounts",
         },
         text: {
           type: "string",
@@ -71,7 +71,7 @@ const MCP_TOOLS = [
     },
   },
   {
-    name: "postflow_list_posts",
+    name: "flowcrisp_list_posts",
     description:
       "List recent scheduled, published, or failed posts for the authenticated user.",
     inputSchema: {
@@ -89,7 +89,7 @@ const MCP_TOOLS = [
     },
   },
   {
-    name: "postflow_get_post_status",
+    name: "flowcrisp_get_post_status",
     description:
       "Get the latest publishing status, live publicUrl, or errorMessage for a specific postSubmissionId.",
     inputSchema: {
@@ -101,7 +101,7 @@ const MCP_TOOLS = [
     },
   },
   {
-    name: "postflow_delete_post",
+    name: "flowcrisp_delete_post",
     description: "Cancel or delete a scheduled or failed post by postSubmissionId.",
     inputSchema: {
       type: "object",
@@ -112,9 +112,9 @@ const MCP_TOOLS = [
     },
   },
   {
-    name: "postflow_account_usage",
+    name: "flowcrisp_account_usage",
     description:
-      "Check the authenticated user's current Bonzer AI plan, connected account quota, and monthly post usage.",
+      "Check the authenticated user's current FlowCrisp plan, connected account quota, and monthly post usage.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -155,7 +155,7 @@ async function executeTool(
 ): Promise<unknown> {
   const db = await ensureDb();
 
-  if (name === "postflow_account_usage") {
+  if (name === "flowcrisp_account_usage") {
     const usage = await checkUserUsageLimits(userId);
     return {
       plan: usage.plan.id,
@@ -169,7 +169,7 @@ async function executeTool(
     };
   }
 
-  if (name === "postflow_list_accounts") {
+  if (name === "flowcrisp_list_accounts") {
     const platform = args.platform ? String(args.platform) : null;
     const res = platform
       ? await db.execute({
@@ -193,7 +193,7 @@ async function executeTool(
     };
   }
 
-  if (name === "postflow_list_posts") {
+  if (name === "flowcrisp_list_posts") {
     const status = args.status ? String(args.status) : null;
     const limit = Math.min(Number(args.limit || 20), 100);
     const res = status
@@ -223,7 +223,7 @@ async function executeTool(
     };
   }
 
-  if (name === "postflow_get_post_status") {
+  if (name === "flowcrisp_get_post_status") {
     const postId = String(args.postSubmissionId || "");
     const res = await db.execute({
       sql: "SELECT * FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
@@ -244,7 +244,7 @@ async function executeTool(
     };
   }
 
-  if (name === "postflow_delete_post") {
+  if (name === "flowcrisp_delete_post") {
     const postId = String(args.postSubmissionId || "");
     await db.execute({
       sql: "DELETE FROM posts WHERE id = ? AND user_id = ?",
@@ -253,7 +253,7 @@ async function executeTool(
     return { deleted: true, postSubmissionId: postId };
   }
 
-  if (name === "postflow_publish_post") {
+  if (name === "flowcrisp_publish_post") {
     const usage = await checkUserUsageLimits(userId);
     if (!usage.canCreatePost) {
       throw new Error(
@@ -274,7 +274,7 @@ async function executeTool(
     });
     if (acctRes.rows.length === 0) {
       throw new Error(
-        `Account '${accountId}' not found. Call postflow_list_accounts first.`
+        `Account '${accountId}' not found. Call flowcrisp_list_accounts first.`
       );
     }
 
