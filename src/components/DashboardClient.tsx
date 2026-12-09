@@ -218,6 +218,10 @@ export default function DashboardClient() {
   // Compose state
   const [selectedAccounts, setSelectedAccounts] = useState<string[]>([]);
   const [caption, setCaption] = useState("");
+  const [useSameText, setUseSameText] = useState(true);
+  const [ytDescription, setYtDescription] = useState("");
+  const [igCaption, setIgCaption] = useState("");
+  const [fbText, setFbText] = useState("");
   const [mediaUrlInput, setMediaUrlInput] = useState("");
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
   const [scheduleMode, setScheduleMode] = useState<"now" | "later">("later");
@@ -500,12 +504,22 @@ export default function DashboardClient() {
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean);
+      const isMultiPlatform =
+        [hasYouTube, hasInstagram, hasFacebook].filter(Boolean).length > 1;
       const res = await fetch("/api/dashboard/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           accountIds: selectedAccounts,
           text: caption,
+          platformTexts:
+            isMultiPlatform && !useSameText
+              ? {
+                  youtube: ytDescription,
+                  instagram: igCaption,
+                  facebook: fbText,
+                }
+              : undefined,
           mediaUrls,
           scheduledTime,
           target: {
@@ -519,7 +533,10 @@ export default function DashboardClient() {
             mediaType: igMediaType,
             shareToFeed: igShareToFeed,
             altText: igAltText.trim() || undefined,
-            fbTitle: fbTitle.trim() || undefined,
+            fbTitle:
+              (isMultiPlatform && useSameText
+                ? ytTitle.trim()
+                : fbTitle.trim()) || undefined,
             link: fbLink.trim() || undefined,
           },
         }),
@@ -540,6 +557,9 @@ export default function DashboardClient() {
             : `Published ${data.items.length} post(s)!`
         );
         setCaption("");
+        setYtDescription("");
+        setIgCaption("");
+        setFbText("");
         setMediaUrls([]);
         setYtTitle("");
         setYtTags("");
@@ -1094,18 +1114,71 @@ export default function DashboardClient() {
                 )}
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-zinc-200 mb-1.5">
-                  Caption / Description
-                </label>
-                <textarea
-                  rows={4}
-                  value={caption}
-                  onChange={(e) => setCaption(e.target.value)}
-                  placeholder="Write your caption and hashtags..."
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
+              {(() => {
+                const selectedPlatformCount = [
+                  hasYouTube,
+                  hasInstagram,
+                  hasFacebook,
+                ].filter(Boolean).length;
+                const showSharedBox =
+                  selectedPlatformCount <= 1 || useSameText;
+                const singleLabel =
+                  selectedPlatformCount === 1
+                    ? hasYouTube
+                      ? "YouTube Description"
+                      : hasInstagram
+                        ? "Instagram Caption"
+                        : "Facebook Post Text"
+                    : "Shared Caption / Description (All Selected Platforms)";
+                const singlePlaceholder =
+                  selectedPlatformCount === 1 && hasYouTube
+                    ? "Write your YouTube video description, timestamps, and links..."
+                    : selectedPlatformCount === 1 && hasInstagram
+                      ? "Write your Instagram caption and hashtags..."
+                      : "Write your caption, description, and hashtags...";
+
+                return (
+                  <div className="space-y-2.5">
+                    {selectedPlatformCount > 1 && (
+                      <label className="flex items-center gap-2.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2.5 text-xs font-medium text-indigo-200 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={useSameText}
+                          onChange={(e) => {
+                            const next = e.target.checked;
+                            setUseSameText(next);
+                            if (!next && caption.trim()) {
+                              if (!ytDescription) setYtDescription(caption);
+                              if (!igCaption) setIgCaption(caption);
+                              if (!fbText) setFbText(caption);
+                            }
+                          }}
+                          className="rounded border-zinc-600 bg-zinc-950 text-indigo-500"
+                        />
+                        Use same title &amp; caption/description for all selected platforms
+                        <span className="ml-auto text-[11px] text-indigo-300/80">
+                          {useSameText ? "Shared mode" : "Custom per platform"}
+                        </span>
+                      </label>
+                    )}
+
+                    {showSharedBox && (
+                      <div>
+                        <label className="block text-sm font-medium text-zinc-200 mb-1.5">
+                          {singleLabel}
+                        </label>
+                        <textarea
+                          rows={4}
+                          value={caption}
+                          onChange={(e) => setCaption(e.target.value)}
+                          placeholder={singlePlaceholder}
+                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div>
                 <label className="block text-sm font-medium text-zinc-200 mb-1.5">
@@ -1184,6 +1257,22 @@ export default function DashboardClient() {
                         Applies to selected YouTube channel(s)
                       </span>
                     </div>
+
+                    {[hasYouTube, hasInstagram, hasFacebook].filter(Boolean).length > 1 &&
+                      !useSameText && (
+                        <div>
+                          <label className="block text-xs font-medium text-zinc-300 mb-1">
+                            YouTube Description
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={ytDescription}
+                            onChange={(e) => setYtDescription(e.target.value)}
+                            placeholder="Write your YouTube-specific description, chapters, and links..."
+                            className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-red-500/60 focus:outline-none"
+                          />
+                        </div>
+                      )}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       <div>
@@ -1338,6 +1427,22 @@ export default function DashboardClient() {
                       </span>
                     </div>
 
+                    {[hasYouTube, hasInstagram, hasFacebook].filter(Boolean).length > 1 &&
+                      !useSameText && (
+                        <div>
+                          <label className="block text-xs font-medium text-zinc-300 mb-1">
+                            Instagram Caption
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={igCaption}
+                            onChange={(e) => setIgCaption(e.target.value)}
+                            placeholder="Write your Instagram-specific caption and hashtags..."
+                            className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-pink-500/60 focus:outline-none"
+                          />
+                        </div>
+                      )}
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       <div>
                         <label className="block text-xs font-medium text-zinc-300 mb-1">
@@ -1401,19 +1506,37 @@ export default function DashboardClient() {
                       </span>
                     </div>
 
+                    {[hasYouTube, hasInstagram, hasFacebook].filter(Boolean).length > 1 &&
+                      !useSameText && (
+                        <div>
+                          <label className="block text-xs font-medium text-zinc-300 mb-1">
+                            Facebook Post Text
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={fbText}
+                            onChange={(e) => setFbText(e.target.value)}
+                            placeholder="Write your Facebook Page post copy..."
+                            className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-blue-500/60 focus:outline-none"
+                          />
+                        </div>
+                      )}
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      <div>
-                        <label className="block text-xs font-medium text-zinc-300 mb-1">
-                          Video Title (Optional — for Video Posts)
-                        </label>
-                        <input
-                          type="text"
-                          value={fbTitle}
-                          onChange={(e) => setFbTitle(e.target.value)}
-                          placeholder="Optional Facebook video title"
-                          className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
-                        />
-                      </div>
+                      {!(hasYouTube && useSameText) && (
+                        <div>
+                          <label className="block text-xs font-medium text-zinc-300 mb-1">
+                            Video Title (Optional — for Video Posts)
+                          </label>
+                          <input
+                            type="text"
+                            value={fbTitle}
+                            onChange={(e) => setFbTitle(e.target.value)}
+                            placeholder="Optional Facebook video title"
+                            className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                          />
+                        </div>
+                      )}
                       <div>
                         <label className="block text-xs font-medium text-zinc-300 mb-1">
                           Link Attachment URL (Optional — for Text Posts)

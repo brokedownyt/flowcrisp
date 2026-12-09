@@ -75,6 +75,7 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as {
       accountIds?: string[];
       text?: string;
+      platformTexts?: Record<string, string>;
       mediaUrls?: string[];
       scheduledTime?: string | null;
       target?: Record<string, unknown>;
@@ -117,6 +118,10 @@ export async function POST(req: NextRequest) {
       if (platform === "facebook" && rawTarget.fbTitle) {
         platformTarget.title = rawTarget.fbTitle;
       }
+      const resolvedText =
+        body.platformTexts && typeof body.platformTexts[platform] === "string"
+          ? body.platformTexts[platform]
+          : body.text || "";
 
       await db.execute({
         sql: `INSERT INTO posts (
@@ -128,7 +133,7 @@ export async function POST(req: NextRequest) {
           user.id,
           accountId,
           platform,
-          body.text || "",
+          resolvedText,
           JSON.stringify(body.mediaUrls || []),
           JSON.stringify(platformTarget),
           scheduledTime,
