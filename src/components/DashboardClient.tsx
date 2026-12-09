@@ -254,6 +254,7 @@ export default function DashboardClient() {
   const [submittingPost, setSubmittingPost] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [uploadingThumb, setUploadingThumb] = useState(false);
+  const [previewMediaUrl, setPreviewMediaUrl] = useState<string | null>(null);
 
   // Analytics & SEO state
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
@@ -1362,24 +1363,153 @@ export default function DashboardClient() {
                   </label>
                 </div>
                 {mediaUrls.length > 0 && (
-                  <div className="mt-3 space-y-1.5">
-                    {mediaUrls.map((url, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-300"
-                      >
-                        <span className="truncate pr-3">{url}</span>
+                  <div className="mt-3 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                      <span>
+                        {mediaUrls.length} media file{mediaUrls.length > 1 ? "s" : ""} attached (click any thumbnail to preview full size)
+                      </span>
+                      {mediaUrls.length > 1 && (
                         <button
                           type="button"
-                          onClick={() =>
-                            setMediaUrls((p) => p.filter((_, i) => i !== idx))
-                          }
-                          className="text-rose-400"
+                          onClick={() => setMediaUrls([])}
+                          className="text-rose-400 hover:text-rose-300"
                         >
-                          Remove
+                          Clear all
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                      {mediaUrls.map((url, idx) => {
+                        const isVideo = /\.(mp4|mov|webm|m4v)(\?|$)/i.test(url);
+                        return (
+                          <div
+                            key={`${url}-${idx}`}
+                            className="group relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setPreviewMediaUrl(url)}
+                              className="relative aspect-[4/5] w-full overflow-hidden bg-zinc-900 flex items-center justify-center"
+                              title="Click to preview full size"
+                            >
+                              {isVideo ? (
+                                <video
+                                  src={url}
+                                  muted
+                                  playsInline
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <img
+                                  src={url}
+                                  alt={`Media ${idx + 1}`}
+                                  className="h-full w-full object-cover transition group-hover:scale-105"
+                                />
+                              )}
+                              <span className="absolute top-1.5 left-1.5 rounded-full bg-black/75 border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white">
+                                #{idx + 1}
+                              </span>
+                              {isVideo && (
+                                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                                  VIDEO
+                                </span>
+                              )}
+                            </button>
+                            <div className="flex items-center justify-between gap-1 border-t border-zinc-800 px-2 py-1.5 text-[10px]">
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={idx === 0}
+                                  onClick={() =>
+                                    setMediaUrls((prev) => {
+                                      const next = [...prev];
+                                      [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                                      return next;
+                                    })
+                                  }
+                                  className="rounded border border-zinc-800 px-1.5 py-0.5 text-zinc-400 hover:text-white disabled:opacity-30"
+                                  title="Move left"
+                                >
+                                  ←
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={idx === mediaUrls.length - 1}
+                                  onClick={() =>
+                                    setMediaUrls((prev) => {
+                                      const next = [...prev];
+                                      [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+                                      return next;
+                                    })
+                                  }
+                                  className="rounded border border-zinc-800 px-1.5 py-0.5 text-zinc-400 hover:text-white disabled:opacity-30"
+                                  title="Move right"
+                                >
+                                  →
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setMediaUrls((p) => p.filter((_, i) => i !== idx))
+                                }
+                                className="text-rose-400 hover:text-rose-300 font-medium"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Full-size Media Preview Lightbox */}
+                {previewMediaUrl && (
+                  <div
+                    onClick={() => setPreviewMediaUrl(null)}
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+                  >
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="relative max-h-[90vh] max-w-3xl w-full rounded-2xl border border-zinc-800 bg-zinc-950 p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <a
+                          href={previewMediaUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 truncate text-xs text-indigo-300 hover:text-indigo-200"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{previewMediaUrl}</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewMediaUrl(null)}
+                          className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-zinc-300 hover:text-white"
+                        >
+                          <X className="h-4 w-4" />
                         </button>
                       </div>
-                    ))}
+                      <div className="flex items-center justify-center overflow-hidden rounded-xl bg-black/60 max-h-[75vh]">
+                        {/\.(mp4|mov|webm|m4v)(\?|$)/i.test(previewMediaUrl) ? (
+                          <video
+                            src={previewMediaUrl}
+                            controls
+                            autoPlay
+                            className="max-h-[75vh] w-auto rounded-lg"
+                          />
+                        ) : (
+                          <img
+                            src={previewMediaUrl}
+                            alt="Full preview"
+                            className="max-h-[75vh] w-auto object-contain rounded-lg"
+                          />
+                        )}
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
