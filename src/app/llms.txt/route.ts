@@ -1,26 +1,28 @@
 import { NextResponse } from "next/server";
 import { getAllSettings } from "@/lib/settings";
+import { MCP_TOOL_REGISTRY } from "@/lib/mcp/registry";
 
 export async function GET() {
   const settings = await getAllSettings();
   const baseUrl = settings.appUrl;
 
-  const content = `# FlowCrisp (${baseUrl}) — AI Agent & MCP Integration Guide
+  const toolLines = MCP_TOOL_REGISTRY.map(
+    (t) => `- ${t.name} [${t.app}]: ${t.description}`
+  ).join("\n");
 
-FlowCrisp provides AI-native social media automation (Instagram, Facebook, YouTube) and automation apps that AI agents (Claude, ChatGPT, Cursor, Antigravity, OpenAI Agents) can control directly via MCP or REST API.
+  const content = `# FlowCrisp (${baseUrl}) — Unified AI Agent & MCP Integration Guide
 
-## 1. MCP Server (Recommended for Claude, Cursor, Antigravity, Windsurf)
+FlowCrisp is an AI-native SaaS suite where EVERY app (FlowCrisp Social, AI Carousel & Visual Studio, and all future apps) is controllable by humans via the dashboard AND directly by AI agents (Claude, ChatGPT, Cursor, Antigravity, Windsurf, OpenAI Agents, n8n) via one unified MCP Server.
+
+## 1. Unified Multi-App MCP Server (Recommended)
 - Endpoint: ${baseUrl}/api/mcp
 - Transport: Streamable HTTP (JSON-RPC 2.0)
-- Auth Header: Authorization: Bearer YOUR_API_KEY (or blotato-api-key: YOUR_API_KEY)
+- Public Install: initialize, ping, and tools/list require NO API key.
+- Execution Auth: Authorization: Bearer YOUR_API_KEY (or blotato-api-key: YOUR_API_KEY)
+- Get a free API key at: ${baseUrl}/signup -> ${baseUrl}/app?tab=ai
 
-Available MCP Tools:
-- flowcrisp_list_accounts: List connected Instagram, Facebook, and YouTube accounts.
-- flowcrisp_publish_post: Publish immediately or schedule a post with mediaUrls and caption.
-- flowcrisp_list_posts: List scheduled, published, or failed posts.
-- flowcrisp_get_post_status: Check status and live public URL of a post.
-- flowcrisp_delete_post: Cancel or delete a scheduled post.
-- flowcrisp_account_usage: Check current plan limits and monthly post usage.
+Available MCP Tools (${MCP_TOOL_REGISTRY.length} total across all FlowCrisp apps):
+${toolLines}
 
 ## 2. ChatGPT Custom GPT Actions (OpenAPI 3.1)
 - Import OpenAPI URL: ${baseUrl}/api/openapi.json
