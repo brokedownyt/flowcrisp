@@ -1,29 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
+import { checkUserUsageLimits, getCurrentUser } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
 
 export async function GET(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const status = req.nextUrl.searchParams.get("status");
   const db = await ensureDb();
 
-  const res = status && status !== "all"
-    ? await db.execute({
-        sql: `SELECT p.*, a.username as account_username, a.fullname as account_fullname
-              FROM posts p
-              LEFT JOIN social_accounts a ON a.id = p.account_id
-              WHERE p.status = ?
-              ORDER BY p.created_at DESC
-              LIMIT 100`,
-        args: [status],
-      })
-    : await db.execute(
-        `SELECT p.*, a.username as account_username, a.fullname as account_fullname
-         FROM posts p
-         LEFT JOIN social_accounts a ON a.id = p.account_id
-         ORDER BY p.created_at DESC
-         LIMIT 100`
-      );
+  const res =
+    status && status !== "all"
+      ? await db.execute({
+          sql: `SELECT p.*, a.username as account_username, a.fullname as account_fullname
+                FROM posts p
+                LEFT JOIN social_accounts a ON a.id = p.account_id
+                WHERE p.user_id = ? AND p.status = ?
+                ORDER BY p.created_at DESC
+                LIMIT 100`,
+          args: [user.id, status],
+        })
+      : await db.execute({
+          sql: `SELECT p.*, a.username as account_username, a.fullname as account_fullname
+                FROM posts p
+                LEFT JOIN social_accounts a ON a.id = p.account_id
+                WHERE p.user_id = ?
+                ORDER BY p.created_at DESC
+                LIMIT 100`,
+          args: [user.id],
+        });
 
   const items = res.rows.map((r) => ({
     id: String(r.id),
@@ -47,7 +56,22 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
+    const usage = await checkUserUsageLimits(user.id);
+    if (!usage.canCreatePost) {
+      return NextResponse.json(
+        {
+          error: `Monthly post limit reached (${usage.postsThisMonth}/${usage.plan.maxPostsPerMonth} on ${usage.plan.name}). Upgrade your plan to continue.`,
+        },
+        { status: 402 }
+      );
+    }
+
     const body = (await req.json()) as {
       accountIds?: string[];
       text?: string;
@@ -81,8 +105,8 @@ export async function POST(req: NextRequest) {
 
     for (const accountId of body.accountIds) {
       const acctRes = await db.execute({
-        sql: "SELECT id, platform FROM social_accounts WHERE id = ? LIMIT 1",
-        args: [accountId],
+        sql: "SELECT id, platform FROM social_accounts WHERE id = ? AND user_id = ? LIMIT 1",
+        args: [accountId, user.id],
       });
       if (acctRes.rows.length === 0) continue;
 
@@ -91,11 +115,12 @@ export async function POST(req: NextRequest) {
 
       await db.execute({
         sql: `INSERT INTO posts (
-                id, account_id, platform, status, text, media_urls, target_config,
+                id, user_id, account_id, platform, status, text, media_urls, target_config,
                 scheduled_time, created_at, updated_at
-              ) VALUES (?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?)`,
+              ) VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?)`,
         args: [
           postId,
+          user.id,
           accountId,
           platform,
           body.text || "",
@@ -132,9 +157,23 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const body = (await req.json()) as { id?: string; action?: string };
   if (!body.id) {
     return NextResponse.json({ error: "Missing post id" }, { status: 400 });
+  }
+
+  const db = await ensureDb();
+  const check = await db.execute({
+    sql: "SELECT id FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
+    args: [body.id, user.id],
+  });
+  if (check.rows.length === 0) {
+    return NextResponse.json({ error: "Post not found" }, { status: 404 });
   }
 
   if (body.action === "publish_now" || body.action === "retry") {
@@ -146,11 +185,18 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const id = req.nextUrl.searchParams.get("id");
   if (!id) {
     return NextResponse.json({ error: "Missing post id" }, { status: 400 });
   }
   const db = await ensureDb();
-  await db.execute({ sql: "DELETE FROM posts WHERE id = ?", args: [id] });
+  await db.execute({
+    sql: "DELETE FROM posts WHERE id = ? AND user_id = ?",
+    args: [id, user.id],
+  });
   return NextResponse.json({ ok: true });
 }

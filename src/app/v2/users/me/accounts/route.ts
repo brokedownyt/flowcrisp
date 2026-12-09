@@ -12,13 +12,18 @@ export async function GET(req: NextRequest) {
   const res = platform
     ? await db.execute({
         sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, created_at
-              FROM social_accounts WHERE platform = ? ORDER BY created_at DESC`,
-        args: [platform.toLowerCase()],
+              FROM social_accounts
+              WHERE user_id = ? AND platform = ?
+              ORDER BY created_at DESC`,
+        args: [auth.userId, platform.toLowerCase()],
       })
-    : await db.execute(
-        `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, created_at
-         FROM social_accounts ORDER BY created_at DESC`
-      );
+    : await db.execute({
+        sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, created_at
+              FROM social_accounts
+              WHERE user_id = ?
+              ORDER BY created_at DESC`,
+        args: [auth.userId],
+      });
 
   const items = res.rows.map((r) => ({
     id: String(r.id),

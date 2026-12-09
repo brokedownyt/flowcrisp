@@ -1,14 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
+import { checkUserUsageLimits, getCurrentUser } from "@/lib/session";
 
 export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const db = await ensureDb();
-  const res = await db.execute(
-    `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, token_expires_at, created_at, updated_at
-     FROM social_accounts
-     ORDER BY created_at DESC`
-  );
+  const res = await db.execute({
+    sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, token_expires_at, created_at
+          FROM social_accounts
+          WHERE user_id = ?
+          ORDER BY created_at DESC`,
+    args: [user.id],
+  });
 
   const items = res.rows.map((r) => ({
     id: String(r.id),
@@ -26,7 +34,22 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
+    const usage = await checkUserUsageLimits(user.id);
+    if (!usage.canAddAccount) {
+      return NextResponse.json(
+        {
+          error: `Account limit reached (${usage.accountsUsed}/${usage.plan.maxAccounts} on ${usage.plan.name}). Upgrade your plan to connect more accounts.`,
+        },
+        { status: 402 }
+      );
+    }
+
     const body = (await req.json()) as {
       platform?: string;
       externalId?: string;
@@ -48,7 +71,7 @@ export async function POST(req: NextRequest) {
 
     if (!body.externalId?.trim() || !body.accessToken?.trim()) {
       return NextResponse.json(
-        { error: "External ID (IG User ID / Page ID / Channel ID) and Access Token are required." },
+        { error: "External ID and Access Token are required." },
         { status: 400 }
       );
     }
@@ -59,9 +82,9 @@ export async function POST(req: NextRequest) {
 
     await db.execute({
       sql: `INSERT INTO social_accounts (
-              id, platform, external_id, username, fullname, access_token, refresh_token, metadata, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, '{}', ?, ?)
-            ON CONFLICT(platform, external_id) DO UPDATE SET
+              id, user_id, platform, external_id, username, fullname, access_token, refresh_token, metadata, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '{}', ?, ?)
+            ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
               username = excluded.username,
               fullname = excluded.fullname,
               access_token = excluded.access_token,
@@ -69,6 +92,7 @@ export async function POST(req: NextRequest) {
               updated_at = excluded.updated_at`,
       args: [
         id,
+        user.id,
         body.platform,
         body.externalId.trim(),
         (body.username || body.externalId).trim(),
@@ -90,14 +114,18 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const id = req.nextUrl.searchParams.get("id");
   if (!id) {
     return NextResponse.json({ error: "Missing account id" }, { status: 400 });
   }
   const db = await ensureDb();
   await db.execute({
-    sql: "DELETE FROM social_accounts WHERE id = ?",
-    args: [id],
+    sql: "DELETE FROM social_accounts WHERE id = ? AND user_id = ?",
+    args: [id, user.id],
   });
   return NextResponse.json({ ok: true });
 }

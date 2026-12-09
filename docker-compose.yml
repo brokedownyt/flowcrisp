@@ -1,0 +1,12 @@
+services:
+  bonzer-ai:
+    build: .
+    container_name: bonzer-ai-hub
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    volumes:
+      - ./data:/app/data
+      - ./public/uploads:/app/public/uploads

@@ -80,10 +80,11 @@ export async function POST(req: NextRequest) {
 
     const db = await ensureDb();
     await db.execute({
-      sql: `INSERT INTO media_assets (id, filename, mime_type, size_bytes, storage_path, public_url, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      sql: `INSERT INTO media_assets (id, user_id, filename, mime_type, size_bytes, storage_path, public_url, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         id,
+        auth.userId,
         body.filename || safeFile,
         mimeType,
         buffer.byteLength,

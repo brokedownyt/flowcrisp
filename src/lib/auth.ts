@@ -23,7 +23,10 @@ export function extractApiKey(req: NextRequest): string | null {
 
 export async function requireApiKey(
   req: NextRequest
-): Promise<{ ok: true; keyId: string } | { ok: false; response: NextResponse }> {
+): Promise<
+  | { ok: true; keyId: string; userId: string }
+  | { ok: false; response: NextResponse }
+> {
   const provided = extractApiKey(req);
   if (!provided) {
     return {
@@ -41,7 +44,7 @@ export async function requireApiKey(
 
   const db = await ensureDb();
   const res = await db.execute({
-    sql: "SELECT id FROM api_keys WHERE key_value = ? AND is_active = 1 LIMIT 1",
+    sql: "SELECT id, user_id FROM api_keys WHERE key_value = ? AND is_active = 1 LIMIT 1",
     args: [provided],
   });
 
@@ -56,10 +59,11 @@ export async function requireApiKey(
   }
 
   const keyId = String(res.rows[0].id);
+  const userId = String(res.rows[0].user_id);
   await db.execute({
     sql: "UPDATE api_keys SET last_used_at = ? WHERE id = ?",
     args: [new Date().toISOString(), keyId],
   });
 
-  return { ok: true, keyId };
+  return { ok: true, keyId, userId };
 }

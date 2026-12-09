@@ -7,6 +7,11 @@ export interface AppSettings {
   metaAppSecret: string;
   googleClientId: string;
   googleClientSecret: string;
+  razorpayKeyId: string;
+  razorpayKeySecret: string;
+  razorpayWebhookSecret: string;
+  stripeSecretKey: string;
+  stripeWebhookSecret: string;
 }
 
 const SETTING_KEYS = [
@@ -16,6 +21,11 @@ const SETTING_KEYS = [
   "META_APP_SECRET",
   "GOOGLE_CLIENT_ID",
   "GOOGLE_CLIENT_SECRET",
+  "RAZORPAY_KEY_ID",
+  "RAZORPAY_KEY_SECRET",
+  "RAZORPAY_WEBHOOK_SECRET",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
@@ -37,12 +47,17 @@ export async function getAllSettings(): Promise<AppSettings> {
   };
 
   return {
-    appUrl: pick("APP_URL", "http://localhost:3000").replace(/\/+$/, ""),
+    appUrl: pick("APP_URL", "https://ai.bonzerindia.com").replace(/\/+$/, ""),
     cronSecret: pick("CRON_SECRET", ""),
     metaAppId: pick("META_APP_ID", ""),
     metaAppSecret: pick("META_APP_SECRET", ""),
     googleClientId: pick("GOOGLE_CLIENT_ID", ""),
     googleClientSecret: pick("GOOGLE_CLIENT_SECRET", ""),
+    razorpayKeyId: pick("RAZORPAY_KEY_ID", ""),
+    razorpayKeySecret: pick("RAZORPAY_KEY_SECRET", ""),
+    razorpayWebhookSecret: pick("RAZORPAY_WEBHOOK_SECRET", ""),
+    stripeSecretKey: pick("STRIPE_SECRET_KEY", ""),
+    stripeWebhookSecret: pick("STRIPE_WEBHOOK_SECRET", ""),
   };
 }
 

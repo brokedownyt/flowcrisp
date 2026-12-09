@@ -1,7 +1,6 @@
 import { createClient, type Client } from "@libsql/client";
 import fs from "fs";
 import path from "path";
-import crypto from "crypto";
 
 let client: Client | null = null;
 let initialized = false;
@@ -26,14 +25,48 @@ export function getDb(): Client {
   return client;
 }
 
+async function safeAddColumn(db: Client, table: string, columnDef: string) {
+  try {
+    await db.execute(`ALTER TABLE ${table} ADD COLUMN ${columnDef}`);
+  } catch {
+    // Column already exists
+  }
+}
+
 export async function ensureDb(): Promise<Client> {
   const db = getDb();
   if (initialized) return db;
 
   await db.batch(
     [
+      `CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'user',
+        plan TEXT NOT NULL DEFAULT 'free',
+        plan_expires_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS payments (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        external_order_id TEXT NOT NULL,
+        external_payment_id TEXT,
+        plan TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        currency TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'created',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      )`,
       `CREATE TABLE IF NOT EXISTS api_keys (
         id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL DEFAULT '',
         name TEXT NOT NULL,
         key_value TEXT UNIQUE NOT NULL,
         is_active INTEGER NOT NULL DEFAULT 1,
@@ -42,6 +75,7 @@ export async function ensureDb(): Promise<Client> {
       )`,
       `CREATE TABLE IF NOT EXISTS social_accounts (
         id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL DEFAULT '',
         platform TEXT NOT NULL,
         external_id TEXT NOT NULL,
         parent_account_id TEXT,
@@ -54,10 +88,11 @@ export async function ensureDb(): Promise<Client> {
         metadata TEXT NOT NULL DEFAULT '{}',
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        UNIQUE(platform, external_id)
+        UNIQUE(user_id, platform, external_id)
       )`,
       `CREATE TABLE IF NOT EXISTS media_assets (
         id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL DEFAULT '',
         filename TEXT NOT NULL,
         mime_type TEXT NOT NULL,
         size_bytes INTEGER NOT NULL DEFAULT 0,
@@ -67,6 +102,7 @@ export async function ensureDb(): Promise<Client> {
       )`,
       `CREATE TABLE IF NOT EXISTS posts (
         id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL DEFAULT '',
         account_id TEXT NOT NULL,
         platform TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'scheduled',
@@ -89,26 +125,18 @@ export async function ensureDb(): Promise<Client> {
         updated_at TEXT NOT NULL
       )`,
       `CREATE INDEX IF NOT EXISTS idx_posts_status_scheduled ON posts(status, scheduled_time)`,
-      `CREATE INDEX IF NOT EXISTS idx_posts_created ON posts(created_at DESC)`,
+      `CREATE INDEX IF NOT EXISTS idx_posts_user_created ON posts(user_id, created_at DESC)`,
+      `CREATE INDEX IF NOT EXISTS idx_accounts_user ON social_accounts(user_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_keys_user ON api_keys(user_id)`,
     ],
     "write"
   );
 
-  // Seed a default API key on very first run so other projects can integrate immediately
-  const existingKeys = await db.execute("SELECT COUNT(*) as count FROM api_keys");
-  const count = Number(existingKeys.rows[0]?.count ?? 0);
-  if (count === 0) {
-    const defaultKey = `pf_live_${crypto.randomBytes(24).toString("hex")}`;
-    await db.execute({
-      sql: "INSERT INTO api_keys (id, name, key_value, is_active, created_at) VALUES (?, ?, ?, 1, ?)",
-      args: [
-        crypto.randomUUID(),
-        "Default Project Key",
-        defaultKey,
-        new Date().toISOString(),
-      ],
-    });
-  }
+  // Backwards-compatible migrations if upgrading an earlier single-tenant DB
+  await safeAddColumn(db, "api_keys", "user_id TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "social_accounts", "user_id TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "media_assets", "user_id TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "posts", "user_id TEXT NOT NULL DEFAULT ''");
 
   initialized = true;
   return db;
@@ -117,8 +145,19 @@ export async function ensureDb(): Promise<Client> {
 export type Platform = "instagram" | "facebook" | "youtube";
 export type PostStatus = "scheduled" | "publishing" | "published" | "failed";
 
+export interface UserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: "user" | "admin";
+  plan: "free" | "pro" | "agency";
+  plan_expires_at: string | null;
+  created_at: string;
+}
+
 export interface SocialAccountRow {
   id: string;
+  user_id: string;
   platform: Platform;
   external_id: string;
   parent_account_id: string | null;
@@ -135,6 +174,7 @@ export interface SocialAccountRow {
 
 export interface PostRow {
   id: string;
+  user_id: string;
   account_id: string;
   platform: Platform;
   status: PostStatus;

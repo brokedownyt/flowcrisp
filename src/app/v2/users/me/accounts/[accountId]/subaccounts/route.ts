@@ -12,12 +12,11 @@ export async function GET(
   const { accountId } = await context.params;
   const db = await ensureDb();
 
-  // Return subaccounts linked to this parent account, or the account itself if it's a Facebook Page
   const res = await db.execute({
     sql: `SELECT id, platform, external_id, username, fullname, avatar_url
           FROM social_accounts
-          WHERE parent_account_id = ? OR (id = ? AND platform = 'facebook')`,
-    args: [accountId, accountId],
+          WHERE user_id = ? AND (parent_account_id = ? OR (id = ? AND platform = 'facebook'))`,
+    args: [auth.userId, accountId, accountId],
   });
 
   const items = res.rows.map((r) => ({

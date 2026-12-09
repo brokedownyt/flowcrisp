@@ -12,8 +12,8 @@ export async function GET(
   const { postSubmissionId } = await context.params;
   const db = await ensureDb();
   const res = await db.execute({
-    sql: "SELECT * FROM posts WHERE id = ? LIMIT 1",
-    args: [postSubmissionId],
+    sql: "SELECT * FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
+    args: [postSubmissionId, auth.userId],
   });
 
   if (res.rows.length === 0) {
@@ -48,8 +48,8 @@ export async function DELETE(
   const { postSubmissionId } = await context.params;
   const db = await ensureDb();
   await db.execute({
-    sql: "DELETE FROM posts WHERE id = ?",
-    args: [postSubmissionId],
+    sql: "DELETE FROM posts WHERE id = ? AND user_id = ?",
+    args: [postSubmissionId, auth.userId],
   });
 
   return NextResponse.json({ deleted: true, postSubmissionId });

@@ -2,15 +2,21 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
+import { getCurrentUser } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
   const settings = await getAllSettings();
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.redirect(`${settings.appUrl}/login`);
+  }
+
   const code = req.nextUrl.searchParams.get("code");
   const error = req.nextUrl.searchParams.get("error");
 
   if (error || !code) {
     return NextResponse.redirect(
-      `${settings.appUrl}/?tab=accounts&error=${encodeURIComponent(
+      `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
         error || "YouTube authorization cancelled."
       )}`
     );
@@ -74,10 +80,10 @@ export async function GET(req: NextRequest) {
     const db = await ensureDb();
     await db.execute({
       sql: `INSERT INTO social_accounts (
-              id, platform, external_id, username, fullname, avatar_url,
+              id, user_id, platform, external_id, username, fullname, avatar_url,
               access_token, refresh_token, token_expires_at, metadata, created_at, updated_at
-            ) VALUES (?, 'youtube', ?, ?, ?, ?, ?, ?, ?, '{}', ?, ?)
-            ON CONFLICT(platform, external_id) DO UPDATE SET
+            ) VALUES (?, ?, 'youtube', ?, ?, ?, ?, ?, ?, ?, '{}', ?, ?)
+            ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
               username = excluded.username,
               fullname = excluded.fullname,
               avatar_url = excluded.avatar_url,
@@ -87,6 +93,7 @@ export async function GET(req: NextRequest) {
               updated_at = excluded.updated_at`,
       args: [
         crypto.randomUUID(),
+        user.id,
         channel.id,
         channel.snippet?.customUrl || channel.id,
         channel.snippet?.title || "YouTube Channel",
@@ -100,11 +107,11 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.redirect(
-      `${settings.appUrl}/?tab=accounts&connected=youtube`
+      `${settings.appUrl}/app?tab=accounts&connected=youtube`
     );
   } catch (err) {
     return NextResponse.redirect(
-      `${settings.appUrl}/?tab=accounts&error=${encodeURIComponent(
+      `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
         err instanceof Error ? err.message : "YouTube connect failed"
       )}`
     );

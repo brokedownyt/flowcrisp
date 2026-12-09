@@ -5,9 +5,9 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "PostFlow Hub — Self-Hosted Social Auto-Poster & Blotato-Compatible API",
+  title: "Bonzer AI (ai.bonzerindia.com) — AI-Native Web Apps, Social Automation & MCP Hub",
   description:
-    "Self-hosted Instagram, Facebook & YouTube auto-posting, scheduling dashboard, and drop-in Blotato-compatible /v2 REST API for all your projects.",
+    "Automate Instagram, Facebook & YouTube from our dashboard or directly from Claude, ChatGPT, Cursor, and AI agents via MCP & Blotato-compatible /v2 REST API.",
 };
 
 export default function RootLayout({

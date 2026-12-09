@@ -1,14 +1,15 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   LayoutDashboard,
   Send,
   CalendarClock,
   Users,
-  KeyRound,
-  Settings,
+  Bot,
+  CreditCard,
+  Shield,
   RefreshCw,
   Copy,
   Check,
@@ -20,45 +21,58 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
-  Terminal,
   Sparkles,
+  LogOut,
 } from "lucide-react";
+import { PLANS, type PlanId } from "@/lib/plans";
 
 type TabId =
   | "overview"
   | "compose"
   | "queue"
   | "accounts"
-  | "api"
-  | "settings";
+  | "ai"
+  | "billing"
+  | "admin";
+
+interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+  role: "user" | "admin";
+  plan: PlanId;
+  plan_expires_at: string | null;
+}
+
+interface UsageInfo {
+  plan: { id: PlanId; name: string; maxAccounts: number; maxPostsPerMonth: number };
+  accountsUsed: number;
+  postsThisMonth: number;
+  canAddAccount: boolean;
+  canCreatePost: boolean;
+}
 
 interface AccountItem {
   id: string;
   platform: "instagram" | "facebook" | "youtube";
   externalId: string;
-  parentAccountId: string | null;
   username: string;
   fullname: string;
-  avatarUrl: string | null;
-  tokenExpiresAt: string | null;
   createdAt: string;
 }
 
 interface PostItem {
   id: string;
   accountId: string;
-  accountUsername: string;
   accountFullname: string;
   platform: "instagram" | "facebook" | "youtube";
   status: "scheduled" | "publishing" | "published" | "failed";
   text: string;
   mediaUrls: string[];
-  target: Record<string, unknown>;
   scheduledTime: string | null;
   publishedAt: string | null;
   publicUrl: string | null;
   errorMessage: string | null;
-  retryCount: number;
   createdAt: string;
 }
 
@@ -66,9 +80,26 @@ interface ApiKeyItem {
   id: string;
   name: string;
   keyValue: string;
-  isActive: boolean;
   lastUsedAt: string | null;
   createdAt: string;
+}
+
+interface AdminUserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  plan: PlanId;
+  accountsCount: number;
+  postsCount: number;
+  createdAt: string;
+}
+
+interface AdminStats {
+  totalUsers: number;
+  totalPosts: number;
+  revenueInr: number;
+  revenueUsd: number;
 }
 
 interface AppSettings {
@@ -78,6 +109,17 @@ interface AppSettings {
   metaAppSecret: string;
   googleClientId: string;
   googleClientSecret: string;
+  razorpayKeyId: string;
+  razorpayKeySecret: string;
+  razorpayWebhookSecret: string;
+  stripeSecretKey: string;
+  stripeWebhookSecret: string;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
 }
 
 function PlatformBadge({ platform }: { platform: string }) {
@@ -120,18 +162,28 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function DashboardClient() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const [usage, setUsage] = useState<UsageInfo | null>(null);
   const [accounts, setAccounts] = useState<AccountItem[]>([]);
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [apiKeys, setApiKeys] = useState<ApiKeyItem[]>([]);
+  const [adminUsers, setAdminUsers] = useState<AdminUserRow[]>([]);
+  const [adminStats, setAdminStats] = useState<AdminStats | null>(null);
   const [settings, setSettings] = useState<AppSettings>({
-    appUrl: "http://localhost:3000",
+    appUrl: "https://ai.bonzerindia.com",
     cronSecret: "",
     metaAppId: "",
     metaAppSecret: "",
     googleClientId: "",
     googleClientSecret: "",
+    razorpayKeyId: "",
+    razorpayKeySecret: "",
+    razorpayWebhookSecret: "",
+    stripeSecretKey: "",
+    stripeWebhookSecret: "",
   });
 
   const [loading, setLoading] = useState(true);
@@ -158,10 +210,7 @@ export default function DashboardClient() {
   const [submittingPost, setSubmittingPost] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
 
-  // Queue filter
   const [queueFilter, setQueueFilter] = useState<string>("all");
-
-  // Manual account connect modal
   const [showManualForm, setShowManualForm] = useState(false);
   const [manualAccount, setManualAccount] = useState({
     platform: "instagram",
@@ -171,11 +220,10 @@ export default function DashboardClient() {
     accessToken: "",
     refreshToken: "",
   });
-
-  // New API Key
   const [newKeyName, setNewKeyName] = useState("");
   const [runningCron, setRunningCron] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [payingPlan, setPayingPlan] = useState<string | null>(null);
 
   const showToast = useCallback((type: "success" | "error", text: string) => {
     setToast({ type, text });
@@ -191,28 +239,46 @@ export default function DashboardClient() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [accRes, postRes, keyRes, setRes] = await Promise.all([
+      const meRes = await fetch("/api/auth/me");
+      const meData = await meRes.json();
+      if (!meData.user) {
+        router.push("/login");
+        return;
+      }
+      setUser(meData.user);
+      setUsage(meData.usage);
+
+      const reqs = [
         fetch("/api/dashboard/accounts"),
         fetch("/api/dashboard/posts"),
         fetch("/api/dashboard/keys"),
         fetch("/api/dashboard/settings"),
-      ]);
-      const [accData, postData, keyData, setData] = await Promise.all([
-        accRes.json(),
-        postRes.json(),
-        keyRes.json(),
-        setRes.json(),
-      ]);
+      ];
+      if (meData.user.role === "admin") {
+        reqs.push(fetch("/api/admin/users"));
+      }
+
+      const responses = await Promise.all(reqs);
+      const [accData, postData, keyData, setData, adminData] = await Promise.all(
+        responses.map((r) => r.json())
+      );
+
       setAccounts(accData.items || []);
       setPosts(postData.items || []);
       setApiKeys(keyData.items || []);
-      if (setData.settings) setSettings(setData.settings);
+      if (setData.settings) {
+        setSettings((prev) => ({ ...prev, ...setData.settings }));
+      }
+      if (adminData) {
+        setAdminUsers(adminData.users || []);
+        setAdminStats(adminData.stats || null);
+      }
     } catch {
-      showToast("error", "Failed to load dashboard data.");
+      showToast("error", "Failed to load workspace data.");
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, [router, showToast]);
 
   useEffect(() => {
     loadAll();
@@ -222,7 +288,7 @@ export default function DashboardClient() {
     const tab = searchParams.get("tab") as TabId | null;
     if (
       tab &&
-      ["overview", "compose", "queue", "accounts", "api", "settings"].includes(
+      ["overview", "compose", "queue", "accounts", "ai", "billing", "admin"].includes(
         tab
       )
     ) {
@@ -232,9 +298,19 @@ export default function DashboardClient() {
     if (err) showToast("error", err);
     const connected = searchParams.get("connected");
     if (connected) {
-      showToast("success", `Successfully connected ${connected} account(s)!`);
+      showToast("success", `Connected ${connected} account(s) successfully!`);
+    }
+    const upgraded = searchParams.get("upgraded");
+    if (upgraded) {
+      showToast("success", `Plan upgraded to ${upgraded.toUpperCase()}!`);
     }
   }, [searchParams, showToast]);
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -243,36 +319,23 @@ export default function DashboardClient() {
     try {
       const form = new FormData();
       form.append("file", file);
-      const res = await fetch("/api/media/upload", {
-        method: "POST",
-        body: form,
-      });
+      const res = await fetch("/api/media/upload", { method: "POST", body: form });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload failed");
       setMediaUrls((prev) => [...prev, data.url]);
       showToast("success", `Uploaded ${file.name}`);
     } catch (err) {
-      showToast(
-        "error",
-        err instanceof Error ? err.message : "Failed to upload file"
-      );
+      showToast("error", err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploadingFile(false);
       e.target.value = "";
     }
   };
 
-  const addMediaUrl = () => {
-    const trimmed = mediaUrlInput.trim();
-    if (!trimmed) return;
-    setMediaUrls((prev) => [...prev, trimmed]);
-    setMediaUrlInput("");
-  };
-
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedAccounts.length === 0) {
-      showToast("error", "Please select at least one social account.");
+      showToast("error", "Select at least one connected account.");
       return;
     }
     setSubmittingPost(true);
@@ -281,7 +344,6 @@ export default function DashboardClient() {
         scheduleMode === "later" && scheduledAt
           ? new Date(scheduledAt).toISOString()
           : null;
-
       const res = await fetch("/api/dashboard/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -304,10 +366,7 @@ export default function DashboardClient() {
         (i: { status: string }) => i.status === "failed"
       );
       if (failed.length > 0) {
-        showToast(
-          "error",
-          `Some posts failed: ${failed[0].errorMessage || "Check queue"}`
-        );
+        showToast("error", failed[0].errorMessage || "Post failed — check queue");
       } else {
         showToast(
           "success",
@@ -322,10 +381,7 @@ export default function DashboardClient() {
       await loadAll();
       setActiveTab("queue");
     } catch (err) {
-      showToast(
-        "error",
-        err instanceof Error ? err.message : "Error submitting post"
-      );
+      showToast("error", err instanceof Error ? err.message : "Post error");
     } finally {
       setSubmittingPost(false);
     }
@@ -346,35 +402,25 @@ export default function DashboardClient() {
       );
       await loadAll();
     } catch (err) {
-      showToast(
-        "error",
-        err instanceof Error ? err.message : "Failed to run scheduler"
-      );
+      showToast("error", err instanceof Error ? err.message : "Scheduler failed");
     } finally {
       setRunningCron(false);
     }
   };
 
   const handleRetryPost = async (id: string) => {
-    try {
-      const res = await fetch("/api/dashboard/posts", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, action: "retry" }),
-      });
-      const data = await res.json();
-      if (data.outcome?.status === "published") {
-        showToast("success", "Post published successfully!");
-      } else {
-        showToast(
-          "error",
-          data.outcome?.errorMessage || "Post failed again — check error details."
-        );
-      }
-      await loadAll();
-    } catch {
-      showToast("error", "Retry request failed.");
+    const res = await fetch("/api/dashboard/posts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, action: "retry" }),
+    });
+    const data = await res.json();
+    if (data.outcome?.status === "published") {
+      showToast("success", "Post published!");
+    } else {
+      showToast("error", data.outcome?.errorMessage || "Post failed again.");
     }
+    await loadAll();
   };
 
   const handleDeletePost = async (id: string) => {
@@ -423,11 +469,11 @@ export default function DashboardClient() {
     const res = await fetch("/api/dashboard/keys", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: newKeyName || "New Project Key" }),
+      body: JSON.stringify({ name: newKeyName || "AI / Project Key" }),
     });
     if (res.ok) {
       setNewKeyName("");
-      showToast("success", "New API key generated!");
+      showToast("success", "New API key created!");
       await loadAll();
     }
   };
@@ -440,6 +486,90 @@ export default function DashboardClient() {
     await loadAll();
   };
 
+  const handleRazorpayUpgrade = async (planId: "pro" | "agency") => {
+    setPayingPlan(`rzp_${planId}`);
+    try {
+      const res = await fetch("/api/billing/razorpay/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: planId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Razorpay order failed");
+
+      // Load Razorpay Checkout script dynamically
+      if (!window.Razorpay) {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://checkout.razorpay.com/v1/checkout.js";
+          script.onload = () => resolve();
+          script.onerror = () => reject(new Error("Could not load Razorpay SDK"));
+          document.body.appendChild(script);
+        });
+      }
+
+      const rzp = new window.Razorpay!({
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: "Bonzer AI",
+        description: `${data.planName} (30 Days)`,
+        order_id: data.orderId,
+        prefill: data.user,
+        handler: async (response: Record<string, string>) => {
+          const verifyRes = await fetch("/api/billing/razorpay/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...response, plan: planId }),
+          });
+          const verifyData = await verifyRes.json();
+          if (verifyRes.ok) {
+            showToast("success", `Upgraded to ${planId.toUpperCase()}!`);
+            await loadAll();
+          } else {
+            showToast("error", verifyData.error || "Payment verification failed");
+          }
+        },
+      });
+      rzp.open();
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Razorpay error");
+    } finally {
+      setPayingPlan(null);
+    }
+  };
+
+  const handleStripeUpgrade = async (planId: "pro" | "agency") => {
+    setPayingPlan(`stripe_${planId}`);
+    try {
+      const res = await fetch("/api/billing/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: planId }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || "Stripe checkout failed");
+      }
+      window.location.href = data.url;
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Stripe error");
+      setPayingPlan(null);
+    }
+  };
+
+  const handleAdminPlanChange = async (userId: string, plan: PlanId) => {
+    const res = await fetch("/api/admin/users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, plan }),
+    });
+    if (res.ok) {
+      showToast("success", `Updated user plan to ${plan.toUpperCase()}`);
+      await loadAll();
+    }
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingSettings(true);
@@ -449,11 +579,12 @@ export default function DashboardClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(settings),
       });
-      if (!res.ok) throw new Error("Failed to save settings");
-      showToast("success", "Settings saved!");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to save");
+      showToast("success", "Global platform settings saved!");
       await loadAll();
-    } catch {
-      showToast("error", "Could not save settings.");
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Save failed");
     } finally {
       setSavingSettings(false);
     }
@@ -463,44 +594,38 @@ export default function DashboardClient() {
   const publishedCount = posts.filter((p) => p.status === "published").length;
   const failedCount = posts.filter((p) => p.status === "failed").length;
   const primaryKey = apiKeys[0]?.keyValue || "YOUR_API_KEY";
-  const baseUrl = settings.appUrl || "https://your-domain.com";
+  const baseUrl = settings.appUrl || "https://ai.bonzerindia.com";
 
   const filteredPosts =
     queueFilter === "all"
       ? posts
       : posts.filter((p) => p.status === queueFilter);
 
+  const mcpSnippet = JSON.stringify(
+    {
+      mcpServers: {
+        "bonzer-postflow": {
+          url: `${baseUrl}/api/mcp`,
+          headers: {
+            Authorization: `Bearer ${primaryKey}`,
+          },
+        },
+      },
+    },
+    null,
+    2
+  );
+
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
-    {
-      id: "overview",
-      label: "Overview",
-      icon: <LayoutDashboard className="h-4 w-4" />,
-    },
-    {
-      id: "compose",
-      label: "Compose & Schedule",
-      icon: <Send className="h-4 w-4" />,
-    },
-    {
-      id: "queue",
-      label: "Posts Queue",
-      icon: <CalendarClock className="h-4 w-4" />,
-    },
-    {
-      id: "accounts",
-      label: "Social Accounts",
-      icon: <Users className="h-4 w-4" />,
-    },
-    {
-      id: "api",
-      label: "API Keys & Docs",
-      icon: <KeyRound className="h-4 w-4" />,
-    },
-    {
-      id: "settings",
-      label: "Settings",
-      icon: <Settings className="h-4 w-4" />,
-    },
+    { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: "compose", label: "Compose & Schedule", icon: <Send className="h-4 w-4" /> },
+    { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-4 w-4" /> },
+    { id: "accounts", label: "Social Accounts", icon: <Users className="h-4 w-4" /> },
+    { id: "ai", label: "Connect Your AI (MCP)", icon: <Bot className="h-4 w-4" /> },
+    { id: "billing", label: "Plans & Billing", icon: <CreditCard className="h-4 w-4" /> },
+    ...(user?.role === "admin"
+      ? [{ id: "admin" as TabId, label: "Admin Panel", icon: <Shield className="h-4 w-4" /> }]
+      : []),
   ];
 
   return (
@@ -508,17 +633,15 @@ export default function DashboardClient() {
       {/* Sidebar */}
       <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-zinc-800/80 bg-zinc-900/50 p-4 flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-2.5 px-2 py-2 mb-6">
+          <div className="flex items-center gap-2.5 px-2 py-2 mb-5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-white">
-                PostFlow Hub
+                Bonzer AI
               </h1>
-              <p className="text-[11px] text-zinc-400">
-                Self-Hosted Blotato API
-              </p>
+              <p className="text-[11px] text-zinc-400">PostFlow Studio</p>
             </div>
           </div>
 
@@ -540,18 +663,45 @@ export default function DashboardClient() {
           </nav>
         </div>
 
-        <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-900/80 p-3 text-xs text-zinc-400">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="font-medium text-zinc-300">Drop-In API</span>
-            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
-              /v2 Ready
-            </span>
+        {/* User Profile & Usage */}
+        {user && (
+          <div className="mt-6 space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/90 p-3.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-white">{user.name}</p>
+                <p className="truncate text-[11px] text-zinc-400">{user.email}</p>
+              </div>
+              <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-300">
+                {user.plan}
+              </span>
+            </div>
+
+            {usage && (
+              <div className="space-y-1 text-[11px] text-zinc-400 border-t border-zinc-800 pt-2">
+                <div className="flex justify-between">
+                  <span>Monthly Posts</span>
+                  <span className="text-zinc-200">
+                    {usage.postsThisMonth} / {usage.plan.maxPostsPerMonth}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Accounts</span>
+                  <span className="text-zinc-200">
+                    {usage.accountsUsed} /{" "}
+                    {usage.plan.maxAccounts === -1 ? "∞" : usage.plan.maxAccounts}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            <button
+              onClick={handleLogout}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-800 py-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Log out
+            </button>
           </div>
-          <p className="leading-relaxed">
-            Use <code className="text-indigo-300">{baseUrl}/v2</code> in all
-            your projects instead of Blotato.
-          </p>
-        </div>
+        )}
       </aside>
 
       {/* Main Content */}
@@ -574,15 +724,15 @@ export default function DashboardClient() {
           </div>
         )}
 
-        {/* OVERVIEW TAB */}
+        {/* OVERVIEW */}
         {activeTab === "overview" && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-bold text-white">Overview</h2>
                 <p className="text-sm text-zinc-400">
-                  Central auto-posting & scheduling engine for Instagram,
-                  Facebook, and YouTube.
+                  Manage your social automation from here or let your AI control
+                  it via MCP.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -594,49 +744,29 @@ export default function DashboardClient() {
                   <RefreshCw
                     className={`h-4 w-4 ${runningCron ? "animate-spin" : ""}`}
                   />
-                  Run Scheduler Now
+                  Run Scheduler
                 </button>
                 <button
                   onClick={() => setActiveTab("compose")}
                   className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
                 >
-                  <Plus className="h-4 w-4" />
-                  New Post
+                  <Plus className="h-4 w-4" /> New Post
                 </button>
               </div>
             </div>
 
-            {/* Stats */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                {
-                  label: "Connected Accounts",
-                  value: accounts.length,
-                  accent: "text-indigo-400",
-                },
-                {
-                  label: "Scheduled Queue",
-                  value: scheduledCount,
-                  accent: "text-amber-400",
-                },
-                {
-                  label: "Published Posts",
-                  value: publishedCount,
-                  accent: "text-emerald-400",
-                },
-                {
-                  label: "Failed Posts",
-                  value: failedCount,
-                  accent: "text-rose-400",
-                },
+                { label: "Connected Accounts", value: accounts.length, accent: "text-indigo-400" },
+                { label: "Scheduled", value: scheduledCount, accent: "text-amber-400" },
+                { label: "Published", value: publishedCount, accent: "text-emerald-400" },
+                { label: "Failed", value: failedCount, accent: "text-rose-400" },
               ].map((stat) => (
                 <div
                   key={stat.label}
                   className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5"
                 >
-                  <p className="text-xs font-medium text-zinc-400">
-                    {stat.label}
-                  </p>
+                  <p className="text-xs font-medium text-zinc-400">{stat.label}</p>
                   <p className={`mt-2 text-3xl font-bold ${stat.accent}`}>
                     {loading ? "—" : stat.value}
                   </p>
@@ -644,41 +774,29 @@ export default function DashboardClient() {
               ))}
             </div>
 
-            {/* Quick Drop-In API Banner */}
-            <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-semibold text-indigo-300 flex items-center gap-2">
-                    <Terminal className="h-4 w-4" />
-                    Replace Blotato in ALL your projects in 10 seconds
-                  </h3>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    Swap{" "}
-                    <code className="text-zinc-300">
-                      https://backend.blotato.com/v2
-                    </code>{" "}
-                    with{" "}
-                    <code className="text-indigo-300">{baseUrl}/v2</code> and
-                    pass your API key in the{" "}
-                    <code className="text-indigo-300">blotato-api-key</code>{" "}
-                    header.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setActiveTab("api")}
-                  className="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-medium text-indigo-200 hover:bg-indigo-500/25"
-                >
-                  View API Keys & Snippets
-                </button>
+            {/* AI Control Banner */}
+            <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-semibold text-indigo-300 flex items-center gap-2">
+                  <Bot className="h-4 w-4" />
+                  Control PostFlow from Claude, ChatGPT, Cursor or Antigravity
+                </h3>
+                <p className="mt-1 text-xs text-zinc-400">
+                  MCP Endpoint: <code className="text-indigo-300">{baseUrl}/api/mcp</code>{" "}
+                  • OpenAPI: <code className="text-indigo-300">{baseUrl}/api/openapi.json</code>
+                </p>
               </div>
+              <button
+                onClick={() => setActiveTab("ai")}
+                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+              >
+                Copy AI Setup Config →
+              </button>
             </div>
 
-            {/* Recent Posts */}
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
               <div className="border-b border-zinc-800 px-5 py-3.5 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-white">
-                  Recent Activity
-                </h3>
+                <h3 className="text-sm font-semibold text-white">Recent Activity</h3>
                 <button
                   onClick={() => setActiveTab("queue")}
                   className="text-xs text-indigo-400 hover:text-indigo-300"
@@ -688,9 +806,8 @@ export default function DashboardClient() {
               </div>
               {posts.length === 0 ? (
                 <div className="p-8 text-center text-sm text-zinc-400">
-                  No posts yet. Connect a social account and compose your first
-                  post, or call <code className="text-indigo-300">POST /v2/posts</code>{" "}
-                  from any of your projects!
+                  No posts yet. Connect a social account or ask your AI via MCP to
+                  schedule a post!
                 </div>
               ) : (
                 <div className="divide-y divide-zinc-800/80">
@@ -724,37 +841,32 @@ export default function DashboardClient() {
           </div>
         )}
 
-        {/* COMPOSE & SCHEDULE TAB */}
+        {/* COMPOSE */}
         {activeTab === "compose" && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-bold text-white">
-                Compose & Schedule
-              </h2>
+              <h2 className="text-2xl font-bold text-white">Compose & Schedule</h2>
               <p className="text-sm text-zinc-400">
-                Publish immediately or schedule across Instagram, Facebook, and
-                YouTube at once.
+                Publish immediately or schedule across Instagram, Facebook, and YouTube.
               </p>
             </div>
-
             <form
               onSubmit={handleCreatePost}
               className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6"
             >
-              {/* Target Accounts */}
               <div>
                 <label className="block text-sm font-medium text-zinc-200 mb-2">
-                  Select Target Accounts
+                  Target Accounts
                 </label>
                 {accounts.length === 0 ? (
                   <div className="rounded-lg border border-dashed border-zinc-700 p-4 text-sm text-zinc-400">
-                    No social accounts connected yet.{" "}
+                    No social accounts connected.{" "}
                     <button
                       type="button"
                       onClick={() => setActiveTab("accounts")}
                       className="text-indigo-400 underline"
                     >
-                      Connect Instagram, Facebook, or YouTube →
+                      Connect accounts →
                     </button>
                   </div>
                 ) : (
@@ -794,7 +906,6 @@ export default function DashboardClient() {
                 )}
               </div>
 
-              {/* Caption / Description */}
               <div>
                 <label className="block text-sm font-medium text-zinc-200 mb-1.5">
                   Caption / Description
@@ -803,12 +914,11 @@ export default function DashboardClient() {
                   rows={4}
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
-                  placeholder="Write your caption, description, and hashtags..."
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+                  placeholder="Write your caption and hashtags..."
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
                 />
               </div>
 
-              {/* Media Upload / URLs */}
               <div>
                 <label className="block text-sm font-medium text-zinc-200 mb-1.5">
                   Media (Images / Videos / Reels / Shorts)
@@ -818,13 +928,18 @@ export default function DashboardClient() {
                     type="url"
                     value={mediaUrlInput}
                     onChange={(e) => setMediaUrlInput(e.target.value)}
-                    placeholder="Paste public image/video URL (https://...)"
-                    className="flex-1 min-w-[220px] rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+                    placeholder="Paste public image/video URL"
+                    className="flex-1 min-w-[220px] rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
                   />
                   <button
                     type="button"
-                    onClick={addMediaUrl}
-                    className="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-700"
+                    onClick={() => {
+                      if (mediaUrlInput.trim()) {
+                        setMediaUrls((p) => [...p, mediaUrlInput.trim()]);
+                        setMediaUrlInput("");
+                      }
+                    }}
+                    className="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-sm text-zinc-200 hover:bg-zinc-700"
                   >
                     Add URL
                   </button>
@@ -840,7 +955,6 @@ export default function DashboardClient() {
                     />
                   </label>
                 </div>
-
                 {mediaUrls.length > 0 && (
                   <div className="mt-3 space-y-1.5">
                     {mediaUrls.map((url, idx) => (
@@ -852,11 +966,9 @@ export default function DashboardClient() {
                         <button
                           type="button"
                           onClick={() =>
-                            setMediaUrls((prev) =>
-                              prev.filter((_, i) => i !== idx)
-                            )
+                            setMediaUrls((p) => p.filter((_, i) => i !== idx))
                           }
-                          className="text-rose-400 hover:text-rose-300"
+                          className="text-rose-400"
                         >
                           Remove
                         </button>
@@ -866,18 +978,17 @@ export default function DashboardClient() {
                 )}
               </div>
 
-              {/* Platform-specific Options */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-zinc-800">
                 <div>
                   <label className="block text-xs font-medium text-zinc-400 mb-1">
-                    YouTube Video Title (optional)
+                    YouTube Title
                   </label>
                   <input
                     type="text"
                     value={ytTitle}
                     onChange={(e) => setYtTitle(e.target.value)}
-                    placeholder="Defaults to first line of caption"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                    placeholder="Defaults to first line"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
                   />
                 </div>
                 <div>
@@ -887,11 +998,9 @@ export default function DashboardClient() {
                   <select
                     value={ytPrivacy}
                     onChange={(e) =>
-                      setYtPrivacy(
-                        e.target.value as "public" | "unlisted" | "private"
-                      )
+                      setYtPrivacy(e.target.value as "public" | "unlisted" | "private")
                     }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
                   >
                     <option value="public">Public</option>
                     <option value="unlisted">Unlisted</option>
@@ -905,11 +1014,9 @@ export default function DashboardClient() {
                   <select
                     value={igMediaType}
                     onChange={(e) =>
-                      setIgMediaType(
-                        e.target.value as "post" | "reel" | "story"
-                      )
+                      setIgMediaType(e.target.value as "post" | "reel" | "story")
                     }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
                   >
                     <option value="reel">Reel / Video</option>
                     <option value="post">Feed Post / Carousel</option>
@@ -918,7 +1025,6 @@ export default function DashboardClient() {
                 </div>
               </div>
 
-              {/* Schedule Timing */}
               <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-zinc-800">
                 <div className="flex rounded-lg border border-zinc-800 bg-zinc-950 p-1">
                   <button
@@ -927,10 +1033,10 @@ export default function DashboardClient() {
                     className={`rounded-md px-3 py-1.5 text-xs font-medium ${
                       scheduleMode === "later"
                         ? "bg-indigo-600 text-white"
-                        : "text-zinc-400 hover:text-zinc-200"
+                        : "text-zinc-400"
                     }`}
                   >
-                    Schedule for Later
+                    Schedule
                   </button>
                   <button
                     type="button"
@@ -938,60 +1044,48 @@ export default function DashboardClient() {
                     className={`rounded-md px-3 py-1.5 text-xs font-medium ${
                       scheduleMode === "now"
                         ? "bg-indigo-600 text-white"
-                        : "text-zinc-400 hover:text-zinc-200"
+                        : "text-zinc-400"
                     }`}
                   >
-                    Publish Immediately
+                    Publish Now
                   </button>
                 </div>
-
                 {scheduleMode === "later" && (
                   <input
                     type="datetime-local"
                     value={scheduledAt}
                     onChange={(e) => setScheduledAt(e.target.value)}
                     required
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
                   />
                 )}
-
                 <button
                   type="submit"
                   disabled={submittingPost}
                   className="ml-auto inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
                 >
                   <Send className="h-4 w-4" />
-                  {submittingPost
-                    ? "Processing..."
-                    : scheduleMode === "later"
-                    ? "Schedule Post"
-                    : "Publish Now"}
+                  {submittingPost ? "Processing..." : scheduleMode === "later" ? "Schedule Post" : "Publish Now"}
                 </button>
               </div>
             </form>
           </div>
         )}
 
-        {/* POSTS QUEUE TAB */}
+        {/* QUEUE */}
         {activeTab === "queue" && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-bold text-white">Posts Queue</h2>
-                <p className="text-sm text-zinc-400">
-                  Track scheduled, published, and failed posts across all
-                  projects.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-white">Posts Queue</h2>
+              <div className="flex gap-2">
                 {["all", "scheduled", "published", "failed"].map((st) => (
                   <button
                     key={st}
                     onClick={() => setQueueFilter(st)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize ${
                       queueFilter === st
                         ? "bg-indigo-600 text-white"
-                        : "border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                        : "border border-zinc-800 bg-zinc-900 text-zinc-400"
                     }`}
                   >
                     {st}
@@ -999,11 +1093,10 @@ export default function DashboardClient() {
                 ))}
               </div>
             </div>
-
             <div className="space-y-3">
               {filteredPosts.length === 0 ? (
                 <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-center text-sm text-zinc-400">
-                  No posts matching this filter.
+                  No posts found.
                 </div>
               ) : (
                 filteredPosts.map((post) => (
@@ -1025,16 +1118,15 @@ export default function DashboardClient() {
                             href={post.publicUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300 hover:bg-emerald-500/20"
+                            className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300"
                           >
-                            View Live <ExternalLink className="h-3 w-3" />
+                            Live <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
-                        {(post.status === "scheduled" ||
-                          post.status === "failed") && (
+                        {(post.status === "scheduled" || post.status === "failed") && (
                           <button
                             onClick={() => handleRetryPost(post.id)}
-                            className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-xs text-indigo-300 hover:bg-indigo-500/20"
+                            className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-xs text-indigo-300"
                           >
                             <Play className="h-3 w-3" />
                             {post.status === "failed" ? "Retry" : "Publish Now"}
@@ -1042,55 +1134,20 @@ export default function DashboardClient() {
                         )}
                         <button
                           onClick={() => handleDeletePost(post.id)}
-                          className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:border-rose-500/40 hover:text-rose-400"
-                          title="Delete post"
+                          className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
-
                     <p className="text-sm text-zinc-300 whitespace-pre-wrap">
-                      {post.text || "(No text caption)"}
+                      {post.text || "(No caption)"}
                     </p>
-
-                    {post.mediaUrls.length > 0 && (
-                      <div className="flex flex-wrap gap-2 text-xs text-zinc-400">
-                        {post.mediaUrls.map((m, i) => (
-                          <a
-                            key={i}
-                            href={m}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="truncate max-w-xs rounded bg-zinc-950 border border-zinc-800 px-2 py-1 hover:text-indigo-300"
-                          >
-                            Media #{i + 1}: {m}
-                          </a>
-                        ))}
-                      </div>
-                    )}
-
                     {post.errorMessage && (
                       <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
                         <strong>Error:</strong> {post.errorMessage}
                       </div>
                     )}
-
-                    <div className="flex flex-wrap gap-4 text-[11px] text-zinc-500">
-                      <span>ID: {post.id}</span>
-                      {post.scheduledTime && (
-                        <span>
-                          Scheduled:{" "}
-                          {new Date(post.scheduledTime).toLocaleString()}
-                        </span>
-                      )}
-                      {post.publishedAt && (
-                        <span>
-                          Published:{" "}
-                          {new Date(post.publishedAt).toLocaleString()}
-                        </span>
-                      )}
-                    </div>
                   </div>
                 ))
               )}
@@ -1098,35 +1155,32 @@ export default function DashboardClient() {
           </div>
         )}
 
-        {/* SOCIAL ACCOUNTS TAB */}
+        {/* ACCOUNTS */}
         {activeTab === "accounts" && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-bold text-white">
-                  Social Accounts
-                </h2>
+                <h2 className="text-2xl font-bold text-white">Social Accounts</h2>
                 <p className="text-sm text-zinc-400">
-                  Connect your Instagram Business/Creator, Facebook Pages, and
-                  YouTube channels.
+                  Connect your Instagram Business/Creator, Facebook Pages, and YouTube channels.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <a
                   href="/api/oauth/meta/start"
-                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-pink-600 to-blue-600 px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+                  className="rounded-lg bg-gradient-to-r from-pink-600 to-blue-600 px-4 py-2 text-sm font-medium text-white"
                 >
-                  Connect Instagram & Facebook
+                  Connect IG & FB
                 </a>
                 <a
                   href="/api/oauth/youtube/start"
-                  className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500"
+                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
                 >
                   Connect YouTube
                 </a>
                 <button
                   onClick={() => setShowManualForm((v) => !v)}
-                  className="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-sm font-medium text-zinc-200 hover:bg-zinc-700"
+                  className="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-sm text-zinc-200"
                 >
                   + Manual Token
                 </button>
@@ -1138,46 +1192,34 @@ export default function DashboardClient() {
                 onSubmit={handleManualAccountSubmit}
                 className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5 space-y-4"
               >
-                <h3 className="text-sm font-semibold text-white">
-                  Manually Add Account Token
-                </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <select
                     value={manualAccount.platform}
                     onChange={(e) =>
-                      setManualAccount({
-                        ...manualAccount,
-                        platform: e.target.value,
-                      })
+                      setManualAccount({ ...manualAccount, platform: e.target.value })
                     }
                     className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm"
                   >
-                    <option value="instagram">Instagram Business/Creator</option>
+                    <option value="instagram">Instagram</option>
                     <option value="facebook">Facebook Page</option>
                     <option value="youtube">YouTube Channel</option>
                   </select>
                   <input
                     type="text"
                     required
-                    placeholder="External ID (IG User ID / FB Page ID / YT Channel ID)"
+                    placeholder="External ID (IG User ID / Page ID / Channel ID)"
                     value={manualAccount.externalId}
                     onChange={(e) =>
-                      setManualAccount({
-                        ...manualAccount,
-                        externalId: e.target.value,
-                      })
+                      setManualAccount({ ...manualAccount, externalId: e.target.value })
                     }
                     className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm"
                   />
                   <input
                     type="text"
-                    placeholder="Username (e.g. mybrand)"
+                    placeholder="Username"
                     value={manualAccount.username}
                     onChange={(e) =>
-                      setManualAccount({
-                        ...manualAccount,
-                        username: e.target.value,
-                      })
+                      setManualAccount({ ...manualAccount, username: e.target.value })
                     }
                     className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm"
                   />
@@ -1186,10 +1228,7 @@ export default function DashboardClient() {
                     placeholder="Display Name"
                     value={manualAccount.fullname}
                     onChange={(e) =>
-                      setManualAccount({
-                        ...manualAccount,
-                        fullname: e.target.value,
-                      })
+                      setManualAccount({ ...manualAccount, fullname: e.target.value })
                     }
                     className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm"
                   />
@@ -1199,37 +1238,15 @@ export default function DashboardClient() {
                     placeholder="Access Token"
                     value={manualAccount.accessToken}
                     onChange={(e) =>
-                      setManualAccount({
-                        ...manualAccount,
-                        accessToken: e.target.value,
-                      })
-                    }
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm md:col-span-2"
-                  />
-                  <input
-                    type="password"
-                    placeholder="Refresh Token (optional, for YouTube)"
-                    value={manualAccount.refreshToken}
-                    onChange={(e) =>
-                      setManualAccount({
-                        ...manualAccount,
-                        refreshToken: e.target.value,
-                      })
+                      setManualAccount({ ...manualAccount, accessToken: e.target.value })
                     }
                     className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm md:col-span-2"
                   />
                 </div>
                 <div className="flex justify-end gap-2">
                   <button
-                    type="button"
-                    onClick={() => setShowManualForm(false)}
-                    className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300"
-                  >
-                    Cancel
-                  </button>
-                  <button
                     type="submit"
-                    className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+                    className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white"
                   >
                     Save Account
                   </button>
@@ -1238,367 +1255,395 @@ export default function DashboardClient() {
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {accounts.length === 0 ? (
-                <div className="md:col-span-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-center text-sm text-zinc-400">
-                  No accounts connected yet. First add your Meta / Google app
-                  credentials in <strong>Settings</strong>, then click Connect
-                  above.
-                </div>
-              ) : (
-                accounts.map((acc) => (
-                  <div
-                    key={acc.id}
-                    className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex items-start justify-between gap-3"
-                  >
-                    <div className="min-w-0 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <PlatformBadge platform={acc.platform} />
-                        <span className="font-semibold text-white truncate">
-                          {acc.fullname}
-                        </span>
-                      </div>
-                      <p className="text-xs text-zinc-400">@{acc.username}</p>
-                      <div className="flex items-center gap-2 pt-1">
-                        <code className="rounded bg-zinc-950 border border-zinc-800 px-2 py-0.5 text-[11px] text-indigo-300">
-                          accountId: {acc.id}
-                        </code>
-                        <button
-                          onClick={() => copyText(acc.id, acc.id)}
-                          className="text-zinc-400 hover:text-white"
-                          title="Copy accountId for API calls"
-                        >
-                          {copiedId === acc.id ? (
-                            <Check className="h-3.5 w-3.5 text-emerald-400" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-                      </div>
+              {accounts.map((acc) => (
+                <div
+                  key={acc.id}
+                  className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <PlatformBadge platform={acc.platform} />
+                      <span className="font-semibold text-white truncate">
+                        {acc.fullname}
+                      </span>
                     </div>
-                    <button
-                      onClick={() => handleDeleteAccount(acc.id)}
-                      className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:border-rose-500/40 hover:text-rose-400"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <p className="text-xs text-zinc-400">@{acc.username}</p>
+                    <div className="flex items-center gap-2 pt-1">
+                      <code className="rounded bg-zinc-950 border border-zinc-800 px-2 py-0.5 text-[11px] text-indigo-300">
+                        {acc.id}
+                      </code>
+                      <button
+                        onClick={() => copyText(acc.id, acc.id)}
+                        className="text-zinc-400 hover:text-white"
+                      >
+                        {copiedId === acc.id ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
                   </div>
-                ))
-              )}
+                  <button
+                    onClick={() => handleDeleteAccount(acc.id)}
+                    className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         )}
 
-        {/* API KEYS & MIGRATION TAB */}
-        {activeTab === "api" && (
+        {/* CONNECT YOUR AI (MCP + CHATGPT + REST API) */}
+        {activeTab === "ai" && (
           <div className="space-y-6">
             <div>
               <h2 className="text-2xl font-bold text-white">
-                API Keys & Blotato Drop-In Guide
+                Connect Your AI (MCP, ChatGPT & REST API)
               </h2>
               <p className="text-sm text-zinc-400">
-                Use these keys in all your other projects, scripts, or n8n
-                workflows instead of Blotato.
+                Let Claude, Cursor, Antigravity, ChatGPT, or n8n control your
+                accounts directly using your personal API keys.
               </p>
             </div>
 
-            {/* Create Key */}
-            <form
-              onSubmit={handleCreateKey}
-              className="flex flex-wrap gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"
-            >
-              <input
-                type="text"
-                value={newKeyName}
-                onChange={(e) => setNewKeyName(e.target.value)}
-                placeholder="Project name (e.g. YouTube Automation, n8n, Client App)"
-                className="flex-1 min-w-[220px] rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+            {/* API Keys */}
+            <div className="space-y-3">
+              <form
+                onSubmit={handleCreateKey}
+                className="flex flex-wrap gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"
               >
-                <Plus className="h-4 w-4" /> Generate Key
-              </button>
-            </form>
-
-            {/* Key List */}
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 divide-y divide-zinc-800">
-              {apiKeys.map((k) => (
-                <div
-                  key={k.id}
-                  className="flex flex-wrap items-center justify-between gap-3 p-4"
+                <input
+                  type="text"
+                  value={newKeyName}
+                  onChange={(e) => setNewKeyName(e.target.value)}
+                  placeholder="Key label (e.g. Claude Desktop, ChatGPT, n8n)"
+                  className="flex-1 min-w-[220px] rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
                 >
-                  <div>
-                    <p className="text-sm font-semibold text-white">{k.name}</p>
-                    <code className="text-xs text-indigo-300">{k.keyValue}</code>
-                    <p className="text-[11px] text-zinc-500 mt-0.5">
-                      Last used:{" "}
-                      {k.lastUsedAt
-                        ? new Date(k.lastUsedAt).toLocaleString()
-                        : "Never"}
-                    </p>
+                  <Plus className="h-4 w-4" /> Generate Key
+                </button>
+              </form>
+
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 divide-y divide-zinc-800">
+                {apiKeys.map((k) => (
+                  <div
+                    key={k.id}
+                    className="flex flex-wrap items-center justify-between gap-3 p-4"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold text-white">{k.name}</p>
+                      <code className="text-xs text-indigo-300">{k.keyValue}</code>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => copyText(k.keyValue, k.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200"
+                      >
+                        {copiedId === k.id ? "Copied" : "Copy Key"}
+                      </button>
+                      <button
+                        onClick={() => handleDeleteKey(k.id)}
+                        className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => copyText(k.keyValue, k.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-700"
-                    >
-                      {copiedId === k.id ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          Copy Key
-                        </>
-                      )}
-                    </button>
-                    <button
-                      onClick={() => handleDeleteKey(k.id)}
-                      className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:border-rose-500/40 hover:text-rose-400"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
-            {/* Code Example */}
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3">
+            {/* MCP Config */}
+            <div className="rounded-xl border border-indigo-500/30 bg-zinc-900/70 p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-white">
-                  Drop-In Blotato-Compatible REST API Example
+                  1. Claude Desktop / Cursor / Antigravity MCP Config
                 </h3>
-                <span className="text-xs text-emerald-400">
-                  Same payload & header as Blotato v2
-                </span>
+                <button
+                  onClick={() => copyText(mcpSnippet, "mcp-json")}
+                  className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-medium text-white"
+                >
+                  {copiedId === "mcp-json" ? "Copied!" : "Copy MCP JSON"}
+                </button>
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs text-zinc-300 leading-relaxed">
-{`# 1. List your connected accounts (get accountId)
-curl -X GET "${baseUrl}/v2/users/me/accounts" \\
-  -H "blotato-api-key: ${primaryKey}"
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs text-zinc-300">
+                {mcpSnippet}
+              </pre>
+            </div>
 
-# 2. Publish or Schedule a Post (Instagram / Facebook / YouTube)
-curl -X POST "${baseUrl}/v2/posts" \\
+            {/* ChatGPT Custom GPT Actions */}
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-2.5 text-xs">
+              <h3 className="text-sm font-semibold text-white">
+                2. ChatGPT Custom GPT Actions (OpenAPI 3.1)
+              </h3>
+              <p className="text-zinc-400">
+                In ChatGPT → Create GPT → Actions → Import from URL:
+              </p>
+              <div className="flex items-center justify-between rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
+                <code className="text-emerald-300">{baseUrl}/api/openapi.json</code>
+                <button
+                  onClick={() =>
+                    copyText(`${baseUrl}/api/openapi.json`, "openapi-url")
+                  }
+                  className="text-zinc-300 hover:text-white"
+                >
+                  {copiedId === "openapi-url" ? "Copied" : "Copy"}
+                </button>
+              </div>
+              <p className="text-zinc-400">
+                Authentication: <strong>API Key → Bearer</strong> → paste your key above.
+              </p>
+            </div>
+
+            {/* Blotato Drop-In REST */}
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-2.5 text-xs">
+              <h3 className="text-sm font-semibold text-white">
+                3. Blotato-Compatible REST API (n8n / Scripts / Other Projects)
+              </h3>
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-zinc-300">
+{`curl -X POST "${baseUrl}/v2/posts" \\
   -H "Content-Type: application/json" \\
   -H "blotato-api-key: ${primaryKey}" \\
   -d '{
     "post": {
       "accountId": "${accounts[0]?.id || "YOUR_ACCOUNT_ID"}",
-      "content": {
-        "text": "Posted automatically from my own PostFlow Hub!",
-        "mediaUrls": ["https://example.com/reel.mp4"],
-        "platform": "${accounts[0]?.platform || "instagram"}"
-      },
-      "target": {
-        "targetType": "${accounts[0]?.platform || "instagram"}",
-        "title": "My YouTube Short Title",
-        "privacyStatus": "public",
-        "mediaType": "reel"
-      }
-    },
-    "scheduledTime": "2026-12-15T14:00:00Z"
-  }'
-
-# 3. Check Post Status
-curl -X GET "${baseUrl}/v2/posts/POST_SUBMISSION_ID" \\
-  -H "blotato-api-key: ${primaryKey}"`}
+      "content": { "text": "Hello from Bonzer AI!", "mediaUrls": ["https://example.com/reel.mp4"] },
+      "target": { "targetType": "instagram", "mediaType": "reel" }
+    }
+  }'`}
               </pre>
             </div>
           </div>
         )}
 
-        {/* SETTINGS TAB */}
-        {activeTab === "settings" && (
+        {/* BILLING & PLANS */}
+        {activeTab === "billing" && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-bold text-white">Settings</h2>
+              <h2 className="text-2xl font-bold text-white">Plans & Billing</h2>
               <p className="text-sm text-zinc-400">
-                Configure your domain, Meta Developer App, Google Cloud OAuth,
-                and Cron secret.
+                Current plan:{" "}
+                <strong className="text-indigo-300 uppercase">
+                  {user?.plan || "free"}
+                </strong>
+                . Upgrade anytime via Razorpay (UPI/Cards) or Stripe (USD).
               </p>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {(["free", "pro", "agency"] as const).map((pid) => {
+                const p = PLANS[pid];
+                const isCurrent = user?.plan === pid;
+                return (
+                  <div
+                    key={pid}
+                    className={`rounded-2xl border p-6 flex flex-col justify-between ${
+                      p.highlighted
+                        ? "border-indigo-500 bg-indigo-500/10"
+                        : "border-zinc-800 bg-zinc-900/60"
+                    }`}
+                  >
+                    <div>
+                      <h3 className="text-lg font-bold text-white">{p.name}</h3>
+                      <p className="mt-1 text-xs text-zinc-400">{p.tagline}</p>
+                      <div className="mt-4 text-2xl font-extrabold text-white">
+                        ₹{p.priceInr}
+                        <span className="text-xs font-normal text-zinc-400">
+                          /mo {p.priceUsd > 0 ? `(or $${p.priceUsd})` : ""}
+                        </span>
+                      </div>
+                      <ul className="mt-5 space-y-2 text-xs text-zinc-300">
+                        {p.features.map((f) => (
+                          <li key={f} className="flex items-start gap-2">
+                            <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="mt-6 space-y-2">
+                      {isCurrent ? (
+                        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 py-2 text-center text-xs font-semibold text-emerald-300">
+                          Current Active Plan
+                        </div>
+                      ) : pid === "free" ? (
+                        <div className="text-center text-xs text-zinc-500 py-2">
+                          Included by default
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => handleRazorpayUpgrade(pid)}
+                            disabled={payingPlan !== null}
+                            className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                          >
+                            {payingPlan === `rzp_${pid}`
+                              ? "Opening Razorpay..."
+                              : `Pay ₹${p.priceInr} (UPI / Razorpay)`}
+                          </button>
+                          <button
+                            onClick={() => handleStripeUpgrade(pid)}
+                            disabled={payingPlan !== null}
+                            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 py-2 text-xs font-semibold text-zinc-100 hover:bg-zinc-700 disabled:opacity-50"
+                          >
+                            {payingPlan === `stripe_${pid}`
+                              ? "Redirecting..."
+                              : `Pay $${p.priceUsd} USD (Stripe)`}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ADMIN PANEL */}
+        {activeTab === "admin" && user?.role === "admin" && (
+          <div className="space-y-8">
+            <div>
+              <h2 className="text-2xl font-bold text-white">
+                Platform Admin Panel
+              </h2>
+              <p className="text-sm text-zinc-400">
+                Manage users, subscriptions, revenue, and global OAuth / Payment
+                keys for ai.bonzerindia.com.
+              </p>
+            </div>
+
+            {adminStats && (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+                  <p className="text-xs text-zinc-400">Total Users</p>
+                  <p className="mt-1 text-2xl font-bold text-white">
+                    {adminStats.totalUsers}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+                  <p className="text-xs text-zinc-400">Total Posts</p>
+                  <p className="mt-1 text-2xl font-bold text-indigo-400">
+                    {adminStats.totalPosts}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+                  <p className="text-xs text-zinc-400">Revenue (INR)</p>
+                  <p className="mt-1 text-2xl font-bold text-emerald-400">
+                    ₹{adminStats.revenueInr}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+                  <p className="text-xs text-zinc-400">Revenue (USD)</p>
+                  <p className="mt-1 text-2xl font-bold text-emerald-400">
+                    ${adminStats.revenueUsd}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Users Table */}
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-x-auto">
+              <div className="border-b border-zinc-800 px-5 py-3.5 text-sm font-semibold text-white">
+                Registered Users
+              </div>
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-zinc-800 text-zinc-400">
+                  <tr>
+                    <th className="px-4 py-2.5">User</th>
+                    <th className="px-4 py-2.5">Accounts / Posts</th>
+                    <th className="px-4 py-2.5">Plan</th>
+                    <th className="px-4 py-2.5">Change Plan</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/80">
+                  {adminUsers.map((u) => (
+                    <tr key={u.id}>
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-white">{u.name}</p>
+                        <p className="text-zinc-400">{u.email}</p>
+                      </td>
+                      <td className="px-4 py-3 text-zinc-300">
+                        {u.accountsCount} accts • {u.postsCount} posts
+                      </td>
+                      <td className="px-4 py-3 uppercase text-indigo-300 font-semibold">
+                        {u.plan}
+                      </td>
+                      <td className="px-4 py-3">
+                        <select
+                          value={u.plan}
+                          onChange={(e) =>
+                            handleAdminPlanChange(u.id, e.target.value as PlanId)
+                          }
+                          className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-100"
+                        >
+                          <option value="free">Free</option>
+                          <option value="pro">Pro</option>
+                          <option value="agency">Agency</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Global Platform Settings */}
             <form
               onSubmit={handleSaveSettings}
               className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6"
             >
+              <h3 className="text-sm font-semibold text-white">
+                Global Platform Credentials (OAuth, Razorpay, Stripe, Cron)
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Public App URL (no trailing slash)
-                  </label>
-                  <input
-                    type="url"
-                    value={settings.appUrl}
-                    onChange={(e) =>
-                      setSettings({ ...settings, appUrl: e.target.value })
-                    }
-                    placeholder="https://post.yourdomain.com"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Cron Secret (protects /api/cron/publish)
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.cronSecret}
-                    onChange={(e) =>
-                      setSettings({ ...settings, cronSecret: e.target.value })
-                    }
-                    placeholder="random-secret-string"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Meta App ID (Instagram + Facebook)
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.metaAppId}
-                    onChange={(e) =>
-                      setSettings({ ...settings, metaAppId: e.target.value })
-                    }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Meta App Secret
-                  </label>
-                  <input
-                    type="password"
-                    value={settings.metaAppSecret}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        metaAppSecret: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Google Client ID (YouTube Data API v3)
-                  </label>
-                  <input
-                    type="text"
-                    value={settings.googleClientId}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        googleClientId: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1">
-                    Google Client Secret
-                  </label>
-                  <input
-                    type="password"
-                    value={settings.googleClientSecret}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        googleClientSecret: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
+                {(
+                  [
+                    ["appUrl", "Public App URL", "text", "https://ai.bonzerindia.com"],
+                    ["cronSecret", "Cron Secret", "text", "random-secret"],
+                    ["metaAppId", "Meta App ID (IG + FB)", "text", ""],
+                    ["metaAppSecret", "Meta App Secret", "password", ""],
+                    ["googleClientId", "Google Client ID (YouTube)", "text", ""],
+                    ["googleClientSecret", "Google Client Secret", "password", ""],
+                    ["razorpayKeyId", "Razorpay Key ID", "text", "rzp_live_..."],
+                    ["razorpayKeySecret", "Razorpay Key Secret", "password", ""],
+                    ["stripeSecretKey", "Stripe Secret Key", "password", "sk_live_..."],
+                    ["stripeWebhookSecret", "Stripe Webhook Secret", "password", "whsec_..."],
+                  ] as const
+                ).map(([field, label, type, placeholder]) => (
+                  <div key={field}>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1">
+                      {label}
+                    </label>
+                    <input
+                      type={type}
+                      value={settings[field]}
+                      placeholder={placeholder}
+                      onChange={(e) =>
+                        setSettings({ ...settings, [field]: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
+                    />
+                  </div>
+                ))}
               </div>
-
               <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={savingSettings}
                   className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
                 >
-                  {savingSettings ? "Saving..." : "Save Settings"}
+                  {savingSettings ? "Saving..." : "Save Global Settings"}
                 </button>
               </div>
             </form>
-
-            {/* OAuth Redirect URIs & cPanel Cron helper */}
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-4 text-xs">
-              <h3 className="text-sm font-semibold text-white">
-                OAuth Redirect URIs & cPanel Cron Command
-              </h3>
-              <div className="space-y-2">
-                <p className="text-zinc-400">
-                  Add these exact Redirect URIs in Meta Developers & Google
-                  Cloud Console:
-                </p>
-                <div className="flex items-center justify-between rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
-                  <code className="text-pink-300">
-                    {baseUrl}/api/oauth/meta/callback
-                  </code>
-                  <button
-                    onClick={() =>
-                      copyText(`${baseUrl}/api/oauth/meta/callback`, "meta-uri")
-                    }
-                    className="text-zinc-400 hover:text-white"
-                  >
-                    {copiedId === "meta-uri" ? "Copied" : "Copy"}
-                  </button>
-                </div>
-                <div className="flex items-center justify-between rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
-                  <code className="text-red-300">
-                    {baseUrl}/api/oauth/youtube/callback
-                  </code>
-                  <button
-                    onClick={() =>
-                      copyText(
-                        `${baseUrl}/api/oauth/youtube/callback`,
-                        "yt-uri"
-                      )
-                    }
-                    className="text-zinc-400 hover:text-white"
-                  >
-                    {copiedId === "yt-uri" ? "Copied" : "Copy"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-2 pt-2 border-t border-zinc-800">
-                <p className="text-zinc-400">
-                  cPanel / BonzerIndia Cron Job (run every 1 minute —{" "}
-                  <code>* * * * *</code>):
-                </p>
-                <div className="flex items-center justify-between rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
-                  <code className="text-emerald-300 truncate pr-3">
-                    {`curl -s "${baseUrl}/api/cron/publish?secret=${
-                      settings.cronSecret || "YOUR_CRON_SECRET"
-                    }" > /dev/null 2>&1`}
-                  </code>
-                  <button
-                    onClick={() =>
-                      copyText(
-                        `curl -s "${baseUrl}/api/cron/publish?secret=${
-                          settings.cronSecret || "YOUR_CRON_SECRET"
-                        }" > /dev/null 2>&1`,
-                        "cron-cmd"
-                      )
-                    }
-                    className="text-zinc-400 hover:text-white shrink-0"
-                  >
-                    {copiedId === "cron-cmd" ? "Copied" : "Copy"}
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         )}
       </main>

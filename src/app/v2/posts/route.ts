@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { z } from "zod";
 import { ensureDb } from "@/lib/db";
 import { requireApiKey } from "@/lib/auth";
+import { checkUserUsageLimits } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
 
 const CreatePostSchema = z.object({
@@ -44,8 +45,8 @@ export async function GET(req: NextRequest) {
   );
 
   const db = await ensureDb();
-  const clauses: string[] = [];
-  const args: (string | number)[] = [];
+  const clauses: string[] = ["user_id = ?"];
+  const args: (string | number)[] = [auth.userId];
 
   if (status) {
     clauses.push("status = ?");
@@ -56,11 +57,9 @@ export async function GET(req: NextRequest) {
     args.push(platform);
   }
 
-  const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
   args.push(limit);
-
   const res = await db.execute({
-    sql: `SELECT * FROM posts ${where} ORDER BY created_at DESC LIMIT ?`,
+    sql: `SELECT * FROM posts WHERE ${clauses.join(" AND ")} ORDER BY created_at DESC LIMIT ?`,
     args,
   });
 
@@ -87,6 +86,16 @@ export async function POST(req: NextRequest) {
   if (!auth.ok) return auth.response;
 
   try {
+    const usage = await checkUserUsageLimits(auth.userId);
+    if (!usage.canCreatePost) {
+      return NextResponse.json(
+        {
+          error: `Monthly post limit reached (${usage.postsThisMonth}/${usage.plan.maxPostsPerMonth} on ${usage.plan.name}). Upgrade your plan to continue.`,
+        },
+        { status: 402 }
+      );
+    }
+
     const raw = await req.json();
     const parsed = CreatePostSchema.safeParse(raw);
     if (!parsed.success) {
@@ -102,16 +111,15 @@ export async function POST(req: NextRequest) {
     const { post, scheduledTime } = parsed.data;
     const db = await ensureDb();
 
-    // Verify account exists
     const acctRes = await db.execute({
-      sql: "SELECT id, platform FROM social_accounts WHERE id = ? LIMIT 1",
-      args: [post.accountId],
+      sql: "SELECT id, platform FROM social_accounts WHERE id = ? AND user_id = ? LIMIT 1",
+      args: [post.accountId, auth.userId],
     });
 
     if (acctRes.rows.length === 0) {
       return NextResponse.json(
         {
-          error: `Account '${post.accountId}' not found. Fetch valid account IDs from GET /v2/users/me/accounts.`,
+          error: `Account '${post.accountId}' not found for your user. Fetch valid IDs from GET /v2/users/me/accounts.`,
         },
         { status: 404 }
       );
@@ -122,18 +130,19 @@ export async function POST(req: NextRequest) {
     const now = new Date().toISOString();
 
     const isFutureSchedule =
-      Boolean(scheduledTime) && new Date(scheduledTime!).getTime() > Date.now() + 5000;
+      Boolean(scheduledTime) &&
+      new Date(scheduledTime!).getTime() > Date.now() + 5000;
 
     await db.execute({
       sql: `INSERT INTO posts (
-              id, account_id, platform, status, text, media_urls, target_config,
+              id, user_id, account_id, platform, status, text, media_urls, target_config,
               scheduled_time, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?)`,
       args: [
         postId,
+        auth.userId,
         post.accountId,
         platform,
-        "scheduled",
         post.content.text,
         JSON.stringify(post.content.mediaUrls),
         JSON.stringify(post.target || {}),
@@ -154,7 +163,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Publish immediately
     const outcome = await publishPostById(postId);
     return NextResponse.json(
       {
