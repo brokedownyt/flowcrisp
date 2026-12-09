@@ -39,6 +39,7 @@ export async function POST(req: NextRequest) {
     cronSecret?: string;
     metaAppId?: string;
     metaAppSecret?: string;
+    instagramConfigId?: string;
     instagramAppId?: string;
     instagramAppSecret?: string;
     googleClientId?: string;
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
     CRON_SECRET: body.cronSecret,
     META_APP_ID: body.metaAppId,
     META_APP_SECRET: body.metaAppSecret,
+    INSTAGRAM_CONFIG_ID: body.instagramConfigId,
     INSTAGRAM_APP_ID: body.instagramAppId,
     INSTAGRAM_APP_SECRET: body.instagramAppSecret,
     GOOGLE_CLIENT_ID: body.googleClientId,

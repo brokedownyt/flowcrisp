@@ -120,6 +120,7 @@ interface AppSettings {
   cronSecret: string;
   metaAppId: string;
   metaAppSecret: string;
+  instagramConfigId: string;
   instagramAppId: string;
   instagramAppSecret: string;
   googleClientId: string;
@@ -192,6 +193,7 @@ export default function DashboardClient() {
     cronSecret: "",
     metaAppId: "",
     metaAppSecret: "",
+    instagramConfigId: "",
     instagramAppId: "",
     instagramAppSecret: "",
     googleClientId: "",
@@ -1731,10 +1733,11 @@ export default function DashboardClient() {
                   [
                     ["appUrl", "Public App URL", "text", "https://flowcrisp.com"],
                     ["cronSecret", "Cron Secret", "text", "random-secret"],
-                    ["instagramAppId", "Instagram App ID (Direct IG Login)", "text", ""],
-                    ["instagramAppSecret", "Instagram App Secret (Direct IG Login)", "password", ""],
-                    ["metaAppId", "Meta App ID (Facebook Pages)", "text", ""],
-                    ["metaAppSecret", "Meta App Secret (Facebook Pages)", "password", ""],
+                    ["metaAppId", "Meta App ID (FB + IG Unified)", "text", ""],
+                    ["metaAppSecret", "Meta App Secret (FB + IG Unified)", "password", ""],
+                    ["instagramConfigId", "Instagram Unified Login Config ID (config_id)", "text", "From API setup with Unified login"],
+                    ["instagramAppId", "Legacy Instagram App ID (Optional)", "text", "Only for older Meta apps"],
+                    ["instagramAppSecret", "Legacy Instagram App Secret (Optional)", "password", "Only for older Meta apps"],
                     ["googleClientId", "Google Client ID (YouTube)", "text", ""],
                     ["googleClientSecret", "Google Client Secret (YouTube)", "password", ""],
                     ["razorpayKeyId", "Razorpay Key ID", "text", "rzp_live_..."],
@@ -1761,7 +1764,7 @@ export default function DashboardClient() {
               </div>
               <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 text-xs text-zinc-400 space-y-1">
                 <p className="font-medium text-zinc-300">OAuth Callback Redirect URIs:</p>
-                <p>• Instagram Direct Login: <code className="text-pink-300">{settings.appUrl}/api/oauth/instagram/callback</code></p>
+                <p>• Instagram (Unified Login): <code className="text-pink-300">{settings.appUrl}/api/oauth/instagram/callback</code></p>
                 <p>• Facebook Pages: <code className="text-blue-300">{settings.appUrl}/api/oauth/meta/callback</code></p>
                 <p>• YouTube: <code className="text-red-300">{settings.appUrl}/api/oauth/youtube/callback</code></p>
               </div>
