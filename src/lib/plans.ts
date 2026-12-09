@@ -23,7 +23,7 @@ export const APPS: Record<AppId, AppDefinition> = {
     shortName: "Carousel Studio",
     tagline:
       "Turn any prompt or YouTube video into publish-ready Instagram carousels and send them directly to FlowCrisp Social.",
-    status: "coming_soon",
+    status: "live",
   },
   reels: {
     id: "reels",
@@ -71,16 +71,16 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     name: "Starter Free",
     badge: "FREE TIER",
     scope: "single_app",
-    includedApps: ["social"],
+    includedApps: ["social", "carousel"],
     includesFutureApps: false,
-    tagline: "Test FlowCrisp Social & automate your first accounts",
+    tagline: "Test FlowCrisp Social & Carousel Studio on your first accounts",
     priceInr: 0,
     priceUsd: 0,
     maxAccounts: 2,
     maxPostsPerMonth: 15,
     allowApiAndMcp: true,
     features: [
-      "FlowCrisp Social (IG, FB, YT)",
+      "FlowCrisp Social (IG, FB, YT) + Carousel Studio",
       "Up to 2 Social Accounts",
       "15 Scheduled / Published Posts per month",
       "REST API & MCP Server (AI Agent control)",

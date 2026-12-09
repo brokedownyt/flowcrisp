@@ -169,28 +169,32 @@ export default async function LandingPage() {
             </Link>
           </div>
 
-          {/* Upcoming App 2 */}
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 flex flex-col justify-between opacity-85">
+          {/* App 2: AI Carousel & Visual Studio (LIVE) */}
+          <div className="rounded-2xl border border-fuchsia-500/40 bg-gradient-to-b from-fuchsia-500/10 to-zinc-900/70 p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-800 text-zinc-300">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-fuchsia-600/20 text-fuchsia-300 border border-fuchsia-500/30">
                   <Layers className="h-5 w-5" />
                 </div>
-                <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">
-                  COMING SOON
+                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                  LIVE NOW
                 </span>
               </div>
               <h3 className="text-lg font-bold text-white">
                 AI Carousel & Visual Studio
               </h3>
               <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
-                Turn any YouTube video or prompt into ready-to-publish Instagram
-                carousels and send them directly to FlowCrisp Social.
+                Turn any prompt or YouTube video into styled 1080px Instagram
+                carousels with 6 pro themes and send them directly to FlowCrisp
+                Social in 1 click.
               </p>
             </div>
-            <span className="mt-6 text-xs text-zinc-500">
-              Included in FlowCrisp All-Access
-            </span>
+            <Link
+              href={user ? "/app?tab=carousel" : "/signup"}
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-fuchsia-300 hover:text-fuchsia-200"
+            >
+              Launch Carousel Studio <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
           {/* Upcoming App 3 */}

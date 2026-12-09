@@ -28,6 +28,7 @@ import {
   KeyRound,
   BarChart3,
   TrendingUp,
+  Layers,
 } from "lucide-react";
 import {
   APPS,
@@ -36,10 +37,12 @@ import {
   type PaidPlanId,
   type PlanId,
 } from "@/lib/plans";
+import CarouselStudio from "@/components/CarouselStudio";
 
 type TabId =
   | "overview"
   | "compose"
+  | "carousel"
   | "queue"
   | "analytics"
   | "accounts"
@@ -394,6 +397,7 @@ export default function DashboardClient() {
     const validTabs: TabId[] = [
       "overview",
       "compose",
+      "carousel",
       "queue",
       "analytics",
       "accounts",
@@ -817,9 +821,44 @@ export default function DashboardClient() {
     (a) => a.platform === "facebook"
   );
 
-  const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
+  const handleSendCarouselToCompose = useCallback(
+    (uploadedUrls: string[], generatedCaption: string, projectTitle: string) => {
+      setMediaUrls(uploadedUrls);
+      setCaption(generatedCaption);
+      setIgCaption(generatedCaption);
+      setFbText(generatedCaption);
+      setIgMediaType("post");
+      if (selectedAccounts.length === 0) {
+        const igOrFb = accounts
+          .filter((a) => a.platform === "instagram" || a.platform === "facebook")
+          .map((a) => a.id);
+        if (igOrFb.length > 0) {
+          setSelectedAccounts(igOrFb);
+        }
+      }
+      selectTab("compose");
+      showToast(
+        "success",
+        `Loaded ${uploadedUrls.length} carousel slides from "${projectTitle}" into Compose!`
+      );
+    },
+    [accounts, selectedAccounts.length, selectTab, showToast]
+  );
+
+  const navItems: Array<{
+    id: TabId;
+    label: string;
+    icon: React.ReactNode;
+    badge?: string;
+  }> = [
     { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: "compose", label: "Compose & Schedule", icon: <Send className="h-4 w-4" /> },
+    {
+      id: "carousel",
+      label: "Carousel Studio",
+      icon: <Layers className="h-4 w-4" />,
+      badge: "NEW",
+    },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-4 w-4" /> },
     { id: "analytics", label: "Analytics & SEO", icon: <BarChart3 className="h-4 w-4" /> },
     { id: "accounts", label: "Social Accounts", icon: <Users className="h-4 w-4" /> },
@@ -843,7 +882,7 @@ export default function DashboardClient() {
               <h1 className="text-base font-bold tracking-tight text-white">
                 FlowCrisp
               </h1>
-              <p className="text-[11px] text-zinc-400">FlowCrisp Social</p>
+              <p className="text-[11px] text-zinc-400">Social + Carousel Studio</p>
             </div>
           </div>
 
@@ -852,14 +891,21 @@ export default function DashboardClient() {
               <button
                 key={item.id}
                 onClick={() => selectTab(item.id)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                   activeTab === item.id
                     ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
                     : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 border border-transparent"
                 }`}
               >
-                {item.icon}
-                {item.label}
+                <span className="flex items-center gap-3">
+                  {item.icon}
+                  {item.label}
+                </span>
+                {item.badge && (
+                  <span className="rounded-full bg-fuchsia-500/20 border border-fuchsia-500/40 px-1.5 py-0.5 text-[9px] font-bold text-fuchsia-300">
+                    {item.badge}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
@@ -926,6 +972,14 @@ export default function DashboardClient() {
           </div>
         )}
 
+        {/* CAROUSEL STUDIO (APP #2) */}
+        {activeTab === "carousel" && (
+          <CarouselStudio
+            onSendToCompose={handleSendCarouselToCompose}
+            showToast={showToast}
+          />
+        )}
+
         {/* OVERVIEW */}
         {activeTab === "overview" && (
           <div className="space-y-6">
@@ -953,6 +1007,12 @@ export default function DashboardClient() {
                     className={`h-4 w-4 ${runningCron ? "animate-spin" : ""}`}
                   />
                   Run Scheduler
+                </button>
+                <button
+                  onClick={() => selectTab("carousel")}
+                  className="inline-flex items-center gap-2 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/15 px-3.5 py-2 text-sm font-medium text-fuchsia-200 hover:bg-fuchsia-500/25 transition"
+                >
+                  <Layers className="h-4 w-4" /> Carousel Studio
                 </button>
                 <button
                   onClick={() => selectTab("compose")}

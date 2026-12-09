@@ -209,11 +209,26 @@ export async function ensureDb(): Promise<Client> {
         UNIQUE(user_id, app_id),
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
       )`,
+      `CREATE TABLE IF NOT EXISTS carousel_projects (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        topic TEXT NOT NULL DEFAULT '',
+        theme_id TEXT NOT NULL DEFAULT 'midnight_indigo',
+        aspect_ratio TEXT NOT NULL DEFAULT '4:5',
+        brand_kit TEXT NOT NULL DEFAULT '{}',
+        slides_json TEXT NOT NULL DEFAULT '[]',
+        caption TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      )`,
       `CREATE INDEX IF NOT EXISTS idx_posts_status_scheduled ON posts(status, scheduled_time)`,
       `CREATE INDEX IF NOT EXISTS idx_posts_user_created ON posts(user_id, created_at DESC)`,
       `CREATE INDEX IF NOT EXISTS idx_accounts_user ON social_accounts(user_id)`,
       `CREATE INDEX IF NOT EXISTS idx_keys_user ON api_keys(user_id)`,
       `CREATE INDEX IF NOT EXISTS idx_entitlements_user ON user_entitlements(user_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_carousel_projects_user ON carousel_projects(user_id, updated_at DESC)`,
     ],
     "write"
   );
