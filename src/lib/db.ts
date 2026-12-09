@@ -5,6 +5,45 @@ import path from "path";
 let client: Client | null = null;
 let initialized = false;
 
+function findExistingFlowcrispDb(
+  dir: string,
+  excludePath: string,
+  depth = 0
+): Array<{ filePath: string; size: number; mtimeMs: number }> {
+  if (depth > 4) return [];
+  const results: Array<{ filePath: string; size: number; mtimeMs: number }> = [];
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return results;
+  }
+  for (const entry of entries) {
+    if (
+      entry.name === "node_modules" ||
+      entry.name === ".next" ||
+      entry.name === ".git"
+    ) {
+      continue;
+    }
+    const full = path.join(dir, entry.name);
+    if (full === excludePath) continue;
+    if (entry.isFile() && entry.name === "flowcrisp.db") {
+      try {
+        const stat = fs.statSync(full);
+        if (stat.size > 0) {
+          results.push({ filePath: full, size: stat.size, mtimeMs: stat.mtimeMs });
+        }
+      } catch {
+        // ignore
+      }
+    } else if (entry.isDirectory()) {
+      results.push(...findExistingFlowcrispDb(full, excludePath, depth + 1));
+    }
+  }
+  return results;
+}
+
 function resolveDatabaseUrl(): string {
   if (process.env.DATABASE_URL && process.env.DATABASE_URL.trim() !== "") {
     return process.env.DATABASE_URL.trim();
@@ -12,46 +51,28 @@ function resolveDatabaseUrl(): string {
 
   try {
     const cwd = fs.realpathSync(process.cwd());
-    const hbuildsMatch = cwd.match(/^(.*\/domains\/[^/]+)\/hbuilds(?:\/|$)/);
-    if (hbuildsMatch) {
-      const domainRoot = hbuildsMatch[1];
+    const domainMatch = cwd.match(/^(.*\/domains\/[^/]+)(?:\/|$)/);
+    if (domainMatch) {
+      const domainRoot = domainMatch[1];
       const persistentDir = path.join(domainRoot, "data");
       const persistentDb = path.join(persistentDir, "flowcrisp.db");
 
       if (!fs.existsSync(persistentDb)) {
-        const versionsDir = path.join(domainRoot, "hbuilds", "versions");
-        if (fs.existsSync(versionsDir)) {
-          let newestPath: string | null = null;
-          let newestMtime = 0;
-          for (const entry of fs.readdirSync(versionsDir)) {
-            const candidate = path.join(
-              versionsDir,
-              entry,
-              "data",
-              "flowcrisp.db"
-            );
-            if (fs.existsSync(candidate)) {
-              const stat = fs.statSync(candidate);
-              if (stat.size > 0 && stat.mtimeMs > newestMtime) {
-                newestMtime = stat.mtimeMs;
-                newestPath = candidate;
-              }
-            }
-          }
-          if (newestPath) {
-            fs.mkdirSync(persistentDir, { recursive: true });
-            fs.copyFileSync(newestPath, persistentDb);
-            console.log(
-              `[FlowCrisp DB] Migrated existing database to persistent path: ${persistentDb}`
-            );
-          }
+        const candidates = findExistingFlowcrispDb(domainRoot, persistentDb);
+        candidates.sort((a, b) => b.size - a.size || b.mtimeMs - a.mtimeMs);
+        if (candidates.length > 0) {
+          fs.mkdirSync(persistentDir, { recursive: true });
+          fs.copyFileSync(candidates[0].filePath, persistentDb);
+          console.log(
+            `[FlowCrisp DB] Migrated ${candidates[0].filePath} (${candidates[0].size}B) -> ${persistentDb}`
+          );
         }
       }
 
       return `file:${persistentDb}`;
     }
-  } catch {
-    // Fall back to local relative path
+  } catch (err) {
+    console.error("[FlowCrisp DB] resolveDatabaseUrl fallback:", err);
   }
 
   return "file:./data/flowcrisp.db";
