@@ -5,9 +5,61 @@ import path from "path";
 let client: Client | null = null;
 let initialized = false;
 
+function resolveDatabaseUrl(): string {
+  if (process.env.DATABASE_URL && process.env.DATABASE_URL.trim() !== "") {
+    return process.env.DATABASE_URL.trim();
+  }
+
+  try {
+    const cwd = fs.realpathSync(process.cwd());
+    const hbuildsMatch = cwd.match(/^(.*\/domains\/[^/]+)\/hbuilds(?:\/|$)/);
+    if (hbuildsMatch) {
+      const domainRoot = hbuildsMatch[1];
+      const persistentDir = path.join(domainRoot, "data");
+      const persistentDb = path.join(persistentDir, "flowcrisp.db");
+
+      if (!fs.existsSync(persistentDb)) {
+        const versionsDir = path.join(domainRoot, "hbuilds", "versions");
+        if (fs.existsSync(versionsDir)) {
+          let newestPath: string | null = null;
+          let newestMtime = 0;
+          for (const entry of fs.readdirSync(versionsDir)) {
+            const candidate = path.join(
+              versionsDir,
+              entry,
+              "data",
+              "flowcrisp.db"
+            );
+            if (fs.existsSync(candidate)) {
+              const stat = fs.statSync(candidate);
+              if (stat.size > 0 && stat.mtimeMs > newestMtime) {
+                newestMtime = stat.mtimeMs;
+                newestPath = candidate;
+              }
+            }
+          }
+          if (newestPath) {
+            fs.mkdirSync(persistentDir, { recursive: true });
+            fs.copyFileSync(newestPath, persistentDb);
+            console.log(
+              `[FlowCrisp DB] Migrated existing database to persistent path: ${persistentDb}`
+            );
+          }
+        }
+      }
+
+      return `file:${persistentDb}`;
+    }
+  } catch {
+    // Fall back to local relative path
+  }
+
+  return "file:./data/flowcrisp.db";
+}
+
 export function getDb(): Client {
   if (!client) {
-    const url = process.env.DATABASE_URL || "file:./data/flowcrisp.db";
+    const url = resolveDatabaseUrl();
     if (url.startsWith("file:")) {
       const filePath = url.replace(/^file:/, "");
       const dir = path.dirname(

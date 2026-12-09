@@ -144,7 +144,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </section>
 
-        <section className="space-y-3">
+        <section id="data-deletion" className="space-y-3 scroll-mt-10">
           <h2 className="text-lg font-semibold text-white">
             5. Data Retention &amp; Deletion Instructions
           </h2>
