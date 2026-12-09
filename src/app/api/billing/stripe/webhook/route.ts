@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
+import { isPaidPlanId, normalizePlanId } from "@/lib/plans";
+import { syncUserEntitlements } from "@/lib/session";
 
 function verifyStripeSignature(
   payload: string,
@@ -50,7 +52,8 @@ export async function POST(req: NextRequest) {
   if (event.type === "checkout.session.completed") {
     const obj = event.data?.object;
     const userId = obj?.metadata?.userId;
-    const plan = obj?.metadata?.plan === "agency" ? "agency" : "pro";
+    const rawPlan = obj?.metadata?.plan;
+    const plan = isPaidPlanId(rawPlan) ? normalizePlanId(rawPlan) : "social_pro";
     if (userId && obj?.id) {
       const db = await ensureDb();
       const now = new Date().toISOString();
@@ -69,6 +72,7 @@ export async function POST(req: NextRequest) {
         ],
         "write"
       );
+      await syncUserEntitlements(userId, plan, expiresAt);
     }
   }
 

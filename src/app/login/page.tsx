@@ -101,6 +101,15 @@ export default function LoginPage() {
             Sign up free
           </Link>
         </p>
+        <p className="mt-3 text-center text-[11px] text-zinc-500">
+          <Link href="/privacy" className="hover:text-zinc-300 underline">
+            Privacy Policy
+          </Link>{" "}
+          •{" "}
+          <Link href="/terms" className="hover:text-zinc-300 underline">
+            Terms of Service
+          </Link>
+        </p>
       </div>
     </div>
   );

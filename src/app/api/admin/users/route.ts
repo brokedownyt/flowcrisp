@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureDb } from "@/lib/db";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, syncUserEntitlements } from "@/lib/session";
+import { normalizePlanId, PLAN_ORDER, type PlanId } from "@/lib/plans";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -40,7 +41,7 @@ export async function GET() {
       name: String(r.name),
       email: String(r.email),
       role: String(r.role),
-      plan: String(r.plan),
+      plan: normalizePlanId(String(r.plan)),
       planExpiresAt: r.plan_expires_at ? String(r.plan_expires_at) : null,
       accountsCount: Number(r.accounts_count ?? 0),
       postsCount: Number(r.posts_count ?? 0),
@@ -50,7 +51,7 @@ export async function GET() {
       id: String(r.id),
       userEmail: r.user_email ? String(r.user_email) : "",
       provider: String(r.provider),
-      plan: String(r.plan),
+      plan: normalizePlanId(String(r.plan)),
       amount: Number(r.amount),
       currency: String(r.currency),
       status: String(r.status),
@@ -73,24 +74,27 @@ export async function PATCH(req: NextRequest) {
 
   const body = (await req.json()) as {
     userId?: string;
-    plan?: "free" | "pro" | "agency";
+    plan?: string;
     days?: number;
   };
 
-  if (!body.userId || !body.plan || !["free", "pro", "agency"].includes(body.plan)) {
+  const normalized = body.plan ? normalizePlanId(body.plan) : null;
+  if (!body.userId || !normalized || !PLAN_ORDER.includes(normalized as PlanId)) {
     return NextResponse.json({ error: "Invalid userId or plan" }, { status: 400 });
   }
 
   const expiresAt =
-    body.plan === "free"
+    normalized === "free"
       ? null
       : new Date(Date.now() + (body.days || 30) * 86400_000).toISOString();
 
   const db = await ensureDb();
   await db.execute({
     sql: "UPDATE users SET plan = ?, plan_expires_at = ?, updated_at = ? WHERE id = ?",
-    args: [body.plan, expiresAt, new Date().toISOString(), body.userId],
+    args: [normalized, expiresAt, new Date().toISOString(), body.userId],
   });
+
+  await syncUserEntitlements(body.userId, normalized, expiresAt);
 
   return NextResponse.json({ ok: true });
 }

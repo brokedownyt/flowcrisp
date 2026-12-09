@@ -1,7 +1,13 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { ensureDb, type UserRow } from "./db";
-import { getPlan } from "./plans";
+import {
+  ALL_APP_IDS,
+  getPlan,
+  normalizePlanId,
+  type AppId,
+  type PlanId,
+} from "./plans";
 
 const COOKIE_NAME = "flowcrisp_session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -78,6 +84,74 @@ export async function clearSessionCookie() {
   cookieStore.delete(COOKIE_NAME);
 }
 
+export async function syncUserEntitlements(
+  userId: string,
+  rawPlanId: string,
+  expiresAt: string | null
+) {
+  const db = await ensureDb();
+  const planId = normalizePlanId(rawPlanId);
+  const plan = getPlan(planId);
+  const now = new Date().toISOString();
+
+  await db.execute({
+    sql: "DELETE FROM user_entitlements WHERE user_id = ?",
+    args: [userId],
+  });
+
+  const appTargets = plan.includesFutureApps
+    ? ["*", ...plan.includedApps]
+    : plan.includedApps;
+
+  for (const appId of appTargets) {
+    await db.execute({
+      sql: `INSERT INTO user_entitlements (id, user_id, app_id, plan_id, status, expires_at, created_at, updated_at)
+            VALUES (?, ?, ?, ?, 'active', ?, ?, ?)
+            ON CONFLICT(user_id, app_id) DO UPDATE SET
+              plan_id = excluded.plan_id,
+              status = 'active',
+              expires_at = excluded.expires_at,
+              updated_at = excluded.updated_at`,
+      args: [crypto.randomUUID(), userId, appId, planId, expiresAt, now, now],
+    });
+  }
+}
+
+export async function getUserEntitlements(
+  userId: string,
+  fallbackPlanId: PlanId,
+  role: string
+): Promise<{ entitledApps: AppId[]; hasAllAccess: boolean }> {
+  const plan = getPlan(fallbackPlanId);
+  if (role === "admin" || plan.includesFutureApps) {
+    return { entitledApps: [...ALL_APP_IDS], hasAllAccess: true };
+  }
+
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT app_id, expires_at FROM user_entitlements WHERE user_id = ? AND status = 'active'",
+    args: [userId],
+  });
+
+  const now = Date.now();
+  const appSet = new Set<AppId>(plan.includedApps);
+  let hasAllAccess = false;
+
+  for (const row of res.rows) {
+    const exp = row.expires_at ? new Date(String(row.expires_at)).getTime() : null;
+    if (exp && exp < now) continue;
+    const appId = String(row.app_id);
+    if (appId === "*") {
+      hasAllAccess = true;
+      for (const a of ALL_APP_IDS) appSet.add(a);
+    } else if (ALL_APP_IDS.includes(appId as AppId)) {
+      appSet.add(appId as AppId);
+    }
+  }
+
+  return { entitledApps: Array.from(appSet), hasAllAccess };
+}
+
 export async function getCurrentUser(): Promise<UserRow | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
@@ -94,12 +168,13 @@ export async function getCurrentUser(): Promise<UserRow | null> {
   if (res.rows.length === 0) return null;
 
   const r = res.rows[0];
-  let plan = String(r.plan) as "free" | "pro" | "agency";
+  let plan = normalizePlanId(String(r.plan));
   const expiresAt = r.plan_expires_at ? String(r.plan_expires_at) : null;
+  const role = String(r.role) as "user" | "admin";
 
   // Auto-downgrade expired paid plans (admins keep agency)
   if (
-    String(r.role) !== "admin" &&
+    role !== "admin" &&
     plan !== "free" &&
     expiresAt &&
     new Date(expiresAt).getTime() < Date.now()
@@ -107,19 +182,29 @@ export async function getCurrentUser(): Promise<UserRow | null> {
     plan = "free";
   }
 
+  const { entitledApps, hasAllAccess } = await getUserEntitlements(
+    String(r.id),
+    plan,
+    role
+  );
+
   return {
     id: String(r.id),
     name: String(r.name),
     email: String(r.email),
-    role: String(r.role) as "user" | "admin",
+    role,
     plan,
     plan_expires_at: expiresAt,
+    entitled_apps: entitledApps,
+    has_all_access: hasAllAccess,
     created_at: String(r.created_at),
   };
 }
 
 export async function checkUserUsageLimits(userId: string): Promise<{
   plan: ReturnType<typeof getPlan>;
+  entitledApps: AppId[];
+  hasAllAccess: boolean;
   accountsUsed: number;
   postsThisMonth: number;
   canAddAccount: boolean;
@@ -131,10 +216,11 @@ export async function checkUserUsageLimits(userId: string): Promise<{
     args: [userId],
   });
   const row = userRes.rows[0];
-  let planId = row ? String(row.plan) : "free";
+  let planId = normalizePlanId(row ? String(row.plan) : "free");
+  const role = row ? String(row.role) : "user";
   if (
     row &&
-    String(row.role) !== "admin" &&
+    role !== "admin" &&
     planId !== "free" &&
     row.plan_expires_at &&
     new Date(String(row.plan_expires_at)).getTime() < Date.now()
@@ -142,6 +228,11 @@ export async function checkUserUsageLimits(userId: string): Promise<{
     planId = "free";
   }
   const plan = getPlan(planId);
+  const { entitledApps, hasAllAccess } = await getUserEntitlements(
+    userId,
+    planId,
+    role
+  );
 
   const monthStart = new Date();
   monthStart.setUTCDate(1);
@@ -163,6 +254,8 @@ export async function checkUserUsageLimits(userId: string): Promise<{
 
   return {
     plan,
+    entitledApps,
+    hasAllAccess,
     accountsUsed,
     postsThisMonth,
     canAddAccount:

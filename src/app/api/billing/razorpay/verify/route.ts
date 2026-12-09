@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, syncUserEntitlements } from "@/lib/session";
 import { getAllSettings } from "@/lib/settings";
+import { isPaidPlanId, normalizePlanId } from "@/lib/plans";
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
   const db = await ensureDb();
   const now = new Date().toISOString();
   const expiresAt = new Date(Date.now() + 30 * 86400_000).toISOString();
-  const targetPlan = plan === "agency" ? "agency" : "pro";
+  const targetPlan = isPaidPlanId(plan) ? normalizePlanId(plan) : "social_pro";
 
   await db.batch(
     [
@@ -61,6 +62,8 @@ export async function POST(req: NextRequest) {
     ],
     "write"
   );
+
+  await syncUserEntitlements(user.id, targetPlan, expiresAt);
 
   return NextResponse.json({
     ok: true,

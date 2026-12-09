@@ -12,7 +12,7 @@ import {
   Layers,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/session";
-import { PLANS } from "@/lib/plans";
+import { PLAN_ORDER, PLANS } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -315,18 +315,18 @@ export default async function LandingPage() {
       <section id="pricing" className="mx-auto max-w-6xl px-5 py-20">
         <div className="text-center mb-12">
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-            Simple Transparent Pricing
+            Single-App or All-Access Bundle
           </p>
           <h2 className="mt-1 text-3xl font-bold text-white">
-            Pay with UPI / Cards (Razorpay) or International Cards (Stripe)
+            Pay for Just One App, or Unlock Everything with All-Access
           </h2>
           <p className="mt-2 text-sm text-zinc-400">
-            Start free. Upgrade anytime as your automation grows.
+            Pay with UPI / Cards (Razorpay) or International Cards (Stripe). Start free, upgrade anytime.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {(["free", "pro", "agency"] as const).map((planKey) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {PLAN_ORDER.map((planKey) => {
             const p = PLANS[planKey];
             return (
               <div
@@ -338,14 +338,23 @@ export default async function LandingPage() {
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-bold text-white">{p.name}</h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
+                        p.scope === "all_access"
+                          ? "bg-indigo-600 text-white"
+                          : "bg-zinc-800 text-zinc-300"
+                      }`}
+                    >
+                      {p.badge}
+                    </span>
                     {p.highlighted && (
-                      <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-semibold text-white">
-                        POPULAR
+                      <span className="rounded-full bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        BEST VALUE
                       </span>
                     )}
                   </div>
+                  <h3 className="mt-3 text-lg font-bold text-white">{p.name}</h3>
                   <p className="mt-1 text-xs text-zinc-400">{p.tagline}</p>
 
                   <div className="mt-5 flex items-baseline gap-2">
@@ -353,11 +362,11 @@ export default async function LandingPage() {
                       ₹{p.priceInr}
                     </span>
                     <span className="text-xs text-zinc-400">
-                      / month {p.priceUsd > 0 ? `(or $${p.priceUsd} USD)` : ""}
+                      / mo {p.priceUsd > 0 ? `(or $${p.priceUsd})` : ""}
                     </span>
                   </div>
 
-                  <ul className="mt-6 space-y-2.5 text-sm text-zinc-300">
+                  <ul className="mt-6 space-y-2.5 text-xs text-zinc-300">
                     {p.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
                         <Check className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
@@ -384,9 +393,24 @@ export default async function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-zinc-800/80 py-8 text-center text-xs text-zinc-500">
-        © {new Date().getFullYear()} FlowCrisp (flowcrisp.com) — Built for
-        Creators, Agencies & AI Agents.
+      <footer className="border-t border-zinc-800/80 py-8 px-5">
+        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+          <span>
+            © {new Date().getFullYear()} FlowCrisp (flowcrisp.com) — Built for
+            Creators, Agencies &amp; AI Agents.
+          </span>
+          <div className="flex items-center gap-5">
+            <Link href="/privacy" className="hover:text-zinc-300 transition">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-zinc-300 transition">
+              Terms of Service
+            </Link>
+            <Link href="/llms.txt" className="hover:text-zinc-300 transition">
+              llms.txt
+            </Link>
+          </div>
+        </div>
       </footer>
     </div>
   );

@@ -24,7 +24,13 @@ import {
   Sparkles,
   LogOut,
 } from "lucide-react";
-import { PLANS, type PlanId } from "@/lib/plans";
+import {
+  APPS,
+  PLAN_ORDER,
+  PLANS,
+  type PaidPlanId,
+  type PlanId,
+} from "@/lib/plans";
 
 type TabId =
   | "overview"
@@ -42,10 +48,14 @@ interface CurrentUser {
   role: "user" | "admin";
   plan: PlanId;
   plan_expires_at: string | null;
+  entitled_apps?: string[];
+  has_all_access?: boolean;
 }
 
 interface UsageInfo {
   plan: { id: PlanId; name: string; maxAccounts: number; maxPostsPerMonth: number };
+  entitledApps?: string[];
+  hasAllAccess?: boolean;
   accountsUsed: number;
   postsThisMonth: number;
   canAddAccount: boolean;
@@ -486,7 +496,7 @@ export default function DashboardClient() {
     await loadAll();
   };
 
-  const handleRazorpayUpgrade = async (planId: "pro" | "agency") => {
+  const handleRazorpayUpgrade = async (planId: PaidPlanId) => {
     setPayingPlan(`rzp_${planId}`);
     try {
       const res = await fetch("/api/billing/razorpay/create-order", {
@@ -524,7 +534,7 @@ export default function DashboardClient() {
           });
           const verifyData = await verifyRes.json();
           if (verifyRes.ok) {
-            showToast("success", `Upgraded to ${planId.toUpperCase()}!`);
+            showToast("success", `Upgraded to ${PLANS[planId].name}!`);
             await loadAll();
           } else {
             showToast("error", verifyData.error || "Payment verification failed");
@@ -539,7 +549,7 @@ export default function DashboardClient() {
     }
   };
 
-  const handleStripeUpgrade = async (planId: "pro" | "agency") => {
+  const handleStripeUpgrade = async (planId: PaidPlanId) => {
     setPayingPlan(`stripe_${planId}`);
     try {
       const res = await fetch("/api/billing/stripe/checkout", {
@@ -1429,15 +1439,63 @@ export default function DashboardClient() {
               <h2 className="text-2xl font-bold text-white">Plans & Billing</h2>
               <p className="text-sm text-zinc-400">
                 Current plan:{" "}
-                <strong className="text-indigo-300 uppercase">
-                  {user?.plan || "free"}
+                <strong className="text-indigo-300">
+                  {user?.plan ? PLANS[user.plan]?.name || user.plan : "Starter Free"}
                 </strong>
-                . Upgrade anytime via Razorpay (UPI/Cards) or Stripe (USD).
+                {user?.has_all_access && (
+                  <span className="ml-2 rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                    ALL-ACCESS UNLOCKED
+                  </span>
+                )}
+                . Choose a Single-App plan or unlock every FlowCrisp app with All-Access.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {(["free", "pro", "agency"] as const).map((pid) => {
+            {/* Active App Entitlements Strip */}
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">
+                Your FlowCrisp App Access
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {(Object.keys(APPS) as Array<keyof typeof APPS>).map((appKey) => {
+                  const app = APPS[appKey];
+                  const isUnlocked =
+                    user?.has_all_access ||
+                    (user?.entitled_apps || ["social"]).includes(appKey);
+                  return (
+                    <div
+                      key={app.id}
+                      className={`rounded-lg border p-3 flex items-center justify-between ${
+                        isUnlocked
+                          ? "border-emerald-500/30 bg-emerald-500/5"
+                          : "border-zinc-800 bg-zinc-950/60 opacity-75"
+                      }`}
+                    >
+                      <div>
+                        <p className="text-xs font-semibold text-white">
+                          {app.name}
+                        </p>
+                        <p className="text-[11px] text-zinc-400">
+                          {app.status === "live" ? "Live Now" : "Coming Soon"}
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          isUnlocked
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : "bg-zinc-800 text-zinc-400"
+                        }`}
+                      >
+                        {isUnlocked ? "UNLOCKED" : "ALL-ACCESS"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+              {PLAN_ORDER.map((pid) => {
                 const p = PLANS[pid];
                 const isCurrent = user?.plan === pid;
                 return (
@@ -1450,6 +1508,17 @@ export default function DashboardClient() {
                     }`}
                   >
                     <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                            p.scope === "all_access"
+                              ? "bg-indigo-600 text-white"
+                              : "bg-zinc-800 text-zinc-300"
+                          }`}
+                        >
+                          {p.badge}
+                        </span>
+                      </div>
                       <h3 className="text-lg font-bold text-white">{p.name}</h3>
                       <p className="mt-1 text-xs text-zinc-400">{p.tagline}</p>
                       <div className="mt-4 text-2xl font-extrabold text-white">
@@ -1573,8 +1642,8 @@ export default function DashboardClient() {
                       <td className="px-4 py-3 text-zinc-300">
                         {u.accountsCount} accts • {u.postsCount} posts
                       </td>
-                      <td className="px-4 py-3 uppercase text-indigo-300 font-semibold">
-                        {u.plan}
+                      <td className="px-4 py-3 text-indigo-300 font-semibold">
+                        {PLANS[u.plan]?.name || u.plan}
                       </td>
                       <td className="px-4 py-3">
                         <select
@@ -1584,9 +1653,10 @@ export default function DashboardClient() {
                           }
                           className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-100"
                         >
-                          <option value="free">Free</option>
-                          <option value="pro">Pro</option>
-                          <option value="agency">Agency</option>
+                          <option value="free">Starter Free</option>
+                          <option value="social_pro">Social Pro (Single App)</option>
+                          <option value="all_access">FlowCrisp All-Access</option>
+                          <option value="agency">Agency Unlimited</option>
                         </select>
                       </td>
                     </tr>

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
-import { createSessionCookie, hashPassword } from "@/lib/session";
+import {
+  createSessionCookie,
+  hashPassword,
+  syncUserEntitlements,
+} from "@/lib/session";
 import { generateApiKey } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -56,6 +60,8 @@ export async function POST(req: NextRequest) {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [userId, name, email, passwordHash, role, plan, now, now],
     });
+
+    await syncUserEntitlements(userId, plan, null);
 
     // Auto-create a default API key for this user so they can connect AI/MCP immediately
     await db.execute({

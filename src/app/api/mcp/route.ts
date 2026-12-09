@@ -160,6 +160,9 @@ async function executeTool(
     return {
       plan: usage.plan.id,
       planName: usage.plan.name,
+      planScope: usage.plan.scope,
+      entitledApps: usage.entitledApps,
+      hasAllAccess: usage.hasAllAccess,
       accountsUsed: usage.accountsUsed,
       maxAccounts: usage.plan.maxAccounts,
       postsThisMonth: usage.postsThisMonth,

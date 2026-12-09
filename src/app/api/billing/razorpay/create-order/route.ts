@@ -3,7 +3,12 @@ import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { getAllSettings } from "@/lib/settings";
-import { PLANS, type PlanId } from "@/lib/plans";
+import {
+  isPaidPlanId,
+  normalizePlanId,
+  PLANS,
+  type PaidPlanId,
+} from "@/lib/plans";
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();
@@ -11,11 +16,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Please log in first." }, { status: 401 });
   }
 
-  const body = (await req.json()) as { plan?: PlanId };
-  const planId = body.plan;
-  if (!planId || (planId !== "pro" && planId !== "agency")) {
+  const body = (await req.json()) as { plan?: string };
+  if (!isPaidPlanId(body.plan)) {
     return NextResponse.json({ error: "Invalid plan selected." }, { status: 400 });
   }
+  const planId = normalizePlanId(body.plan) as PaidPlanId;
 
   const settings = await getAllSettings();
   if (!settings.razorpayKeyId || !settings.razorpayKeySecret) {

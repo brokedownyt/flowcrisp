@@ -124,10 +124,23 @@ export async function ensureDb(): Promise<Client> {
         value TEXT NOT NULL,
         updated_at TEXT NOT NULL
       )`,
+      `CREATE TABLE IF NOT EXISTS user_entitlements (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        app_id TEXT NOT NULL,
+        plan_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        expires_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(user_id, app_id),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      )`,
       `CREATE INDEX IF NOT EXISTS idx_posts_status_scheduled ON posts(status, scheduled_time)`,
       `CREATE INDEX IF NOT EXISTS idx_posts_user_created ON posts(user_id, created_at DESC)`,
       `CREATE INDEX IF NOT EXISTS idx_accounts_user ON social_accounts(user_id)`,
       `CREATE INDEX IF NOT EXISTS idx_keys_user ON api_keys(user_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_entitlements_user ON user_entitlements(user_id)`,
     ],
     "write"
   );
@@ -150,8 +163,10 @@ export interface UserRow {
   name: string;
   email: string;
   role: "user" | "admin";
-  plan: "free" | "pro" | "agency";
+  plan: "free" | "social_pro" | "all_access" | "agency";
   plan_expires_at: string | null;
+  entitled_apps?: string[];
+  has_all_access?: boolean;
   created_at: string;
 }
 
