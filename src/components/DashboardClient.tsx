@@ -23,6 +23,9 @@ import {
   Clock,
   Sparkles,
   LogOut,
+  X,
+  ChevronRight,
+  KeyRound,
 } from "lucide-react";
 import {
   APPS,
@@ -221,6 +224,7 @@ export default function DashboardClient() {
   const [uploadingFile, setUploadingFile] = useState(false);
 
   const [queueFilter, setQueueFilter] = useState<string>("all");
+  const [showConnectModal, setShowConnectModal] = useState(false);
   const [showManualForm, setShowManualForm] = useState(false);
   const [manualAccount, setManualAccount] = useState({
     platform: "instagram",
@@ -760,7 +764,13 @@ export default function DashboardClient() {
                   it via MCP.
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setShowConnectModal(true)}
+                  className="inline-flex items-center gap-2 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 text-sm font-medium text-indigo-200 hover:bg-indigo-500/25 transition"
+                >
+                  <Plus className="h-4 w-4" /> Connect Account
+                </button>
                 <button
                   onClick={handleRunScheduler}
                   disabled={runningCron}
@@ -888,10 +898,10 @@ export default function DashboardClient() {
                     No social accounts connected.{" "}
                     <button
                       type="button"
-                      onClick={() => setActiveTab("accounts")}
-                      className="text-indigo-400 underline"
+                      onClick={() => setShowConnectModal(true)}
+                      className="text-indigo-400 underline hover:text-indigo-300"
                     >
-                      Connect accounts →
+                      Connect account →
                     </button>
                   </div>
                 ) : (
@@ -1191,29 +1201,12 @@ export default function DashboardClient() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <a
-                  href="/api/oauth/meta/start?platform=instagram"
-                  className="rounded-lg bg-gradient-to-r from-fuchsia-600 via-pink-600 to-amber-500 px-4 py-2 text-sm font-medium text-white hover:opacity-95 transition"
-                >
-                  Connect Instagram
-                </a>
-                <a
-                  href="/api/oauth/meta/start?platform=facebook"
-                  className="rounded-lg bg-blue-600 hover:bg-blue-500 px-4 py-2 text-sm font-medium text-white transition"
-                >
-                  Connect Facebook
-                </a>
-                <a
-                  href="/api/oauth/youtube/start"
-                  className="rounded-lg bg-red-600 hover:bg-red-500 px-4 py-2 text-sm font-medium text-white transition"
-                >
-                  Connect YouTube
-                </a>
                 <button
-                  onClick={() => setShowManualForm((v) => !v)}
-                  className="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition"
+                  type="button"
+                  onClick={() => setShowConnectModal(true)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition"
                 >
-                  + Manual Token
+                  <Plus className="h-4 w-4" /> Connect Account
                 </button>
               </div>
             </div>
@@ -1223,6 +1216,18 @@ export default function DashboardClient() {
                 onSubmit={handleManualAccountSubmit}
                 className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5 space-y-4"
               >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-white">
+                    Add Account via Manual Access Token
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowManualForm(false)}
+                    className="text-xs text-zinc-400 hover:text-white"
+                  >
+                    Close
+                  </button>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <select
                     value={manualAccount.platform}
@@ -1285,45 +1290,68 @@ export default function DashboardClient() {
               </form>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {accounts.map((acc) => (
-                <div
-                  key={acc.id}
-                  className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex items-start justify-between gap-3"
-                >
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <PlatformBadge platform={acc.platform} />
-                      <span className="font-semibold text-white truncate">
-                        {acc.fullname}
-                      </span>
-                    </div>
-                    <p className="text-xs text-zinc-400">@{acc.username}</p>
-                    <div className="flex items-center gap-2 pt-1">
-                      <code className="rounded bg-zinc-950 border border-zinc-800 px-2 py-0.5 text-[11px] text-indigo-300">
-                        {acc.id}
-                      </code>
-                      <button
-                        onClick={() => copyText(acc.id, acc.id)}
-                        className="text-zinc-400 hover:text-white"
-                      >
-                        {copiedId === acc.id ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
+            {accounts.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 p-10 text-center space-y-3">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
+                  <Users className="h-6 w-6" />
+                </div>
+                <h3 className="text-base font-semibold text-white">
+                  No social accounts connected yet
+                </h3>
+                <p className="text-sm text-zinc-400 max-w-md mx-auto">
+                  Connect your Instagram Business/Creator, Facebook Page, or YouTube channel to start publishing and scheduling with FlowCrisp.
+                </p>
+                <div className="pt-2">
                   <button
-                    onClick={() => handleDeleteAccount(acc.id)}
-                    className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
+                    type="button"
+                    onClick={() => setShowConnectModal(true)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Plus className="h-4 w-4" /> Connect Account
                   </button>
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {accounts.map((acc) => (
+                  <div
+                    key={acc.id}
+                    className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex items-start justify-between gap-3"
+                  >
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <PlatformBadge platform={acc.platform} />
+                        <span className="font-semibold text-white truncate">
+                          {acc.fullname}
+                        </span>
+                      </div>
+                      <p className="text-xs text-zinc-400">@{acc.username}</p>
+                      <div className="flex items-center gap-2 pt-1">
+                        <code className="rounded bg-zinc-950 border border-zinc-800 px-2 py-0.5 text-[11px] text-indigo-300">
+                          {acc.id}
+                        </code>
+                        <button
+                          onClick={() => copyText(acc.id, acc.id)}
+                          className="text-zinc-400 hover:text-white"
+                        >
+                          {copiedId === acc.id ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleDeleteAccount(acc.id)}
+                      className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -1738,6 +1766,136 @@ export default function DashboardClient() {
           </div>
         )}
       </main>
+
+      {showConnectModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          onClick={() => setShowConnectModal(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-white">
+                  Connect a Social Account
+                </h3>
+                <p className="text-xs text-zinc-400 mt-1">
+                  Choose the platform you want to connect to FlowCrisp Social.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowConnectModal(false)}
+                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900 transition"
+                aria-label="Close modal"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {/* Instagram */}
+              <a
+                href="/api/oauth/meta/start?platform=instagram"
+                className="group flex items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 hover:border-pink-500/50 hover:bg-zinc-900 transition"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-500 via-pink-600 to-fuchsia-600 text-white shadow-md">
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-white text-sm">
+                      Instagram
+                    </div>
+                    <p className="text-xs text-zinc-400 truncate">
+                      Business &amp; Creator accounts — Reels, Posts, Carousels &amp; Stories
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 group-hover:text-pink-400 group-hover:translate-x-0.5 transition" />
+              </a>
+
+              {/* Facebook */}
+              <a
+                href="/api/oauth/meta/start?platform=facebook"
+                className="group flex items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 hover:border-blue-500/50 hover:bg-zinc-900 transition"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md">
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+                    </svg>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-white text-sm">
+                      Facebook Page
+                    </div>
+                    <p className="text-xs text-zinc-400 truncate">
+                      Publish text, photos, and videos to your Facebook Pages
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 group-hover:text-blue-400 group-hover:translate-x-0.5 transition" />
+              </a>
+
+              {/* YouTube */}
+              <a
+                href="/api/oauth/youtube/start"
+                className="group flex items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 hover:border-red-500/50 hover:bg-zinc-900 transition"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white shadow-md">
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                    </svg>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-white text-sm">
+                      YouTube
+                    </div>
+                    <p className="text-xs text-zinc-400 truncate">
+                      Upload and schedule Videos &amp; Shorts to your YouTube channel
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition" />
+              </a>
+
+              {/* Manual Token */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowConnectModal(false);
+                  setActiveTab("accounts");
+                  setShowManualForm(true);
+                }}
+                className="group w-full text-left flex items-center justify-between gap-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 hover:border-zinc-600 hover:bg-zinc-900 transition"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-zinc-300 border border-zinc-700">
+                    <KeyRound className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-zinc-200 text-sm">
+                      Manual Access Token
+                    </div>
+                    <p className="text-xs text-zinc-500 truncate">
+                      Advanced — connect an account directly with an API token
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 group-hover:text-zinc-200 group-hover:translate-x-0.5 transition" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
