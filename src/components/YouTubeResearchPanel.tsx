@@ -235,12 +235,19 @@ export default function YouTubeResearchPanel({
     </div>
   );
 
+  const activeMeta =
+    mode === "keywords"
+      ? kwResult?.meta
+      : mode === "outliers"
+      ? outlierResult?.meta
+      : channelResult?.meta;
+
   return (
     <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-b from-indigo-500/5 to-zinc-900/70 p-5 space-y-5">
       {/* Header + Sub-tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <TrendingUp className="h-4 w-4 text-indigo-400" />
             <h3 className="text-base font-bold text-white">
               YouTube Keyword & Outlier Research Engine
@@ -248,9 +255,22 @@ export default function YouTubeResearchPanel({
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
               LIVE + MCP ENABLED
             </span>
+            {activeMeta && (
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                  activeMeta.cached
+                    ? "border-sky-500/30 bg-sky-500/15 text-sky-300"
+                    : "border-zinc-700 bg-zinc-800/80 text-zinc-300"
+                }`}
+              >
+                {activeMeta.cached
+                  ? "⚡ Cached (0 YT Quota)"
+                  : `Live Scan • ${activeMeta.dailyUsed}/${activeMeta.dailyLimit} today`}
+              </span>
+            )}
           </div>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Live YouTube Search Demand, Competition Scores, Viral Outliers (2×–10×+), and Competitor Channel Audits.
+            Live YouTube Search Demand, Competition Scores, Viral Outliers (2×–10×+), and Competitor Channel Audits with 12-hour smart caching.
           </p>
         </div>
 

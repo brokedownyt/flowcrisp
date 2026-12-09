@@ -1,5 +1,126 @@
+import crypto from "crypto";
 import { ensureDb, type SocialAccountRow } from "@/lib/db";
 import { getValidYouTubeAccessToken } from "@/lib/publishers/youtube";
+import { normalizePlanId, type PlanId } from "@/lib/plans";
+
+export interface ResearchQuotaMeta {
+  cached: boolean;
+  cachedUntil: string;
+  dailyUsed: number;
+  dailyLimit: number;
+}
+
+const DAILY_LIVE_RESEARCH_LIMITS: Record<PlanId, number> = {
+  free: 5,
+  social_pro: 25,
+  all_access: 60,
+  agency: 150,
+};
+
+const RESEARCH_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
+async function getDailyResearchStatus(userId: string): Promise<{
+  dayKey: string;
+  used: number;
+  limit: number;
+  planName: string;
+}> {
+  const db = await ensureDb();
+  const dayKey = new Date().toISOString().slice(0, 10); // YYYY-MM-DD UTC
+
+  const [userRes, usageRes] = await Promise.all([
+    db.execute({
+      sql: `SELECT plan, role FROM users WHERE id = ? LIMIT 1`,
+      args: [userId],
+    }),
+    db.execute({
+      sql: `SELECT COUNT(*) as c FROM youtube_research_usage WHERE user_id = ? AND day_key = ? AND cached = 0`,
+      args: [userId, dayKey],
+    }),
+  ]);
+
+  const role = String(userRes.rows[0]?.role || "user");
+  const planId = normalizePlanId(userRes.rows[0]?.plan ? String(userRes.rows[0].plan) : "free");
+  const limit = role === "admin" ? 500 : DAILY_LIVE_RESEARCH_LIMITS[planId];
+  const used = Number(usageRes.rows[0]?.c || 0);
+
+  return { dayKey, used, limit, planName: planId };
+}
+
+async function withResearchCacheAndQuota<T extends { meta?: ResearchQuotaMeta }>(params: {
+  userId: string;
+  mode: "keywords" | "outliers" | "channel";
+  cacheKey: string;
+  shouldCache?: (val: T) => boolean;
+  fetcher: () => Promise<T>;
+}): Promise<T> {
+  const db = await ensureDb();
+  const nowIso = new Date().toISOString();
+
+  // 1. Check 12-hour SQLite cache first (0 YouTube API units, 0 user quota deducted!)
+  const cachedRes = await db.execute({
+    sql: `SELECT payload_json, expires_at FROM youtube_research_cache WHERE cache_key = ? AND expires_at > ? LIMIT 1`,
+    args: [params.cacheKey, nowIso],
+  });
+
+  const quota = await getDailyResearchStatus(params.userId);
+
+  if (cachedRes.rows.length > 0) {
+    try {
+      const parsed = JSON.parse(String(cachedRes.rows[0].payload_json)) as T;
+      return {
+        ...parsed,
+        meta: {
+          cached: true,
+          cachedUntil: String(cachedRes.rows[0].expires_at),
+          dailyUsed: quota.used,
+          dailyLimit: quota.limit,
+        },
+      };
+    } catch {
+      // fall through to fresh fetch
+    }
+  }
+
+  // 2. Enforce plan-wise daily live search guard before hitting YouTube API
+  if (quota.used >= quota.limit) {
+    throw new Error(
+      `Daily live YouTube research limit reached (${quota.used}/${quota.limit} on ${quota.planName} plan). Previously searched keywords/channels remain instant & free from cache, or upgrade your plan for higher daily limits.`
+    );
+  }
+
+  // 3. Execute live YouTube research
+  const fresh = await params.fetcher();
+  const expiresAt = new Date(Date.now() + RESEARCH_CACHE_TTL_MS).toISOString();
+  const allowCache = params.shouldCache ? params.shouldCache(fresh) : true;
+
+  if (allowCache) {
+    await db.execute({
+      sql: `INSERT OR REPLACE INTO youtube_research_cache (cache_key, mode, payload_json, expires_at, created_at)
+            VALUES (?, ?, ?, ?, ?)`,
+      args: [params.cacheKey, params.mode, JSON.stringify(fresh), expiresAt, nowIso],
+    });
+  }
+
+  // 4. Record 1 uncached usage only if live YouTube API was actually used
+  if (allowCache) {
+    await db.execute({
+      sql: `INSERT INTO youtube_research_usage (id, user_id, day_key, mode, cached, created_at)
+            VALUES (?, ?, ?, ?, 0, ?)`,
+      args: [crypto.randomUUID(), params.userId, quota.dayKey, params.mode, nowIso],
+    });
+  }
+
+  return {
+    ...fresh,
+    meta: {
+      cached: false,
+      cachedUntil: expiresAt,
+      dailyUsed: allowCache ? quota.used + 1 : quota.used,
+      dailyLimit: quota.limit,
+    },
+  };
+}
 
 export interface ResearchVideoItem {
   id: string;
@@ -28,6 +149,7 @@ export interface KeywordResearchResult {
   publishedDays: number | null;
   hasLiveYouTubeData: boolean;
   note?: string;
+  meta?: ResearchQuotaMeta;
   scores: {
     demandScore: number; // 0-100
     competitionScore: number; // 0-100 (higher = harder)
@@ -54,6 +176,7 @@ export interface OutlierSearchResult {
   totalAnalyzed: number;
   outliers: ResearchVideoItem[];
   topPatterns: string[];
+  meta?: ResearchQuotaMeta;
 }
 
 export interface ChannelAuditResult {
@@ -72,6 +195,7 @@ export interface ChannelAuditResult {
   topTags: Array<{ tag: string; count: number }>;
   videos: ResearchVideoItem[];
   topOutliers: ResearchVideoItem[];
+  meta?: ResearchQuotaMeta;
 }
 
 /**
@@ -294,6 +418,30 @@ export async function runYouTubeKeywordResearch(params: {
   const publishedDays =
     params.publishedDays && params.publishedDays > 0 ? params.publishedDays : null;
 
+  const cacheKey = `kw:${keyword.toLowerCase()}:${regionCode}:${publishedDays ?? "all"}`;
+  return withResearchCacheAndQuota<KeywordResearchResult>({
+    userId: params.userId,
+    mode: "keywords",
+    cacheKey,
+    shouldCache: (val) => val.hasLiveYouTubeData,
+    fetcher: () =>
+      fetchYouTubeKeywordResearchLive({
+        userId: params.userId,
+        keyword,
+        regionCode,
+        publishedDays,
+      }),
+  });
+}
+
+async function fetchYouTubeKeywordResearchLive(params: {
+  userId: string;
+  keyword: string;
+  regionCode: string;
+  publishedDays: number | null;
+}): Promise<KeywordResearchResult> {
+  const { keyword, regionCode, publishedDays } = params;
+
   const [autocompleteSuggestions, accessToken] = await Promise.all([
     fetchYouTubeAutocomplete(keyword),
     getAnyYouTubeTokenForUser(params.userId),
@@ -438,6 +586,31 @@ export async function runYouTubeOutlierFinder(params: {
   const duration = params.duration || "any";
   const minOutlierScore = Math.max(0.5, Number(params.minOutlierScore) || 1.5);
 
+  const cacheKey = `out:${niche.toLowerCase()}:${publishedDays}:${duration}:${minOutlierScore}`;
+  return withResearchCacheAndQuota<OutlierSearchResult>({
+    userId: params.userId,
+    mode: "outliers",
+    cacheKey,
+    fetcher: () =>
+      fetchYouTubeOutlierFinderLive({
+        userId: params.userId,
+        niche,
+        publishedDays,
+        duration,
+        minOutlierScore,
+      }),
+  });
+}
+
+async function fetchYouTubeOutlierFinderLive(params: {
+  userId: string;
+  niche: string;
+  publishedDays: number;
+  duration: "any" | "short" | "medium" | "long";
+  minOutlierScore: number;
+}): Promise<OutlierSearchResult> {
+  const { niche, publishedDays, duration, minOutlierScore } = params;
+
   const accessToken = await getAnyYouTubeTokenForUser(params.userId);
   if (!accessToken) {
     throw new Error(
@@ -504,6 +677,21 @@ export async function runYouTubeChannelAudit(params: {
 }): Promise<ChannelAuditResult> {
   const raw = params.query.trim();
   if (!raw) throw new Error("Enter a YouTube @handle, channel URL, or channel name.");
+
+  const cacheKey = `ch:${raw.toLowerCase()}`;
+  return withResearchCacheAndQuota<ChannelAuditResult>({
+    userId: params.userId,
+    mode: "channel",
+    cacheKey,
+    fetcher: () => fetchYouTubeChannelAuditLive({ userId: params.userId, raw }),
+  });
+}
+
+async function fetchYouTubeChannelAuditLive(params: {
+  userId: string;
+  raw: string;
+}): Promise<ChannelAuditResult> {
+  const { raw } = params;
 
   const accessToken = await getAnyYouTubeTokenForUser(params.userId);
   if (!accessToken) {

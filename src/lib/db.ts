@@ -223,12 +223,28 @@ export async function ensureDb(): Promise<Client> {
         updated_at TEXT NOT NULL,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
       )`,
+      `CREATE TABLE IF NOT EXISTS youtube_research_cache (
+        cache_key TEXT PRIMARY KEY,
+        mode TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS youtube_research_usage (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        day_key TEXT NOT NULL,
+        mode TEXT NOT NULL,
+        cached INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )`,
       `CREATE INDEX IF NOT EXISTS idx_posts_status_scheduled ON posts(status, scheduled_time)`,
       `CREATE INDEX IF NOT EXISTS idx_posts_user_created ON posts(user_id, created_at DESC)`,
       `CREATE INDEX IF NOT EXISTS idx_accounts_user ON social_accounts(user_id)`,
       `CREATE INDEX IF NOT EXISTS idx_keys_user ON api_keys(user_id)`,
       `CREATE INDEX IF NOT EXISTS idx_entitlements_user ON user_entitlements(user_id)`,
       `CREATE INDEX IF NOT EXISTS idx_carousel_projects_user ON carousel_projects(user_id, updated_at DESC)`,
+      `CREATE INDEX IF NOT EXISTS idx_yt_research_usage_user_day ON youtube_research_usage(user_id, day_key)`,
     ],
     "write"
   );
