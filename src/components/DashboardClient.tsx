@@ -306,15 +306,28 @@ export default function DashboardClient() {
     loadAll();
   }, [loadAll]);
 
+  const selectTab = useCallback((nextTab: TabId) => {
+    setActiveTab(nextTab);
+    if (typeof window !== "undefined") {
+      const nextUrl = nextTab === "overview" ? "/app" : `/app?tab=${nextTab}`;
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, []);
+
   useEffect(() => {
     const tab = searchParams.get("tab") as TabId | null;
-    if (
-      tab &&
-      ["overview", "compose", "queue", "accounts", "ai", "billing", "admin"].includes(
-        tab
-      )
-    ) {
-      setActiveTab(tab);
+    const validTabs: TabId[] = [
+      "overview",
+      "compose",
+      "queue",
+      "accounts",
+      "ai",
+      "billing",
+      "admin",
+    ];
+    const resolvedTab = tab && validTabs.includes(tab) ? tab : null;
+    if (resolvedTab) {
+      setActiveTab(resolvedTab);
     }
     const err = searchParams.get("error");
     if (err) showToast("error", err);
@@ -338,6 +351,13 @@ export default function DashboardClient() {
     const upgraded = searchParams.get("upgraded");
     if (upgraded) {
       showToast("success", `Plan upgraded to ${upgraded.toUpperCase()}!`);
+    }
+    if ((err || connected || upgraded) && typeof window !== "undefined") {
+      const cleanUrl =
+        resolvedTab && resolvedTab !== "overview"
+          ? `/app?tab=${resolvedTab}`
+          : "/app";
+      window.history.replaceState(null, "", cleanUrl);
     }
   }, [searchParams, showToast]);
 
@@ -414,7 +434,7 @@ export default function DashboardClient() {
         setYtTitle("");
       }
       await loadAll();
-      setActiveTab("queue");
+      selectTab("queue");
     } catch (err) {
       showToast("error", err instanceof Error ? err.message : "Post error");
     } finally {
@@ -684,7 +704,7 @@ export default function DashboardClient() {
             {navItems.map((item) => (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => selectTab(item.id)}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                   activeTab === item.id
                     ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
@@ -788,7 +808,7 @@ export default function DashboardClient() {
                   Run Scheduler
                 </button>
                 <button
-                  onClick={() => setActiveTab("compose")}
+                  onClick={() => selectTab("compose")}
                   className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
                 >
                   <Plus className="h-4 w-4" /> New Post
@@ -828,7 +848,7 @@ export default function DashboardClient() {
                 </p>
               </div>
               <button
-                onClick={() => setActiveTab("ai")}
+                onClick={() => selectTab("ai")}
                 className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
               >
                 Copy AI Setup Config →
@@ -839,7 +859,7 @@ export default function DashboardClient() {
               <div className="border-b border-zinc-800 px-5 py-3.5 flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-white">Recent Activity</h3>
                 <button
-                  onClick={() => setActiveTab("queue")}
+                  onClick={() => selectTab("queue")}
                   className="text-xs text-indigo-400 hover:text-indigo-300"
                 >
                   View all →
@@ -936,7 +956,7 @@ export default function DashboardClient() {
                               {acc.fullname}
                             </p>
                             <p className="truncate text-xs text-zinc-400">
-                              @{acc.username}
+                              @{acc.username.replace(/^@+/, "")}
                             </p>
                           </div>
                           <PlatformBadge platform={acc.platform} />
@@ -1331,7 +1351,7 @@ export default function DashboardClient() {
                           {acc.fullname}
                         </span>
                       </div>
-                      <p className="text-xs text-zinc-400">@{acc.username}</p>
+                      <p className="text-xs text-zinc-400">@{acc.username.replace(/^@+/, "")}</p>
                       <div className="flex items-center gap-2 pt-1">
                         <code className="rounded bg-zinc-950 border border-zinc-800 px-2 py-0.5 text-[11px] text-indigo-300">
                           {acc.id}
@@ -1887,7 +1907,7 @@ export default function DashboardClient() {
                 type="button"
                 onClick={() => {
                   setShowConnectModal(false);
-                  setActiveTab("accounts");
+                  selectTab("accounts");
                   setShowManualForm(true);
                 }}
                 className="group w-full text-left flex items-center justify-between gap-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 hover:border-zinc-600 hover:bg-zinc-900 transition"
