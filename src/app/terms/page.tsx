@@ -122,10 +122,21 @@ export default function TermsOfServicePage() {
           <p>
             You agree to comply with the terms and community guidelines of all
             connected third-party platforms, including Meta (Instagram &amp;
-            Facebook) and Google (YouTube). You may not use FlowCrisp to publish
-            spam, illegal content, copyright-infringing material, or automated
-            abuse. We reserve the right to suspend accounts that violate
-            platform policies or abuse API limits.
+            Facebook) and Google (YouTube). FlowCrisp uses YouTube API Services;
+            by connecting a YouTube channel or publishing content to YouTube
+            through FlowCrisp, you agree to be bound by the{" "}
+            <a
+              href="https://www.youtube.com/t/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-400 underline hover:text-indigo-300"
+            >
+              YouTube Terms of Service
+            </a>
+            . You may not use FlowCrisp to publish spam, illegal content,
+            copyright-infringing material, or automated abuse. We reserve the
+            right to suspend accounts that violate platform policies or abuse
+            API limits.
           </p>
         </section>
 

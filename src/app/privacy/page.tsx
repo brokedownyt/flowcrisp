@@ -117,6 +117,19 @@ export default function PrivacyPolicyPage() {
               models.
             </li>
             <li>
+              FlowCrisp uses YouTube API Services. By using FlowCrisp&apos;s
+              YouTube integration, your use is also subject to the{" "}
+              <a
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-indigo-400 underline hover:text-indigo-300"
+              >
+                Google Privacy Policy
+              </a>
+              .
+            </li>
+            <li>
               You may revoke FlowCrisp&apos;s access at any time from your{" "}
               <a
                 href="https://myaccount.google.com/permissions"
