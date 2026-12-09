@@ -1,0 +1,156 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
+import { ensureDb } from "@/lib/db";
+import { publishPostById } from "@/lib/publishers";
+
+export async function GET(req: NextRequest) {
+  const status = req.nextUrl.searchParams.get("status");
+  const db = await ensureDb();
+
+  const res = status && status !== "all"
+    ? await db.execute({
+        sql: `SELECT p.*, a.username as account_username, a.fullname as account_fullname
+              FROM posts p
+              LEFT JOIN social_accounts a ON a.id = p.account_id
+              WHERE p.status = ?
+              ORDER BY p.created_at DESC
+              LIMIT 100`,
+        args: [status],
+      })
+    : await db.execute(
+        `SELECT p.*, a.username as account_username, a.fullname as account_fullname
+         FROM posts p
+         LEFT JOIN social_accounts a ON a.id = p.account_id
+         ORDER BY p.created_at DESC
+         LIMIT 100`
+      );
+
+  const items = res.rows.map((r) => ({
+    id: String(r.id),
+    accountId: String(r.account_id),
+    accountUsername: r.account_username ? String(r.account_username) : "",
+    accountFullname: r.account_fullname ? String(r.account_fullname) : "Unknown",
+    platform: String(r.platform),
+    status: String(r.status),
+    text: String(r.text),
+    mediaUrls: JSON.parse(String(r.media_urls || "[]")),
+    target: JSON.parse(String(r.target_config || "{}")),
+    scheduledTime: r.scheduled_time ? String(r.scheduled_time) : null,
+    publishedAt: r.published_at ? String(r.published_at) : null,
+    publicUrl: r.public_url ? String(r.public_url) : null,
+    errorMessage: r.error_message ? String(r.error_message) : null,
+    retryCount: Number(r.retry_count || 0),
+    createdAt: String(r.created_at),
+  }));
+
+  return NextResponse.json({ items });
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = (await req.json()) as {
+      accountIds?: string[];
+      text?: string;
+      mediaUrls?: string[];
+      scheduledTime?: string | null;
+      target?: Record<string, unknown>;
+    };
+
+    if (!body.accountIds || body.accountIds.length === 0) {
+      return NextResponse.json(
+        { error: "Select at least one connected social account." },
+        { status: 400 }
+      );
+    }
+
+    const db = await ensureDb();
+    const now = new Date().toISOString();
+    const scheduledTime = body.scheduledTime || null;
+    const isFuture =
+      Boolean(scheduledTime) &&
+      new Date(scheduledTime!).getTime() > Date.now() + 5000;
+
+    const created: Array<{
+      id: string;
+      accountId: string;
+      platform: string;
+      status: string;
+      publicUrl?: string;
+      errorMessage?: string;
+    }> = [];
+
+    for (const accountId of body.accountIds) {
+      const acctRes = await db.execute({
+        sql: "SELECT id, platform FROM social_accounts WHERE id = ? LIMIT 1",
+        args: [accountId],
+      });
+      if (acctRes.rows.length === 0) continue;
+
+      const platform = String(acctRes.rows[0].platform);
+      const postId = crypto.randomUUID();
+
+      await db.execute({
+        sql: `INSERT INTO posts (
+                id, account_id, platform, status, text, media_urls, target_config,
+                scheduled_time, created_at, updated_at
+              ) VALUES (?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?)`,
+        args: [
+          postId,
+          accountId,
+          platform,
+          body.text || "",
+          JSON.stringify(body.mediaUrls || []),
+          JSON.stringify(body.target || {}),
+          scheduledTime,
+          now,
+          now,
+        ],
+      });
+
+      if (isFuture) {
+        created.push({ id: postId, accountId, platform, status: "scheduled" });
+      } else {
+        const outcome = await publishPostById(postId);
+        created.push({
+          id: postId,
+          accountId,
+          platform,
+          status: outcome.status,
+          publicUrl: outcome.publicUrl,
+          errorMessage: outcome.errorMessage,
+        });
+      }
+    }
+
+    return NextResponse.json({ ok: true, items: created }, { status: 201 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to create post" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  const body = (await req.json()) as { id?: string; action?: string };
+  if (!body.id) {
+    return NextResponse.json({ error: "Missing post id" }, { status: 400 });
+  }
+
+  if (body.action === "publish_now" || body.action === "retry") {
+    const outcome = await publishPostById(body.id);
+    return NextResponse.json({ ok: true, outcome });
+  }
+
+  return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+}
+
+export async function DELETE(req: NextRequest) {
+  const id = req.nextUrl.searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ error: "Missing post id" }, { status: 400 });
+  }
+  const db = await ensureDb();
+  await db.execute({ sql: "DELETE FROM posts WHERE id = ?", args: [id] });
+  return NextResponse.json({ ok: true });
+}

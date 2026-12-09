@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# PostFlow Hub local database and uploaded media
+/data
+/public/uploads

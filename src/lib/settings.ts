@@ -1,0 +1,67 @@
+import { ensureDb } from "./db";
+
+export interface AppSettings {
+  appUrl: string;
+  cronSecret: string;
+  metaAppId: string;
+  metaAppSecret: string;
+  googleClientId: string;
+  googleClientSecret: string;
+}
+
+const SETTING_KEYS = [
+  "APP_URL",
+  "CRON_SECRET",
+  "META_APP_ID",
+  "META_APP_SECRET",
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+] as const;
+
+export type SettingKey = (typeof SETTING_KEYS)[number];
+
+export async function getAllSettings(): Promise<AppSettings> {
+  const db = await ensureDb();
+  const res = await db.execute("SELECT key, value FROM app_settings");
+  const map = new Map<string, string>();
+  for (const row of res.rows) {
+    map.set(String(row.key), String(row.value));
+  }
+
+  const pick = (key: SettingKey, fallback = "") => {
+    const dbVal = map.get(key);
+    if (dbVal && dbVal.trim() !== "") return dbVal.trim();
+    const envVal = process.env[key];
+    if (envVal && envVal.trim() !== "") return envVal.trim();
+    return fallback;
+  };
+
+  return {
+    appUrl: pick("APP_URL", "http://localhost:3000").replace(/\/+$/, ""),
+    cronSecret: pick("CRON_SECRET", ""),
+    metaAppId: pick("META_APP_ID", ""),
+    metaAppSecret: pick("META_APP_SECRET", ""),
+    googleClientId: pick("GOOGLE_CLIENT_ID", ""),
+    googleClientSecret: pick("GOOGLE_CLIENT_SECRET", ""),
+  };
+}
+
+export async function saveSettings(
+  updates: Partial<Record<SettingKey, string>>
+): Promise<AppSettings> {
+  const db = await ensureDb();
+  const now = new Date().toISOString();
+
+  for (const key of SETTING_KEYS) {
+    if (updates[key] !== undefined) {
+      await db.execute({
+        sql: `INSERT INTO app_settings (key, value, updated_at)
+              VALUES (?, ?, ?)
+              ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        args: [key, String(updates[key] ?? "").trim(), now],
+      });
+    }
+  }
+
+  return getAllSettings();
+}
