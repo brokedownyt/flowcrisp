@@ -38,6 +38,7 @@ import {
   type PlanId,
 } from "@/lib/plans";
 import CarouselStudio from "@/components/CarouselStudio";
+import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 
 type TabId =
   | "overview"
@@ -1813,6 +1814,27 @@ export default function DashboardClient() {
                   {analyticsLoading ? "Refreshing..." : "Refresh Live Stats"}
                 </button>
               </div>
+
+              <YouTubeResearchPanel
+                showToast={showToast}
+                onApplyToCompose={(nextTitle, nextTags) => {
+                  setYtTitle(nextTitle.slice(0, 100));
+                  if (nextTags.length > 0) {
+                    setYtTags(nextTags.slice(0, 15).join(", "));
+                  }
+                  if (selectedAccounts.length === 0) {
+                    const ytIds = accounts
+                      .filter((a) => a.platform === "youtube")
+                      .map((a) => a.id);
+                    if (ytIds.length > 0) setSelectedAccounts(ytIds);
+                  }
+                  selectTab("compose");
+                  showToast(
+                    "success",
+                    "Applied YouTube title & SEO tags to Compose!"
+                  );
+                }}
+              />
 
               {analyticsLoading && analyticsChannels.length === 0 ? (
                 <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">

@@ -1,0 +1,633 @@
+import { ensureDb, type SocialAccountRow } from "@/lib/db";
+import { getValidYouTubeAccessToken } from "@/lib/publishers/youtube";
+
+export interface ResearchVideoItem {
+  id: string;
+  title: string;
+  channelId: string;
+  channelTitle: string;
+  channelSubscribers: number;
+  channelAvgViews: number;
+  publishedAt: string;
+  daysOld: number;
+  thumbnail: string;
+  views: number;
+  likes: number;
+  comments: number;
+  viewsPerDay: number;
+  engagementRate: number;
+  outlierScore: number; // views / channelAvgViews
+  viewsToSubsRatio: number;
+  tags: string[];
+  url: string;
+}
+
+export interface KeywordResearchResult {
+  keyword: string;
+  regionCode: string;
+  publishedDays: number | null;
+  hasLiveYouTubeData: boolean;
+  note?: string;
+  scores: {
+    demandScore: number; // 0-100
+    competitionScore: number; // 0-100 (higher = harder)
+    opportunityScore: number; // 0-100 (higher = better)
+    verdict: "High Opportunity" | "Good Opportunity" | "Competitive" | "Saturated";
+  };
+  stats: {
+    sampleSize: number;
+    avgViews: number;
+    medianViews: number;
+    avgChannelSubs: number;
+    avgOutlierScore: number;
+  };
+  autocompleteSuggestions: string[];
+  topTags: Array<{ tag: string; count: number }>;
+  videos: ResearchVideoItem[];
+}
+
+export interface OutlierSearchResult {
+  niche: string;
+  duration: "any" | "short" | "medium" | "long";
+  publishedDays: number;
+  minOutlierScore: number;
+  totalAnalyzed: number;
+  outliers: ResearchVideoItem[];
+  topPatterns: string[];
+}
+
+export interface ChannelAuditResult {
+  query: string;
+  channel: {
+    id: string;
+    title: string;
+    handle: string;
+    thumbnail: string;
+    subscribers: number;
+    totalViews: number;
+    videoCount: number;
+    avgViewsPerVideo: number;
+    avgEngagementRate: number;
+  };
+  topTags: Array<{ tag: string; count: number }>;
+  videos: ResearchVideoItem[];
+  topOutliers: ResearchVideoItem[];
+}
+
+/**
+ * Fetch real YouTube Search Autocomplete suggestions (public endpoint, zero quota cost).
+ */
+export async function fetchYouTubeAutocomplete(query: string): Promise<string[]> {
+  try {
+    const q = query.trim();
+    if (!q) return [];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(
+      `https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=${encodeURIComponent(q)}`,
+      {
+        signal: controller.signal,
+        headers: { "User-Agent": "Mozilla/5.0" },
+        cache: "no-store",
+      }
+    );
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const data = (await res.json()) as unknown[];
+    if (Array.isArray(data) && Array.isArray(data[1])) {
+      return data[1]
+        .map((s) => String(s).trim())
+        .filter((s) => s.length > 0)
+        .slice(0, 15);
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+async function getAnyYouTubeTokenForUser(userId: string): Promise<string | null> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `SELECT * FROM social_accounts WHERE user_id = ? AND platform = 'youtube' ORDER BY updated_at DESC LIMIT 3`,
+    args: [userId],
+  });
+  const rows = res.rows as unknown as SocialAccountRow[];
+  for (const row of rows) {
+    try {
+      const token = await getValidYouTubeAccessToken(row);
+      if (token) return token;
+    } catch {
+      // try next connected YouTube account
+    }
+  }
+  return null;
+}
+
+async function ytApiGet<T>(accessToken: string, url: string): Promise<T> {
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    cache: "no-store",
+  });
+  const data = (await res.json()) as T & { error?: { message?: string } };
+  if (!res.ok) {
+    throw new Error(
+      data?.error?.message || `YouTube API error (HTTP ${res.status})`
+    );
+  }
+  return data;
+}
+
+async function hydrateVideosWithChannelStats(
+  accessToken: string,
+  videoIds: string[]
+): Promise<ResearchVideoItem[]> {
+  const uniqueIds = Array.from(new Set(videoIds.filter(Boolean))).slice(0, 25);
+  if (uniqueIds.length === 0) return [];
+
+  const vidData = await ytApiGet<{
+    items?: Array<{
+      id: string;
+      snippet?: {
+        title?: string;
+        channelId?: string;
+        channelTitle?: string;
+        publishedAt?: string;
+        tags?: string[];
+        thumbnails?: { medium?: { url?: string }; default?: { url?: string } };
+      };
+      statistics?: {
+        viewCount?: string;
+        likeCount?: string;
+        commentCount?: string;
+      };
+    }>;
+  }>(
+    accessToken,
+    `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${encodeURIComponent(
+      uniqueIds.join(",")
+    )}`
+  );
+
+  const rawVideos = vidData.items || [];
+  const channelIds = Array.from(
+    new Set(rawVideos.map((v) => v.snippet?.channelId).filter((x): x is string => Boolean(x)))
+  ).slice(0, 25);
+
+  const channelMap = new Map<
+    string,
+    { subscribers: number; totalViews: number; videoCount: number; avgViews: number }
+  >();
+
+  if (channelIds.length > 0) {
+    const chData = await ytApiGet<{
+      items?: Array<{
+        id: string;
+        statistics?: {
+          subscriberCount?: string;
+          viewCount?: string;
+          videoCount?: string;
+        };
+      }>;
+    }>(
+      accessToken,
+      `https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${encodeURIComponent(
+        channelIds.join(",")
+      )}`
+    );
+
+    for (const ch of chData.items || []) {
+      const subscribers = Number(ch.statistics?.subscriberCount || 0);
+      const totalViews = Number(ch.statistics?.viewCount || 0);
+      const videoCount = Math.max(1, Number(ch.statistics?.videoCount || 1));
+      const avgViews = Math.round(totalViews / videoCount);
+      channelMap.set(ch.id, { subscribers, totalViews, videoCount, avgViews });
+    }
+  }
+
+  const nowMs = Date.now();
+  return rawVideos.map((v) => {
+    const channelId = v.snippet?.channelId || "";
+    const ch = channelMap.get(channelId) || {
+      subscribers: 0,
+      totalViews: 0,
+      videoCount: 1,
+      avgViews: 1000,
+    };
+    const views = Number(v.statistics?.viewCount || 0);
+    const likes = Number(v.statistics?.likeCount || 0);
+    const comments = Number(v.statistics?.commentCount || 0);
+    const publishedAt = v.snippet?.publishedAt || "";
+    const publishedMs = publishedAt ? new Date(publishedAt).getTime() : nowMs;
+    const daysOld = Math.max(1, Math.round((nowMs - publishedMs) / (1000 * 60 * 60 * 24)));
+    const viewsPerDay = Math.round(views / daysOld);
+    const engagementRate =
+      views > 0 ? Number((((likes + comments) / views) * 100).toFixed(2)) : 0;
+
+    // Baseline uses channel average views (floored at 500 to avoid tiny-channel inflation)
+    const baseline = Math.max(500, ch.avgViews);
+    const outlierScore = Number((views / baseline).toFixed(2));
+    const viewsToSubsRatio =
+      ch.subscribers > 0 ? Number((views / ch.subscribers).toFixed(2)) : 0;
+
+    return {
+      id: v.id,
+      title: v.snippet?.title || "Untitled",
+      channelId,
+      channelTitle: v.snippet?.channelTitle || "Unknown Channel",
+      channelSubscribers: ch.subscribers,
+      channelAvgViews: ch.avgViews,
+      publishedAt,
+      daysOld,
+      thumbnail:
+        v.snippet?.thumbnails?.medium?.url ||
+        v.snippet?.thumbnails?.default?.url ||
+        "",
+      views,
+      likes,
+      comments,
+      viewsPerDay,
+      engagementRate,
+      outlierScore,
+      viewsToSubsRatio,
+      tags: (v.snippet?.tags || []).slice(0, 15),
+      url: `https://www.youtube.com/watch?v=${v.id}`,
+    };
+  });
+}
+
+function extractTopTags(videos: ResearchVideoItem[], limit = 18): Array<{ tag: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const v of videos) {
+    for (const raw of v.tags) {
+      const t = raw.trim().toLowerCase();
+      if (t.length >= 2 && t.length <= 45) {
+        counts.set(t, (counts.get(t) || 0) + 1);
+      }
+    }
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([tag, count]) => ({ tag, count }));
+}
+
+function median(nums: number[]): number {
+  if (nums.length === 0) return 0;
+  const sorted = [...nums].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? Math.round((sorted[mid - 1] + sorted[mid]) / 2)
+    : sorted[mid];
+}
+
+export async function runYouTubeKeywordResearch(params: {
+  userId: string;
+  keyword: string;
+  regionCode?: string;
+  publishedDays?: number | null;
+}): Promise<KeywordResearchResult> {
+  const keyword = params.keyword.trim();
+  if (!keyword) throw new Error("Keyword is required");
+
+  const regionCode = (params.regionCode || "US").toUpperCase().slice(0, 2);
+  const publishedDays =
+    params.publishedDays && params.publishedDays > 0 ? params.publishedDays : null;
+
+  const [autocompleteSuggestions, accessToken] = await Promise.all([
+    fetchYouTubeAutocomplete(keyword),
+    getAnyYouTubeTokenForUser(params.userId),
+  ]);
+
+  if (!accessToken) {
+    const demandEst = Math.min(85, 35 + autocompleteSuggestions.length * 4);
+    const compEst = 50;
+    const oppEst = Math.round(demandEst * 0.6 + (100 - compEst) * 0.4);
+    return {
+      keyword,
+      regionCode,
+      publishedDays,
+      hasLiveYouTubeData: false,
+      note: "Connect a YouTube channel in Social Accounts to unlock live competitor views, outlier multipliers, and exact competition scores. Showing live YouTube Autocomplete demand signals below.",
+      scores: {
+        demandScore: demandEst,
+        competitionScore: compEst,
+        opportunityScore: oppEst,
+        verdict: oppEst >= 70 ? "High Opportunity" : "Good Opportunity",
+      },
+      stats: {
+        sampleSize: 0,
+        avgViews: 0,
+        medianViews: 0,
+        avgChannelSubs: 0,
+        avgOutlierScore: 0,
+      },
+      autocompleteSuggestions,
+      topTags: autocompleteSuggestions.slice(0, 12).map((t) => ({ tag: t, count: 1 })),
+      videos: [],
+    };
+  }
+
+  let searchUrl =
+    `https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=18` +
+    `&q=${encodeURIComponent(keyword)}&regionCode=${encodeURIComponent(regionCode)}&order=relevance`;
+
+  if (publishedDays) {
+    const afterIso = new Date(Date.now() - publishedDays * 86400 * 1000).toISOString();
+    searchUrl += `&publishedAfter=${encodeURIComponent(afterIso)}`;
+  }
+
+  const searchData = await ytApiGet<{
+    items?: Array<{ id?: { videoId?: string } }>;
+  }>(accessToken, searchUrl);
+
+  const videoIds = (searchData.items || [])
+    .map((i) => i.id?.videoId)
+    .filter((id): id is string => Boolean(id));
+
+  const videos = await hydrateVideosWithChannelStats(accessToken, videoIds);
+  const topTags = extractTopTags(videos);
+
+  const viewList = videos.map((v) => v.views);
+  const subList = videos.map((v) => v.channelSubscribers);
+  const avgViews =
+    viewList.length > 0
+      ? Math.round(viewList.reduce((a, b) => a + b, 0) / viewList.length)
+      : 0;
+  const medianViews = median(viewList);
+  const avgChannelSubs =
+    subList.length > 0
+      ? Math.round(subList.reduce((a, b) => a + b, 0) / subList.length)
+      : 0;
+  const avgOutlierScore =
+    videos.length > 0
+      ? Number(
+          (
+            videos.reduce((a, v) => a + v.outlierScore, 0) / videos.length
+          ).toFixed(2)
+        )
+      : 0;
+
+  // VidIQ-style Demand (log scale of median views + autocomplete depth)
+  const viewSignal = medianViews > 0 ? Math.min(72, Math.round(Math.log10(medianViews + 10) * 14)) : 15;
+  const autoSignal = Math.min(28, autocompleteSuggestions.length * 2.5);
+  const demandScore = Math.max(10, Math.min(100, Math.round(viewSignal + autoSignal)));
+
+  // Competition (based on channel subscriber dominance & small-channel breakthrough count)
+  const smallChannelWins = videos.filter((v) => v.channelSubscribers < 50000 && v.views >= 5000).length;
+  const subSignal =
+    avgChannelSubs > 0
+      ? Math.min(88, Math.round(Math.log10(avgChannelSubs + 10) * 15))
+      : 40;
+  const competitionScore = Math.max(
+    10,
+    Math.min(98, Math.round(subSignal - smallChannelWins * 4))
+  );
+
+  // Opportunity = high demand + lower competition + outlier breakthroughs
+  const outlierBonus = Math.min(14, Math.round(avgOutlierScore * 3));
+  const opportunityScore = Math.max(
+    5,
+    Math.min(100, Math.round(demandScore * 0.55 + (100 - competitionScore) * 0.45 + outlierBonus))
+  );
+
+  const verdict: KeywordResearchResult["scores"]["verdict"] =
+    opportunityScore >= 72
+      ? "High Opportunity"
+      : opportunityScore >= 56
+      ? "Good Opportunity"
+      : opportunityScore >= 40
+      ? "Competitive"
+      : "Saturated";
+
+  return {
+    keyword,
+    regionCode,
+    publishedDays,
+    hasLiveYouTubeData: true,
+    scores: {
+      demandScore,
+      competitionScore,
+      opportunityScore,
+      verdict,
+    },
+    stats: {
+      sampleSize: videos.length,
+      avgViews,
+      medianViews,
+      avgChannelSubs,
+      avgOutlierScore,
+    },
+    autocompleteSuggestions,
+    topTags,
+    videos: videos.sort((a, b) => b.outlierScore - a.outlierScore),
+  };
+}
+
+export async function runYouTubeOutlierFinder(params: {
+  userId: string;
+  niche: string;
+  publishedDays?: number;
+  duration?: "any" | "short" | "medium" | "long";
+  minOutlierScore?: number;
+}): Promise<OutlierSearchResult> {
+  const niche = params.niche.trim();
+  if (!niche) throw new Error("Niche or topic is required");
+
+  const publishedDays = Math.max(1, Math.min(365, Number(params.publishedDays) || 30));
+  const duration = params.duration || "any";
+  const minOutlierScore = Math.max(0.5, Number(params.minOutlierScore) || 1.5);
+
+  const accessToken = await getAnyYouTubeTokenForUser(params.userId);
+  if (!accessToken) {
+    throw new Error(
+      "Connect a YouTube channel in Social Accounts first so FlowCrisp can scan live YouTube outliers."
+    );
+  }
+
+  const afterIso = new Date(Date.now() - publishedDays * 86400 * 1000).toISOString();
+  let searchUrl =
+    `https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=25` +
+    `&q=${encodeURIComponent(niche)}&order=viewCount&publishedAfter=${encodeURIComponent(afterIso)}`;
+
+  if (duration !== "any") {
+    searchUrl += `&videoDuration=${encodeURIComponent(duration)}`;
+  }
+
+  const searchData = await ytApiGet<{
+    items?: Array<{ id?: { videoId?: string } }>;
+  }>(accessToken, searchUrl);
+
+  const videoIds = (searchData.items || [])
+    .map((i) => i.id?.videoId)
+    .filter((id): id is string => Boolean(id));
+
+  const videos = await hydrateVideosWithChannelStats(accessToken, videoIds);
+  const filtered = videos
+    .filter((v) => v.outlierScore >= minOutlierScore)
+    .sort((a, b) => b.outlierScore - a.outlierScore);
+
+  const finalOutliers = filtered.length > 0 ? filtered : videos.sort((a, b) => b.outlierScore - a.outlierScore).slice(0, 10);
+
+  // Extract recurring title hook words from top outliers
+  const wordCounts = new Map<string, number>();
+  const stopWords = new Set(["the", "and", "for", "with", "that", "this", "your", "from", "into", "about", "what", "when", "have", "they", "will", "just", "make"]);
+  for (const v of finalOutliers.slice(0, 12)) {
+    const words = v.title
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !stopWords.has(w));
+    for (const w of new Set(words)) {
+      wordCounts.set(w, (wordCounts.get(w) || 0) + 1);
+    }
+  }
+  const topPatterns = Array.from(wordCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([w]) => w);
+
+  return {
+    niche,
+    duration,
+    publishedDays,
+    minOutlierScore,
+    totalAnalyzed: videos.length,
+    outliers: finalOutliers,
+    topPatterns,
+  };
+}
+
+export async function runYouTubeChannelAudit(params: {
+  userId: string;
+  query: string;
+}): Promise<ChannelAuditResult> {
+  const raw = params.query.trim();
+  if (!raw) throw new Error("Enter a YouTube @handle, channel URL, or channel name.");
+
+  const accessToken = await getAnyYouTubeTokenForUser(params.userId);
+  if (!accessToken) {
+    throw new Error(
+      "Connect a YouTube channel in Social Accounts first so FlowCrisp can audit competitor channels."
+    );
+  }
+
+  // Extract @handle if URL or handle provided
+  const handleMatch = raw.match(/@([a-zA-Z0-9._-]+)/);
+  const channelIdMatch = raw.match(/channel\/(UC[a-zA-Z0-9_-]+)/);
+
+  interface YtChannelApiItem {
+    id: string;
+    snippet?: {
+      title?: string;
+      customUrl?: string;
+      thumbnails?: { default?: { url?: string } };
+    };
+    statistics?: {
+      subscriberCount?: string;
+      viewCount?: string;
+      videoCount?: string;
+    };
+    contentDetails?: {
+      relatedPlaylists?: { uploads?: string };
+    };
+  }
+
+  let channelItem: YtChannelApiItem | null = null;
+
+  if (channelIdMatch) {
+    const res = await ytApiGet<{ items?: YtChannelApiItem[] }>(
+      accessToken,
+      `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&id=${encodeURIComponent(
+        channelIdMatch[1]
+      )}`
+    );
+    channelItem = res.items?.[0] || null;
+  } else if (handleMatch) {
+    const res = await ytApiGet<{ items?: YtChannelApiItem[] }>(
+      accessToken,
+      `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&forHandle=${encodeURIComponent(
+        handleMatch[1]
+      )}`
+    );
+    channelItem = res.items?.[0] || null;
+  }
+
+  if (!channelItem) {
+    const sRes = await ytApiGet<{
+      items?: Array<{ id?: { channelId?: string } }>;
+    }>(
+      accessToken,
+      `https://www.googleapis.com/youtube/v3/search?part=id&type=channel&maxResults=1&q=${encodeURIComponent(
+        raw.replace(/^@/, "")
+      )}`
+    );
+    const foundId = sRes.items?.[0]?.id?.channelId;
+    if (foundId) {
+      const res = await ytApiGet<{ items?: YtChannelApiItem[] }>(
+        accessToken,
+        `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&id=${encodeURIComponent(
+          foundId
+        )}`
+      );
+      channelItem = res.items?.[0] || null;
+    }
+  }
+
+  if (!channelItem) {
+    throw new Error(`No YouTube channel found for "${raw}". Try an exact @handle like @MrBeast.`);
+  }
+
+  const subscribers = Number(channelItem.statistics?.subscriberCount || 0);
+  const totalViews = Number(channelItem.statistics?.viewCount || 0);
+  const videoCount = Math.max(1, Number(channelItem.statistics?.videoCount || 1));
+  const avgViewsPerVideo = Math.round(totalViews / videoCount);
+
+  const uploadsId = channelItem.contentDetails?.relatedPlaylists?.uploads;
+  let videos: ResearchVideoItem[] = [];
+  if (uploadsId) {
+    const plData = await ytApiGet<{
+      items?: Array<{ contentDetails?: { videoId?: string } }>;
+    }>(
+      accessToken,
+      `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(
+        uploadsId
+      )}&maxResults=15`
+    );
+    const ids = (plData.items || [])
+      .map((i) => i.contentDetails?.videoId)
+      .filter((x): x is string => Boolean(x));
+    videos = await hydrateVideosWithChannelStats(accessToken, ids);
+  }
+
+  const avgEngagementRate =
+    videos.length > 0
+      ? Number(
+          (
+            videos.reduce((acc, v) => acc + v.engagementRate, 0) / videos.length
+          ).toFixed(2)
+        )
+      : 0;
+
+  const topOutliers = [...videos]
+    .sort((a, b) => b.outlierScore - a.outlierScore)
+    .slice(0, 6);
+
+  return {
+    query: raw,
+    channel: {
+      id: channelItem.id,
+      title: channelItem.snippet?.title || raw,
+      handle: (channelItem.snippet?.customUrl || "").replace(/^@+/, ""),
+      thumbnail: channelItem.snippet?.thumbnails?.default?.url || "",
+      subscribers,
+      totalViews,
+      videoCount,
+      avgViewsPerVideo,
+      avgEngagementRate,
+    },
+    topTags: extractTopTags(videos),
+    videos,
+    topOutliers,
+  };
+}

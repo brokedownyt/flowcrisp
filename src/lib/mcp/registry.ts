@@ -13,6 +13,11 @@ import {
   type CarouselThemeId,
   type CarouselTone,
 } from "@/lib/carousel";
+import {
+  runYouTubeChannelAudit,
+  runYouTubeKeywordResearch,
+  runYouTubeOutlierFinder,
+} from "@/lib/youtubeResearch";
 
 export interface McpToolDefinition {
   app: AppId | "suite";
@@ -523,6 +528,100 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         title,
         args.targetKeyword ? String(args.targetKeyword) : undefined
       );
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_youtube_keyword_research",
+    description:
+      "[FlowCrisp Social & SEO] Run live YouTube Keyword Research: returns Demand Score, Competition Score, Opportunity Score, live YouTube Autocomplete long-tail keywords, most-used competitor tags, and top ranking videos with Outlier Multipliers.",
+    inputSchema: {
+      type: "object",
+      required: ["keyword"],
+      properties: {
+        keyword: {
+          type: "string",
+          description: "Seed keyword or topic to research on YouTube",
+        },
+        regionCode: {
+          type: "string",
+          description: "2-letter country code (default: US, e.g. IN, GB, CA, AU)",
+        },
+        publishedDays: {
+          type: "number",
+          description: "Optional filter for videos uploaded within last N days (e.g. 30, 90, 365)",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      return await runYouTubeKeywordResearch({
+        userId,
+        keyword: String(args.keyword || ""),
+        regionCode: args.regionCode ? String(args.regionCode) : "US",
+        publishedDays: args.publishedDays ? Number(args.publishedDays) : null,
+      });
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_youtube_find_outliers",
+    description:
+      "[FlowCrisp Social & SEO] Find viral YouTube Outlier videos in any niche (videos getting 2x-10x+ more views than their channel's normal average) along with winning title patterns and tags.",
+    inputSchema: {
+      type: "object",
+      required: ["niche"],
+      properties: {
+        niche: {
+          type: "string",
+          description: "Niche, topic, or search query (e.g. 'ai tools', 'personal finance', 'history')",
+        },
+        publishedDays: {
+          type: "number",
+          description: "Lookback window in days (default: 30, max 365)",
+        },
+        duration: {
+          type: "string",
+          enum: ["any", "short", "medium", "long"],
+          description: "Video length filter: short (<4m / Shorts), medium (4-20m), long (>20m), or any",
+        },
+        minOutlierScore: {
+          type: "number",
+          description: "Minimum outlier multiplier vs channel average views (default: 1.5)",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      return await runYouTubeOutlierFinder({
+        userId,
+        niche: String(args.niche || ""),
+        publishedDays: args.publishedDays ? Number(args.publishedDays) : 30,
+        duration: (["any", "short", "medium", "long"].includes(String(args.duration))
+          ? String(args.duration)
+          : "any") as "any" | "short" | "medium" | "long",
+        minOutlierScore: args.minOutlierScore ? Number(args.minOutlierScore) : 1.5,
+      });
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_youtube_channel_audit",
+    description:
+      "[FlowCrisp Social & SEO] Audit any competitor YouTube channel by @handle, URL, or name to see its average views, engagement rate, top-performing outlier videos, and most-used SEO tags.",
+    inputSchema: {
+      type: "object",
+      required: ["query"],
+      properties: {
+        query: {
+          type: "string",
+          description: "YouTube @handle (e.g. @MrBeast), channel URL, or channel name",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      return await runYouTubeChannelAudit({
+        userId,
+        query: String(args.query || ""),
+      });
     },
   },
 
