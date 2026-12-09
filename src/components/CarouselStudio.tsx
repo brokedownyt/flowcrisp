@@ -17,6 +17,7 @@ import {
   PlayCircle,
   Palette,
   RefreshCw,
+  Pencil,
 } from "lucide-react";
 import {
   ASPECT_SPECS,
@@ -40,10 +41,13 @@ interface CarouselStudioProps {
   showToast: (type: "success" | "error", text: string) => void;
 }
 
+type InspectorTab = "edit" | "design" | "ai";
+
 export default function CarouselStudio({
   onSendToCompose,
   showToast,
 }: CarouselStudioProps) {
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>("edit");
   const [projectId, setProjectId] = useState<string>("");
   const [title, setTitle] = useState<string>(STARTER_CAROUSEL.title);
   const [topic, setTopic] = useState<string>(STARTER_CAROUSEL.topic);
@@ -113,6 +117,7 @@ export default function CarouselStudio({
     next.splice(insertAt, 0, newSlide);
     setSlides(next);
     setActiveIndex(insertAt);
+    setInspectorTab("edit");
   };
 
   const duplicateSlide = (idx: number) => {
@@ -128,6 +133,7 @@ export default function CarouselStudio({
     next.splice(idx + 1, 0, copy);
     setSlides(next);
     setActiveIndex(idx + 1);
+    setInspectorTab("edit");
   };
 
   const deleteSlide = (idx: number) => {
@@ -180,9 +186,10 @@ export default function CarouselStudio({
       setSlides(data.slides || []);
       setCaption(data.caption || "");
       setActiveIndex(0);
+      setInspectorTab("edit");
       showToast(
         "success",
-        `Generated ${data.slides?.length || slideCount} slides ready to customize!`
+        `Generated ${data.slides?.length || slideCount} slides — edit any slide live!`
       );
     } catch {
       showToast("error", "Network error while generating carousel.");
@@ -234,6 +241,7 @@ export default function CarouselStudio({
     setCaption(proj.caption || "");
     setActiveIndex(0);
     setShowSavedDrawer(false);
+    setInspectorTab("edit");
     showToast("success", `Loaded "${proj.title}"`);
   };
 
@@ -260,6 +268,7 @@ export default function CarouselStudio({
     setSlides(STARTER_CAROUSEL.slides);
     setCaption(STARTER_CAROUSEL.caption);
     setActiveIndex(0);
+    setInspectorTab("ai");
     showToast("success", "Started a fresh carousel draft.");
   };
 
@@ -380,10 +389,10 @@ export default function CarouselStudio({
 
   const previewAspectClass =
     aspectRatio === "4:5"
-      ? "aspect-[4/5] max-w-[380px]"
+      ? "aspect-[4/5] max-w-[340px]"
       : aspectRatio === "1:1"
-      ? "aspect-square max-w-[400px]"
-      : "aspect-[9/16] max-w-[310px]";
+      ? "aspect-square max-w-[350px]"
+      : "aspect-[9/16] max-w-[260px]";
 
   const previewFontClass =
     brandKit.fontStyle === "serif"
@@ -393,33 +402,33 @@ export default function CarouselStudio({
       : "font-sans";
 
   return (
-    <div className="space-y-6">
-      {/* Studio Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-white shadow-lg shadow-indigo-500/20">
-            <Layers className="h-5 w-5" />
+    <div className="space-y-4">
+      {/* Compact Studio Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/70 px-4 py-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-white shadow-lg shadow-indigo-500/20">
+            <Layers className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-white truncate">
-                AI Carousel & Visual Studio
+              <h2 className="text-base font-bold text-white truncate">
+                AI Carousel &amp; Visual Studio
               </h2>
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                APP #2 LIVE
+                LIVE
               </span>
             </div>
-            <p className="text-xs text-zinc-400">
-              Generate, style, export 1080px PNGs, or send directly to FlowCrisp Social.
+            <p className="text-[11px] text-zinc-400">
+              Live side-by-side preview — edit text or themes on the right and watch your slide update instantly.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setShowSavedDrawer((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
           >
             <FolderOpen className="h-3.5 w-3.5 text-indigo-400" />
             Saved ({savedProjects.length})
@@ -428,7 +437,7 @@ export default function CarouselStudio({
           <button
             type="button"
             onClick={handleNewBlank}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+            className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
           >
             <Plus className="h-3.5 w-3.5" />
             New
@@ -438,27 +447,27 @@ export default function CarouselStudio({
             type="button"
             onClick={handleSaveProject}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5 text-emerald-400" />
-            {saving ? "Saving..." : projectId ? "Update Draft" : "Save Draft"}
+            {saving ? "Saving..." : projectId ? "Update" : "Save"}
           </button>
 
           <button
             type="button"
             onClick={handleDownloadAll}
             disabled={Boolean(exporting)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
-            Export All PNGs
+            Export PNGs
           </button>
 
           <button
             type="button"
             onClick={handleSendToSocial}
             disabled={Boolean(exporting)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 disabled:opacity-50"
           >
             <Send className="h-3.5 w-3.5" />
             {exporting ? exporting : "Send to FlowCrisp Social"}
@@ -484,14 +493,14 @@ export default function CarouselStudio({
           </div>
           {savedProjects.length === 0 ? (
             <p className="text-xs text-zinc-400">
-              No saved carousels yet. Click &ldquo;Save Draft&rdquo; to store your work here.
+              No saved carousels yet. Click &ldquo;Save&rdquo; to store your draft here.
             </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {savedProjects.map((proj) => (
                 <div
                   key={proj.id}
-                  className={`flex items-center justify-between gap-2 rounded-xl border p-3 ${
+                  className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 ${
                     proj.id === projectId
                       ? "border-indigo-500/50 bg-indigo-500/10"
                       : "border-zinc-800 bg-zinc-950/60"
@@ -525,276 +534,27 @@ export default function CarouselStudio({
         </div>
       )}
 
-      {/* Main 3-Column Studio Workspace */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Generator + Theme + Brand Kit */}
-        <div className="xl:col-span-3 space-y-5">
-          {/* AI Carousel Generator */}
-          <form
-            onSubmit={handleGenerate}
-            className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3.5"
-          >
-            <div className="flex items-center gap-2">
-              <Wand2 className="h-4 w-4 text-indigo-400" />
-              <h3 className="text-sm font-semibold text-white">
-                AI Carousel Generator
-              </h3>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                Topic or Prompt
-              </label>
-              <textarea
-                rows={3}
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="e.g., 7 hooks that double Instagram carousel saves..."
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-400 mb-1">
-                <PlayCircle className="h-3.5 w-3.5 text-red-400" />
-                Or Repurpose a YouTube URL (Optional)
-              </label>
-              <input
-                type="url"
-                value={youtubeUrl}
-                onChange={(e) => setYoutubeUrl(e.target.value)}
-                placeholder="https://youtube.com/watch?v=..."
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                  Slides ({slideCount})
-                </label>
-                <select
-                  value={slideCount}
-                  onChange={(e) => setSlideCount(Number(e.target.value))}
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
-                >
-                  {[4, 5, 6, 7, 8, 9, 10].map((n) => (
-                    <option key={n} value={n}>
-                      {n} Slides
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                  Style / Tone
-                </label>
-                <select
-                  value={tone}
-                  onChange={(e) => setTone(e.target.value as CarouselTone)}
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
-                >
-                  <option value="educational">Educational</option>
-                  <option value="viral_hook">Viral Hook</option>
-                  <option value="storytelling">Storytelling</option>
-                  <option value="data_listicle">Data / Listicle</option>
-                  <option value="contrarian">Contrarian</option>
-                </select>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={generating}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-semibold text-white hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {generating ? "Generating Slides..." : "Generate Carousel"}
-            </button>
-          </form>
-
-          {/* Theme & Format */}
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-4">
-            <div className="flex items-center gap-2">
-              <Palette className="h-4 w-4 text-indigo-400" />
-              <h3 className="text-sm font-semibold text-white">Theme & Format</h3>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              {THEME_LIST.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setThemeId(t.id)}
-                  className={`flex items-center gap-2 rounded-xl border p-2 text-left transition ${
-                    themeId === t.id
-                      ? "border-indigo-500 bg-indigo-500/15"
-                      : "border-zinc-800 bg-zinc-950/70 hover:border-zinc-700"
-                  }`}
-                >
-                  <span
-                    className="h-6 w-6 shrink-0 rounded-lg border border-white/15"
-                    style={{
-                      background: `linear-gradient(135deg, ${t.bgFrom}, ${t.bgTo})`,
-                      boxShadow: `inset 0 0 0 2px ${t.accent}`,
-                    }}
-                  />
-                  <span className="truncate text-[11px] font-medium text-zinc-200">
-                    {t.name}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                Aspect Ratio
-              </label>
-              <div className="grid grid-cols-3 gap-1.5">
-                {(Object.keys(ASPECT_SPECS) as CarouselAspect[]).map((ar) => (
-                  <button
-                    key={ar}
-                    type="button"
-                    onClick={() => setAspectRatio(ar)}
-                    className={`rounded-lg border px-2 py-1.5 text-center text-xs font-semibold transition ${
-                      aspectRatio === ar
-                        ? "border-indigo-500 bg-indigo-500/20 text-indigo-200"
-                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
-                    }`}
-                  >
-                    {ar}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-1 text-[11px] text-zinc-500">
-                {ASPECT_SPECS[aspectRatio].sublabel}
-              </p>
-            </div>
-
-            {/* Brand Kit */}
-            <div className="border-t border-zinc-800 pt-3 space-y-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                Brand Kit
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={brandKit.brandName}
-                  onChange={(e) =>
-                    setBrandKit((b) => ({ ...b, brandName: e.target.value }))
-                  }
-                  placeholder="Brand Name"
-                  className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
-                />
-                <input
-                  type="text"
-                  value={brandKit.brandHandle}
-                  onChange={(e) =>
-                    setBrandKit((b) => ({ ...b, brandHandle: e.target.value }))
-                  }
-                  placeholder="@handle"
-                  className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[10px] text-zinc-400 mb-1">
-                    Typography
-                  </label>
-                  <select
-                    value={brandKit.fontStyle}
-                    onChange={(e) =>
-                      setBrandKit((b) => ({
-                        ...b,
-                        fontStyle: e.target.value as CarouselFontStyle,
-                      }))
-                    }
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-white"
-                  >
-                    <option value="sans">Modern Sans</option>
-                    <option value="serif">Editorial Serif</option>
-                    <option value="display">Bold Display</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[10px] text-zinc-400 mb-1">
-                    Custom Accent
-                  </label>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="color"
-                      value={effectiveAccent}
-                      onChange={(e) =>
-                        setBrandKit((b) => ({ ...b, accentOverride: e.target.value }))
-                      }
-                      className="h-7 w-9 cursor-pointer rounded border border-zinc-700 bg-zinc-950"
-                    />
-                    {brandKit.accentOverride && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setBrandKit((b) => ({ ...b, accentOverride: "" }))
-                        }
-                        className="text-[10px] text-zinc-400 hover:text-white"
-                      >
-                        Reset
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-1 text-xs text-zinc-300">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={brandKit.showSlideNumbers}
-                    onChange={(e) =>
-                      setBrandKit((b) => ({ ...b, showSlideNumbers: e.target.checked }))
-                    }
-                    className="rounded border-zinc-700"
-                  />
-                  Slide Numbers
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={brandKit.showSwipeIndicator}
-                    onChange={(e) =>
-                      setBrandKit((b) => ({
-                        ...b,
-                        showSwipeIndicator: e.target.checked,
-                      }))
-                    }
-                    className="rounded border-zinc-700"
-                  />
-                  Swipe CTA
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* CENTER COLUMN: Live WYSIWYG Preview + Slide Filmstrip */}
-        <div className="xl:col-span-5 space-y-4">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 flex flex-col items-center">
-            <div className="w-full flex items-center justify-between mb-4">
+      {/* SIDE-BY-SIDE SPLIT WORKSPACE (Works on Tablets, Laptops & Desktops!) */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        {/* LEFT PANE (STICKY): Live Slide Preview + Compact Slide Strip */}
+        <div className="md:col-span-6 lg:col-span-5 md:sticky md:top-4 space-y-3">
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 flex flex-col items-center">
+            <div className="w-full flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                  Slide {activeIndex + 1} of {slides.length}
+                  Slide {activeIndex + 1} / {slides.length}
                 </span>
-                <span className="text-xs text-zinc-400 capitalize">
-                  {activeSlide?.type} layout
+                <span className="text-[11px] text-zinc-400 capitalize">
+                  {activeSlide?.type}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
                   disabled={activeIndex === 0}
-                  className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
+                  className="rounded-lg border border-zinc-700 bg-zinc-950 p-1 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
                   title="Previous slide"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -805,7 +565,7 @@ export default function CarouselStudio({
                     setActiveIndex((i) => Math.min(slides.length - 1, i + 1))
                   }
                   disabled={activeIndex === slides.length - 1}
-                  className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
+                  className="rounded-lg border border-zinc-700 bg-zinc-950 p-1 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
                   title="Next slide"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -814,38 +574,38 @@ export default function CarouselStudio({
                   type="button"
                   onClick={handleDownloadCurrent}
                   disabled={Boolean(exporting)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-800"
+                  title="Download this slide as 1080px PNG"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-3 w-3" />
                   PNG
                 </button>
               </div>
             </div>
 
-            {/* Live Visual Slide Card */}
+            {/* Live WYSIWYG Slide Preview */}
             {activeSlide && (
               <div
-                className={`relative w-full overflow-hidden rounded-2xl shadow-2xl border transition-all flex flex-col justify-between p-6 ${previewAspectClass} ${previewFontClass}`}
+                className={`relative w-full overflow-hidden rounded-2xl shadow-2xl border transition-all flex flex-col justify-between p-5 ${previewAspectClass} ${previewFontClass}`}
                 style={{
                   background: `linear-gradient(135deg, ${theme.bgFrom}, ${theme.bgTo})`,
                   borderColor: theme.surfaceBorder,
                   color: theme.textPrimary,
                 }}
               >
-                {/* Ambient Glow */}
                 <div
-                  className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full blur-3xl"
+                  className="pointer-events-none absolute -top-14 -right-14 h-40 w-40 rounded-full blur-3xl"
                   style={{ background: theme.glowColor }}
                 />
 
                 {/* Top Bar */}
-                <div className="relative z-10 flex items-center justify-between text-[11px]">
+                <div className="relative z-10 flex items-center justify-between text-[10px]">
                   <span className="font-bold tracking-tight">
                     {brandKit.brandName || "FlowCrisp"}
                   </span>
                   {brandKit.showSlideNumbers && (
                     <span
-                      className="rounded-full px-2.5 py-0.5 font-bold"
+                      className="rounded-full px-2 py-0.5 font-bold"
                       style={{
                         background: theme.pillBg,
                         color: theme.pillText,
@@ -861,7 +621,7 @@ export default function CarouselStudio({
                 {/* Body Content */}
                 {activeSlide.type === "cta" ? (
                   <div
-                    className="relative z-10 my-auto rounded-2xl p-5 text-center space-y-3"
+                    className="relative z-10 my-auto rounded-2xl p-4 text-center space-y-2.5"
                     style={{
                       background: theme.surfaceBg,
                       border: `1px solid ${theme.surfaceBorder}`,
@@ -869,24 +629,24 @@ export default function CarouselStudio({
                   >
                     {activeSlide.eyebrow && (
                       <p
-                        className="text-[10px] font-extrabold uppercase tracking-widest"
+                        className="text-[9px] font-extrabold uppercase tracking-widest"
                         style={{ color: effectiveAccent }}
                       >
                         {activeSlide.eyebrow}
                       </p>
                     )}
-                    <h3 className="text-xl font-extrabold leading-tight">
+                    <h3 className="text-lg font-extrabold leading-tight">
                       {activeSlide.headline}
                     </h3>
                     <p
-                      className="text-xs leading-relaxed"
+                      className="text-[11px] leading-relaxed"
                       style={{ color: theme.textSecondary }}
                     >
                       {activeSlide.body}
                     </p>
-                    <div className="pt-2">
+                    <div className="pt-1.5">
                       <span
-                        className="inline-block rounded-full px-5 py-2 text-xs font-extrabold"
+                        className="inline-block rounded-full px-4 py-1.5 text-[11px] font-extrabold"
                         style={{
                           background: effectiveAccent,
                           color: theme.accentText,
@@ -898,10 +658,10 @@ export default function CarouselStudio({
                     </div>
                   </div>
                 ) : (
-                  <div className="relative z-10 my-auto space-y-3">
+                  <div className="relative z-10 my-auto space-y-2.5">
                     {activeSlide.eyebrow && (
                       <span
-                        className="inline-block rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider"
+                        className="inline-block rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider"
                         style={{
                           background: theme.pillBg,
                           color: theme.pillText,
@@ -913,7 +673,7 @@ export default function CarouselStudio({
 
                     {activeSlide.type === "stat" && activeSlide.highlight && (
                       <p
-                        className="text-3xl font-black leading-none tracking-tight"
+                        className="text-2xl font-black leading-none tracking-tight"
                         style={{ color: effectiveAccent }}
                       >
                         {activeSlide.highlight}
@@ -922,20 +682,20 @@ export default function CarouselStudio({
 
                     <h3
                       className={`font-extrabold leading-tight ${
-                        activeSlide.type === "cover" ? "text-2xl" : "text-xl"
+                        activeSlide.type === "cover" ? "text-xl" : "text-lg"
                       }`}
                     >
                       {activeSlide.headline}
                     </h3>
 
                     <div
-                      className="h-1 w-12 rounded-full"
+                      className="h-1 w-10 rounded-full"
                       style={{ background: effectiveAccent }}
                     />
 
                     {activeSlide.body && (
                       <p
-                        className="text-xs leading-relaxed"
+                        className="text-[11px] leading-relaxed"
                         style={{ color: theme.textSecondary }}
                       >
                         {activeSlide.body}
@@ -944,14 +704,14 @@ export default function CarouselStudio({
 
                     {activeSlide.type !== "stat" && activeSlide.highlight && (
                       <div
-                        className="mt-3 flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[11px] font-bold"
+                        className="mt-2 flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-bold"
                         style={{
                           background: theme.surfaceBg,
                           border: `1px solid ${theme.surfaceBorder}`,
                         }}
                       >
                         <span
-                          className="h-6 w-1 shrink-0 rounded-full"
+                          className="h-5 w-1 shrink-0 rounded-full"
                           style={{ background: effectiveAccent }}
                         />
                         <span>{activeSlide.highlight}</span>
@@ -961,7 +721,7 @@ export default function CarouselStudio({
                 )}
 
                 {/* Footer Bar */}
-                <div className="relative z-10 flex items-center justify-between text-[10px] pt-2">
+                <div className="relative z-10 flex items-center justify-between text-[9px] pt-2">
                   <span style={{ color: theme.textSecondary }}>
                     {brandKit.brandHandle || "@flowcrisp"}
                   </span>
@@ -972,8 +732,8 @@ export default function CarouselStudio({
                         key={s.id}
                         className="rounded-full transition-all"
                         style={{
-                          width: idx === activeIndex ? 10 : 5,
-                          height: 5,
+                          width: idx === activeIndex ? 9 : 4,
+                          height: 4,
                           background:
                             idx === activeIndex
                               ? effectiveAccent
@@ -996,108 +756,149 @@ export default function CarouselStudio({
                 </div>
               </div>
             )}
-          </div>
 
-          {/* Slide Filmstrip */}
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-zinc-300">
-                Slides Filmstrip ({slides.length})
-              </p>
-              <button
-                type="button"
-                onClick={addSlide}
-                className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Slide
-              </button>
-            </div>
-
-            <div className="flex gap-2.5 overflow-x-auto pb-1">
-              {slides.map((s, idx) => (
-                <div
-                  key={s.id}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`w-32 shrink-0 cursor-pointer rounded-xl border p-2.5 transition ${
-                    idx === activeIndex
-                      ? "border-indigo-500 bg-indigo-500/15"
-                      : "border-zinc-800 bg-zinc-950/70 hover:border-zinc-700"
-                  }`}
+            {/* Compact Slide Filmstrip Directly Under Preview */}
+            <div className="w-full mt-3 pt-3 border-t border-zinc-800 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-zinc-400">
+                  Slides ({slides.length}) — tap to edit
+                </span>
+                <button
+                  type="button"
+                  onClick={addSlide}
+                  className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700"
                 >
-                  <div className="flex items-center justify-between text-[10px] text-zinc-400 mb-1">
-                    <span className="font-bold text-indigo-300">#{idx + 1}</span>
-                    <span className="uppercase">{s.type}</span>
-                  </div>
-                  <p className="line-clamp-2 text-[11px] font-medium text-zinc-200 min-h-[2rem]">
-                    {s.headline || "Untitled slide"}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between border-t border-zinc-800 pt-1.5">
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          moveSlide(idx, -1);
-                        }}
-                        disabled={idx === 0}
-                        className="rounded p-0.5 text-zinc-400 hover:text-white disabled:opacity-30"
-                        title="Move left"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          moveSlide(idx, 1);
-                        }}
-                        disabled={idx === slides.length - 1}
-                        className="rounded p-0.5 text-zinc-400 hover:text-white disabled:opacity-30"
-                        title="Move right"
-                      >
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
+                  <Plus className="h-3 w-3" /> Add
+                </button>
+              </div>
+
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {slides.map((s, idx) => (
+                  <div
+                    key={s.id}
+                    onClick={() => {
+                      setActiveIndex(idx);
+                      setInspectorTab("edit");
+                    }}
+                    className={`w-24 shrink-0 cursor-pointer rounded-xl border p-2 transition ${
+                      idx === activeIndex
+                        ? "border-indigo-500 bg-indigo-500/15"
+                        : "border-zinc-800 bg-zinc-950/70 hover:border-zinc-700"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[10px] mb-1">
+                      <span className="font-bold text-indigo-300">#{idx + 1}</span>
+                      <span className="uppercase text-[9px] text-zinc-500">{s.type}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          duplicateSlide(idx);
-                        }}
-                        className="rounded p-0.5 text-zinc-400 hover:text-indigo-300"
-                        title="Duplicate slide"
-                      >
-                        <Copy className="h-3 w-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteSlide(idx);
-                        }}
-                        className="rounded p-0.5 text-zinc-400 hover:text-rose-400"
-                        title="Delete slide"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
+                    <p className="line-clamp-2 text-[10px] font-medium text-zinc-200 min-h-[1.75rem]">
+                      {s.headline || "Untitled"}
+                    </p>
+                    <div className="mt-1.5 flex items-center justify-between border-t border-zinc-800 pt-1">
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            moveSlide(idx, -1);
+                          }}
+                          disabled={idx === 0}
+                          className="rounded p-0.5 text-zinc-400 hover:text-white disabled:opacity-30"
+                        >
+                          <ChevronLeft className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            moveSlide(idx, 1);
+                          }}
+                          disabled={idx === slides.length - 1}
+                          className="rounded p-0.5 text-zinc-400 hover:text-white disabled:opacity-30"
+                        >
+                          <ChevronRight className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            duplicateSlide(idx);
+                          }}
+                          className="rounded p-0.5 text-zinc-400 hover:text-indigo-300"
+                          title="Duplicate"
+                        >
+                          <Copy className="h-2.5 w-2.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteSlide(idx);
+                          }}
+                          className="rounded p-0.5 text-zinc-400 hover:text-rose-400"
+                          title="Delete"
+                        >
+                          <Trash2 className="h-2.5 w-2.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Active Slide Editor + Post Caption */}
-        <div className="xl:col-span-4 space-y-5">
-          {activeSlide && (
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-3.5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-white">
-                  Edit Slide #{activeIndex + 1}
-                </h3>
+        {/* RIGHT PANE: Clean 3-Tab Inspector (Zero Scrolling Up & Down!) */}
+        <div className="md:col-span-6 lg:col-span-7 space-y-4">
+          {/* Inspector Mode Tabs */}
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-1.5">
+            {[
+              {
+                id: "edit" as const,
+                label: `Edit Slide #${activeIndex + 1}`,
+                icon: <Pencil className="h-3.5 w-3.5" />,
+              },
+              {
+                id: "design" as const,
+                label: "Design & Brand",
+                icon: <Palette className="h-3.5 w-3.5" />,
+              },
+              {
+                id: "ai" as const,
+                label: "AI Generate & Caption",
+                icon: <Wand2 className="h-3.5 w-3.5" />,
+              },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setInspectorTab(t.id)}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                  inspectorTab === t.id
+                    ? "bg-indigo-600 text-white shadow"
+                    : "text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100"
+                }`}
+              >
+                {t.icon}
+                <span className="truncate">{t.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* TAB 1: EDIT ACTIVE SLIDE */}
+          {inspectorTab === "edit" && activeSlide && (
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-white">
+                    Editing Slide #{activeIndex + 1} of {slides.length}
+                  </h3>
+                  <p className="text-[11px] text-zinc-400">
+                    Changes reflect live on the left preview as you type.
+                  </p>
+                </div>
                 <select
                   value={activeSlide.type}
                   onChange={(e) =>
@@ -1105,25 +906,13 @@ export default function CarouselStudio({
                       type: e.target.value as CarouselSlideType,
                     })
                   }
-                  className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs text-zinc-200"
+                  className="rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-200"
                 >
-                  <option value="cover">Cover / Hook</option>
-                  <option value="content">Content Slide</option>
-                  <option value="stat">Stat / Big Metric</option>
-                  <option value="cta">CTA / Outro</option>
+                  <option value="cover">Cover / Hook Layout</option>
+                  <option value="content">Content Slide Layout</option>
+                  <option value="stat">Big Stat / Metric Layout</option>
+                  <option value="cta">CTA / Outro Layout</option>
                 </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                  Project Title
-                </label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
-                />
               </div>
 
               <div>
@@ -1206,29 +995,325 @@ export default function CarouselStudio({
                   />
                 </div>
               )}
+
+              {/* Quick Prev / Next Slide footer inside editor */}
+              <div className="flex items-center justify-between pt-2 border-t border-zinc-800">
+                <button
+                  type="button"
+                  onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+                  disabled={activeIndex === 0}
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" /> Prev Slide
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveIndex((i) => Math.min(slides.length - 1, i + 1))
+                  }
+                  disabled={activeIndex === slides.length - 1}
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 disabled:opacity-40"
+                >
+                  Next Slide <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           )}
 
-          {/* Caption & Hashtags */}
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white">
-                Post Caption & Hashtags
-              </h3>
-              <span className="text-[11px] text-zinc-500">
-                {caption.length} chars
-              </span>
+          {/* TAB 2: DESIGN & BRAND KIT */}
+          {inspectorTab === "design" && (
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 space-y-5">
+              <div>
+                <h3 className="text-sm font-bold text-white mb-2.5">
+                  Visual Theme (6 Presets)
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {THEME_LIST.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setThemeId(t.id)}
+                      className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition ${
+                        themeId === t.id
+                          ? "border-indigo-500 bg-indigo-500/15"
+                          : "border-zinc-800 bg-zinc-950/70 hover:border-zinc-700"
+                      }`}
+                    >
+                      <span
+                        className="h-7 w-7 shrink-0 rounded-lg border border-white/15"
+                        style={{
+                          background: `linear-gradient(135deg, ${t.bgFrom}, ${t.bgTo})`,
+                          boxShadow: `inset 0 0 0 2px ${t.accent}`,
+                        }}
+                      />
+                      <span className="truncate text-xs font-medium text-zinc-200">
+                        {t.name}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-bold text-white mb-2">
+                  Canvas Aspect Ratio
+                </h3>
+                <div className="grid grid-cols-3 gap-2">
+                  {(Object.keys(ASPECT_SPECS) as CarouselAspect[]).map((ar) => (
+                    <button
+                      key={ar}
+                      type="button"
+                      onClick={() => setAspectRatio(ar)}
+                      className={`rounded-xl border px-3 py-2 text-center transition ${
+                        aspectRatio === ar
+                          ? "border-indigo-500 bg-indigo-500/20 text-indigo-200"
+                          : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200"
+                      }`}
+                    >
+                      <p className="text-xs font-bold">{ar}</p>
+                      <p className="text-[10px] opacity-75">
+                        {ASPECT_SPECS[ar].label.split(" ")[1]}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-[11px] text-zinc-500">
+                  Export resolution: {ASPECT_SPECS[aspectRatio].sublabel}
+                </p>
+              </div>
+
+              <div className="border-t border-zinc-800 pt-4 space-y-3">
+                <h3 className="text-sm font-bold text-white">Brand Kit</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 mb-1">
+                      Brand Name (Header)
+                    </label>
+                    <input
+                      type="text"
+                      value={brandKit.brandName}
+                      onChange={(e) =>
+                        setBrandKit((b) => ({ ...b, brandName: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 mb-1">
+                      Social Handle (Footer &amp; CTA)
+                    </label>
+                    <input
+                      type="text"
+                      value={brandKit.brandHandle}
+                      onChange={(e) =>
+                        setBrandKit((b) => ({ ...b, brandHandle: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 mb-1">
+                      Typography
+                    </label>
+                    <select
+                      value={brandKit.fontStyle}
+                      onChange={(e) =>
+                        setBrandKit((b) => ({
+                          ...b,
+                          fontStyle: e.target.value as CarouselFontStyle,
+                        }))
+                      }
+                      className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    >
+                      <option value="sans">Modern Sans</option>
+                      <option value="serif">Editorial Serif</option>
+                      <option value="display">Bold Display</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 mb-1">
+                      Custom Accent Color
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={effectiveAccent}
+                        onChange={(e) =>
+                          setBrandKit((b) => ({ ...b, accentOverride: e.target.value }))
+                        }
+                        className="h-9 w-12 cursor-pointer rounded-lg border border-zinc-700 bg-zinc-950"
+                      />
+                      {brandKit.accentOverride && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setBrandKit((b) => ({ ...b, accentOverride: "" }))
+                          }
+                          className="text-xs text-zinc-400 hover:text-white"
+                        >
+                          Reset to theme
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-6 pt-1 text-xs text-zinc-300">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={brandKit.showSlideNumbers}
+                      onChange={(e) =>
+                        setBrandKit((b) => ({
+                          ...b,
+                          showSlideNumbers: e.target.checked,
+                        }))
+                      }
+                      className="rounded border-zinc-700"
+                    />
+                    Show Slide Numbers (01 / 06)
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={brandKit.showSwipeIndicator}
+                      onChange={(e) =>
+                        setBrandKit((b) => ({
+                          ...b,
+                          showSwipeIndicator: e.target.checked,
+                        }))
+                      }
+                      className="rounded border-zinc-700"
+                    />
+                    Show SWIPE → Indicator
+                  </label>
+                </div>
+              </div>
             </div>
-            <p className="text-[11px] text-zinc-400">
-              Auto-filled when you click &ldquo;Send to FlowCrisp Social&rdquo;.
-            </p>
-            <textarea
-              rows={5}
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
+          )}
+
+          {/* TAB 3: AI GENERATOR + CAPTION */}
+          {inspectorTab === "ai" && (
+            <div className="space-y-4">
+              <form
+                onSubmit={handleGenerate}
+                className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 space-y-3.5"
+              >
+                <div className="flex items-center gap-2">
+                  <Wand2 className="h-4 w-4 text-indigo-400" />
+                  <h3 className="text-sm font-bold text-white">
+                    Generate New Carousel
+                  </h3>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                    Project Title
+                  </label>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                    Topic or Prompt
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value)}
+                    placeholder="e.g., 7 hooks that double Instagram carousel saves..."
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-400 mb-1">
+                    <PlayCircle className="h-3.5 w-3.5 text-red-400" />
+                    Or Repurpose a YouTube URL (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={youtubeUrl}
+                    onChange={(e) => setYoutubeUrl(e.target.value)}
+                    placeholder="https://youtube.com/watch?v=..."
+                    className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                      Slides ({slideCount})
+                    </label>
+                    <select
+                      value={slideCount}
+                      onChange={(e) => setSlideCount(Number(e.target.value))}
+                      className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    >
+                      {[4, 5, 6, 7, 8, 9, 10].map((n) => (
+                        <option key={n} value={n}>
+                          {n} Slides
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-400 mb-1">
+                      Style / Tone
+                    </label>
+                    <select
+                      value={tone}
+                      onChange={(e) => setTone(e.target.value as CarouselTone)}
+                      className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    >
+                      <option value="educational">Educational</option>
+                      <option value="viral_hook">Viral Hook</option>
+                      <option value="storytelling">Storytelling</option>
+                      <option value="data_listicle">Data / Listicle</option>
+                      <option value="contrarian">Contrarian</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={generating}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-semibold text-white hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {generating ? "Generating Slides..." : "Generate Carousel Slides"}
+                </button>
+              </form>
+
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-white">
+                    Post Caption &amp; Hashtags
+                  </h3>
+                  <span className="text-[11px] text-zinc-500">
+                    {caption.length} chars
+                  </span>
+                </div>
+                <p className="text-[11px] text-zinc-400">
+                  Auto-filled when you click &ldquo;Send to FlowCrisp Social&rdquo;.
+                </p>
+                <textarea
+                  rows={5}
+                  value={caption}
+                  onChange={(e) => setCaption(e.target.value)}
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
