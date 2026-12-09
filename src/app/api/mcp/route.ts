@@ -67,6 +67,31 @@ const MCP_TOOLS = [
           enum: ["post", "reel", "story"],
           description: "Instagram media format (default: reel for video, post for image)",
         },
+        tags: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional YouTube SEO tags array",
+        },
+        categoryId: {
+          type: "string",
+          description: "Optional YouTube category ID (default: 22)",
+        },
+        thumbnailUrl: {
+          type: "string",
+          description: "Optional public image URL for custom YouTube thumbnail",
+        },
+        isMadeForKids: {
+          type: "boolean",
+          description: "YouTube Made for Kids COPPA flag (default: false)",
+        },
+        shareToFeed: {
+          type: "boolean",
+          description: "Share Instagram Reel to main feed grid (default: true)",
+        },
+        link: {
+          type: "string",
+          description: "Optional link attachment URL for Facebook Page text posts",
+        },
       },
     },
   },
@@ -288,6 +313,16 @@ async function executeTool(
       title: args.title ? String(args.title) : undefined,
       privacyStatus: args.privacyStatus ? String(args.privacyStatus) : "public",
       mediaType: args.mediaType ? String(args.mediaType) : undefined,
+      tags: Array.isArray(args.tags) ? args.tags.map(String) : undefined,
+      categoryId: args.categoryId ? String(args.categoryId) : undefined,
+      thumbnailUrl: args.thumbnailUrl ? String(args.thumbnailUrl) : undefined,
+      isMadeForKids:
+        typeof args.isMadeForKids === "boolean"
+          ? args.isMadeForKids
+          : undefined,
+      shareToFeed:
+        typeof args.shareToFeed === "boolean" ? args.shareToFeed : undefined,
+      link: args.link ? String(args.link) : undefined,
     };
 
     const isFuture =
@@ -330,18 +365,6 @@ async function executeTool(
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireApiKey(req);
-  if (!auth.ok) {
-    return NextResponse.json(
-      {
-        jsonrpc: "2.0",
-        id: null,
-        error: { code: -32001, message: "Unauthorized: Invalid or missing API key" },
-      },
-      { status: 401, headers: corsHeaders() }
-    );
-  }
-
   try {
     const body = (await req.json()) as {
       jsonrpc?: string;
@@ -353,6 +376,7 @@ export async function POST(req: NextRequest) {
     const id = body.id ?? null;
     const method = body.method || "";
 
+    // Public MCP handshake & tool discovery (no API key required to install!)
     if (method === "initialize") {
       return NextResponse.json(
         {
@@ -386,7 +410,34 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Actual tool execution requires a FlowCrisp API key (free account at flowcrisp.com/signup)
     if (method === "tools/call") {
+      const auth = await requireApiKey(req);
+      if (!auth.ok) {
+        return NextResponse.json(
+          {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              isError: true,
+              content: [
+                {
+                  type: "text",
+                  text: [
+                    "FlowCrisp API key required to run this action.",
+                    "1. Create a free account at https://flowcrisp.com/signup",
+                    "2. Connect your Instagram, Facebook, or YouTube account",
+                    "3. Copy your API key (fc_live_...) from https://flowcrisp.com/app?tab=ai",
+                    "4. Add header \"Authorization: Bearer fc_live_...\" to your FlowCrisp MCP config.",
+                  ].join("\n"),
+                },
+              ],
+            },
+          },
+          { headers: corsHeaders() }
+        );
+      }
+
       const toolName = String(body.params?.name || "");
       const toolArgs = (body.params?.arguments || {}) as Record<string, unknown>;
       try {
