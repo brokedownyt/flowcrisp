@@ -68,6 +68,8 @@ interface UsageInfo {
   hasAllAccess?: boolean;
   accountsUsed: number;
   postsThisMonth: number;
+  researchToday?: number;
+  maxResearchPerDay?: number;
   canAddAccount: boolean;
   canCreatePost: boolean;
 }
@@ -861,7 +863,12 @@ export default function DashboardClient() {
       badge: "NEW",
     },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-4 w-4" /> },
-    { id: "analytics", label: "Analytics & SEO", icon: <BarChart3 className="h-4 w-4" /> },
+    {
+      id: "analytics",
+      label: "SEO & Outliers",
+      icon: <BarChart3 className="h-4 w-4" />,
+      badge: "NEW",
+    },
     { id: "accounts", label: "Social Accounts", icon: <Users className="h-4 w-4" /> },
     { id: "ai", label: "Connect Your AI (MCP)", icon: <Bot className="h-4 w-4" /> },
     { id: "billing", label: "Plans & Billing", icon: <CreditCard className="h-4 w-4" /> },
@@ -883,7 +890,7 @@ export default function DashboardClient() {
               <h1 className="text-base font-bold tracking-tight text-white">
                 FlowCrisp
               </h1>
-              <p className="text-[11px] text-zinc-400">Social + Carousel Studio</p>
+              <p className="text-[11px] text-zinc-400">Social + Carousel + SEO</p>
             </div>
           </div>
 
@@ -940,6 +947,14 @@ export default function DashboardClient() {
                     {usage.plan.maxAccounts === -1 ? "∞" : usage.plan.maxAccounts}
                   </span>
                 </div>
+                {typeof usage.maxResearchPerDay === "number" && (
+                  <div className="flex justify-between">
+                    <span>YT Research / Day</span>
+                    <span className="text-emerald-300">
+                      {usage.researchToday ?? 0} / {usage.maxResearchPerDay}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1041,6 +1056,75 @@ export default function DashboardClient() {
                   </p>
                 </div>
               ))}
+            </div>
+
+            {/* FlowCrisp Suite — Live Apps & Tools Launcher */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-300">
+                      <Send className="h-3.5 w-3.5" /> FlowCrisp Social
+                    </span>
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      LIVE
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-zinc-400">
+                    Schedule &amp; auto-publish Reels, Shorts, Carousels &amp; Posts to Instagram, Facebook, and YouTube.
+                  </p>
+                </div>
+                <button
+                  onClick={() => selectTab("compose")}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-300 hover:text-indigo-200"
+                >
+                  Open Compose &amp; Schedule <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <div className="rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/5 p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-fuchsia-300">
+                      <Layers className="h-3.5 w-3.5" /> AI Carousel Studio
+                    </span>
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      APP #2 LIVE
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-zinc-400">
+                    Turn prompts or YouTube URLs into 1080px carousels with 6 pro themes &amp; 1-click Send to Social.
+                  </p>
+                </div>
+                <button
+                  onClick={() => selectTab("carousel")}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-fuchsia-300 hover:text-fuchsia-200"
+                >
+                  Launch Carousel Studio <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                      <TrendingUp className="h-3.5 w-3.5" /> YouTube SEO &amp; Outliers
+                    </span>
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      NEW
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-zinc-400">
+                    Keyword Demand/Competition scores, 2×–10× Viral Outliers, and Competitor Channel Audits with 12-hr cache.
+                  </p>
+                </div>
+                <button
+                  onClick={() => selectTab("analytics")}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200"
+                >
+                  Open SEO &amp; Outliers <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
 
             {/* AI Control Banner */}

@@ -53,6 +53,7 @@ export interface PlanDefinition {
   priceUsd: number;
   maxAccounts: number; // -1 = unlimited
   maxPostsPerMonth: number;
+  dailyResearchLimit: number;
   allowApiAndMcp: boolean;
   features: string[];
   highlighted?: boolean;
@@ -73,17 +74,18 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     scope: "single_app",
     includedApps: ["social", "carousel"],
     includesFutureApps: false,
-    tagline: "Test FlowCrisp Social & Carousel Studio on your first accounts",
+    tagline: "Test FlowCrisp Social, Carousel Studio & YouTube SEO",
     priceInr: 0,
     priceUsd: 0,
     maxAccounts: 2,
     maxPostsPerMonth: 15,
+    dailyResearchLimit: 5,
     allowApiAndMcp: true,
     features: [
-      "FlowCrisp Social (IG, FB, YT) + Carousel Studio",
-      "Up to 2 Social Accounts",
-      "15 Scheduled / Published Posts per month",
-      "REST API & MCP Server (AI Agent control)",
+      "FlowCrisp Social (IG, FB, YT) + AI Carousel Studio",
+      "Up to 2 Social Accounts & 15 Posts/month",
+      "YouTube Keyword & Outlier Research (5 live scans/day + unlimited cached)",
+      "Unified MCP Server (16 Tools) & REST API",
     ],
   },
   social_pro: {
@@ -93,18 +95,19 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     scope: "single_app",
     includedApps: ["social"],
     includesFutureApps: false,
-    tagline: "Just FlowCrisp Social for creators automating daily content",
+    tagline: "FlowCrisp Social + YouTube SEO for daily creators",
     priceInr: 299,
     priceUsd: 9,
     maxAccounts: 10,
     maxPostsPerMonth: 300,
+    dailyResearchLimit: 25,
     allowApiAndMcp: true,
     features: [
       "FlowCrisp Social App (Single-App Plan)",
-      "Up to 10 Social Accounts (IG, FB, YT)",
-      "300 Posts / Reels / Shorts per month",
+      "Up to 10 Social Accounts & 300 Posts/month",
+      "YouTube Keyword & Outlier Research (25 live scans/day + unlimited cached)",
       "Full Blotato-Compatible /v2 REST API",
-      "MCP Server for Claude, Cursor & ChatGPT",
+      "Unified MCP Server for Claude, Cursor & ChatGPT",
     ],
   },
   all_access: {
@@ -119,13 +122,14 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     priceUsd: 24,
     maxAccounts: 25,
     maxPostsPerMonth: 1500,
+    dailyResearchLimit: 60,
     allowApiAndMcp: true,
     highlighted: true,
     features: [
-      "All Current & Future FlowCrisp AI Apps",
-      "Up to 25 Social Accounts (IG, FB, YT)",
-      "1,500 Posts / Reels / Shorts per month",
-      "Full REST API + MCP + OpenAPI Actions",
+      "All Current & Future Apps (Social + AI Carousel Studio + Upcoming)",
+      "Up to 25 Social Accounts & 1,500 Posts/month",
+      "YouTube Keyword, Outlier & Channel Audit (60 live scans/day + unlimited cached)",
+      "Unified Multi-App MCP Server (16+ Tools) & OpenAPI Actions",
       "Priority Scheduler Queue & Early Access",
     ],
   },
@@ -141,13 +145,14 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     priceUsd: 49,
     maxAccounts: -1,
     maxPostsPerMonth: 5000,
+    dailyResearchLimit: 150,
     allowApiAndMcp: true,
     features: [
       "All Current & Future FlowCrisp AI Apps",
-      "Unlimited Social Accounts",
-      "5,000 Posts / Reels / Shorts per month",
+      "Unlimited Social Accounts & 5,000 Posts/month",
+      "YouTube Keyword, Outlier & Channel Audit (150 live scans/day + unlimited cached)",
       "Multiple Project API Keys & Priority Queue",
-      "Full REST API + MCP + OpenAPI Actions",
+      "Unified Multi-App MCP Server (16+ Tools) & OpenAPI Actions",
     ],
   },
 };

@@ -207,6 +207,8 @@ export async function checkUserUsageLimits(userId: string): Promise<{
   hasAllAccess: boolean;
   accountsUsed: number;
   postsThisMonth: number;
+  researchToday: number;
+  maxResearchPerDay: number;
   canAddAccount: boolean;
   canCreatePost: boolean;
 }> {
@@ -237,8 +239,9 @@ export async function checkUserUsageLimits(userId: string): Promise<{
   const monthStart = new Date();
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);
+  const dayKey = new Date().toISOString().slice(0, 10);
 
-  const [accCountRes, postCountRes] = await Promise.all([
+  const [accCountRes, postCountRes, researchCountRes] = await Promise.all([
     db.execute({
       sql: "SELECT COUNT(*) as c FROM social_accounts WHERE user_id = ?",
       args: [userId],
@@ -247,10 +250,16 @@ export async function checkUserUsageLimits(userId: string): Promise<{
       sql: "SELECT COUNT(*) as c FROM posts WHERE user_id = ? AND created_at >= ?",
       args: [userId, monthStart.toISOString()],
     }),
+    db.execute({
+      sql: "SELECT COUNT(*) as c FROM youtube_research_usage WHERE user_id = ? AND day_key = ? AND cached = 0",
+      args: [userId, dayKey],
+    }),
   ]);
 
   const accountsUsed = Number(accCountRes.rows[0]?.c ?? 0);
   const postsThisMonth = Number(postCountRes.rows[0]?.c ?? 0);
+  const researchToday = Number(researchCountRes.rows[0]?.c ?? 0);
+  const maxResearchPerDay = role === "admin" ? 500 : plan.dailyResearchLimit;
 
   return {
     plan,
@@ -258,6 +267,8 @@ export async function checkUserUsageLimits(userId: string): Promise<{
     hasAllAccess,
     accountsUsed,
     postsThisMonth,
+    researchToday,
+    maxResearchPerDay,
     canAddAccount:
       plan.maxAccounts === -1 || accountsUsed < plan.maxAccounts,
     canCreatePost: postsThisMonth < plan.maxPostsPerMonth,
