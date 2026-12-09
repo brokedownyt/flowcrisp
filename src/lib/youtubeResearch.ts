@@ -122,6 +122,109 @@ async function withResearchCacheAndQuota<T extends { meta?: ResearchQuotaMeta }>
   };
 }
 
+export interface ResearchHistoryItem {
+  id: string;
+  mode: "keywords" | "outliers" | "channel";
+  query: string;
+  summaryLabel: string;
+  payload: KeywordResearchResult | OutlierSearchResult | ChannelAuditResult;
+  updatedAt: string;
+}
+
+async function saveUserResearchHistory(params: {
+  userId: string;
+  mode: "keywords" | "outliers" | "channel";
+  query: string;
+  summaryLabel: string;
+  payload: KeywordResearchResult | OutlierSearchResult | ChannelAuditResult;
+}): Promise<void> {
+  try {
+    const db = await ensureDb();
+    const now = new Date().toISOString();
+    const existing = await db.execute({
+      sql: `SELECT id FROM youtube_research_history
+            WHERE user_id = ? AND mode = ? AND LOWER(query) = LOWER(?)
+            LIMIT 1`,
+      args: [params.userId, params.mode, params.query.trim()],
+    });
+
+    if (existing.rows.length > 0) {
+      await db.execute({
+        sql: `UPDATE youtube_research_history
+              SET summary_label = ?, payload_json = ?, updated_at = ?
+              WHERE id = ?`,
+        args: [
+          params.summaryLabel,
+          JSON.stringify(params.payload),
+          now,
+          String(existing.rows[0].id),
+        ],
+      });
+    } else {
+      await db.execute({
+        sql: `INSERT INTO youtube_research_history
+              (id, user_id, mode, query, summary_label, payload_json, created_at, updated_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [
+          `ytr_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
+          params.userId,
+          params.mode,
+          params.query.trim().slice(0, 140),
+          params.summaryLabel.slice(0, 80),
+          JSON.stringify(params.payload),
+          now,
+          now,
+        ],
+      });
+    }
+  } catch {
+    // non-fatal
+  }
+}
+
+export async function listUserResearchHistory(
+  userId: string,
+  limit = 25
+): Promise<ResearchHistoryItem[]> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `SELECT id, mode, query, summary_label, payload_json, updated_at
+          FROM youtube_research_history
+          WHERE user_id = ?
+          ORDER BY updated_at DESC
+          LIMIT ?`,
+    args: [userId, Math.min(limit, 50)],
+  });
+
+  const items: ResearchHistoryItem[] = [];
+  for (const r of res.rows) {
+    try {
+      items.push({
+        id: String(r.id),
+        mode: String(r.mode) as ResearchHistoryItem["mode"],
+        query: String(r.query),
+        summaryLabel: String(r.summary_label || ""),
+        payload: JSON.parse(String(r.payload_json)),
+        updatedAt: String(r.updated_at),
+      });
+    } catch {
+      // skip corrupt row
+    }
+  }
+  return items;
+}
+
+export async function deleteUserResearchHistory(
+  userId: string,
+  id: string
+): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: `DELETE FROM youtube_research_history WHERE id = ? AND user_id = ?`,
+    args: [id, userId],
+  });
+}
+
 export interface ResearchVideoItem {
   id: string;
   title: string;
@@ -419,7 +522,7 @@ export async function runYouTubeKeywordResearch(params: {
     params.publishedDays && params.publishedDays > 0 ? params.publishedDays : null;
 
   const cacheKey = `kw:${keyword.toLowerCase()}:${regionCode}:${publishedDays ?? "all"}`;
-  return withResearchCacheAndQuota<KeywordResearchResult>({
+  const result = await withResearchCacheAndQuota<KeywordResearchResult>({
     userId: params.userId,
     mode: "keywords",
     cacheKey,
@@ -432,6 +535,14 @@ export async function runYouTubeKeywordResearch(params: {
         publishedDays,
       }),
   });
+  await saveUserResearchHistory({
+    userId: params.userId,
+    mode: "keywords",
+    query: keyword,
+    summaryLabel: `Opp ${result.scores.opportunityScore}/100 • ${result.scores.verdict}`,
+    payload: result,
+  });
+  return result;
 }
 
 async function fetchYouTubeKeywordResearchLive(params: {
@@ -587,7 +698,7 @@ export async function runYouTubeOutlierFinder(params: {
   const minOutlierScore = Math.max(0.5, Number(params.minOutlierScore) || 1.5);
 
   const cacheKey = `out:${niche.toLowerCase()}:${publishedDays}:${duration}:${minOutlierScore}`;
-  return withResearchCacheAndQuota<OutlierSearchResult>({
+  const result = await withResearchCacheAndQuota<OutlierSearchResult>({
     userId: params.userId,
     mode: "outliers",
     cacheKey,
@@ -600,6 +711,17 @@ export async function runYouTubeOutlierFinder(params: {
         minOutlierScore,
       }),
   });
+  const topMult = result.outliers[0]?.outlierScore;
+  await saveUserResearchHistory({
+    userId: params.userId,
+    mode: "outliers",
+    query: niche,
+    summaryLabel: topMult
+      ? `${result.outliers.length} Outliers • Top ${topMult.toFixed(1)}×`
+      : `${result.outliers.length} Videos`,
+    payload: result,
+  });
+  return result;
 }
 
 async function fetchYouTubeOutlierFinderLive(params: {
@@ -679,12 +801,20 @@ export async function runYouTubeChannelAudit(params: {
   if (!raw) throw new Error("Enter a YouTube @handle, channel URL, or channel name.");
 
   const cacheKey = `ch:${raw.toLowerCase()}`;
-  return withResearchCacheAndQuota<ChannelAuditResult>({
+  const result = await withResearchCacheAndQuota<ChannelAuditResult>({
     userId: params.userId,
     mode: "channel",
     cacheKey,
     fetcher: () => fetchYouTubeChannelAuditLive({ userId: params.userId, raw }),
   });
+  await saveUserResearchHistory({
+    userId: params.userId,
+    mode: "channel",
+    query: result.channel.handle ? `@${result.channel.handle}` : result.channel.title,
+    summaryLabel: `${result.channel.title} • ${result.channel.subscribers.toLocaleString()} subs`,
+    payload: result,
+  });
+  return result;
 }
 
 async function fetchYouTubeChannelAuditLive(params: {

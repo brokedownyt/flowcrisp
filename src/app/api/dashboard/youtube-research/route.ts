@@ -1,12 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
 import {
+  deleteUserResearchHistory,
+  listUserResearchHistory,
   runYouTubeChannelAudit,
   runYouTubeKeywordResearch,
   runYouTubeOutlierFinder,
 } from "@/lib/youtubeResearch";
 
 export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const history = await listUserResearchHistory(user.id, 25);
+  return NextResponse.json({ history });
+}
+
+export async function DELETE(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const id = req.nextUrl.searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ error: "Missing history id" }, { status: 400 });
+  }
+  await deleteUserResearchHistory(user.id, id);
+  return NextResponse.json({ deleted: true, id });
+}
 
 export async function POST(req: NextRequest) {
   const user = await getCurrentUser();

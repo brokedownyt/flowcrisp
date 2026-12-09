@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Search,
   Flame,
@@ -12,11 +12,14 @@ import {
   TrendingUp,
   Tag,
   AlertCircle,
+  Clock,
+  X,
 } from "lucide-react";
 import type {
   ChannelAuditResult,
   KeywordResearchResult,
   OutlierSearchResult,
+  ResearchHistoryItem,
   ResearchVideoItem,
 } from "@/lib/youtubeResearch";
 
@@ -53,6 +56,7 @@ export default function YouTubeResearchPanel({
   showToast,
 }: YouTubeResearchPanelProps) {
   const [mode, setMode] = useState<"keywords" | "outliers" | "channel">("keywords");
+  const [history, setHistory] = useState<ResearchHistoryItem[]>([]);
 
   // Keyword state
   const [keyword, setKeyword] = useState("");
@@ -73,6 +77,69 @@ export default function YouTubeResearchPanel({
   const [channelQuery, setChannelQuery] = useState("");
   const [channelLoading, setChannelLoading] = useState(false);
   const [channelResult, setChannelResult] = useState<ChannelAuditResult | null>(null);
+
+  const loadHistory = useCallback(async (autoHydrate = false) => {
+    try {
+      const res = await fetch("/api/dashboard/youtube-research");
+      if (!res.ok) return;
+      const data = (await res.json()) as { history?: ResearchHistoryItem[] };
+      const items = data.history || [];
+      setHistory(items);
+
+      if (autoHydrate && items.length > 0) {
+        const latestKw = items.find((i) => i.mode === "keywords");
+        const latestOut = items.find((i) => i.mode === "outliers");
+        const latestCh = items.find((i) => i.mode === "channel");
+
+        if (latestKw) {
+          setKeyword(latestKw.query);
+          setKwResult(latestKw.payload as KeywordResearchResult);
+        }
+        if (latestOut) {
+          setNiche(latestOut.query);
+          setOutlierResult(latestOut.payload as OutlierSearchResult);
+        }
+        if (latestCh) {
+          setChannelQuery(latestCh.query);
+          setChannelResult(latestCh.payload as ChannelAuditResult);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    loadHistory(true);
+  }, [loadHistory]);
+
+  const openHistoryItem = (item: ResearchHistoryItem) => {
+    setMode(item.mode);
+    if (item.mode === "keywords") {
+      setKeyword(item.query);
+      setKwResult(item.payload as KeywordResearchResult);
+    } else if (item.mode === "outliers") {
+      setNiche(item.query);
+      setOutlierResult(item.payload as OutlierSearchResult);
+    } else {
+      setChannelQuery(item.query);
+      setChannelResult(item.payload as ChannelAuditResult);
+    }
+  };
+
+  const deleteHistoryItem = async (id: string) => {
+    try {
+      const res = await fetch(
+        `/api/dashboard/youtube-research?id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) {
+        setHistory((prev) => prev.filter((h) => h.id !== id));
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   const runKeywords = async (overrideKw?: string) => {
     const q = (overrideKw ?? keyword).trim();
@@ -99,6 +166,7 @@ export default function YouTubeResearchPanel({
         return;
       }
       setKwResult(data as KeywordResearchResult);
+      loadHistory(false);
     } catch {
       showToast("error", "Network error during keyword research.");
     } finally {
@@ -131,6 +199,7 @@ export default function YouTubeResearchPanel({
         return;
       }
       setOutlierResult(data as OutlierSearchResult);
+      loadHistory(false);
     } catch {
       showToast("error", "Network error during outlier scan.");
     } finally {
@@ -160,6 +229,7 @@ export default function YouTubeResearchPanel({
         return;
       }
       setChannelResult(data as ChannelAuditResult);
+      loadHistory(false);
     } catch {
       showToast("error", "Network error during channel audit.");
     } finally {
@@ -296,6 +366,58 @@ export default function YouTubeResearchPanel({
           ))}
         </div>
       </div>
+
+      {/* Persistent Recent Research History Strip */}
+      {history.length > 0 && (
+        <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/60 p-3 space-y-2">
+          <div className="flex items-center justify-between text-[11px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-300">
+              <Clock className="h-3.5 w-3.5 text-indigo-400" />
+              Recent Research History ({history.length}) — click any to reopen instantly (0 quota)
+            </span>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {history.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => openHistoryItem(item)}
+                className="group flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/90 px-2.5 py-1.5 hover:border-indigo-500/50 transition"
+              >
+                <span className="text-indigo-400">
+                  {item.mode === "keywords" ? (
+                    <Search className="h-3 w-3" />
+                  ) : item.mode === "outliers" ? (
+                    <Flame className="h-3 w-3 text-amber-400" />
+                  ) : (
+                    <Users className="h-3 w-3 text-emerald-400" />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p className="max-w-[160px] truncate text-xs font-semibold text-white">
+                    {item.query}
+                  </p>
+                  {item.summaryLabel && (
+                    <p className="max-w-[160px] truncate text-[10px] text-zinc-400">
+                      {item.summaryLabel}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteHistoryItem(item.id);
+                  }}
+                  className="ml-1 rounded p-0.5 text-zinc-500 opacity-60 hover:bg-rose-500/15 hover:text-rose-300 hover:opacity-100"
+                  title="Remove from history"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* MODE 1: KEYWORD RESEARCH */}
       {mode === "keywords" && (
