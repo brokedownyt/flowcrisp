@@ -69,7 +69,12 @@ export default function YouTubeResearchPanel({
   const [niche, setNiche] = useState("");
   const [outlierDays, setOutlierDays] = useState<number>(30);
   const [duration, setDuration] = useState<"any" | "short" | "medium" | "long">("any");
-  const [minOutlier, setMinOutlier] = useState<number>(1.5);
+  const [minOutlier, setMinOutlier] = useState<number>(2);
+  const [outlierSort, setOutlierSort] = useState<"relevance" | "viewCount" | "date">("relevance");
+  const [outlierRegion, setOutlierRegion] = useState<string>("ANY");
+  const [outlierLang, setOutlierLang] = useState<string>("any");
+  const [maxChannelSubs, setMaxChannelSubs] = useState<string>("any");
+  const [minViews, setMinViews] = useState<number>(10000);
   const [outlierLoading, setOutlierLoading] = useState(false);
   const [outlierResult, setOutlierResult] = useState<OutlierSearchResult | null>(null);
 
@@ -191,6 +196,11 @@ export default function YouTubeResearchPanel({
           publishedDays: outlierDays,
           duration,
           minOutlierScore: minOutlier,
+          sortBy: outlierSort,
+          regionCode: outlierRegion,
+          relevanceLanguage: outlierLang,
+          maxChannelSubs: maxChannelSubs === "any" ? null : Number(maxChannelSubs),
+          minViews,
         }),
       });
       const data = await res.json();
@@ -275,6 +285,11 @@ export default function YouTubeResearchPanel({
             <span className="text-emerald-300 font-semibold">
               {fmtNum(v.views)} views
             </span>
+            {v.viewsToSubsRatio > 0 && (
+              <span className="text-indigo-300 font-medium">
+                {v.viewsToSubsRatio}× subs
+              </span>
+            )}
             <span>{fmtNum(v.viewsPerDay)}/day</span>
             <span>{v.engagementRate}% eng</span>
             <span>{v.daysOld}d ago</span>
@@ -626,61 +641,162 @@ export default function YouTubeResearchPanel({
       {/* MODE 2: VIRAL OUTLIER FINDER */}
       {mode === "outliers" && (
         <div className="space-y-4">
-          <form
-            onSubmit={runOutliers}
-            className="grid grid-cols-1 md:grid-cols-12 gap-2.5"
-          >
-            <input
-              type="text"
-              value={niche}
-              onChange={(e) => setNiche(e.target.value)}
-              placeholder="Enter niche to find 2×–10× viral outliers (e.g. business documentary, ai news, fitness shorts)..."
-              className="md:col-span-5 rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
-            />
-            <select
-              value={outlierDays}
-              onChange={(e) => setOutlierDays(Number(e.target.value))}
-              className="md:col-span-2 rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2.5 text-xs text-white"
-            >
-              <option value={7}>Last 7 Days</option>
-              <option value={30}>Last 30 Days</option>
-              <option value={90}>Last 90 Days</option>
-              <option value={365}>Last 1 Year</option>
-            </select>
-            <select
-              value={duration}
-              onChange={(e) =>
-                setDuration(e.target.value as "any" | "short" | "medium" | "long")
-              }
-              className="md:col-span-2 rounded-xl border border-zinc-700 bg-zinc-950 px-2.5 py-2.5 text-xs text-white"
-            >
-              <option value="any">Any Length</option>
-              <option value="short">Shorts (&lt;4m)</option>
-              <option value="medium">Medium (4-20m)</option>
-              <option value="long">Long (&gt;20m)</option>
-            </select>
-            <select
-              value={minOutlier}
-              onChange={(e) => setMinOutlier(Number(e.target.value))}
-              className="md:col-span-1 rounded-xl border border-zinc-700 bg-zinc-950 px-2 py-2.5 text-xs text-white"
-            >
-              <option value={1.5}>1.5×+</option>
-              <option value={2}>2×+</option>
-              <option value={3}>3×+</option>
-              <option value={5}>5×+</option>
-            </select>
-            <button
-              type="submit"
-              disabled={outlierLoading}
-              className="md:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
-            >
-              <Flame className="h-3.5 w-3.5" />
-              {outlierLoading ? "Scanning..." : "Find Outliers"}
-            </button>
+          <form onSubmit={runOutliers} className="space-y-2.5">
+            {/* Row 1: Niche + Search Button */}
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                value={niche}
+                onChange={(e) => setNiche(e.target.value)}
+                placeholder="Enter exact niche or topic (e.g. business documentary, ai tools, personal finance, faceless shorts)..."
+                className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={outlierLoading}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-zinc-950 hover:bg-amber-400 disabled:opacity-50"
+              >
+                <Flame className="h-3.5 w-3.5" />
+                {outlierLoading ? "Scanning 25 Videos..." : "Find Viral Outliers"}
+              </button>
+            </div>
+
+            {/* Row 2: Precision Filters (Zero extra YT quota!) */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+              <div>
+                <label className="block text-[10px] text-zinc-400 mb-1">Strategy</label>
+                <select
+                  value={outlierSort}
+                  onChange={(e) =>
+                    setOutlierSort(e.target.value as "relevance" | "viewCount" | "date")
+                  }
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-[11px] text-white"
+                >
+                  <option value="relevance">Best Niche Match</option>
+                  <option value="viewCount">Highest Views</option>
+                  <option value="date">Newest Rising</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-zinc-400 mb-1">Channel Size</label>
+                <select
+                  value={maxChannelSubs}
+                  onChange={(e) => setMaxChannelSubs(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-[11px] text-white"
+                >
+                  <option value="any">Any Size</option>
+                  <option value="10000">Micro (&lt;10K)</option>
+                  <option value="50000">Small (&lt;50K)</option>
+                  <option value="250000">Mid (&lt;250K)</option>
+                  <option value="1000000">Under 1M</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-zinc-400 mb-1">Min Views</label>
+                <select
+                  value={minViews}
+                  onChange={(e) => setMinViews(Number(e.target.value))}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-[11px] text-white"
+                >
+                  <option value={0}>Any Views</option>
+                  <option value={5000}>5K+ Views</option>
+                  <option value={10000}>10K+ Views</option>
+                  <option value={50000}>50K+ Views</option>
+                  <option value={100000}>100K+ Views</option>
+                  <option value={500000}>500K+ Views</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-zinc-400 mb-1">Multiplier</label>
+                <select
+                  value={minOutlier}
+                  onChange={(e) => setMinOutlier(Number(e.target.value))}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-[11px] text-white"
+                >
+                  <option value={1.5}>1.5×+ Avg</option>
+                  <option value={2}>2×+ Avg</option>
+                  <option value={3}>3×+ Avg</option>
+                  <option value={5}>5×+ Avg</option>
+                  <option value={10}>10×+ Viral</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-zinc-400 mb-1">Timeframe</label>
+                <select
+                  value={outlierDays}
+                  onChange={(e) => setOutlierDays(Number(e.target.value))}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-[11px] text-white"
+                >
+                  <option value={7}>Last 7 Days</option>
+                  <option value={14}>Last 14 Days</option>
+                  <option value={30}>Last 30 Days</option>
+                  <option value={90}>Last 90 Days</option>
+                  <option value={180}>Last 6 Months</option>
+                  <option value={365}>Last 1 Year</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-zinc-400 mb-1">Format</label>
+                <select
+                  value={duration}
+                  onChange={(e) =>
+                    setDuration(e.target.value as "any" | "short" | "medium" | "long")
+                  }
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-[11px] text-white"
+                >
+                  <option value="any">Any Length</option>
+                  <option value="short">Shorts (&lt;4m)</option>
+                  <option value="medium">Medium (4-20m)</option>
+                  <option value="long">Long (&gt;20m)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-zinc-400 mb-1">Region</label>
+                <select
+                  value={outlierRegion}
+                  onChange={(e) => setOutlierRegion(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-[11px] text-white"
+                >
+                  <option value="ANY">Global</option>
+                  <option value="US">US</option>
+                  <option value="IN">India</option>
+                  <option value="GB">UK</option>
+                  <option value="CA">Canada</option>
+                  <option value="AU">Australia</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-zinc-400 mb-1">Language</label>
+                <select
+                  value={outlierLang}
+                  onChange={(e) => setOutlierLang(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-[11px] text-white"
+                >
+                  <option value="any">Any Lang</option>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi</option>
+                  <option value="es">Spanish</option>
+                </select>
+              </div>
+            </div>
           </form>
 
           {outlierResult && (
             <div className="space-y-3">
+              {outlierResult.filterNotice && (
+                <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{outlierResult.filterNotice}</span>
+                </div>
+              )}
+
               {outlierResult.topPatterns.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="text-zinc-400 font-medium">

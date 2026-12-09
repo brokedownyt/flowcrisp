@@ -276,6 +276,13 @@ export interface OutlierSearchResult {
   duration: "any" | "short" | "medium" | "long";
   publishedDays: number;
   minOutlierScore: number;
+  sortBy?: "relevance" | "viewCount" | "date";
+  regionCode?: string;
+  relevanceLanguage?: string;
+  maxChannelSubs?: number | null;
+  minViews?: number;
+  exactMatchCount?: number;
+  filterNotice?: string;
   totalAnalyzed: number;
   outliers: ResearchVideoItem[];
   topPatterns: string[];
@@ -689,6 +696,11 @@ export async function runYouTubeOutlierFinder(params: {
   publishedDays?: number;
   duration?: "any" | "short" | "medium" | "long";
   minOutlierScore?: number;
+  sortBy?: "relevance" | "viewCount" | "date";
+  regionCode?: string;
+  relevanceLanguage?: string;
+  maxChannelSubs?: number | null;
+  minViews?: number;
 }): Promise<OutlierSearchResult> {
   const niche = params.niche.trim();
   if (!niche) throw new Error("Niche or topic is required");
@@ -696,8 +708,26 @@ export async function runYouTubeOutlierFinder(params: {
   const publishedDays = Math.max(1, Math.min(365, Number(params.publishedDays) || 30));
   const duration = params.duration || "any";
   const minOutlierScore = Math.max(0.5, Number(params.minOutlierScore) || 1.5);
+  const sortBy = (
+    ["relevance", "viewCount", "date"].includes(String(params.sortBy))
+      ? String(params.sortBy)
+      : "relevance"
+  ) as "relevance" | "viewCount" | "date";
+  const regionCode =
+    params.regionCode && params.regionCode.toUpperCase() !== "ANY"
+      ? params.regionCode.toUpperCase().slice(0, 2)
+      : "ANY";
+  const relevanceLanguage =
+    params.relevanceLanguage && params.relevanceLanguage.toLowerCase() !== "any"
+      ? params.relevanceLanguage.toLowerCase().slice(0, 2)
+      : "any";
+  const maxChannelSubs =
+    params.maxChannelSubs && Number(params.maxChannelSubs) > 0
+      ? Number(params.maxChannelSubs)
+      : null;
+  const minViews = Math.max(0, Number(params.minViews) || 0);
 
-  const cacheKey = `out:${niche.toLowerCase()}:${publishedDays}:${duration}:${minOutlierScore}`;
+  const cacheKey = `out:${niche.toLowerCase()}:${publishedDays}:${duration}:${minOutlierScore}:${sortBy}:${regionCode}:${relevanceLanguage}:${maxChannelSubs ?? "any"}:${minViews}`;
   const result = await withResearchCacheAndQuota<OutlierSearchResult>({
     userId: params.userId,
     mode: "outliers",
@@ -709,6 +739,11 @@ export async function runYouTubeOutlierFinder(params: {
         publishedDays,
         duration,
         minOutlierScore,
+        sortBy,
+        regionCode,
+        relevanceLanguage,
+        maxChannelSubs,
+        minViews,
       }),
   });
   const topMult = result.outliers[0]?.outlierScore;
@@ -717,7 +752,7 @@ export async function runYouTubeOutlierFinder(params: {
     mode: "outliers",
     query: niche,
     summaryLabel: topMult
-      ? `${result.outliers.length} Outliers • Top ${topMult.toFixed(1)}×`
+      ? `${result.exactMatchCount ?? result.outliers.length} Outliers • Top ${topMult.toFixed(1)}×`
       : `${result.outliers.length} Videos`,
     payload: result,
   });
@@ -730,8 +765,23 @@ async function fetchYouTubeOutlierFinderLive(params: {
   publishedDays: number;
   duration: "any" | "short" | "medium" | "long";
   minOutlierScore: number;
+  sortBy: "relevance" | "viewCount" | "date";
+  regionCode: string;
+  relevanceLanguage: string;
+  maxChannelSubs: number | null;
+  minViews: number;
 }): Promise<OutlierSearchResult> {
-  const { niche, publishedDays, duration, minOutlierScore } = params;
+  const {
+    niche,
+    publishedDays,
+    duration,
+    minOutlierScore,
+    sortBy,
+    regionCode,
+    relevanceLanguage,
+    maxChannelSubs,
+    minViews,
+  } = params;
 
   const accessToken = await getAnyYouTubeTokenForUser(params.userId);
   if (!accessToken) {
@@ -743,10 +793,16 @@ async function fetchYouTubeOutlierFinderLive(params: {
   const afterIso = new Date(Date.now() - publishedDays * 86400 * 1000).toISOString();
   let searchUrl =
     `https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=25` +
-    `&q=${encodeURIComponent(niche)}&order=viewCount&publishedAfter=${encodeURIComponent(afterIso)}`;
+    `&q=${encodeURIComponent(niche)}&order=${encodeURIComponent(sortBy)}&publishedAfter=${encodeURIComponent(afterIso)}`;
 
   if (duration !== "any") {
     searchUrl += `&videoDuration=${encodeURIComponent(duration)}`;
+  }
+  if (regionCode !== "ANY") {
+    searchUrl += `&regionCode=${encodeURIComponent(regionCode)}`;
+  }
+  if (relevanceLanguage !== "any") {
+    searchUrl += `&relevanceLanguage=${encodeURIComponent(relevanceLanguage)}`;
   }
 
   const searchData = await ytApiGet<{
@@ -758,11 +814,30 @@ async function fetchYouTubeOutlierFinderLive(params: {
     .filter((id): id is string => Boolean(id));
 
   const videos = await hydrateVideosWithChannelStats(accessToken, videoIds);
-  const filtered = videos
-    .filter((v) => v.outlierScore >= minOutlierScore)
+  const exactMatches = videos
+    .filter((v) => {
+      if (v.outlierScore < minOutlierScore) return false;
+      if (minViews > 0 && v.views < minViews) return false;
+      if (maxChannelSubs !== null && v.channelSubscribers > maxChannelSubs) {
+        return false;
+      }
+      return true;
+    })
     .sort((a, b) => b.outlierScore - a.outlierScore);
 
-  const finalOutliers = filtered.length > 0 ? filtered : videos.sort((a, b) => b.outlierScore - a.outlierScore).slice(0, 10);
+  const finalOutliers =
+    exactMatches.length > 0
+      ? exactMatches
+      : [...videos].sort((a, b) => b.outlierScore - a.outlierScore).slice(0, 10);
+
+  const filterNotice =
+    exactMatches.length === 0 && videos.length > 0
+      ? `0 exact matches for your strict filters (${minOutlierScore}×+, ${
+          maxChannelSubs ? `<${maxChannelSubs.toLocaleString()} subs` : "any subs"
+        }, ${minViews ? `${minViews.toLocaleString()}+ views` : "any views"}). Showing top ${
+          finalOutliers.length
+        } closest outliers from ${videos.length} scanned videos.`
+      : undefined;
 
   // Extract recurring title hook words from top outliers
   const wordCounts = new Map<string, number>();
@@ -787,6 +862,13 @@ async function fetchYouTubeOutlierFinderLive(params: {
     duration,
     publishedDays,
     minOutlierScore,
+    sortBy,
+    regionCode,
+    relevanceLanguage,
+    maxChannelSubs,
+    minViews,
+    exactMatchCount: exactMatches.length,
+    filterNotice,
     totalAnalyzed: videos.length,
     outliers: finalOutliers,
     topPatterns,

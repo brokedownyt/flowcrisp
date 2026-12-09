@@ -45,9 +45,13 @@ export async function POST(req: NextRequest) {
       niche?: string;
       query?: string;
       regionCode?: string;
+      relevanceLanguage?: string;
       publishedDays?: number | null;
       duration?: "any" | "short" | "medium" | "long";
       minOutlierScore?: number;
+      sortBy?: "relevance" | "viewCount" | "date";
+      maxChannelSubs?: number | null;
+      minViews?: number;
     };
 
     const mode = body.mode || "keywords";
@@ -69,6 +73,11 @@ export async function POST(req: NextRequest) {
         publishedDays: body.publishedDays ?? 30,
         duration: body.duration || "any",
         minOutlierScore: body.minOutlierScore ?? 1.5,
+        sortBy: body.sortBy || "relevance",
+        regionCode: body.regionCode || "ANY",
+        relevanceLanguage: body.relevanceLanguage || "any",
+        maxChannelSubs: body.maxChannelSubs ?? null,
+        minViews: body.minViews ?? 0,
       });
       return NextResponse.json(result);
     }

@@ -566,7 +566,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_youtube_find_outliers",
     description:
-      "[FlowCrisp Social & SEO] Find viral YouTube Outlier videos in any niche (videos getting 2x-10x+ more views than their channel's normal average) along with winning title patterns and tags.",
+      "[FlowCrisp Social & SEO] Find viral YouTube Outlier videos in any niche (videos getting 2x-10x+ more views than their channel's normal average) with precision filters for channel size cap, minimum views, language, region, duration, and sort strategy.",
     inputSchema: {
       type: "object",
       required: ["niche"],
@@ -588,6 +588,27 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           type: "number",
           description: "Minimum outlier multiplier vs channel average views (default: 1.5)",
         },
+        sortBy: {
+          type: "string",
+          enum: ["relevance", "viewCount", "date"],
+          description: "Discovery strategy: relevance (best niche match), viewCount, or date (newest breakouts)",
+        },
+        regionCode: {
+          type: "string",
+          description: "Optional 2-letter country code (e.g. US, IN, GB, CA, AU) or ANY",
+        },
+        relevanceLanguage: {
+          type: "string",
+          description: "Optional language code (e.g. en, hi, es) or any",
+        },
+        maxChannelSubs: {
+          type: "number",
+          description: "Optional max subscriber cap (e.g. 50000 or 250000) to find replicable smaller-channel breakouts",
+        },
+        minViews: {
+          type: "number",
+          description: "Optional minimum view count floor (e.g. 10000 or 50000)",
+        },
       },
     },
     handler: async (userId, args) => {
@@ -599,6 +620,13 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           ? String(args.duration)
           : "any") as "any" | "short" | "medium" | "long",
         minOutlierScore: args.minOutlierScore ? Number(args.minOutlierScore) : 1.5,
+        sortBy: (["relevance", "viewCount", "date"].includes(String(args.sortBy))
+          ? String(args.sortBy)
+          : "relevance") as "relevance" | "viewCount" | "date",
+        regionCode: args.regionCode ? String(args.regionCode) : "ANY",
+        relevanceLanguage: args.relevanceLanguage ? String(args.relevanceLanguage) : "any",
+        maxChannelSubs: args.maxChannelSubs ? Number(args.maxChannelSubs) : null,
+        minViews: args.minViews ? Number(args.minViews) : 0,
       });
     },
   },
