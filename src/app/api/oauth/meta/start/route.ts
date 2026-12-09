@@ -11,13 +11,30 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const scopes = [
-    "pages_show_list",
-    "pages_read_engagement",
-    "pages_manage_posts",
-    "instagram_basic",
-    "instagram_content_publish",
-  ];
+  const platformParam = req.nextUrl.searchParams.get("platform");
+  const targetPlatform: "facebook" | "instagram" | "both" =
+    platformParam === "facebook" || platformParam === "instagram"
+      ? platformParam
+      : "both";
+
+  const scopes =
+    targetPlatform === "facebook"
+      ? ["pages_show_list", "pages_read_engagement", "pages_manage_posts"]
+      : targetPlatform === "instagram"
+      ? [
+          "pages_show_list",
+          "pages_read_engagement",
+          "instagram_basic",
+          "instagram_content_publish",
+        ]
+      : [
+          "pages_show_list",
+          "pages_read_engagement",
+          "pages_manage_posts",
+          "instagram_basic",
+          "instagram_content_publish",
+        ];
+
   if (req.nextUrl.searchParams.get("business") === "1") {
     scopes.push("business_management");
   }
@@ -28,6 +45,7 @@ export async function GET(req: NextRequest) {
     redirect_uri: redirectUri,
     response_type: "code",
     auth_type: "rerequest",
+    state: targetPlatform,
     scope: scopes.join(","),
   });
 

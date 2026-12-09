@@ -1192,20 +1192,26 @@ export default function DashboardClient() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <a
-                  href="/api/oauth/meta/start"
-                  className="rounded-lg bg-gradient-to-r from-pink-600 to-blue-600 px-4 py-2 text-sm font-medium text-white"
+                  href="/api/oauth/meta/start?platform=instagram"
+                  className="rounded-lg bg-gradient-to-r from-fuchsia-600 via-pink-600 to-amber-500 px-4 py-2 text-sm font-medium text-white hover:opacity-95 transition"
                 >
-                  Connect IG & FB
+                  Connect Instagram
+                </a>
+                <a
+                  href="/api/oauth/meta/start?platform=facebook"
+                  className="rounded-lg bg-blue-600 hover:bg-blue-500 px-4 py-2 text-sm font-medium text-white transition"
+                >
+                  Connect Facebook
                 </a>
                 <a
                   href="/api/oauth/youtube/start"
-                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+                  className="rounded-lg bg-red-600 hover:bg-red-500 px-4 py-2 text-sm font-medium text-white transition"
                 >
                   Connect YouTube
                 </a>
                 <button
                   onClick={() => setShowManualForm((v) => !v)}
-                  className="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-sm text-zinc-200"
+                  className="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition"
                 >
                   + Manual Token
                 </button>

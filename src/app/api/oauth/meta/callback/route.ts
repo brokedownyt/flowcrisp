@@ -45,6 +45,14 @@ export async function GET(req: NextRequest) {
   }
 
   const code = req.nextUrl.searchParams.get("code");
+  const stateParam = req.nextUrl.searchParams.get("state");
+  const targetPlatform: "facebook" | "instagram" | "both" =
+    stateParam === "facebook" || stateParam === "instagram"
+      ? stateParam
+      : "both";
+  const saveFacebook = targetPlatform === "facebook" || targetPlatform === "both";
+  const saveInstagram = targetPlatform === "instagram" || targetPlatform === "both";
+
   const error =
     req.nextUrl.searchParams.get("error_description") ||
     req.nextUrl.searchParams.get("error");
@@ -204,41 +212,14 @@ export async function GET(req: NextRequest) {
     for (const page of pagesMap.values()) {
       if (!page.access_token) continue;
       const pageName = page.name || `Facebook Page ${page.id}`;
-      await db.execute({
-        sql: `INSERT INTO social_accounts (
-                id, user_id, platform, external_id, username, fullname, avatar_url,
-                access_token, token_expires_at, metadata, created_at, updated_at
-              ) VALUES (?, ?, 'facebook', ?, ?, ?, ?, ?, ?, '{}', ?, ?)
-              ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
-                fullname = excluded.fullname,
-                avatar_url = excluded.avatar_url,
-                access_token = excluded.access_token,
-                token_expires_at = excluded.token_expires_at,
-                updated_at = excluded.updated_at`,
-        args: [
-          crypto.randomUUID(),
-          user.id,
-          page.id,
-          pageName.toLowerCase().replace(/\s+/g, "_"),
-          pageName,
-          page.picture?.data?.url || null,
-          page.access_token,
-          expiresAt,
-          now,
-          now,
-        ],
-      });
-      count++;
 
-      const ig = page.instagram_business_account || page.connected_instagram_account;
-      if (ig?.id) {
+      if (saveFacebook) {
         await db.execute({
           sql: `INSERT INTO social_accounts (
-                  id, user_id, platform, external_id, parent_account_id, username, fullname, avatar_url,
+                  id, user_id, platform, external_id, username, fullname, avatar_url,
                   access_token, token_expires_at, metadata, created_at, updated_at
-                ) VALUES (?, ?, 'instagram', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, 'facebook', ?, ?, ?, ?, ?, ?, '{}', ?, ?)
                 ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
-                  username = excluded.username,
                   fullname = excluded.fullname,
                   avatar_url = excluded.avatar_url,
                   access_token = excluded.access_token,
@@ -247,39 +228,27 @@ export async function GET(req: NextRequest) {
           args: [
             crypto.randomUUID(),
             user.id,
-            ig.id,
             page.id,
-            ig.username || ig.id,
-            ig.name || ig.username || "Instagram Account",
-            ig.profile_picture_url || null,
+            pageName.toLowerCase().replace(/\s+/g, "_"),
+            pageName,
+            page.picture?.data?.url || null,
             page.access_token,
             expiresAt,
-            JSON.stringify({ linkedPageId: page.id, linkedPageName: pageName }),
             now,
             now,
           ],
         });
-        savedIgIds.add(ig.id);
         count++;
       }
-    }
 
-    // Layer 4: If user selected IG accounts in granular_scopes that weren't returned on a Page object
-    for (const igId of granularIgIds) {
-      if (savedIgIds.has(igId)) continue;
-      try {
-        const igRes = await fetch(
-          `${GRAPH_BASE}/${encodeURIComponent(igId)}?fields=id,username,name,profile_picture_url&access_token=${encodeURIComponent(userAccessToken)}`
-        );
-        const igData = (await igRes.json()) as MetaIgAccount & {
-          error?: { message?: string };
-        };
-        if (igRes.ok && igData.id) {
+      if (saveInstagram) {
+        const ig = page.instagram_business_account || page.connected_instagram_account;
+        if (ig?.id) {
           await db.execute({
             sql: `INSERT INTO social_accounts (
                     id, user_id, platform, external_id, parent_account_id, username, fullname, avatar_url,
                     access_token, token_expires_at, metadata, created_at, updated_at
-                  ) VALUES (?, ?, 'instagram', ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)
+                  ) VALUES (?, ?, 'instagram', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                   ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
                     username = excluded.username,
                     fullname = excluded.fullname,
@@ -290,37 +259,114 @@ export async function GET(req: NextRequest) {
             args: [
               crypto.randomUUID(),
               user.id,
-              igData.id,
-              igData.username || igData.id,
-              igData.name || igData.username || "Instagram Account",
-              igData.profile_picture_url || null,
-              userAccessToken,
+              ig.id,
+              page.id,
+              ig.username || ig.id,
+              ig.name || ig.username || "Instagram Account",
+              ig.profile_picture_url || null,
+              page.access_token,
               expiresAt,
-              JSON.stringify({ discoveredVia: "granular_scopes" }),
+              JSON.stringify({ linkedPageId: page.id, linkedPageName: pageName }),
               now,
               now,
             ],
           });
-          savedIgIds.add(igData.id);
+          savedIgIds.add(ig.id);
           count++;
         }
-      } catch {
-        // Ignore individual IG lookup errors
       }
     }
+
+    // Layer 4: If user selected IG accounts in granular_scopes that weren't returned on a Page object
+    if (saveInstagram) {
+      for (const igId of granularIgIds) {
+        if (savedIgIds.has(igId)) continue;
+        try {
+          const igRes = await fetch(
+            `${GRAPH_BASE}/${encodeURIComponent(igId)}?fields=id,username,name,profile_picture_url&access_token=${encodeURIComponent(userAccessToken)}`
+          );
+          const igData = (await igRes.json()) as MetaIgAccount & {
+            error?: { message?: string };
+          };
+          if (igRes.ok && igData.id) {
+            await db.execute({
+              sql: `INSERT INTO social_accounts (
+                      id, user_id, platform, external_id, parent_account_id, username, fullname, avatar_url,
+                      access_token, token_expires_at, metadata, created_at, updated_at
+                    ) VALUES (?, ?, 'instagram', ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
+                      username = excluded.username,
+                      fullname = excluded.fullname,
+                      avatar_url = excluded.avatar_url,
+                      access_token = excluded.access_token,
+                      token_expires_at = excluded.token_expires_at,
+                      updated_at = excluded.updated_at`,
+              args: [
+                crypto.randomUUID(),
+                user.id,
+                igData.id,
+                igData.username || igData.id,
+                igData.name || igData.username || "Instagram Account",
+                igData.profile_picture_url || null,
+                userAccessToken,
+                expiresAt,
+                JSON.stringify({ discoveredVia: "granular_scopes" }),
+                now,
+                now,
+              ],
+            });
+            savedIgIds.add(igData.id);
+            count++;
+          }
+        } catch {
+          // Ignore individual IG lookup errors
+        }
+      }
+    }
+
+    const connectedLabel =
+      targetPlatform === "facebook"
+        ? "facebook"
+        : targetPlatform === "instagram"
+        ? "instagram"
+        : "meta";
 
     if (count === 0) {
       const scopeSummary =
         grantedScopes.length > 0 ? grantedScopes.join(", ") : "none";
-      const detailParts = [
-        `Meta returned 0 Facebook Pages or Instagram accounts (granted scopes: ${scopeSummary}; selected Page IDs: ${granularPageIds.size}, IG IDs: ${granularIgIds.size}).`,
-      ];
-      if (diagnosticNotes.length > 0) {
-        detailParts.push(diagnosticNotes.slice(0, 2).join(" | "));
+      const detailParts: string[] = [];
+
+      if (targetPlatform === "instagram" && pagesMap.size > 0) {
+        const pageNames = Array.from(pagesMap.values())
+          .map((p) => p.name || p.id)
+          .slice(0, 3)
+          .join(", ");
+        detailParts.push(
+          `Found Facebook Page(s) (${pageNames}), but no linked Instagram Business/Creator account was returned (granted scopes: ${scopeSummary}; selected IG IDs: ${granularIgIds.size}).`
+        );
+        detailParts.push(
+          "Tip: Make sure your Instagram account is switched to Business/Creator and linked to your Facebook Page, then click 'Connect Instagram' again and select both your Instagram account and linked Page."
+        );
+      } else {
+        const targetText =
+          targetPlatform === "facebook"
+            ? "Facebook Pages"
+            : targetPlatform === "instagram"
+            ? "Instagram Business/Creator accounts"
+            : "Facebook Pages or Instagram accounts";
+        detailParts.push(
+          `Meta returned 0 ${targetText} (granted scopes: ${scopeSummary}; selected Page IDs: ${granularPageIds.size}, IG IDs: ${granularIgIds.size}).`
+        );
+        if (diagnosticNotes.length > 0) {
+          detailParts.push(diagnosticNotes.slice(0, 2).join(" | "));
+        }
+        detailParts.push(
+          targetPlatform === "instagram"
+            ? "Tip: Click 'Connect Instagram' again, select your Instagram Business/Creator account AND its linked Facebook Page, and confirm you have Full Control on that Page."
+            : "Tip: Click 'Connect Facebook' again, choose 'Opt in to all current and future Pages', and confirm you have Full Control on the Facebook Page."
+        );
       }
-      detailParts.push(
-        "Tip: Click 'Connect IG & FB' again, choose 'Opt in to all current and future Pages' (and Instagram accounts), and confirm you have Full Control on the Facebook Page."
-      );
+
       return NextResponse.redirect(
         `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
           detailParts.join(" ")
@@ -329,7 +375,7 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.redirect(
-      `${settings.appUrl}/app?tab=accounts&connected=meta&count=${count}`
+      `${settings.appUrl}/app?tab=accounts&connected=${connectedLabel}&count=${count}`
     );
   } catch (err) {
     return NextResponse.redirect(
