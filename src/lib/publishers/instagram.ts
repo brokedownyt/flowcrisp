@@ -1,6 +1,25 @@
 import type { SocialAccountRow } from "../db";
 
-const GRAPH_BASE = "https://graph.facebook.com/v21.0";
+const FB_GRAPH_BASE = "https://graph.facebook.com/v21.0";
+const IG_GRAPH_BASE = "https://graph.instagram.com/v21.0";
+
+function resolveInstagramGraphBase(account: SocialAccountRow): string {
+  try {
+    const meta = account.metadata ? JSON.parse(account.metadata) : {};
+    if (
+      meta?.authProvider === "instagram_login" ||
+      meta?.apiHost === "graph.instagram.com"
+    ) {
+      return IG_GRAPH_BASE;
+    }
+  } catch {
+    // Ignore malformed metadata JSON
+  }
+  if (/^IG/i.test(account.access_token || "")) {
+    return IG_GRAPH_BASE;
+  }
+  return FB_GRAPH_BASE;
+}
 
 export interface PublishResult {
   externalPostId: string;
@@ -19,11 +38,12 @@ function isVideoUrl(url: string): boolean {
 }
 
 async function graphRequest(
+  graphBase: string,
   path: string,
   method: "GET" | "POST",
   params: Record<string, string>
 ): Promise<Record<string, unknown>> {
-  let url = `${GRAPH_BASE}${path}`;
+  let url = `${graphBase}${path}`;
   let body: URLSearchParams | undefined;
 
   if (method === "GET") {
@@ -53,12 +73,13 @@ async function graphRequest(
 }
 
 async function waitForContainer(
+  graphBase: string,
   containerId: string,
   accessToken: string,
   maxAttempts = 40
 ): Promise<void> {
   for (let i = 0; i < maxAttempts; i++) {
-    const status = await graphRequest(`/${containerId}`, "GET", {
+    const status = await graphRequest(graphBase, `/${containerId}`, "GET", {
       fields: "status_code,status",
       access_token: accessToken,
     });
@@ -86,6 +107,7 @@ export async function publishToInstagram(
     );
   }
 
+  const graphBase = resolveInstagramGraphBase(account);
   const igUserId = account.external_id;
   const accessToken = account.access_token;
   let creationId = "";
@@ -105,22 +127,22 @@ export async function publishToInstagram(
       } else {
         childParams.image_url = mediaUrl;
       }
-      const child = await graphRequest(`/${igUserId}/media`, "POST", childParams);
+      const child = await graphRequest(graphBase, `/${igUserId}/media`, "POST", childParams);
       const cid = String(child.id);
       if (video) {
-        await waitForContainer(cid, accessToken);
+        await waitForContainer(graphBase, cid, accessToken);
       }
       childIds.push(cid);
     }
 
-    const parent = await graphRequest(`/${igUserId}/media`, "POST", {
+    const parent = await graphRequest(graphBase, `/${igUserId}/media`, "POST", {
       media_type: "CAROUSEL",
       children: childIds.join(","),
       caption: text,
       access_token: accessToken,
     });
     creationId = String(parent.id);
-    await waitForContainer(creationId, accessToken);
+    await waitForContainer(graphBase, creationId, accessToken);
   } else {
     const mediaUrl = mediaUrls[0];
     const video = isVideoUrl(mediaUrl) || target.mediaType === "reel";
@@ -142,12 +164,12 @@ export async function publishToInstagram(
       params.caption = text;
     }
 
-    const container = await graphRequest(`/${igUserId}/media`, "POST", params);
+    const container = await graphRequest(graphBase, `/${igUserId}/media`, "POST", params);
     creationId = String(container.id);
-    await waitForContainer(creationId, accessToken);
+    await waitForContainer(graphBase, creationId, accessToken);
   }
 
-  const published = await graphRequest(`/${igUserId}/media_publish`, "POST", {
+  const published = await graphRequest(graphBase, `/${igUserId}/media_publish`, "POST", {
     creation_id: creationId,
     access_token: accessToken,
   });
@@ -155,7 +177,7 @@ export async function publishToInstagram(
   const mediaId = String(published.id);
   let permalink = `https://www.instagram.com/${account.username}/`;
   try {
-    const details = await graphRequest(`/${mediaId}`, "GET", {
+    const details = await graphRequest(graphBase, `/${mediaId}`, "GET", {
       fields: "permalink",
       access_token: accessToken,
     });

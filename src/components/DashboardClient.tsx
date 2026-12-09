@@ -120,6 +120,8 @@ interface AppSettings {
   cronSecret: string;
   metaAppId: string;
   metaAppSecret: string;
+  instagramAppId: string;
+  instagramAppSecret: string;
   googleClientId: string;
   googleClientSecret: string;
   razorpayKeyId: string;
@@ -190,6 +192,8 @@ export default function DashboardClient() {
     cronSecret: "",
     metaAppId: "",
     metaAppSecret: "",
+    instagramAppId: "",
+    instagramAppSecret: "",
     googleClientId: "",
     googleClientSecret: "",
     razorpayKeyId: "",
@@ -1727,10 +1731,12 @@ export default function DashboardClient() {
                   [
                     ["appUrl", "Public App URL", "text", "https://flowcrisp.com"],
                     ["cronSecret", "Cron Secret", "text", "random-secret"],
-                    ["metaAppId", "Meta App ID (IG + FB)", "text", ""],
-                    ["metaAppSecret", "Meta App Secret", "password", ""],
+                    ["instagramAppId", "Instagram App ID (Direct IG Login)", "text", ""],
+                    ["instagramAppSecret", "Instagram App Secret (Direct IG Login)", "password", ""],
+                    ["metaAppId", "Meta App ID (Facebook Pages)", "text", ""],
+                    ["metaAppSecret", "Meta App Secret (Facebook Pages)", "password", ""],
                     ["googleClientId", "Google Client ID (YouTube)", "text", ""],
-                    ["googleClientSecret", "Google Client Secret", "password", ""],
+                    ["googleClientSecret", "Google Client Secret (YouTube)", "password", ""],
                     ["razorpayKeyId", "Razorpay Key ID", "text", "rzp_live_..."],
                     ["razorpayKeySecret", "Razorpay Key Secret", "password", ""],
                     ["stripeSecretKey", "Stripe Secret Key", "password", "sk_live_..."],
@@ -1752,6 +1758,12 @@ export default function DashboardClient() {
                     />
                   </div>
                 ))}
+              </div>
+              <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 text-xs text-zinc-400 space-y-1">
+                <p className="font-medium text-zinc-300">OAuth Callback Redirect URIs:</p>
+                <p>• Instagram Direct Login: <code className="text-pink-300">{settings.appUrl}/api/oauth/instagram/callback</code></p>
+                <p>• Facebook Pages: <code className="text-blue-300">{settings.appUrl}/api/oauth/meta/callback</code></p>
+                <p>• YouTube: <code className="text-red-300">{settings.appUrl}/api/oauth/youtube/callback</code></p>
               </div>
               <div className="flex justify-end">
                 <button
@@ -1796,9 +1808,9 @@ export default function DashboardClient() {
             </div>
 
             <div className="space-y-2.5">
-              {/* Instagram */}
+              {/* Instagram (Direct Instagram Login — no Facebook required) */}
               <a
-                href="/api/oauth/meta/start?platform=instagram"
+                href="/api/oauth/instagram/start"
                 className="group flex items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 hover:border-pink-500/50 hover:bg-zinc-900 transition"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -1814,7 +1826,7 @@ export default function DashboardClient() {
                       Instagram
                     </div>
                     <p className="text-xs text-zinc-400 truncate">
-                      Business &amp; Creator accounts — Reels, Posts, Carousels &amp; Stories
+                      Direct Instagram Login — no Facebook Page required
                     </p>
                   </div>
                 </div>

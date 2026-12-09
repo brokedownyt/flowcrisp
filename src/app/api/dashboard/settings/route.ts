@@ -39,6 +39,8 @@ export async function POST(req: NextRequest) {
     cronSecret?: string;
     metaAppId?: string;
     metaAppSecret?: string;
+    instagramAppId?: string;
+    instagramAppSecret?: string;
     googleClientId?: string;
     googleClientSecret?: string;
     razorpayKeyId?: string;
@@ -53,6 +55,8 @@ export async function POST(req: NextRequest) {
     CRON_SECRET: body.cronSecret,
     META_APP_ID: body.metaAppId,
     META_APP_SECRET: body.metaAppSecret,
+    INSTAGRAM_APP_ID: body.instagramAppId,
+    INSTAGRAM_APP_SECRET: body.instagramAppSecret,
     GOOGLE_CLIENT_ID: body.googleClientId,
     GOOGLE_CLIENT_SECRET: body.googleClientSecret,
     RAZORPAY_KEY_ID: body.razorpayKeyId,
