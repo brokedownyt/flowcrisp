@@ -173,6 +173,16 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
           >
             Pricing
           </Link>
+          <Link
+            href="/support"
+            className={`rounded-lg px-3 py-2 transition ${
+              pathname === "/support"
+                ? "text-sky-300 font-medium bg-sky-500/10"
+                : "hover:text-white hover:bg-zinc-900/60"
+            }`}
+          >
+            Support
+          </Link>
         </nav>
 
         {/* Actions */}
@@ -262,6 +272,13 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
                   className="rounded-lg bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-300"
                 >
                   Pricing
+                </Link>
+                <Link
+                  href="/support"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg bg-zinc-900 px-3 py-2 text-xs font-medium text-sky-300"
+                >
+                  Support &amp; Ideas
                 </Link>
                 <Link
                   href="/llms.txt"

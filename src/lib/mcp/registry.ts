@@ -33,6 +33,13 @@ import {
   sendWhatsAppMessage,
   serializeWaAccount,
 } from "@/lib/whatsapp";
+import {
+  createSupportRequest,
+  listPublicCommunityRequests,
+  listUserSupportRequests,
+  type SupportAppScope,
+  type SupportRequestType,
+} from "@/lib/support";
 import type { SocialAccountRow } from "@/lib/db";
 
 export interface McpToolDefinition {
@@ -1347,6 +1354,91 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       return {
         total: items.length,
         messages: items,
+      };
+    },
+  },
+  {
+    app: "suite",
+    name: "flowcrisp_submit_support_request",
+    description:
+      "[FlowCrisp Support & Feedback] Submit a technical support ticket, request a new feature, or demand a brand-new AI tool/app on FlowCrisp.",
+    inputSchema: {
+      type: "object",
+      required: ["type", "subject", "description"],
+      properties: {
+        type: {
+          type: "string",
+          enum: ["support", "feature_request", "new_tool"],
+          description:
+            "Request category: 'support' (help/bug), 'feature_request' (new feature in existing app), or 'new_tool' (demand a brand-new FlowCrisp tool/app).",
+        },
+        appScope: {
+          type: "string",
+          enum: ["suite", "social", "whatsapp", "carousel", "new_app"],
+          description: "Target app or 'new_app' for brand-new tool demands.",
+        },
+        subject: {
+          type: "string",
+          description: "Short headline of your support ticket, feature request, or new tool demand.",
+        },
+        description: {
+          type: "string",
+          description: "Detailed explanation, use-case, or reproduction steps.",
+        },
+        priority: {
+          type: "string",
+          enum: ["normal", "high"],
+          description: "Optional priority level (default: normal).",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const db = await ensureDb();
+      const userRes = await db.execute({
+        sql: "SELECT name, email FROM users WHERE id = ? LIMIT 1",
+        args: [userId],
+      });
+      const u = userRes.rows[0];
+      const item = await createSupportRequest({
+        userId,
+        name: u?.name ? String(u.name) : "FlowCrisp User",
+        email: u?.email ? String(u.email) : "user@flowcrisp.com",
+        type: (args.type as SupportRequestType) || "feature_request",
+        appScope: (args.appScope as SupportAppScope) || "suite",
+        subject: String(args.subject || "").trim(),
+        description: String(args.description || "").trim(),
+        priority: args.priority === "high" ? "high" : "normal",
+      });
+      return {
+        submitted: true,
+        request: item,
+        boardUrl: "https://flowcrisp.com/support",
+      };
+    },
+  },
+  {
+    app: "suite",
+    name: "flowcrisp_list_support_requests",
+    description:
+      "[FlowCrisp Support & Feedback] List the user's submitted support tickets along with top community feature requests and new tool demands.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: {
+          type: "number",
+          description: "Maximum community items to return (default 20).",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const limit = args.limit ? Number(args.limit) : 20;
+      const [myRequests, communityRequests] = await Promise.all([
+        listUserSupportRequests(userId, false, limit),
+        listPublicCommunityRequests(limit),
+      ]);
+      return {
+        myRequests,
+        communityRequests,
       };
     },
   },

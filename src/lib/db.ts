@@ -304,6 +304,22 @@ export async function ensureDb(): Promise<Client> {
         created_at TEXT NOT NULL,
         FOREIGN KEY (wa_account_id) REFERENCES wa_accounts(id) ON DELETE CASCADE
       )`,
+      `CREATE TABLE IF NOT EXISTS support_requests (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL DEFAULT '',
+        name TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        type TEXT NOT NULL DEFAULT 'support',
+        app_scope TEXT NOT NULL DEFAULT 'suite',
+        subject TEXT NOT NULL,
+        description TEXT NOT NULL,
+        priority TEXT NOT NULL DEFAULT 'normal',
+        status TEXT NOT NULL DEFAULT 'open',
+        upvotes INTEGER NOT NULL DEFAULT 1,
+        admin_note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
       `CREATE INDEX IF NOT EXISTS idx_posts_status_scheduled ON posts(status, scheduled_time)`,
       `CREATE INDEX IF NOT EXISTS idx_posts_user_created ON posts(user_id, created_at DESC)`,
       `CREATE INDEX IF NOT EXISTS idx_accounts_user ON social_accounts(user_id)`,
@@ -317,6 +333,8 @@ export async function ensureDb(): Promise<Client> {
       `CREATE INDEX IF NOT EXISTS idx_wa_messages_account_created ON wa_messages(wa_account_id, created_at DESC)`,
       `CREATE INDEX IF NOT EXISTS idx_wa_messages_meta_id ON wa_messages(meta_msg_id)`,
       `CREATE INDEX IF NOT EXISTS idx_wa_rules_account ON wa_rules(wa_account_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_support_requests_type_created ON support_requests(type, created_at DESC)`,
+      `CREATE INDEX IF NOT EXISTS idx_support_requests_user ON support_requests(user_id, created_at DESC)`,
     ],
     "write"
   );

@@ -57,7 +57,7 @@ export function MarketingFooter() {
             <ul className="mt-3 space-y-2 text-xs text-zinc-400">
               <li>
                 <Link href="/#ai-control" className="hover:text-white transition">
-                  Unified MCP Server (23 Tools)
+                  Unified MCP Server (25 Tools)
                 </Link>
               </li>
               <li>
@@ -75,9 +75,24 @@ export function MarketingFooter() {
 
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              Legal
+              Support &amp; Legal
             </h4>
             <ul className="mt-3 space-y-2 text-xs text-zinc-400">
+              <li>
+                <Link href="/support?type=support" className="hover:text-white transition">
+                  Request Support
+                </Link>
+              </li>
+              <li>
+                <Link href="/support?type=feature_request" className="hover:text-white transition">
+                  Request a Feature
+                </Link>
+              </li>
+              <li>
+                <Link href="/support?type=new_tool" className="hover:text-white transition">
+                  Demand a New Tool
+                </Link>
+              </li>
               <li>
                 <Link href="/privacy" className="hover:text-white transition">
                   Privacy Policy
@@ -96,7 +111,7 @@ export function MarketingFooter() {
           <span>
             © {new Date().getFullYear()} FlowCrisp (flowcrisp.com). All rights reserved.
           </span>
-          <span>23 Live MCP Tools • Official Meta &amp; YouTube APIs</span>
+          <span>25 Live MCP Tools • Official Meta &amp; YouTube APIs</span>
         </div>
       </div>
     </footer>

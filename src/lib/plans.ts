@@ -1,11 +1,11 @@
-export type AppId = "social" | "whatsapp" | "carousel" | "reels";
+export type AppId = "social" | "whatsapp" | "carousel";
 
 export interface AppDefinition {
   id: AppId;
   name: string;
   shortName: string;
   tagline: string;
-  status: "live" | "coming_soon";
+  status: "live";
 }
 
 export const APPS: Record<AppId, AppDefinition> = {
@@ -33,17 +33,9 @@ export const APPS: Record<AppId, AppDefinition> = {
       "Turn any prompt or YouTube video into publish-ready Instagram carousels and send them directly to FlowCrisp Social.",
     status: "live",
   },
-  reels: {
-    id: "reels",
-    name: "AI Faceless Reels Generator",
-    shortName: "Reels AI",
-    tagline:
-      "Generate scripts, voiceovers, captions, and vertical videos — then auto-schedule to Reels & YouTube Shorts.",
-    status: "coming_soon",
-  },
 };
 
-export const ALL_APP_IDS: AppId[] = ["social", "whatsapp", "carousel", "reels"];
+export const ALL_APP_IDS: AppId[] = ["social", "whatsapp", "carousel"];
 
 export type PlanId = "free" | "social_pro" | "all_access" | "agency";
 export type PaidPlanId = Exclude<PlanId, "free">;
@@ -93,7 +85,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       "FlowCrisp Social (IG, FB, YT) + AI Carousel Studio",
       "Up to 2 Social Accounts & 15 Posts/month",
       "YouTube Keyword & Outlier Research (5 live scans/day + unlimited cached)",
-      "Unified MCP Server (16 Tools) & REST API",
+      "Unified MCP Server (25 Tools) & REST API",
     ],
   },
   social_pro: {
@@ -114,18 +106,18 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       "FlowCrisp Social App (Single-App Plan)",
       "Up to 10 Social Accounts & 300 Posts/month",
       "YouTube Keyword & Outlier Research (25 live scans/day + unlimited cached)",
-      "Full Blotato-Compatible /v2 REST API",
+      "Unified Comments Reader + /v2 REST API",
       "Unified MCP Server for Claude, Cursor & ChatGPT",
     ],
   },
   all_access: {
     id: "all_access",
     name: "FlowCrisp All-Access",
-    badge: "ALL APPS BUNDLE",
+    badge: "ALL 3 APPS BUNDLE",
     scope: "all_access",
     includedApps: ALL_APP_IDS,
     includesFutureApps: true,
-    tagline: "One subscription unlocking every current & future FlowCrisp app",
+    tagline: "One subscription unlocking Social, WhatsApp & AI Carousel Studio",
     priceInr: 799,
     priceUsd: 24,
     maxAccounts: 25,
@@ -134,11 +126,11 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     allowApiAndMcp: true,
     highlighted: true,
     features: [
-      "All Current & Future Apps (Social + AI Carousel Studio + Upcoming)",
+      "All 3 Live Apps (Social + WhatsApp Cloud API + AI Carousel Studio)",
       "Up to 25 Social Accounts & 1,500 Posts/month",
-      "YouTube Keyword, Outlier & Channel Audit (60 live scans/day + unlimited cached)",
-      "Unified Multi-App MCP Server (16+ Tools) & OpenAPI Actions",
-      "Priority Scheduler Queue & Early Access",
+      "Official WhatsApp Cloud API v22.0 + Coexistence (0% Markup)",
+      "YouTube Keyword, Outlier & Channel Audit (60 live scans/day)",
+      "Unified Multi-App MCP Server (25 Tools) & OpenAPI Actions",
     ],
   },
   agency: {
@@ -156,11 +148,11 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     dailyResearchLimit: 150,
     allowApiAndMcp: true,
     features: [
-      "All Current & Future FlowCrisp AI Apps",
+      "All 3 Live FlowCrisp Apps with Agency Limits",
       "Unlimited Social Accounts & 5,000 Posts/month",
-      "YouTube Keyword, Outlier & Channel Audit (150 live scans/day + unlimited cached)",
-      "Multiple Project API Keys & Priority Queue",
-      "Unified Multi-App MCP Server (16+ Tools) & OpenAPI Actions",
+      "Official WhatsApp Cloud API + CRM Webhook Forwarder (0% Markup)",
+      "YouTube Keyword, Outlier & Channel Audit (150 live scans/day)",
+      "Multiple Project API Keys & 25-Tool Unified MCP Server",
     ],
   },
 };

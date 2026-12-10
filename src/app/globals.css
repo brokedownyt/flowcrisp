@@ -31,3 +31,23 @@ body {
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 25%, #000 40%, transparent 100%);
 }
 
+@keyframes flowcrisp-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-flowcrisp-marquee {
+  display: flex;
+  width: max-content;
+  animation: flowcrisp-marquee 28s linear infinite;
+}
+
+.animate-flowcrisp-marquee:hover {
+  animation-play-state: paused;
+}
+
+
