@@ -3,6 +3,7 @@ import fs from "fs";
 import { ensureDb } from "@/lib/db";
 import { runDueScheduledPosts } from "@/lib/publishers";
 import { getAllSettings } from "@/lib/settings";
+import { processDueWaCampaigns } from "@/lib/whatsappPhase2";
 
 let lastCleanupMs = 0;
 
@@ -93,11 +94,13 @@ async function handleCron(req: NextRequest) {
   }
 
   const summary = await runDueScheduledPosts();
+  const waBroadcasts = await processDueWaCampaigns(25);
   const cleanedUploads = await cleanupExpiredUploads();
   return NextResponse.json({
     ok: true,
     ranAt: new Date().toISOString(),
     cleanedUploads,
+    waBroadcasts,
     ...summary,
   });
 }

@@ -34,6 +34,12 @@ import {
   serializeWaAccount,
 } from "@/lib/whatsapp";
 import {
+  createWaCampaign,
+  listWaContacts,
+  sendWhatsAppInteractiveOrMedia,
+  upsertWaContactsBulk,
+} from "@/lib/whatsappPhase2";
+import {
   createSupportRequest,
   listPublicCommunityRequests,
   listUserSupportRequests,
@@ -1440,6 +1446,150 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         myRequests,
         communityRequests,
       };
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_list_contacts",
+    description:
+      "[FlowCrisp WhatsApp] List CRM contacts with 24h free-window status, tags, opt-out flags, and last message preview.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        accountId: { type: "string", description: "Optional WhatsApp account ID." },
+        search: { type: "string", description: "Optional search by name, phone, or tag." },
+        tag: { type: "string", description: "Optional tag filter (e.g., VIP, Wholesale)." },
+        limit: { type: "number", description: "Max contacts to return (default 100)." },
+      },
+    },
+    handler: async (userId, args) => {
+      const items = await listWaContacts(userId, {
+        waAccountId: args.accountId ? String(args.accountId) : undefined,
+        search: args.search ? String(args.search) : undefined,
+        tag: args.tag ? String(args.tag) : undefined,
+        limit: args.limit ? Number(args.limit) : 100,
+      });
+      return { total: items.length, contacts: items };
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_import_contacts",
+    description:
+      "[FlowCrisp WhatsApp] Bulk import or update CRM contacts with phone numbers, names, and tags.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId", "contacts"],
+      properties: {
+        accountId: { type: "string", description: "WhatsApp account ID." },
+        contacts: {
+          type: "array",
+          description: "Array of contacts ({ phone, name?, tags? }).",
+          items: {
+            type: "object",
+            required: ["phone"],
+            properties: {
+              phone: { type: "string" },
+              name: { type: "string" },
+              tags: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const contacts = Array.isArray(args.contacts)
+        ? (args.contacts as Array<{ phone: string; name?: string; tags?: string }>)
+        : [];
+      return await upsertWaContactsBulk(userId, String(args.accountId || ""), contacts);
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_create_campaign",
+    description:
+      "[FlowCrisp WhatsApp] Create and launch or schedule a bulk WhatsApp template broadcast campaign (automatically skips OPT-OUT contacts).",
+    inputSchema: {
+      type: "object",
+      required: ["accountId", "name", "templateName"],
+      properties: {
+        accountId: { type: "string", description: "WhatsApp account ID." },
+        name: { type: "string", description: "Campaign name." },
+        templateName: { type: "string", description: "Approved Meta template name." },
+        templateLanguage: { type: "string", description: "Language code (default en_US)." },
+        bodyParams: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional template body parameters (supports {{name}} placeholder).",
+        },
+        targetTag: {
+          type: "string",
+          description: "Optional CRM tag filter (leave empty for all opted-in contacts).",
+        },
+        scheduledAt: {
+          type: "string",
+          description: "Optional ISO timestamp for scheduled dispatch; omit to send immediately.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const campaign = await createWaCampaign(userId, {
+        waAccountId: String(args.accountId || ""),
+        name: String(args.name || ""),
+        templateName: String(args.templateName || ""),
+        templateLanguage: args.templateLanguage ? String(args.templateLanguage) : "en_US",
+        bodyParams: Array.isArray(args.bodyParams) ? args.bodyParams.map(String) : [],
+        targetTag: args.targetTag ? String(args.targetTag) : undefined,
+        scheduledAt: args.scheduledAt ? String(args.scheduledAt) : null,
+        sendImmediately: !args.scheduledAt,
+      });
+      return { ok: true, campaign };
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_send_interactive",
+    description:
+      "[FlowCrisp WhatsApp] Send Interactive Reply Buttons (up to 3), Interactive List Menu, or Image/PDF/Video Media inside the 24h customer window.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId", "to", "mode"],
+      properties: {
+        accountId: { type: "string", description: "WhatsApp account ID." },
+        to: { type: "string", description: "Recipient phone digits with country code." },
+        mode: {
+          type: "string",
+          enum: ["buttons", "list", "image", "document", "video"],
+          description: "Interactive or media message type.",
+        },
+        bodyText: { type: "string", description: "Main message body (for buttons/list)." },
+        buttons: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { id: { type: "string" }, title: { type: "string" } },
+          },
+          description: "Up to 3 quick-reply buttons (max 20 chars each).",
+        },
+        mediaUrl: { type: "string", description: "Public HTTPS URL for image/document/video." },
+        caption: { type: "string", description: "Optional caption for media." },
+        filename: { type: "string", description: "Optional filename for PDF/document." },
+      },
+    },
+    handler: async (userId, args) => {
+      return await sendWhatsAppInteractiveOrMedia({
+        userId,
+        waAccountId: String(args.accountId || ""),
+        to: String(args.to || ""),
+        mode: (args.mode as "buttons" | "list" | "image" | "document" | "video") || "buttons",
+        bodyText: args.bodyText ? String(args.bodyText) : undefined,
+        buttons: Array.isArray(args.buttons)
+          ? (args.buttons as Array<{ id: string; title: string }>)
+          : undefined,
+        mediaUrl: args.mediaUrl ? String(args.mediaUrl) : undefined,
+        caption: args.caption ? String(args.caption) : undefined,
+        filename: args.filename ? String(args.filename) : undefined,
+      });
     },
   },
 ];

@@ -10,6 +10,7 @@ import {
   Inbox,
   Link2,
   Loader2,
+  Megaphone,
   MessageCircle,
   Plus,
   RefreshCw,
@@ -19,6 +20,10 @@ import {
   Trash2,
   Webhook,
 } from "lucide-react";
+import {
+  WhatsAppBroadcastsView,
+  WhatsAppTeamChatView,
+} from "@/components/WhatsAppPhase2Views";
 
 interface WaAccount {
   id: string;
@@ -122,7 +127,7 @@ const B2B_STARTER_PACK: StarterTemplatePreset[] = [
   },
 ];
 
-type SubTab = "connect" | "templates" | "inbox" | "automation";
+type SubTab = "connect" | "chat" | "broadcasts" | "templates" | "inbox" | "automation";
 
 declare global {
   interface Window {
@@ -833,8 +838,10 @@ export default function WhatsAppPanel({
         {(
           [
             { id: "connect", label: "Connect & Webhook", icon: <Link2 className="h-3.5 w-3.5" /> },
+            { id: "chat", label: "Team Chat (2-Way)", icon: <MessageCircle className="h-3.5 w-3.5" /> },
+            { id: "broadcasts", label: "Broadcasts & CRM", icon: <Megaphone className="h-3.5 w-3.5" /> },
             { id: "templates", label: "Templates", icon: <FileText className="h-3.5 w-3.5" /> },
-            { id: "inbox", label: "Test Sender & Inbox", icon: <Inbox className="h-3.5 w-3.5" /> },
+            { id: "inbox", label: "Test Sender & Logs", icon: <Inbox className="h-3.5 w-3.5" /> },
             { id: "automation", label: "Auto-Reply & CRM Forwarder", icon: <Webhook className="h-3.5 w-3.5" /> },
           ] as const
         ).map((t) => (
@@ -1722,6 +1729,27 @@ export default function WhatsAppPanel({
             )}
           </div>
         </div>
+      )}
+
+      {/* =====================================================================
+          SUB-TAB 5: 2-WAY TEAM CHAT INBOX (PHASE 2)
+      ===================================================================== */}
+      {subTab === "chat" && (
+        <WhatsAppTeamChatView
+          accountId={selectedAccountId}
+          onNotice={setNotice}
+        />
+      )}
+
+      {/* =====================================================================
+          SUB-TAB 6: BULK BROADCAST CAMPAIGNS & CSV CRM (PHASE 2)
+      ===================================================================== */}
+      {subTab === "broadcasts" && (
+        <WhatsAppBroadcastsView
+          accountId={selectedAccountId}
+          templates={templates}
+          onNotice={setNotice}
+        />
       )}
     </div>
   );

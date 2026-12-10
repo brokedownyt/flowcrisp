@@ -1,0 +1,1146 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  CheckCheck,
+  Image as ImageIcon,
+  Layers,
+  Loader2,
+  Megaphone,
+  MessageCircle,
+  Pause,
+  Play,
+  RefreshCw,
+  Search,
+  Send,
+  ShieldAlert,
+  Tag,
+  Trash2,
+  Upload,
+  Users,
+} from "lucide-react";
+
+interface WaContact {
+  id: string;
+  waAccountId: string;
+  phone: string;
+  name: string;
+  optOut: boolean;
+  tags: string[];
+  lastInboundAt: string | null;
+  within24hWindow: boolean;
+  lastMessageBody: string | null;
+  lastMessageAt: string | null;
+  messageCount: number;
+}
+
+interface WaMessage {
+  id: string;
+  waAccountId: string;
+  metaMsgId: string | null;
+  direction: "inbound" | "outbound";
+  phone: string;
+  contactName: string | null;
+  contactOptOut: boolean;
+  type: string;
+  templateName: string | null;
+  body: string;
+  status: string;
+  error: string | null;
+  createdAt: string;
+}
+
+interface WaTemplate {
+  id: string;
+  name: string;
+  language: string;
+  status: string;
+  category: string;
+}
+
+interface WaCampaign {
+  id: string;
+  waAccountId: string;
+  name: string;
+  templateName: string;
+  templateLanguage: string;
+  bodyParams: string[];
+  status: string;
+  scheduledAt: string | null;
+  totalRecipients: number;
+  sentCount: number;
+  deliveredCount: number;
+  readCount: number;
+  failedCount: number;
+  skippedOptOutCount: number;
+  pendingCount: number;
+  createdAt: string;
+}
+
+const QUICK_REPLIES = [
+  "Thanks for reaching out! How can we help today?",
+  "Here is our latest product catalog & price list.",
+  "Your order has been dispatched! Tracking details coming shortly.",
+];
+
+export function WhatsAppTeamChatView({
+  accountId,
+  onNotice,
+}: {
+  accountId: string;
+  onNotice: (n: { type: "success" | "error"; text: string }) => void;
+}) {
+  const [contacts, setContacts] = useState<WaContact[]>([]);
+  const [loadingContacts, setLoadingContacts] = useState(false);
+  const [search, setSearch] = useState("");
+  const [tagFilter, setTagFilter] = useState("");
+  const [activePhone, setActivePhone] = useState<string>("");
+
+  const [messages, setMessages] = useState<WaMessage[]>([]);
+  const [loadingThread, setLoadingThread] = useState(false);
+
+  const [replyMode, setReplyMode] = useState<"text" | "buttons" | "media">("text");
+  const [textInput, setTextInput] = useState("");
+  const [btn1, setBtn1] = useState("Yes, Interested");
+  const [btn2, setBtn2] = useState("Send Catalog");
+  const [btn3, setBtn3] = useState("");
+  const [mediaType, setMediaType] = useState<"image" | "document" | "video">("image");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaCaption, setMediaCaption] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const [editingTags, setEditingTags] = useState("");
+  const [savingContact, setSavingContact] = useState(false);
+
+  const loadContacts = useCallback(async () => {
+    if (!accountId) return;
+    setLoadingContacts(true);
+    try {
+      const qs = new URLSearchParams({ accountId });
+      if (search.trim()) qs.set("search", search.trim());
+      if (tagFilter.trim()) qs.set("tag", tagFilter.trim());
+      const res = await fetch(`/v2/whatsapp/contacts?${qs.toString()}`);
+      const data = await res.json();
+      const items = Array.isArray(data.items) ? (data.items as WaContact[]) : [];
+      setContacts(items);
+      if (!activePhone && items.length > 0) {
+        setActivePhone(items[0].phone);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingContacts(false);
+    }
+  }, [accountId, search, tagFilter, activePhone]);
+
+  const loadThread = useCallback(async () => {
+    if (!accountId || !activePhone) {
+      setMessages([]);
+      return;
+    }
+    setLoadingThread(true);
+    try {
+      const qs = new URLSearchParams({ accountId, phone: activePhone, limit: "100" });
+      const res = await fetch(`/v2/whatsapp/messages?${qs.toString()}`);
+      const data = await res.json();
+      const items = Array.isArray(data.items) ? (data.items as WaMessage[]) : [];
+      setMessages([...items].reverse());
+    } catch {
+      // ignore
+    } finally {
+      setLoadingThread(false);
+    }
+  }, [accountId, activePhone]);
+
+  useEffect(() => {
+    loadContacts();
+  }, [loadContacts]);
+
+  useEffect(() => {
+    loadThread();
+  }, [loadThread]);
+
+  const activeContact = useMemo(
+    () => contacts.find((c) => c.phone === activePhone) || null,
+    [contacts, activePhone]
+  );
+
+  useEffect(() => {
+    setEditingTags(activeContact ? activeContact.tags.join(", ") : "");
+  }, [activeContact]);
+
+  const allTags = useMemo(() => {
+    const s = new Set<string>();
+    contacts.forEach((c) => c.tags.forEach((t) => s.add(t)));
+    return Array.from(s).slice(0, 10);
+  }, [contacts]);
+
+  const handleSaveTags = async () => {
+    if (!activeContact) return;
+    setSavingContact(true);
+    try {
+      const res = await fetch("/v2/whatsapp/contacts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: activeContact.id, tags: editingTags }),
+      });
+      if (!res.ok) throw new Error("Could not update contact tags.");
+      onNotice({ type: "success", text: "Contact tags saved." });
+      await loadContacts();
+    } catch (err) {
+      onNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to save tags",
+      });
+    } finally {
+      setSavingContact(false);
+    }
+  };
+
+  const handleToggleOptOut = async () => {
+    if (!activeContact) return;
+    setSavingContact(true);
+    try {
+      const res = await fetch("/v2/whatsapp/contacts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: activeContact.id, optOut: !activeContact.optOut }),
+      });
+      if (!res.ok) throw new Error("Failed to toggle opt-out.");
+      onNotice({
+        type: "success",
+        text: activeContact.optOut
+          ? "Contact re-opted in."
+          : "Contact marked as OPT-OUT.",
+      });
+      await loadContacts();
+    } catch (err) {
+      onNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to update opt-out",
+      });
+    } finally {
+      setSavingContact(false);
+    }
+  };
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accountId || !activePhone) return;
+    setSending(true);
+    try {
+      if (replyMode === "text") {
+        const res = await fetch("/v2/whatsapp/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            accountId,
+            to: activePhone,
+            type: "text",
+            text: textInput,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to send text");
+        setTextInput("");
+      } else if (replyMode === "buttons") {
+        const buttons = [btn1, btn2, btn3]
+          .map((t, i) => ({ id: `btn_${i + 1}`, title: t.trim() }))
+          .filter((b) => b.title);
+        const res = await fetch("/v2/whatsapp/interactive", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            accountId,
+            to: activePhone,
+            mode: "buttons",
+            bodyText: textInput,
+            buttons,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to send interactive buttons");
+        setTextInput("");
+      } else {
+        const res = await fetch("/v2/whatsapp/interactive", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            accountId,
+            to: activePhone,
+            mode: mediaType,
+            mediaUrl,
+            caption: mediaCaption,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to send media");
+        setMediaUrl("");
+        setMediaCaption("");
+      }
+      onNotice({ type: "success", text: "Message sent via Cloud API v22.0!" });
+      await loadThread();
+      await loadContacts();
+    } catch (err) {
+      onNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Message send failed",
+      });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (!accountId) {
+    return (
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-8 text-center text-xs text-zinc-400">
+        Connect a WhatsApp account first to open the 2-Way Team Chat Inbox.
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[580px]">
+      {/* Left Sidebar: Contacts */}
+      <div className="lg:col-span-4 rounded-xl border border-zinc-800 bg-zinc-950/80 flex flex-col overflow-hidden">
+        <div className="p-3 border-b border-zinc-800 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-white flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5 text-emerald-400" />
+              Contacts ({contacts.length})
+            </span>
+            <button
+              type="button"
+              onClick={loadContacts}
+              className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:text-white"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loadingContacts ? "animate-spin" : ""}`} />
+            </button>
+          </div>
+          <div className="relative">
+            <Search className="h-3.5 w-3.5 text-zinc-500 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name, phone, tag..."
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          {allTags.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              <button
+                type="button"
+                onClick={() => setTagFilter("")}
+                className={`rounded px-2 py-0.5 text-[10px] font-medium ${
+                  !tagFilter ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-900 text-zinc-400"
+                }`}
+              >
+                All
+              </button>
+              {allTags.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTagFilter(t === tagFilter ? "" : t)}
+                  className={`rounded px-2 py-0.5 text-[10px] font-medium ${
+                    tagFilter === t
+                      ? "bg-emerald-500/20 text-emerald-300"
+                      : "bg-zinc-900 text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  #{t}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="flex-1 overflow-y-auto divide-y divide-zinc-800/60 max-h-[500px]">
+          {contacts.length === 0 ? (
+            <div className="p-6 text-center text-xs text-zinc-500">
+              No contacts yet. Import a CSV in Broadcasts &amp; CRM or wait for an inbound message.
+            </div>
+          ) : (
+            contacts.map((c) => {
+              const selected = c.phone === activePhone;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setActivePhone(c.phone)}
+                  className={`w-full text-left p-3 transition ${
+                    selected ? "bg-emerald-500/10 border-l-2 border-emerald-400" : "hover:bg-zinc-900/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-white truncate">
+                      {c.name || `+${c.phone}`}
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {c.optOut && (
+                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold text-rose-300">
+                          OPT-OUT
+                        </span>
+                      )}
+                      {c.within24hWindow && !c.optOut && (
+                        <span
+                          title="24h Free Service Window Open"
+                          className="h-2 w-2 rounded-full bg-emerald-400"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-zinc-500 font-mono">+{c.phone}</div>
+                  {c.lastMessageBody && (
+                    <p className="mt-1 truncate text-[11px] text-zinc-400">{c.lastMessageBody}</p>
+                  )}
+                  {c.tags.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {c.tags.map((t) => (
+                        <span
+                          key={t}
+                          className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] text-zinc-300"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* Right Pane: 2-Way Thread + Composer */}
+      <div className="lg:col-span-8 rounded-xl border border-zinc-800 bg-zinc-950/80 flex flex-col overflow-hidden">
+        {!activeContact ? (
+          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-zinc-500">
+            <MessageCircle className="h-8 w-8 text-zinc-700 mb-2" />
+            <p className="text-xs">Select a contact on the left to open the 2-way WhatsApp thread.</p>
+          </div>
+        ) : (
+          <>
+            {/* Thread Header + Tag Editor */}
+            <div className="border-b border-zinc-800 bg-zinc-900/60 p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                    {activeContact.name || `+${activeContact.phone}`}
+                    {activeContact.within24hWindow ? (
+                      <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        24h Window Open (Free Replies)
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                        Outside 24h (Use Template)
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px] font-mono text-zinc-400">+{activeContact.phone}</div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={savingContact}
+                    onClick={handleToggleOptOut}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                      activeContact.optOut
+                        ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
+                        : "border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white"
+                    }`}
+                  >
+                    <ShieldAlert className="h-3 w-3" />
+                    {activeContact.optOut ? "OPTED OUT (Re-enable)" : "Mark Opt-Out"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={loadThread}
+                    className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:text-white"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${loadingThread ? "animate-spin" : ""}`} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Tag className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+                <input
+                  type="text"
+                  value={editingTags}
+                  onChange={(e) => setEditingTags(e.target.value)}
+                  placeholder="Tags (comma-separated: VIP, Wholesale, Lead)"
+                  className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-[11px] text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={savingContact}
+                  onClick={handleSaveTags}
+                  className="rounded-lg bg-zinc-800 px-3 py-1 text-[11px] font-semibold text-zinc-200 hover:bg-zinc-700"
+                >
+                  Save Tags
+                </button>
+              </div>
+            </div>
+
+            {/* Messages Timeline */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 max-h-[340px] bg-zinc-950/50">
+              {messages.length === 0 ? (
+                <div className="py-12 text-center text-xs text-zinc-500">
+                  No messages with this contact yet. Send a message below!
+                </div>
+              ) : (
+                messages.map((m) => (
+                  <div
+                    key={m.id}
+                    className={`flex ${m.direction === "outbound" ? "justify-end" : "justify-start"}`}
+                  >
+                    <div
+                      className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-xs ${
+                        m.direction === "outbound"
+                          ? "rounded-tr-none bg-emerald-600/20 border border-emerald-500/30 text-emerald-50"
+                          : "rounded-tl-none bg-zinc-800/90 text-zinc-100"
+                      }`}
+                    >
+                      {m.templateName && (
+                        <div className="mb-1 text-[10px] font-mono text-emerald-300">
+                          Template: {m.templateName}
+                        </div>
+                      )}
+                      <p className="whitespace-pre-wrap leading-relaxed">{m.body}</p>
+                      <div className="mt-1 flex items-center justify-end gap-1.5 text-[10px] text-zinc-400">
+                        <span>{new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                        {m.direction === "outbound" && (
+                          <span
+                            className={
+                              m.status === "read"
+                                ? "text-sky-400"
+                                : m.status === "failed"
+                                ? "text-rose-400"
+                                : "text-zinc-400"
+                            }
+                          >
+                            {m.status === "read" || m.status === "delivered" ? (
+                              <CheckCheck className="h-3 w-3 inline" />
+                            ) : m.status === "failed" ? (
+                              "Failed"
+                            ) : (
+                              <Check className="h-3 w-3 inline" />
+                            )}
+                          </span>
+                        )}
+                      </div>
+                      {m.error && (
+                        <p className="mt-1 text-[10px] text-rose-300">{m.error}</p>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Composer: Text | Interactive Buttons | Media */}
+            <form onSubmit={handleSend} className="border-t border-zinc-800 bg-zinc-900/60 p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  {(
+                    [
+                      { id: "text", label: "Text", icon: MessageCircle },
+                      { id: "buttons", label: "Interactive Buttons", icon: Layers },
+                      { id: "media", label: "Image / PDF Media", icon: ImageIcon },
+                    ] as const
+                  ).map((mode) => {
+                    const Icon = mode.icon;
+                    return (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => setReplyMode(mode.id)}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                          replyMode === mode.id
+                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                            : "bg-zinc-950 text-zinc-400 border border-zinc-800 hover:text-white"
+                        }`}
+                      >
+                        <Icon className="h-3 w-3" /> {mode.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {replyMode === "text" && (
+                <>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_REPLIES.map((qr) => (
+                      <button
+                        key={qr}
+                        type="button"
+                        onClick={() => setTextInput(qr)}
+                        className="rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-[10px] text-zinc-400 hover:text-white truncate max-w-[220px]"
+                      >
+                        ⚡ {qr}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      required
+                      value={textInput}
+                      onChange={(e) => setTextInput(e.target.value)}
+                      placeholder="Type a reply (free inside 24h window)..."
+                      className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={sending}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                    >
+                      {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                      Send
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {replyMode === "buttons" && (
+                <div className="space-y-2">
+                  <input
+                    type="text"
+                    required
+                    value={textInput}
+                    onChange={(e) => setTextInput(e.target.value)}
+                    placeholder="Interactive message body (e.g. Would you like our 2026 price sheet?)"
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      maxLength={20}
+                      value={btn1}
+                      onChange={(e) => setBtn1(e.target.value)}
+                      placeholder="Button 1 (max 20 chars)"
+                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      maxLength={20}
+                      value={btn2}
+                      onChange={(e) => setBtn2(e.target.value)}
+                      placeholder="Button 2 (optional)"
+                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      maxLength={20}
+                      value={btn3}
+                      onChange={(e) => setBtn3(e.target.value)}
+                      placeholder="Button 3 (optional)"
+                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                  >
+                    {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                    Send Interactive Buttons
+                  </button>
+                </div>
+              )}
+
+              {replyMode === "media" && (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <select
+                      value={mediaType}
+                      onChange={(e) => setMediaType(e.target.value as "image" | "document" | "video")}
+                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-2 text-xs text-white"
+                    >
+                      <option value="image">Image</option>
+                      <option value="document">PDF / Document</option>
+                      <option value="video">Video</option>
+                    </select>
+                    <input
+                      type="url"
+                      required
+                      value={mediaUrl}
+                      onChange={(e) => setMediaUrl(e.target.value)}
+                      placeholder="https://... public media URL"
+                      className="sm:col-span-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={mediaCaption}
+                      onChange={(e) => setMediaCaption(e.target.value)}
+                      placeholder="Optional caption..."
+                      className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs text-white"
+                    />
+                    <button
+                      type="submit"
+                      disabled={sending}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                    >
+                      {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                      Send Media
+                    </button>
+                  </div>
+                </div>
+              )}
+            </form>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function WhatsAppBroadcastsView({
+  accountId,
+  templates,
+  onNotice,
+}: {
+  accountId: string;
+  templates: WaTemplate[];
+  onNotice: (n: { type: "success" | "error"; text: string }) => void;
+}) {
+  const [campaigns, setCampaigns] = useState<WaCampaign[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // CSV Import State
+  const [csvText, setCsvText] = useState("");
+  const [defaultTags, setDefaultTags] = useState("Wholesale");
+  const [importing, setImporting] = useState(false);
+
+  // Campaign Builder State
+  const [campName, setCampName] = useState("");
+  const [templateName, setTemplateName] = useState("");
+  const [templateLang, setTemplateLang] = useState("en_US");
+  const [bodyParamsRaw, setBodyParamsRaw] = useState("{{name}}, 2026");
+  const [targetTag, setTargetTag] = useState("");
+  const [scheduledAt, setScheduledAt] = useState("");
+  const [launching, setLaunching] = useState(false);
+
+  const loadCampaigns = useCallback(async () => {
+    if (!accountId) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`/v2/whatsapp/campaigns?accountId=${encodeURIComponent(accountId)}`);
+      const data = await res.json();
+      setCampaigns(Array.isArray(data.items) ? (data.items as WaCampaign[]) : []);
+    } catch {
+      // ignore
+    } finally {
+      setLoading(false);
+    }
+  }, [accountId]);
+
+  useEffect(() => {
+    loadCampaigns();
+  }, [loadCampaigns]);
+
+  const approvedTemplates = useMemo(
+    () => templates.filter((t) => t.status?.toUpperCase() === "APPROVED"),
+    [templates]
+  );
+
+  const handleCsvFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setCsvText(String(reader.result || ""));
+    reader.readAsText(file);
+  };
+
+  const handleImportCsv = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accountId || !csvText.trim()) return;
+    setImporting(true);
+    try {
+      const res = await fetch("/v2/whatsapp/contacts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accountId, csvText, defaultTags }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "CSV import failed");
+      setCsvText("");
+      onNotice({
+        type: "success",
+        text: `Imported ${data.imported} contacts (${data.skipped} skipped).`,
+      });
+    } catch (err) {
+      onNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "CSV import failed",
+      });
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleLaunchCampaign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accountId) return;
+    setLaunching(true);
+    try {
+      const bodyParams = bodyParamsRaw
+        .split(",")
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const res = await fetch("/v2/whatsapp/campaigns", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accountId,
+          name: campName,
+          templateName,
+          templateLanguage: templateLang,
+          bodyParams,
+          targetTag: targetTag.trim() || undefined,
+          scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : null,
+          sendImmediately: !scheduledAt,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Campaign launch failed");
+      setCampName("");
+      onNotice({
+        type: "success",
+        text: scheduledAt
+          ? "Broadcast campaign scheduled! 1-minute cron will dispatch automatically."
+          : "Broadcast campaign launched! First batch dispatched immediately.",
+      });
+      await loadCampaigns();
+    } catch (err) {
+      onNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Campaign creation failed",
+      });
+    } finally {
+      setLaunching(false);
+    }
+  };
+
+  const handleCampaignAction = async (
+    id: string,
+    action: "pause" | "resume" | "run_now"
+  ) => {
+    const res = await fetch("/v2/whatsapp/campaigns", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, action }),
+    });
+    if (res.ok) {
+      onNotice({ type: "success", text: `Campaign ${action.replace("_", " ")} executed.` });
+      await loadCampaigns();
+    }
+  };
+
+  const handleDeleteCampaign = async (id: string) => {
+    const res = await fetch(`/v2/whatsapp/campaigns?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setCampaigns((prev) => prev.filter((c) => c.id !== id));
+    }
+  };
+
+  if (!accountId) {
+    return (
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-8 text-center text-xs text-zinc-400">
+        Connect a WhatsApp account first to import contacts and launch Bulk Broadcasts.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: CSV Bulk Contact Importer */}
+        <form
+          onSubmit={handleImportCsv}
+          className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-5 space-y-3.5"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <Upload className="h-4 w-4 text-emerald-400" />
+              Bulk CSV Contact Import
+            </h3>
+            <label className="cursor-pointer rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-800">
+              Upload .csv
+              <input type="file" accept=".csv,.txt" onChange={handleCsvFile} className="hidden" />
+            </label>
+          </div>
+          <p className="text-[11px] text-zinc-400">
+            Paste rows as <code className="text-emerald-300">phone,name,tags</code> (country code
+            included). Existing OPT-OUT flags are always preserved.
+          </p>
+          <textarea
+            rows={5}
+            required
+            value={csvText}
+            onChange={(e) => setCsvText(e.target.value)}
+            placeholder={`phone,name,tags\n919876543210,Aarav Sharma,Wholesale\n14155550192,Alex Rivera,VIP`}
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-[11px] text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={defaultTags}
+              onChange={(e) => setDefaultTags(e.target.value)}
+              placeholder="Default tag (e.g. Wholesale)"
+              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+            />
+            <button
+              type="submit"
+              disabled={importing}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+            >
+              {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+              Import Contacts
+            </button>
+          </div>
+        </form>
+
+        {/* Right: Bulk Broadcast Campaign Builder */}
+        <form
+          onSubmit={handleLaunchCampaign}
+          className="lg:col-span-7 rounded-xl border border-emerald-500/30 bg-zinc-950/80 p-5 space-y-3.5"
+        >
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <Megaphone className="h-4 w-4 text-emerald-400" />
+            Launch Bulk Broadcast Campaign (0% Markup)
+          </h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] text-zinc-400 mb-1">Campaign Name</label>
+              <input
+                type="text"
+                required
+                value={campName}
+                onChange={(e) => setCampName(e.target.value)}
+                placeholder="December Wholesale Catalog Drop"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-zinc-400 mb-1">
+                Approved Meta Template
+              </label>
+              {approvedTemplates.length > 0 ? (
+                <select
+                  required
+                  value={templateName}
+                  onChange={(e) => {
+                    const tpl = approvedTemplates.find((t) => t.name === e.target.value);
+                    setTemplateName(e.target.value);
+                    if (tpl?.language) setTemplateLang(tpl.language);
+                  }}
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                >
+                  <option value="">Select approved template...</option>
+                  {approvedTemplates.map((t) => (
+                    <option key={t.id} value={t.name}>
+                      {t.name} ({t.language})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  required
+                  value={templateName}
+                  onChange={(e) => setTemplateName(e.target.value)}
+                  placeholder="hello_world or template_name"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] text-zinc-400 mb-1">
+                Body Params (supports {"{{name}}"})
+              </label>
+              <input
+                type="text"
+                value={bodyParamsRaw}
+                onChange={(e) => setBodyParamsRaw(e.target.value)}
+                placeholder="{{name}}, 2026"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-zinc-400 mb-1">
+                Filter by CRM Tag (optional)
+              </label>
+              <input
+                type="text"
+                value={targetTag}
+                onChange={(e) => setTargetTag(e.target.value)}
+                placeholder="Blank = All Opted-In"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-zinc-400 mb-1">
+                Schedule Time (optional)
+              </label>
+              <input
+                type="datetime-local"
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-[11px] text-zinc-400">
+              OPT-OUT contacts are automatically skipped. Rate-limited via 1-min cron.
+            </span>
+            <button
+              type="submit"
+              disabled={launching}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+            >
+              {launching ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Megaphone className="h-3.5 w-3.5" />
+              )}
+              {scheduledAt ? "Schedule Broadcast" : "Launch Broadcast Now"}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Live Campaign Analytics List */}
+      <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-white">
+            Broadcast Campaigns &amp; Live Delivery Analytics ({campaigns.length})
+          </h3>
+          <button
+            type="button"
+            onClick={loadCampaigns}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 hover:text-white"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+        </div>
+
+        {campaigns.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-zinc-800 p-8 text-center text-xs text-zinc-500">
+            No broadcast campaigns launched yet. Import contacts above and launch your first
+            campaign!
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {campaigns.map((c) => {
+              const processed = c.sentCount + c.failedCount + c.skippedOptOutCount;
+              const pct =
+                c.totalRecipients > 0
+                  ? Math.min(100, Math.round((processed / c.totalRecipients) * 100))
+                  : 0;
+              return (
+                <div
+                  key={c.id}
+                  className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-white">{c.name}</span>
+                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
+                          {c.status}
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-mono text-zinc-400">
+                        Template: {c.templateName} ({c.templateLanguage})
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      {c.pendingCount > 0 && c.status !== "paused" && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleCampaignAction(c.id, "run_now")}
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-600/30"
+                          >
+                            <Play className="h-3 w-3" /> Send Batch
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCampaignAction(c.id, "pause")}
+                            className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-300 hover:text-white"
+                          >
+                            <Pause className="h-3 w-3" /> Pause
+                          </button>
+                        </>
+                      )}
+                      {c.status === "paused" && (
+                        <button
+                          type="button"
+                          onClick={() => handleCampaignAction(c.id, "resume")}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-200"
+                        >
+                          <Play className="h-3 w-3" /> Resume
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCampaign(c.id)}
+                        className="rounded-lg border border-zinc-800 bg-zinc-950 p-1.5 text-zinc-500 hover:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Progress Bar */}
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-950">
+                    <div
+                      className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+
+                  {/* Analytics Counters */}
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-[11px]">
+                    {[
+                      ["Total", c.totalRecipients, "text-white"],
+                      ["Sent", c.sentCount, "text-emerald-300"],
+                      ["Delivered", c.deliveredCount, "text-teal-300"],
+                      ["Read", c.readCount, "text-sky-300"],
+                      ["Opt-Out Skip", c.skippedOptOutCount, "text-amber-300"],
+                      ["Failed", c.failedCount, "text-rose-300"],
+                    ].map(([label, val, cls]) => (
+                      <div key={String(label)} className="rounded-lg bg-zinc-950/90 py-1.5 px-2">
+                        <div className={`font-bold ${cls}`}>{val}</div>
+                        <div className="text-[10px] text-zinc-500">{label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
