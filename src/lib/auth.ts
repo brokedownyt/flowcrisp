@@ -67,3 +67,35 @@ export async function requireApiKey(
 
   return { ok: true, keyId, userId };
 }
+
+export async function requireUserOrApiKey(
+  req: NextRequest
+): Promise<
+  | { ok: true; userId: string; authMethod: "api_key" | "session" }
+  | { ok: false; response: NextResponse }
+> {
+  const providedKey = extractApiKey(req);
+  if (providedKey) {
+    const apiAuth = await requireApiKey(req);
+    if (!apiAuth.ok) return apiAuth;
+    return { ok: true, userId: apiAuth.userId, authMethod: "api_key" };
+  }
+
+  const { getCurrentUser } = await import("./session");
+  const user = await getCurrentUser();
+  if (user) {
+    return { ok: true, userId: user.id, authMethod: "session" };
+  }
+
+  return {
+    ok: false,
+    response: NextResponse.json(
+      {
+        error: "Unauthorized",
+        message:
+          "Sign in to FlowCrisp or provide your API key via 'Authorization: Bearer <key>', 'x-api-key', or 'blotato-api-key'.",
+      },
+      { status: 401 }
+    ),
+  };
+}

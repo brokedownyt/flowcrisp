@@ -36,6 +36,15 @@ ${toolLines}
 - POST /v2/posts
 - GET /v2/posts/:postSubmissionId
 - GET /v2/comments?action=posts|comments&accountId=...&postId=... (or youtubeUrl=...)
+
+## 4. FlowCrisp WhatsApp Cloud API v22.0 (/v2/whatsapp)
+- Webhook URL (Meta): ${baseUrl}/api/webhooks/whatsapp
+- GET/POST /v2/whatsapp/accounts
+- PATCH/DELETE /v2/whatsapp/accounts/:id (POST to test CRM webhook forwarder)
+- GET/POST /v2/whatsapp/templates
+- POST /v2/whatsapp/send
+- GET /v2/whatsapp/messages
+- GET/POST/DELETE /v2/whatsapp/rules
 `;
 
   return new NextResponse(content, {

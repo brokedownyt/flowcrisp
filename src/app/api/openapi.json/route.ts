@@ -186,6 +186,65 @@ export async function GET() {
           },
         },
       },
+      "/v2/whatsapp/accounts": {
+        get: {
+          operationId: "listWhatsAppAccounts",
+          summary: "List connected WhatsApp Cloud API accounts",
+          responses: { "200": { description: "List of WhatsApp accounts" } },
+        },
+        post: {
+          operationId: "connectWhatsAppAccount",
+          summary: "Manually connect a WhatsApp Cloud API number",
+          responses: { "201": { description: "WhatsApp account connected" } },
+        },
+      },
+      "/v2/whatsapp/templates": {
+        get: {
+          operationId: "listWhatsAppTemplates",
+          summary: "Sync message templates from Meta Graph API v22.0",
+          parameters: [
+            {
+              name: "accountId",
+              in: "query",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          responses: { "200": { description: "List of Meta message templates" } },
+        },
+        post: {
+          operationId: "createWhatsAppTemplate",
+          summary: "Create a new WhatsApp message template on Meta",
+          responses: { "201": { description: "Template submitted to Meta" } },
+        },
+      },
+      "/v2/whatsapp/send": {
+        post: {
+          operationId: "sendWhatsAppMessage",
+          summary:
+            "Send a WhatsApp template, text, image, or document message (with opt-out protection)",
+          responses: { "201": { description: "Message sent via Meta Cloud API" } },
+        },
+      },
+      "/v2/whatsapp/messages": {
+        get: {
+          operationId: "listWhatsAppMessages",
+          summary: "List inbound & outbound WhatsApp messages and delivery statuses",
+          responses: { "200": { description: "Paginated WhatsApp message logs" } },
+        },
+      },
+      "/v2/whatsapp/rules": {
+        get: {
+          operationId: "listWhatsAppRules",
+          summary: "List keyword auto-reply rules",
+          responses: { "200": { description: "List of auto-reply rules" } },
+        },
+        post: {
+          operationId: "createWhatsAppRule",
+          summary: "Create a keyword auto-reply rule",
+          responses: { "201": { description: "Auto-reply rule created" } },
+        },
+      },
     },
   };
 

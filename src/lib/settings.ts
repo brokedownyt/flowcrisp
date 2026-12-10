@@ -8,6 +8,8 @@ export interface AppSettings {
   instagramConfigId: string;
   instagramAppId: string;
   instagramAppSecret: string;
+  whatsappConfigId: string;
+  whatsappWebhookVerifyToken: string;
   googleClientId: string;
   googleClientSecret: string;
   razorpayKeyId: string;
@@ -25,6 +27,8 @@ const SETTING_KEYS = [
   "INSTAGRAM_CONFIG_ID",
   "INSTAGRAM_APP_ID",
   "INSTAGRAM_APP_SECRET",
+  "WHATSAPP_CONFIG_ID",
+  "WHATSAPP_WEBHOOK_VERIFY_TOKEN",
   "GOOGLE_CLIENT_ID",
   "GOOGLE_CLIENT_SECRET",
   "RAZORPAY_KEY_ID",
@@ -60,6 +64,8 @@ export async function getAllSettings(): Promise<AppSettings> {
     instagramConfigId: pick("INSTAGRAM_CONFIG_ID", ""),
     instagramAppId: pick("INSTAGRAM_APP_ID", ""),
     instagramAppSecret: pick("INSTAGRAM_APP_SECRET", ""),
+    whatsappConfigId: pick("WHATSAPP_CONFIG_ID", ""),
+    whatsappWebhookVerifyToken: pick("WHATSAPP_WEBHOOK_VERIFY_TOKEN", ""),
     googleClientId: pick("GOOGLE_CLIENT_ID", ""),
     googleClientSecret: pick("GOOGLE_CLIENT_SECRET", ""),
     razorpayKeyId: pick("RAZORPAY_KEY_ID", ""),

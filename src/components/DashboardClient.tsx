@@ -30,6 +30,7 @@ import {
   TrendingUp,
   Layers,
   MessageSquare,
+  MessageCircle,
   Menu,
 } from "lucide-react";
 import {
@@ -42,10 +43,12 @@ import {
 import CarouselStudio from "@/components/CarouselStudio";
 import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 import CommentsReader from "@/components/CommentsReader";
+import WhatsAppPanel from "@/components/WhatsAppPanel";
 
 type TabId =
   | "overview"
   | "compose"
+  | "whatsapp"
   | "carousel"
   | "queue"
   | "comments"
@@ -136,6 +139,8 @@ interface AppSettings {
   instagramConfigId: string;
   instagramAppId: string;
   instagramAppSecret: string;
+  whatsappConfigId: string;
+  whatsappWebhookVerifyToken: string;
   googleClientId: string;
   googleClientSecret: string;
   razorpayKeyId: string;
@@ -209,6 +214,8 @@ export default function DashboardClient() {
     instagramConfigId: "",
     instagramAppId: "",
     instagramAppSecret: "",
+    whatsappConfigId: "",
+    whatsappWebhookVerifyToken: "",
     googleClientId: "",
     googleClientSecret: "",
     razorpayKeyId: "",
@@ -408,6 +415,7 @@ export default function DashboardClient() {
     const validTabs: TabId[] = [
       "overview",
       "compose",
+      "whatsapp",
       "carousel",
       "queue",
       "comments",
@@ -865,6 +873,12 @@ export default function DashboardClient() {
   }> = [
     { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: "compose", label: "Compose & Schedule", icon: <Send className="h-4 w-4" /> },
+    {
+      id: "whatsapp",
+      label: "WhatsApp",
+      icon: <MessageCircle className="h-4 w-4" />,
+      badge: "NEW",
+    },
     {
       id: "carousel",
       label: "Carousel Studio",
@@ -2072,6 +2086,17 @@ export default function DashboardClient() {
           </div>
         )}
 
+        {/* WHATSAPP CLOUD API + COEXISTENCE */}
+        {activeTab === "whatsapp" && (
+          <WhatsAppPanel
+            appUrl={settings.appUrl || "https://flowcrisp.com"}
+            metaAppId={settings.metaAppId}
+            whatsappConfigId={settings.whatsappConfigId}
+            whatsappWebhookVerifyToken={settings.whatsappWebhookVerifyToken}
+            isAdmin={user?.role === "admin"}
+          />
+        )}
+
         {/* COMMENTS READER */}
         {activeTab === "comments" && (
           <CommentsReader
@@ -3004,6 +3029,8 @@ export default function DashboardClient() {
                     ["metaAppId", "Meta App ID (FB + IG Unified)", "text", ""],
                     ["metaAppSecret", "Meta App Secret (FB + IG Unified)", "password", ""],
                     ["instagramConfigId", "Instagram Unified Login Config ID (config_id)", "text", "From API setup with Unified login"],
+                    ["whatsappConfigId", "WhatsApp Embedded Signup Config ID (WHATSAPP_CONFIG_ID)", "text", "Meta Embedded Signup Config ID (Coexistence)"],
+                    ["whatsappWebhookVerifyToken", "WhatsApp Webhook Verify Token (WHATSAPP_WEBHOOK_VERIFY_TOKEN)", "password", "Random secret shared with Meta Webhook"],
                     ["instagramAppId", "Legacy Instagram App ID (Optional)", "text", "Only for older Meta apps"],
                     ["instagramAppSecret", "Legacy Instagram App Secret (Optional)", "password", "Only for older Meta apps"],
                     ["googleClientId", "Google Client ID (YouTube)", "text", ""],

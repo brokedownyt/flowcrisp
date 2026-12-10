@@ -25,6 +25,14 @@ import {
   listAccountPosts,
   type CommentSort,
 } from "@/lib/comments";
+import {
+  getUserWaAccount,
+  listMetaTemplates,
+  listUserWaAccounts,
+  listWaMessages,
+  sendWhatsAppMessage,
+  serializeWaAccount,
+} from "@/lib/whatsapp";
 import type { SocialAccountRow } from "@/lib/db";
 
 export interface McpToolDefinition {
@@ -1153,6 +1161,193 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         args: [projectId, userId],
       });
       return { deleted: true, projectId };
+    },
+  },
+
+  // =========================================================================
+  // FLOWCRISP WHATSAPP (OFFICIAL META CLOUD API v22.0 + COEXISTENCE)
+  // =========================================================================
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_list_accounts",
+    description:
+      "[FlowCrisp WhatsApp] List all connected WhatsApp Business Cloud API numbers for the authenticated user (with phone_number_id, waba_id, coexistence status, autoreply status, and CRM forward webhook status).",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+    handler: async (userId) => {
+      const rows = await listUserWaAccounts(userId);
+      return {
+        total: rows.length,
+        accounts: rows.map(serializeWaAccount),
+      };
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_list_templates",
+    description:
+      "[FlowCrisp WhatsApp] Sync and list WhatsApp message templates (APPROVED, PENDING, REJECTED) live from Meta Graph API v22.0 for a connected WhatsApp account.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId"],
+      properties: {
+        accountId: {
+          type: "string",
+          description:
+            "Connected WhatsApp account ID or phone_number_id from flowcrisp_wa_list_accounts.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const accountId = String(args.accountId || "").trim();
+      if (!accountId) throw new Error("accountId is required.");
+      const account = await getUserWaAccount(userId, accountId);
+      if (!account) throw new Error("WhatsApp account not found.");
+      const templates = await listMetaTemplates(account);
+      return {
+        waAccountId: account.id,
+        wabaId: account.waba_id,
+        total: templates.length,
+        templates,
+      };
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_send_template",
+    description:
+      "[FlowCrisp WhatsApp] Send an approved Meta WhatsApp message template (with optional headerParams and bodyParams) via Cloud API v22.0. Automatically blocks MARKETING sends to opted-out contacts.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId", "to", "templateName"],
+      properties: {
+        accountId: {
+          type: "string",
+          description: "Connected WhatsApp account ID or phone_number_id.",
+        },
+        to: {
+          type: "string",
+          description: "Recipient phone number in E.164 digits (e.g. 919876543210).",
+        },
+        templateName: {
+          type: "string",
+          description: "Exact Meta template name (e.g. order_confirmation).",
+        },
+        languageCode: {
+          type: "string",
+          description: "Template language code (default 'en_US').",
+        },
+        headerParams: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional header text parameters.",
+        },
+        bodyParams: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional body placeholder values in order ({{1}}, {{2}}, ...).",
+        },
+        category: {
+          type: "string",
+          enum: ["MARKETING", "UTILITY", "AUTHENTICATION"],
+          description: "Template category (default UTILITY).",
+        },
+        overrideOptOut: {
+          type: "boolean",
+          description:
+            "Set true only for critical UTILITY messages when recipient opted out of marketing.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      return await sendWhatsAppMessage({
+        userId,
+        waAccountId: String(args.accountId || ""),
+        to: String(args.to || ""),
+        type: "template",
+        templateName: String(args.templateName || ""),
+        languageCode: args.languageCode ? String(args.languageCode) : "en_US",
+        headerParams: Array.isArray(args.headerParams)
+          ? args.headerParams.map(String)
+          : undefined,
+        bodyParams: Array.isArray(args.bodyParams)
+          ? args.bodyParams.map(String)
+          : undefined,
+        category:
+          args.category === "MARKETING" || args.category === "AUTHENTICATION"
+            ? args.category
+            : "UTILITY",
+        overrideOptOut: Boolean(args.overrideOptOut),
+      });
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_send_text",
+    description:
+      "[FlowCrisp WhatsApp] Send a free-form WhatsApp text message (within the 24-hour customer service window) via Cloud API v22.0. Respects contact opt-out status.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId", "to", "text"],
+      properties: {
+        accountId: {
+          type: "string",
+          description: "Connected WhatsApp account ID or phone_number_id.",
+        },
+        to: {
+          type: "string",
+          description: "Recipient phone number in E.164 digits (e.g. 919876543210).",
+        },
+        text: {
+          type: "string",
+          description: "Plain text message body to send.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      return await sendWhatsAppMessage({
+        userId,
+        waAccountId: String(args.accountId || ""),
+        to: String(args.to || ""),
+        type: "text",
+        text: String(args.text || ""),
+      });
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_get_messages",
+    description:
+      "[FlowCrisp WhatsApp] Fetch inbound and outbound WhatsApp message logs (with delivery statuses, contact names, and opt-out flags), optionally filtered by accountId or phone.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        accountId: {
+          type: "string",
+          description: "Optional WhatsApp account ID to filter by.",
+        },
+        phone: {
+          type: "string",
+          description: "Optional recipient/sender phone digits to filter by.",
+        },
+        limit: {
+          type: "number",
+          description: "Maximum number of messages to return (1–200, default 50).",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const items = await listWaMessages(userId, {
+        waAccountId: args.accountId ? String(args.accountId) : undefined,
+        phone: args.phone ? String(args.phone) : undefined,
+        limit: args.limit ? Number(args.limit) : 50,
+      });
+      return {
+        total: items.length,
+        messages: items,
+      };
     },
   },
 ];

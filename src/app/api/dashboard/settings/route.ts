@@ -9,11 +9,13 @@ export async function GET() {
   }
 
   const settings = await getAllSettings();
-  // Non-admins only receive public appUrl & payment provider availability flags
+  // Non-admins only receive public appUrl, WhatsApp Embedded Signup public IDs & payment flags
   if (user.role !== "admin") {
     return NextResponse.json({
       settings: {
         appUrl: settings.appUrl,
+        metaAppId: settings.metaAppId,
+        whatsappConfigId: settings.whatsappConfigId,
         razorpayEnabled: Boolean(
           settings.razorpayKeyId && settings.razorpayKeySecret
         ),
@@ -42,6 +44,8 @@ export async function POST(req: NextRequest) {
     instagramConfigId?: string;
     instagramAppId?: string;
     instagramAppSecret?: string;
+    whatsappConfigId?: string;
+    whatsappWebhookVerifyToken?: string;
     googleClientId?: string;
     googleClientSecret?: string;
     razorpayKeyId?: string;
@@ -59,6 +63,8 @@ export async function POST(req: NextRequest) {
     INSTAGRAM_CONFIG_ID: body.instagramConfigId,
     INSTAGRAM_APP_ID: body.instagramAppId,
     INSTAGRAM_APP_SECRET: body.instagramAppSecret,
+    WHATSAPP_CONFIG_ID: body.whatsappConfigId,
+    WHATSAPP_WEBHOOK_VERIFY_TOKEN: body.whatsappWebhookVerifyToken,
     GOOGLE_CLIENT_ID: body.googleClientId,
     GOOGLE_CLIENT_SECRET: body.googleClientSecret,
     RAZORPAY_KEY_ID: body.razorpayKeyId,

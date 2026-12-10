@@ -1,4 +1,4 @@
-export type AppId = "social" | "carousel" | "reels";
+export type AppId = "social" | "whatsapp" | "carousel" | "reels";
 
 export interface AppDefinition {
   id: AppId;
@@ -15,6 +15,14 @@ export const APPS: Record<AppId, AppDefinition> = {
     shortName: "Social",
     tagline:
       "Auto-post & schedule Reels, Shorts, Carousels, and Posts to Instagram, Facebook & YouTube via Dashboard, MCP, or /v2 REST API.",
+    status: "live",
+  },
+  whatsapp: {
+    id: "whatsapp",
+    name: "FlowCrisp WhatsApp",
+    shortName: "WhatsApp",
+    tagline:
+      "Official Meta WhatsApp Cloud API v22.0 + Coexistence with Templates, Auto-Reply Rules, CRM Webhook Forwarding, REST API & MCP.",
     status: "live",
   },
   carousel: {
@@ -35,7 +43,7 @@ export const APPS: Record<AppId, AppDefinition> = {
   },
 };
 
-export const ALL_APP_IDS: AppId[] = ["social", "carousel", "reels"];
+export const ALL_APP_IDS: AppId[] = ["social", "whatsapp", "carousel", "reels"];
 
 export type PlanId = "free" | "social_pro" | "all_access" | "agency";
 export type PaidPlanId = Exclude<PlanId, "free">;
