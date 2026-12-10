@@ -12,6 +12,7 @@ import {
   type WaAccountRow,
   type WaNormalizedWebhookEvent,
 } from "@/lib/whatsapp";
+import { generateWaAiReply } from "@/lib/whatsappAiBot";
 
 function safeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, "utf8");
@@ -323,6 +324,25 @@ export async function POST(req: NextRequest) {
             const matched = await findMatchingWaRule(account.id, body);
             if (matched) {
               void sendQuickAutoReply(account, fromPhone, matched.replyText);
+            } else if (body.trim()) {
+              void (async () => {
+                try {
+                  const aiRes = await generateWaAiReply({
+                    waAccountId: account.id,
+                    phone: fromPhone,
+                    contactName,
+                    inboundText: body,
+                  });
+                  if (
+                    (aiRes.action === "reply" || aiRes.action === "handoff") &&
+                    aiRes.replyText
+                  ) {
+                    await sendQuickAutoReply(account, fromPhone, aiRes.replyText);
+                  }
+                } catch (err) {
+                  console.error("[FlowCrisp WA AI Bot] Webhook reply error:", err);
+                }
+              })();
             }
           }
         }

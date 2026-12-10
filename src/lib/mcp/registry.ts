@@ -40,6 +40,11 @@ import {
   serializeWaAccount,
 } from "@/lib/whatsapp";
 import {
+  generateWaAiReply,
+  updateWaAiBotConfig,
+  type AiBotProvider,
+} from "@/lib/whatsappAiBot";
+import {
   createWaCampaign,
   listWaContacts,
   sendWhatsAppInteractiveOrMedia,
@@ -1640,6 +1645,22 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           },
           description: "Up to 3 quick-reply buttons (max 20 chars each).",
         },
+        listButtonText: {
+          type: "string",
+          description: "Action button label for interactive list menus (max 20 chars).",
+        },
+        listRows: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              title: { type: "string" },
+              description: { type: "string" },
+            },
+          },
+          description: "Up to 10 selectable rows for interactive list menus.",
+        },
         mediaUrl: { type: "string", description: "Public HTTPS URL for image/document/video." },
         caption: { type: "string", description: "Optional caption for media." },
         filename: { type: "string", description: "Optional filename for PDF/document." },
@@ -1655,9 +1676,92 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         buttons: Array.isArray(args.buttons)
           ? (args.buttons as Array<{ id: string; title: string }>)
           : undefined,
+        listButtonText: args.listButtonText ? String(args.listButtonText) : undefined,
+        listRows: Array.isArray(args.listRows)
+          ? (args.listRows as Array<{ id: string; title: string; description?: string }>)
+          : undefined,
         mediaUrl: args.mediaUrl ? String(args.mediaUrl) : undefined,
         caption: args.caption ? String(args.caption) : undefined,
         filename: args.filename ? String(args.filename) : undefined,
+      });
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_configure_ai_bot",
+    description:
+      "[FlowCrisp WhatsApp] Configure and enable/disable the 24h free-window AI Smart Chatbot (LLM FAQ/catalog auto-replies with human handoff keywords) for a connected WhatsApp account.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId"],
+      properties: {
+        accountId: { type: "string", description: "WhatsApp account ID." },
+        enabled: { type: "boolean", description: "Enable or pause the AI Smart Chatbot." },
+        provider: {
+          type: "string",
+          enum: ["openai", "gemini"],
+          description: "LLM provider (openai or gemini).",
+        },
+        model: {
+          type: "string",
+          description: "Model name (e.g. gpt-4o-mini or gemini-2.0-flash).",
+        },
+        systemPrompt: {
+          type: "string",
+          description: "Business persona, product catalog, MOQ, pricing, hours, and FAQ knowledge base.",
+        },
+        handoffKeywords: {
+          type: "string",
+          description: "Comma-separated keywords that pause AI and hand off to a human agent.",
+        },
+        handoffMessage: {
+          type: "string",
+          description: "Auto-reply sent when human handoff is triggered.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const updated = await updateWaAiBotConfig(userId, String(args.accountId || ""), {
+        enabled: typeof args.enabled === "boolean" ? args.enabled : undefined,
+        provider:
+          args.provider === "gemini" || args.provider === "openai"
+            ? (args.provider as AiBotProvider)
+            : undefined,
+        model: args.model ? String(args.model) : undefined,
+        systemPrompt:
+          args.systemPrompt !== undefined ? String(args.systemPrompt) : undefined,
+        handoffKeywords:
+          args.handoffKeywords !== undefined ? String(args.handoffKeywords) : undefined,
+        handoffMessage:
+          args.handoffMessage !== undefined ? String(args.handoffMessage) : undefined,
+      });
+      if (!updated) throw new Error("WhatsApp account not found.");
+      return { ok: true, config: updated };
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_test_ai_bot",
+    description:
+      "[FlowCrisp WhatsApp] Run a dry-run simulation of a customer message against the configured 24h AI Smart Chatbot to preview its FAQ reply or human handoff trigger without sending a live WhatsApp message.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId", "message"],
+      properties: {
+        accountId: { type: "string", description: "WhatsApp account ID." },
+        message: { type: "string", description: "Simulated customer message." },
+        contactName: { type: "string", description: "Optional simulated customer name." },
+      },
+    },
+    handler: async (userId, args) => {
+      const account = await getUserWaAccount(userId, String(args.accountId || ""));
+      if (!account) throw new Error("WhatsApp account not found.");
+      return await generateWaAiReply({
+        waAccountId: account.id,
+        phone: "0000000000",
+        contactName: args.contactName ? String(args.contactName) : "Test Customer",
+        inboundText: String(args.message || ""),
+        dryRun: true,
       });
     },
   },

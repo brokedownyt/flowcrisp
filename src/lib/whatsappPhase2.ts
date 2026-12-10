@@ -13,6 +13,7 @@ export interface WaContactItem {
   phone: string;
   name: string;
   optOut: boolean;
+  aiPaused: boolean;
   tags: string[];
   lastInboundAt: string | null;
   within24hWindow: boolean;
@@ -117,6 +118,7 @@ export async function listWaContacts(
       phone: String(r.phone),
       name: String(r.name || ""),
       optOut: Number(r.opt_out) === 1,
+      aiPaused: Number(r.ai_paused || 0) === 1,
       tags: parseTags(String(r.tags || "")),
       lastInboundAt,
       within24hWindow: within24h,

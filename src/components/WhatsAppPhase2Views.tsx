@@ -2,15 +2,18 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Bot,
   Check,
   CheckCheck,
   Image as ImageIcon,
   Layers,
+  List,
   Loader2,
   Megaphone,
   MessageCircle,
   Pause,
   Play,
+  Plus,
   RefreshCw,
   Search,
   Send,
@@ -27,6 +30,7 @@ interface WaContact {
   phone: string;
   name: string;
   optOut: boolean;
+  aiPaused?: boolean;
   tags: string[];
   lastInboundAt: string | null;
   within24hWindow: boolean;
@@ -100,14 +104,22 @@ export function WhatsAppTeamChatView({
   const [messages, setMessages] = useState<WaMessage[]>([]);
   const [loadingThread, setLoadingThread] = useState(false);
 
-  const [replyMode, setReplyMode] = useState<"text" | "buttons" | "media">("text");
+  const [replyMode, setReplyMode] = useState<"text" | "buttons" | "list" | "media">("text");
   const [textInput, setTextInput] = useState("");
   const [btn1, setBtn1] = useState("Yes, Interested");
   const [btn2, setBtn2] = useState("Send Catalog");
   const [btn3, setBtn3] = useState("");
+  const [listButtonText, setListButtonText] = useState("View Options");
+  const [listRows, setListRows] = useState<Array<{ title: string; description: string }>>([
+    { title: "Product Catalogue", description: "Receive our latest PDF catalogue & pricing" },
+    { title: "Request Dealer Quote", description: "Bulk MOQ & wholesale margins" },
+    { title: "Talk to Human Agent", description: "Connect with our sales desk" },
+  ]);
   const [mediaType, setMediaType] = useState<"image" | "document" | "video">("image");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaFilename, setMediaFilename] = useState("");
   const [mediaCaption, setMediaCaption] = useState("");
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [sending, setSending] = useState(false);
 
   const [editingTags, setEditingTags] = useState("");
@@ -225,6 +237,73 @@ export function WhatsAppTeamChatView({
     }
   };
 
+  const handleToggleAiPaused = async () => {
+    if (!accountId || !activeContact) return;
+    setSavingContact(true);
+    try {
+      const nextPaused = !activeContact.aiPaused;
+      const res = await fetch("/v2/whatsapp/ai-bot", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accountId,
+          phone: activeContact.phone,
+          aiPaused: nextPaused,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to update AI handoff state");
+      onNotice({
+        type: "success",
+        text: nextPaused
+          ? "AI Smart Chatbot paused for this contact (Human Handoff active)."
+          : "AI Smart Chatbot resumed for this contact.",
+      });
+      await loadContacts();
+    } catch (err) {
+      onNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to toggle AI state",
+      });
+    } finally {
+      setSavingContact(false);
+    }
+  };
+
+  const handleMediaFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !accountId) return;
+    setUploadingMedia(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("accountId", accountId);
+      const res = await fetch("/v2/whatsapp/media", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Media upload failed");
+      setMediaUrl(data.publicUrl || "");
+      setMediaFilename(data.filename || file.name);
+      if (data.mediaType === "image" || data.mediaType === "document" || data.mediaType === "video") {
+        setMediaType(data.mediaType);
+      }
+      onNotice({
+        type: "success",
+        text: `Uploaded ${data.filename} (${Math.round((data.sizeBytes || 0) / 1024)} KB) — ready to send!`,
+      });
+    } catch (err) {
+      onNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to upload media",
+      });
+    } finally {
+      setUploadingMedia(false);
+      e.target.value = "";
+    }
+  };
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!accountId || !activePhone) return;
@@ -262,6 +341,32 @@ export function WhatsAppTeamChatView({
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to send interactive buttons");
         setTextInput("");
+      } else if (replyMode === "list") {
+        const cleanedRows = listRows
+          .map((r, i) => ({
+            id: `row_${i + 1}`,
+            title: r.title.trim().slice(0, 24),
+            description: r.description.trim().slice(0, 72) || undefined,
+          }))
+          .filter((r) => r.title);
+        if (cleanedRows.length === 0) {
+          throw new Error("Add at least 1 row to send an Interactive List Menu.");
+        }
+        const res = await fetch("/v2/whatsapp/interactive", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            accountId,
+            to: activePhone,
+            mode: "list",
+            bodyText: textInput,
+            listButtonText: listButtonText.trim().slice(0, 20) || "View Options",
+            listRows: cleanedRows,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to send interactive list menu");
+        setTextInput("");
       } else {
         const res = await fetch("/v2/whatsapp/interactive", {
           method: "POST",
@@ -272,11 +377,13 @@ export function WhatsAppTeamChatView({
             mode: mediaType,
             mediaUrl,
             caption: mediaCaption,
+            filename: mediaFilename || undefined,
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to send media");
         setMediaUrl("");
+        setMediaFilename("");
         setMediaCaption("");
       }
       onNotice({ type: "success", text: "Message sent via Cloud API v22.0!" });
@@ -443,7 +550,20 @@ export function WhatsAppTeamChatView({
                   <div className="text-[11px] font-mono text-zinc-400">+{activeContact.phone}</div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={savingContact}
+                    onClick={handleToggleAiPaused}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                      activeContact.aiPaused
+                        ? "border-amber-500/40 bg-amber-500/15 text-amber-200"
+                        : "border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20"
+                    }`}
+                  >
+                    <Bot className="h-3 w-3" />
+                    {activeContact.aiPaused ? "AI Paused (Resume)" : "AI Active (Handoff)"}
+                  </button>
                   <button
                     type="button"
                     disabled={savingContact}
@@ -546,11 +666,12 @@ export function WhatsAppTeamChatView({
             {/* Composer: Text | Interactive Buttons | Media */}
             <form onSubmit={handleSend} className="border-t border-zinc-800 bg-zinc-900/60 p-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {(
                     [
                       { id: "text", label: "Text", icon: MessageCircle },
-                      { id: "buttons", label: "Interactive Buttons", icon: Layers },
+                      { id: "buttons", label: "Buttons (3)", icon: Layers },
+                      { id: "list", label: "List Menu (10)", icon: List },
                       { id: "media", label: "Image / PDF Media", icon: ImageIcon },
                     ] as const
                   ).map((mode) => {
@@ -655,8 +776,116 @@ export function WhatsAppTeamChatView({
                 </div>
               )}
 
+              {replyMode === "list" && (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      required
+                      value={textInput}
+                      onChange={(e) => setTextInput(e.target.value)}
+                      placeholder="Menu prompt (e.g. Tap below to browse our wholesale catalogue)"
+                      className="sm:col-span-2 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      maxLength={20}
+                      value={listButtonText}
+                      onChange={(e) => setListButtonText(e.target.value)}
+                      placeholder="Button label (max 20)"
+                      className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                    {listRows.map((row, idx) => (
+                      <div key={idx} className="grid grid-cols-12 gap-1.5 items-center">
+                        <input
+                          type="text"
+                          maxLength={24}
+                          value={row.title}
+                          onChange={(e) => {
+                            const next = [...listRows];
+                            next[idx] = { ...next[idx], title: e.target.value };
+                            setListRows(next);
+                          }}
+                          placeholder={`Option ${idx + 1} title (max 24)`}
+                          className="col-span-4 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                        />
+                        <input
+                          type="text"
+                          maxLength={72}
+                          value={row.description}
+                          onChange={(e) => {
+                            const next = [...listRows];
+                            next[idx] = { ...next[idx], description: e.target.value };
+                            setListRows(next);
+                          }}
+                          placeholder="Short description (optional, max 72)"
+                          className="col-span-7 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setListRows((prev) =>
+                              prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev
+                            )
+                          }
+                          className="col-span-1 flex justify-center text-zinc-500 hover:text-rose-400"
+                          title="Remove row"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    {listRows.length < 10 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setListRows((prev) => [...prev, { title: "", description: "" }])
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:bg-zinc-800"
+                      >
+                        <Plus className="h-3 w-3" /> Add Menu Row ({listRows.length}/10)
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={sending}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                    >
+                      {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                      Send Interactive List Menu
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {replyMode === "media" && (
                 <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 transition">
+                      {uploadingMedia ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" />
+                      )}
+                      {uploadingMedia ? "Uploading..." : "Upload Image / PDF / Video"}
+                      <input
+                        type="file"
+                        accept="image/*,application/pdf,video/mp4"
+                        onChange={handleMediaFileUpload}
+                        disabled={uploadingMedia}
+                        className="hidden"
+                      />
+                    </label>
+                    {mediaFilename && (
+                      <span className="text-[11px] text-emerald-300 truncate max-w-[260px]">
+                        Attached: {mediaFilename}
+                      </span>
+                    )}
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <select
                       value={mediaType}
@@ -672,7 +901,7 @@ export function WhatsAppTeamChatView({
                       required
                       value={mediaUrl}
                       onChange={(e) => setMediaUrl(e.target.value)}
-                      placeholder="https://... public media URL"
+                      placeholder="https://... public media URL (or upload above)"
                       className="sm:col-span-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
                     />
                   </div>
@@ -686,7 +915,7 @@ export function WhatsAppTeamChatView({
                     />
                     <button
                       type="submit"
-                      disabled={sending}
+                      disabled={sending || uploadingMedia}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
                     >
                       {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}

@@ -17,6 +17,8 @@ export interface AppSettings {
   razorpayWebhookSecret: string;
   stripeSecretKey: string;
   stripeWebhookSecret: string;
+  openaiApiKey: string;
+  geminiApiKey: string;
 }
 
 const SETTING_KEYS = [
@@ -36,6 +38,8 @@ const SETTING_KEYS = [
   "RAZORPAY_WEBHOOK_SECRET",
   "STRIPE_SECRET_KEY",
   "STRIPE_WEBHOOK_SECRET",
+  "OPENAI_API_KEY",
+  "GEMINI_API_KEY",
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
@@ -73,6 +77,8 @@ export async function getAllSettings(): Promise<AppSettings> {
     razorpayWebhookSecret: pick("RAZORPAY_WEBHOOK_SECRET", ""),
     stripeSecretKey: pick("STRIPE_SECRET_KEY", ""),
     stripeWebhookSecret: pick("STRIPE_WEBHOOK_SECRET", ""),
+    openaiApiKey: pick("OPENAI_API_KEY", ""),
+    geminiApiKey: pick("GEMINI_API_KEY", ""),
   };
 }
 

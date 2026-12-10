@@ -381,6 +381,24 @@ export async function ensureDb(): Promise<Client> {
   await safeAddColumn(db, "media_assets", "user_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "posts", "user_id TEXT NOT NULL DEFAULT ''");
 
+  // WhatsApp Phase 2B: AI Smart Chatbot + Human Handoff columns
+  await safeAddColumn(db, "wa_accounts", "ai_bot_enabled INTEGER NOT NULL DEFAULT 0");
+  await safeAddColumn(db, "wa_accounts", "ai_bot_provider TEXT NOT NULL DEFAULT 'openai'");
+  await safeAddColumn(db, "wa_accounts", "ai_bot_model TEXT NOT NULL DEFAULT 'gpt-4o-mini'");
+  await safeAddColumn(db, "wa_accounts", "ai_bot_api_key TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "wa_accounts", "ai_bot_system_prompt TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(
+    db,
+    "wa_accounts",
+    "ai_bot_handoff_keywords TEXT NOT NULL DEFAULT 'agent,human,support,manager,call me,talk to human'"
+  );
+  await safeAddColumn(
+    db,
+    "wa_accounts",
+    "ai_bot_handoff_message TEXT NOT NULL DEFAULT 'Got it! I have notified a human specialist from our team — they will reply shortly.'"
+  );
+  await safeAddColumn(db, "wa_contacts", "ai_paused INTEGER NOT NULL DEFAULT 0");
+
   initialized = true;
   return db;
 }

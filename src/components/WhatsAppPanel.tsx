@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
+  Bot,
   Check,
   CheckCircle2,
   Copy,
@@ -24,6 +25,7 @@ import {
   WhatsAppBroadcastsView,
   WhatsAppTeamChatView,
 } from "@/components/WhatsAppPhase2Views";
+import { WhatsAppAiBotView } from "@/components/WhatsAppAiBotView";
 
 interface WaAccount {
   id: string;
@@ -127,7 +129,14 @@ const B2B_STARTER_PACK: StarterTemplatePreset[] = [
   },
 ];
 
-type SubTab = "connect" | "chat" | "broadcasts" | "templates" | "inbox" | "automation";
+type SubTab =
+  | "connect"
+  | "chat"
+  | "broadcasts"
+  | "aibot"
+  | "templates"
+  | "inbox"
+  | "automation";
 
 declare global {
   interface Window {
@@ -840,6 +849,7 @@ export default function WhatsAppPanel({
             { id: "connect", label: "Connect & Webhook", icon: <Link2 className="h-3.5 w-3.5" /> },
             { id: "chat", label: "Team Chat (2-Way)", icon: <MessageCircle className="h-3.5 w-3.5" /> },
             { id: "broadcasts", label: "Broadcasts & CRM", icon: <Megaphone className="h-3.5 w-3.5" /> },
+            { id: "aibot", label: "AI Smart Chatbot", icon: <Bot className="h-3.5 w-3.5" /> },
             { id: "templates", label: "Templates", icon: <FileText className="h-3.5 w-3.5" /> },
             { id: "inbox", label: "Test Sender & Logs", icon: <Inbox className="h-3.5 w-3.5" /> },
             { id: "automation", label: "Auto-Reply & CRM Forwarder", icon: <Webhook className="h-3.5 w-3.5" /> },
@@ -1748,6 +1758,16 @@ export default function WhatsAppPanel({
         <WhatsAppBroadcastsView
           accountId={selectedAccountId}
           templates={templates}
+          onNotice={setNotice}
+        />
+      )}
+
+      {/* =====================================================================
+          SUB-TAB 7: AI SMART CHATBOT (24H FREE WINDOW + HUMAN HANDOFF)
+      ===================================================================== */}
+      {subTab === "aibot" && (
+        <WhatsAppAiBotView
+          accountId={selectedAccountId}
           onNotice={setNotice}
         />
       )}
