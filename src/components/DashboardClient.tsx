@@ -25,6 +25,7 @@ import {
   LogOut,
   X,
   ChevronRight,
+  ChevronDown,
   KeyRound,
   BarChart3,
   TrendingUp,
@@ -204,6 +205,7 @@ export default function DashboardClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [socialMenuOpen, setSocialMenuOpen] = useState(false);
   const [billingCurrency, setBillingCurrency] = useState<"INR" | "USD">("INR");
   const [billingInitialApps, setBillingInitialApps] = useState<AppId[] | undefined>(() => {
     const raw = searchParams.get("apps");
@@ -391,8 +393,25 @@ export default function DashboardClient() {
     loadAll();
   }, [loadAll]);
 
+  const socialTabIds: TabId[] = [
+    "compose",
+    "queue",
+    "comments",
+    "analytics",
+    "accounts",
+  ];
+
   const selectTab = useCallback((nextTab: TabId) => {
     setActiveTab(nextTab);
+    if (
+      nextTab === "compose" ||
+      nextTab === "queue" ||
+      nextTab === "comments" ||
+      nextTab === "analytics" ||
+      nextTab === "accounts"
+    ) {
+      setSocialMenuOpen(true);
+    }
     setMobileMenuOpen(false);
     if (typeof window !== "undefined") {
       const nextUrl = nextTab === "overview" ? "/app" : `/app?tab=${nextTab}`;
@@ -425,7 +444,8 @@ export default function DashboardClient() {
   }, [activeTab, loadAnalytics]);
 
   useEffect(() => {
-    const tab = searchParams.get("tab") as TabId | null;
+    const rawTab = searchParams.get("tab");
+    const tab = (rawTab === "social" ? "compose" : rawTab) as TabId | null;
     const validTabs: TabId[] = [
       "overview",
       "compose",
@@ -442,6 +462,15 @@ export default function DashboardClient() {
     const resolvedTab = tab && validTabs.includes(tab) ? tab : null;
     if (resolvedTab) {
       setActiveTab(resolvedTab);
+      if (
+        resolvedTab === "compose" ||
+        resolvedTab === "queue" ||
+        resolvedTab === "comments" ||
+        resolvedTab === "analytics" ||
+        resolvedTab === "accounts"
+      ) {
+        setSocialMenuOpen(true);
+      }
     }
     const err = searchParams.get("error");
     if (err) showToast("error", err);
@@ -879,14 +908,26 @@ export default function DashboardClient() {
     [accounts, selectedAccounts.length, selectTab, showToast]
   );
 
-  const navItems: Array<{
+  const socialSubTabs: Array<{
+    id: TabId;
+    label: string;
+    icon: React.ReactNode;
+  }> = [
+    { id: "compose", label: "Compose & Schedule", icon: <Send className="h-3.5 w-3.5" /> },
+    { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-3.5 w-3.5" /> },
+    { id: "comments", label: "Comments Reader", icon: <MessageSquare className="h-3.5 w-3.5" /> },
+    { id: "analytics", label: "SEO & Outliers", icon: <BarChart3 className="h-3.5 w-3.5" /> },
+    { id: "accounts", label: "Social Accounts", icon: <Users className="h-3.5 w-3.5" /> },
+  ];
+
+  const isSocialActive = socialTabIds.includes(activeTab);
+
+  const appNavItems: Array<{
     id: TabId;
     label: string;
     icon: React.ReactNode;
     badge?: string;
   }> = [
-    { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
-    { id: "compose", label: "Compose & Schedule", icon: <Send className="h-4 w-4" /> },
     {
       id: "whatsapp",
       label: "WhatsApp",
@@ -899,20 +940,13 @@ export default function DashboardClient() {
       icon: <Layers className="h-4 w-4" />,
       badge: "NEW",
     },
-    { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-4 w-4" /> },
-    {
-      id: "comments",
-      label: "Comments Reader",
-      icon: <MessageSquare className="h-4 w-4" />,
-      badge: "NEW",
-    },
-    {
-      id: "analytics",
-      label: "SEO & Outliers",
-      icon: <BarChart3 className="h-4 w-4" />,
-      badge: "NEW",
-    },
-    { id: "accounts", label: "Social Accounts", icon: <Users className="h-4 w-4" /> },
+  ];
+
+  const workspaceNavItems: Array<{
+    id: TabId;
+    label: string;
+    icon: React.ReactNode;
+  }> = [
     { id: "ai", label: "Connect Your AI (MCP)", icon: <Bot className="h-4 w-4" /> },
     { id: "billing", label: "Plans & Billing", icon: <CreditCard className="h-4 w-4" /> },
     ...(user?.role === "admin"
@@ -921,7 +955,12 @@ export default function DashboardClient() {
   ];
 
   const activeNavLabel =
-    navItems.find((n) => n.id === activeTab)?.label || "Dashboard";
+    activeTab === "overview"
+      ? "Overview"
+      : socialSubTabs.find((n) => n.id === activeTab)?.label ||
+        appNavItems.find((n) => n.id === activeTab)?.label ||
+        workspaceNavItems.find((n) => n.id === activeTab)?.label ||
+        "Dashboard";
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row bg-zinc-950 text-zinc-100">
@@ -999,7 +1038,7 @@ export default function DashboardClient() {
                   FlowCrisp
                 </h1>
                 <p className="text-[11px] text-zinc-400 truncate">
-                  Social + Carousel + SEO
+                  Social • WhatsApp • Carousel
                 </p>
               </div>
             </button>
@@ -1025,7 +1064,77 @@ export default function DashboardClient() {
           </div>
 
           <nav className="space-y-1">
-            {navItems.map((item) => (
+            {/* Overview */}
+            <button
+              onClick={() => selectTab("overview")}
+              className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                activeTab === "overview"
+                  ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+                  : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 border border-transparent"
+              }`}
+            >
+              <span className="flex items-center gap-3">
+                <LayoutDashboard className="h-4 w-4" />
+                Overview
+              </span>
+            </button>
+
+            <p className="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              Apps
+            </p>
+
+            {/* FlowCrisp Social (Collapsible Submenu + In-Page Sub-Tabs) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isSocialActive) {
+                    selectTab("compose");
+                    setSocialMenuOpen(true);
+                  } else {
+                    setSocialMenuOpen((v) => !v);
+                  }
+                }}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                  isSocialActive
+                    ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+                    : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 border border-transparent"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <Send className="h-4 w-4" />
+                  Social
+                </span>
+                {socialMenuOpen ? (
+                  <ChevronDown className="h-4 w-4 opacity-70" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 opacity-70" />
+                )}
+              </button>
+
+              {socialMenuOpen && (
+                <div className="mt-1 ml-3.5 space-y-0.5 border-l border-zinc-800 pl-2.5">
+                  {socialSubTabs.map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => selectTab(sub.id)}
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                        activeTab === sub.id
+                          ? "bg-indigo-500/15 text-indigo-200"
+                          : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100"
+                      }`}
+                    >
+                      {sub.icon}
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Other Apps (WhatsApp, Carousel Studio) */}
+            {appNavItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => selectTab(item.id)}
@@ -1044,6 +1153,28 @@ export default function DashboardClient() {
                     {item.badge}
                   </span>
                 )}
+              </button>
+            ))}
+
+            <p className="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              Workspace
+            </p>
+
+            {/* Workspace Items (MCP, Billing, Admin) */}
+            {workspaceNavItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => selectTab(item.id)}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                  activeTab === item.id
+                    ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+                    : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 border border-transparent"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  {item.icon}
+                  {item.label}
+                </span>
               </button>
             ))}
           </nav>
@@ -1127,6 +1258,38 @@ export default function DashboardClient() {
             >
               Dismiss
             </button>
+          </div>
+        )}
+
+        {/* FLOWCRISP SOCIAL IN-PAGE SUB-TABS (Matches WhatsApp App UX) */}
+        {isSocialActive && (
+          <div className="mb-6 space-y-3 border-b border-zinc-800/80 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <Send className="h-5 w-5 text-indigo-400" />
+                <h1 className="text-xl font-bold text-white">FlowCrisp Social</h1>
+                <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 text-[11px] font-medium text-indigo-300">
+                  Publishing • Comments • SEO
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {socialSubTabs.map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => selectTab(sub.id)}
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                    activeTab === sub.id
+                      ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200"
+                      : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+                  }`}
+                >
+                  {sub.icon}
+                  {sub.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

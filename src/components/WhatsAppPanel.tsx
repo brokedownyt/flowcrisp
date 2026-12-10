@@ -792,7 +792,7 @@ export default function WhatsAppPanel({
           </h1>
           <p className="text-xs text-zinc-400 mt-0.5">
             Official Meta WhatsApp Business Cloud API with Coexistence, Templates,
-            Auto-Replies, CRM Webhook Forwarding &amp; 5 MCP Tools.
+            Auto-Replies, CRM Webhook Forwarding &amp; 11 MCP Tools.
           </p>
         </div>
 
