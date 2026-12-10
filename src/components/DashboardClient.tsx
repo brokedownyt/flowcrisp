@@ -908,18 +908,25 @@ export default function DashboardClient() {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/20">
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-bold leading-tight text-white truncate">
-              FlowCrisp
-            </p>
-            <p className="text-[11px] text-zinc-400 truncate">{activeNavLabel}</p>
-          </div>
+          <button
+            type="button"
+            onClick={() => selectTab("overview")}
+            className="flex items-center gap-2.5 min-w-0 text-left select-none cursor-pointer rounded-lg active:opacity-80 transition"
+            aria-label="Go to FlowCrisp Dashboard Overview"
+          >
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/20">
+              <Sparkles className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-bold leading-tight text-white truncate">
+                FlowCrisp
+              </p>
+              <p className="text-[11px] text-zinc-400 truncate">{activeNavLabel}</p>
+            </div>
+          </button>
         </div>
         {user && (
-          <span className="shrink-0 rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-300">
+          <span className="shrink-0 rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-300 select-none">
             {user.plan}
           </span>
         )}
@@ -946,7 +953,12 @@ export default function DashboardClient() {
       >
         <div>
           <div className="flex items-center justify-between gap-2 px-2 py-2 mb-5">
-            <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => selectTab("overview")}
+              className="flex items-center gap-2.5 min-w-0 text-left select-none cursor-pointer rounded-lg hover:opacity-90 active:opacity-80 transition"
+              aria-label="Go to FlowCrisp Dashboard Overview"
+            >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
                 <Sparkles className="h-5 w-5" />
               </div>
@@ -958,7 +970,7 @@ export default function DashboardClient() {
                   Social + Carousel + SEO
                 </p>
               </div>
-            </div>
+            </button>
             {/* Close button on Mobile */}
             <button
               type="button"
