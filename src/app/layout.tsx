@@ -10,14 +10,14 @@ export const metadata: Metadata = {
     "All-in-one AI SaaS platform for multi-platform Social Automation, Official WhatsApp Cloud API (0% markup), and AI Carousel Studio — controllable by humans or AI agents via MCP & REST API.",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "FlowCrisp",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -26,9 +26,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="light-saas">
       <body
-        className={`${inter.className} bg-zinc-950 text-zinc-100 antialiased selection:bg-indigo-500/30`}
+        className={`${inter.className} bg-slate-50 text-slate-900 antialiased selection:bg-indigo-600/15 selection:text-indigo-900`}
       >
         {children}
       </body>

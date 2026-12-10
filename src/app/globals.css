@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090b;
-  --foreground: #f4f4f5;
+  --background: #f8fafc;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -19,11 +19,183 @@ body {
   color: var(--foreground);
 }
 
+/* ============================================================================
+   FlowCrisp Professional Light SaaS Theme (Stripe / Linear-Light / Notion style)
+   Clean cool-slate canvas (#f8fafc), pure white cards (#ffffff), hairline
+   borders (#e2e8f0), razor-sharp dark ink (#0f172a), rich accessible accents.
+   ============================================================================ */
+html.light-saas {
+  --color-zinc-950: #f8fafc;
+  --color-zinc-900: #ffffff;
+  --color-zinc-800: #e2e8f0;
+  --color-zinc-700: #cbd5e1;
+  --color-zinc-600: #94a3b8;
+  --color-zinc-500: #64748b;
+  --color-zinc-400: #475569;
+  --color-zinc-300: #334155;
+  --color-zinc-200: #1e293b;
+  --color-zinc-100: #0f172a;
+  --color-zinc-50: #020617;
+}
+
+/* Make secondary surfaces (bg-zinc-800) soft slate-100 rather than border gray */
+html.light-saas .bg-zinc-800 {
+  background-color: #f1f5f9 !important;
+}
+html.light-saas .hover\:bg-zinc-800:hover,
+html.light-saas .hover\:bg-zinc-800\/70:hover,
+html.light-saas .hover\:bg-zinc-800\/60:hover,
+html.light-saas .hover\:bg-zinc-700:hover {
+  background-color: #e2e8f0 !important;
+}
+
+/* Crisp subtle elevation on white cards */
+html.light-saas [class*="bg-zinc-900"][class*="border-zinc-800"],
+html.light-saas [class*="bg-zinc-900/"][class*="border-zinc-800"] {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Keep sidebar crisp pure white with subtle hairline right border */
+html.light-saas aside {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Primary headings/text that used text-white in dark mode -> razor-sharp dark ink on light */
+html.light-saas .text-white {
+  color: #0f172a;
+}
+html.light-saas .hover\:text-white:hover {
+  color: #0f172a;
+}
+
+/* Preserve PURE WHITE text ONLY on solid colored buttons/badges (never on /10 /15 /20 tinted cards!) */
+html.light-saas [class*="bg-indigo-600"]:not([class*="bg-indigo-600/"]),
+html.light-saas [class*="bg-indigo-700"]:not([class*="bg-indigo-700/"]),
+html.light-saas [class*="bg-emerald-600"]:not([class*="bg-emerald-600/"]),
+html.light-saas [class*="bg-emerald-700"]:not([class*="bg-emerald-700/"]),
+html.light-saas [class*="bg-green-600"]:not([class*="bg-green-600/"]),
+html.light-saas [class*="bg-rose-600"]:not([class*="bg-rose-600/"]),
+html.light-saas [class*="bg-red-600"]:not([class*="bg-red-600/"]),
+html.light-saas [class*="bg-fuchsia-600"]:not([class*="bg-fuchsia-600/"]),
+html.light-saas [class*="bg-violet-600"]:not([class*="bg-violet-600/"]),
+html.light-saas [class*="bg-purple-600"]:not([class*="bg-purple-600/"]),
+html.light-saas [class*="bg-blue-600"]:not([class*="bg-blue-600/"]),
+html.light-saas [class*="bg-sky-600"]:not([class*="bg-sky-600/"]),
+html.light-saas [class*="bg-amber-600"]:not([class*="bg-amber-600/"]),
+html.light-saas [class*="from-indigo-600"][class*="to-violet-600"],
+html.light-saas [class*="from-indigo-500"][class*="to-fuchsia-600"],
+html.light-saas [class*="from-amber-500"][class*="to-fuchsia-600"],
+html.light-saas .keep-white-text {
+  color: #ffffff !important;
+}
+
+html.light-saas [class*="bg-indigo-600"]:not([class*="bg-indigo-600/"]) .text-white,
+html.light-saas [class*="bg-emerald-600"]:not([class*="bg-emerald-600/"]) .text-white,
+html.light-saas [class*="bg-green-600"]:not([class*="bg-green-600/"]) .text-white,
+html.light-saas [class*="bg-rose-600"]:not([class*="bg-rose-600/"]) .text-white,
+html.light-saas [class*="bg-red-600"]:not([class*="bg-red-600/"]) .text-white,
+html.light-saas [class*="bg-fuchsia-600"]:not([class*="bg-fuchsia-600/"]) .text-white,
+html.light-saas [class*="bg-violet-600"]:not([class*="bg-violet-600/"]) .text-white,
+html.light-saas [class*="from-indigo-600"][class*="to-violet-600"] .text-white,
+html.light-saas .keep-white-text .text-white {
+  color: #ffffff !important;
+}
+
+/* Soften dark-mode 950 tinted gradients on marketing feature cards */
+html.light-saas [class*="from-indigo-950/"] {
+  --tw-gradient-from: rgba(79, 70, 229, 0.08) !important;
+}
+html.light-saas [class*="from-emerald-950/"] {
+  --tw-gradient-from: rgba(5, 150, 105, 0.08) !important;
+}
+html.light-saas [class*="from-fuchsia-950/"] {
+  --tw-gradient-from: rgba(192, 38, 211, 0.08) !important;
+}
+
+/* Marketing hero gradient-text headings use deeper vibrant shades on light canvas */
+html.light-saas .bg-clip-text.text-transparent {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  --tw-gradient-from: #4338ca;
+  --tw-gradient-via: #059669;
+  --tw-gradient-to: #a21caf;
+}
+
+/* High-contrast accessible accent text shades for light surfaces */
+html.light-saas .text-indigo-200,
+html.light-saas .text-indigo-300 {
+  color: #4338ca !important;
+}
+html.light-saas .text-indigo-400 {
+  color: #4f46e5 !important;
+}
+html.light-saas .text-emerald-200,
+html.light-saas .text-emerald-300 {
+  color: #047857 !important;
+}
+html.light-saas .text-emerald-400 {
+  color: #059669 !important;
+}
+html.light-saas .text-fuchsia-200,
+html.light-saas .text-fuchsia-300 {
+  color: #a21caf !important;
+}
+html.light-saas .text-fuchsia-400 {
+  color: #c026d3 !important;
+}
+html.light-saas .text-amber-200,
+html.light-saas .text-amber-300 {
+  color: #b45309 !important;
+}
+html.light-saas .text-amber-400 {
+  color: #d97706 !important;
+}
+html.light-saas .text-rose-200,
+html.light-saas .text-rose-300 {
+  color: #be123c !important;
+}
+html.light-saas .text-rose-400 {
+  color: #e11d48 !important;
+}
+html.light-saas .text-sky-200,
+html.light-saas .text-sky-300 {
+  color: #0369a1 !important;
+}
+html.light-saas .text-cyan-200,
+html.light-saas .text-cyan-300 {
+  color: #0e7490 !important;
+}
+html.light-saas .text-violet-200,
+html.light-saas .text-violet-300,
+html.light-saas .text-purple-200,
+html.light-saas .text-purple-300 {
+  color: #6d28d9 !important;
+}
+html.light-saas .text-pink-200,
+html.light-saas .text-pink-300 {
+  color: #be185d !important;
+}
+
+/* Crisp form controls on light surfaces */
+html.light-saas input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+html.light-saas textarea,
+html.light-saas select {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+html.light-saas input::placeholder,
+html.light-saas textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* Clean subtle light grid pattern for marketing hero sections */
 .bg-grid-pattern {
   background-size: 48px 48px;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
 }
 
 .mask-radial-fade {
@@ -49,5 +221,3 @@ body {
 .animate-flowcrisp-marquee:hover {
   animation-play-state: paused;
 }
-
-
