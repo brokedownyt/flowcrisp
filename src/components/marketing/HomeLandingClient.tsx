@@ -24,6 +24,7 @@ import {
 import type { PlanDefinition } from "@/lib/plans";
 import { MarketingNavbar } from "./MarketingNavbar";
 import { MarketingFooter } from "./MarketingFooter";
+import { PricingBundleBuilder } from "./PricingBundleBuilder";
 import {
   AmbientOrbs,
   FadeInUp,
@@ -37,7 +38,7 @@ const MARQUEE_ITEMS = [
   "Meta WhatsApp Cloud API v22.0",
   "WhatsApp Coexistence Mode",
   "0% Per-Message Markup",
-  "25 Unified MCP Tools",
+  "30 Unified MCP Tools",
   "Claude & Cursor Native",
   "ChatGPT OpenAPI Actions",
   "Unified Comments Reader",
@@ -869,102 +870,25 @@ export function HomeLandingClient({
       {/* PRICING SECTION */}
       <section id="pricing" className="border-t border-zinc-800/80 bg-zinc-900/20 py-20 md:py-24 px-5">
         <div className="mx-auto max-w-6xl">
-          <FadeInUp className="mb-12 text-center">
+          <FadeInUp className="mb-10 text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-              Transparent Global Pricing
+              Modular Per-App &amp; Custom Bundle Pricing
             </p>
             <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
-              Start Free. Upgrade Anytime.
+              Build Your Own Plan — Pay Only for What You Use
             </h2>
-            <p className="mt-2 text-sm text-zinc-400">
-              Pay with International Cards (Stripe) or UPI / Cards (Razorpay). Zero hidden fees.
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-zinc-400">
+              Pick any standalone app, bundle 2 apps for 15% OFF, or unlock all 3 live apps with 28% All-Access savings.
+              Up to 75% cheaper than Buffer + VidIQ + WATI + Canva — with 0% Meta WhatsApp markup.
             </p>
-
-            <div className="mt-6 inline-flex items-center rounded-xl border border-zinc-800 bg-zinc-900 p-1 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setCurrency("USD")}
-                className={`rounded-lg px-3.5 py-1.5 transition ${
-                  currency === "USD" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                USD ($)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency("INR")}
-                className={`rounded-lg px-3.5 py-1.5 transition ${
-                  currency === "INR" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                INR (₹)
-              </button>
-            </div>
           </FadeInUp>
 
-          <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {plans.map((p) => (
-              <StaggerItem key={p.id}>
-                <motion.div
-                  whileHover={{ y: -4 }}
-                  transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                  className={`flex h-full flex-col justify-between rounded-2xl border p-6 ${
-                    p.highlighted
-                      ? "border-indigo-500 bg-gradient-to-b from-indigo-500/15 to-zinc-900/80 shadow-xl shadow-indigo-500/10"
-                      : "border-zinc-800 bg-zinc-900/50"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
-                          p.scope === "all_access"
-                            ? "bg-indigo-600 text-white"
-                            : "bg-zinc-800 text-zinc-300"
-                        }`}
-                      >
-                        {p.badge}
-                      </span>
-                      {p.highlighted && (
-                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                          BEST VALUE
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-3 text-lg font-bold text-white">{p.name}</h3>
-                    <p className="mt-1 text-xs text-zinc-400">{p.tagline}</p>
-
-                    <div className="mt-5 flex items-baseline gap-1.5">
-                      <span className="text-3xl font-extrabold text-white">
-                        {currency === "USD" ? `$${p.priceUsd}` : `₹${p.priceInr}`}
-                      </span>
-                      <span className="text-xs text-zinc-400">/ mo</span>
-                    </div>
-
-                    <ul className="mt-6 space-y-2.5 text-xs text-zinc-300">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2">
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <Link
-                    href={isLoggedIn ? "/app?tab=billing" : "/signup"}
-                    className={`mt-7 block w-full rounded-xl py-2.5 text-center text-sm font-semibold transition ${
-                      p.highlighted
-                        ? "bg-indigo-600 text-white hover:bg-indigo-500"
-                        : "border border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700"
-                    }`}
-                  >
-                    {p.priceInr === 0 ? "Start Free" : `Get ${p.name}`}
-                  </Link>
-                </motion.div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
+          <PricingBundleBuilder
+            mode="marketing"
+            currency={currency}
+            onCurrencyChange={setCurrency}
+            isLoggedIn={isLoggedIn}
+          />
         </div>
       </section>
 
@@ -977,7 +901,7 @@ export function HomeLandingClient({
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-zinc-300">
               Social Automation, Official WhatsApp Cloud API (0% markup), and AI Carousel Studio —
-              all live today under one login and 25 MCP tools.
+              all live today under one login and 30 MCP tools.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link

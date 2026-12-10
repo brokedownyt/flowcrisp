@@ -2,7 +2,13 @@ import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { checkUserUsageLimits } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
-import { APPS, type AppId } from "@/lib/plans";
+import {
+  ALL_PLAN_IDS,
+  APPS,
+  PLANS,
+  resolveCustomBundlePlan,
+  type AppId,
+} from "@/lib/plans";
 import {
   CAROUSEL_THEMES,
   DEFAULT_BRAND_KIT,
@@ -180,7 +186,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "suite",
     name: "flowcrisp_list_apps",
     description:
-      "List all FlowCrisp Suite apps (FlowCrisp Social, AI Carousel & Visual Studio, and upcoming apps), their live status, and the MCP tools available for each app.",
+      "List all live FlowCrisp Suite apps (FlowCrisp Social, FlowCrisp WhatsApp, AI Carousel & Visual Studio), their standalone pricing, unlock status, and available MCP tools.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -193,6 +199,9 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         shortName: app.shortName,
         tagline: app.tagline,
         status: app.status,
+        standalonePlanId: app.standalonePlanId,
+        priceInr: app.priceInr,
+        priceUsd: app.priceUsd,
         unlocked:
           usage.hasAllAccess || usage.entitledApps.includes(app.id),
         mcpTools: MCP_TOOL_REGISTRY.filter((t) => t.app === app.id).map(
@@ -211,7 +220,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "suite",
     name: "flowcrisp_account_usage",
     description:
-      "Check the authenticated user's current FlowCrisp plan, entitled apps, connected account quota, and monthly post usage.",
+      "Check the authenticated user's current FlowCrisp plan, entitled apps, social account quota, monthly post usage, and WhatsApp number quota.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -228,8 +237,68 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         maxAccounts: usage.plan.maxAccounts,
         postsThisMonth: usage.postsThisMonth,
         maxPostsPerMonth: usage.plan.maxPostsPerMonth,
+        waNumbersUsed: usage.waNumbersUsed,
+        maxWaNumbers: usage.maxWaNumbers,
         canAddAccount: usage.canAddAccount,
         canCreatePost: usage.canCreatePost,
+        canUseWhatsApp: usage.canUseWhatsApp,
+        canAddWaNumber: usage.canAddWaNumber,
+      };
+    },
+  },
+  {
+    app: "suite",
+    name: "flowcrisp_get_pricing",
+    description:
+      "Get FlowCrisp modular per-app standalone prices (Social, WhatsApp, Carousel Studio), custom 2-app bundle discounts (15% OFF), All-Access (28% OFF), and Agency Unlimited pricing in INR & USD. Optionally pass apps[] to calculate an exact custom bundle.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        apps: {
+          type: "array",
+          items: { type: "string", enum: ["social", "whatsapp", "carousel"] },
+          description:
+            "Optional list of apps to calculate a custom bundle price & discount (e.g. ['social', 'whatsapp']).",
+        },
+      },
+    },
+    handler: async (_userId, args) => {
+      const requestedApps = Array.isArray(args.apps)
+        ? args.apps.map((a) => String(a))
+        : [];
+      const customBundle =
+        requestedApps.length > 0 ? resolveCustomBundlePlan(requestedApps) : null;
+      return {
+        currency: ["INR", "USD"],
+        billingCycle: "monthly",
+        customBundle,
+        standaloneApps: Object.values(APPS).map((a) => ({
+          id: a.id,
+          name: a.name,
+          planId: a.standalonePlanId,
+          priceInr: a.priceInr,
+          priceUsd: a.priceUsd,
+          competitorLabel: a.competitorLabel,
+          competitorPriceInr: a.competitorPriceInr,
+          competitorPriceUsd: a.competitorPriceUsd,
+        })),
+        plans: ALL_PLAN_IDS.map((id) => {
+          const p = PLANS[id];
+          return {
+            id: p.id,
+            name: p.name,
+            scope: p.scope,
+            includedApps: p.includedApps,
+            priceInr: p.priceInr,
+            priceUsd: p.priceUsd,
+            maxAccounts: p.maxAccounts,
+            maxPostsPerMonth: p.maxPostsPerMonth,
+            maxWaNumbers: p.maxWaNumbers,
+            maxWaContacts: p.maxWaContacts,
+            dailyResearchLimit: p.dailyResearchLimit,
+          };
+        }),
+        checkoutUrl: "https://flowcrisp.com/app?tab=billing",
       };
     },
   },

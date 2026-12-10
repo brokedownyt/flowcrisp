@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { ensureDb, type SocialAccountRow } from "@/lib/db";
 import { getValidYouTubeAccessToken } from "@/lib/publishers/youtube";
-import { normalizePlanId, type PlanId } from "@/lib/plans";
+import { getPlan, normalizePlanId } from "@/lib/plans";
 
 export interface ResearchQuotaMeta {
   cached: boolean;
@@ -9,13 +9,6 @@ export interface ResearchQuotaMeta {
   dailyUsed: number;
   dailyLimit: number;
 }
-
-const DAILY_LIVE_RESEARCH_LIMITS: Record<PlanId, number> = {
-  free: 5,
-  social_pro: 25,
-  all_access: 60,
-  agency: 150,
-};
 
 const RESEARCH_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 
@@ -41,7 +34,7 @@ async function getDailyResearchStatus(userId: string): Promise<{
 
   const role = String(userRes.rows[0]?.role || "user");
   const planId = normalizePlanId(userRes.rows[0]?.plan ? String(userRes.rows[0].plan) : "free");
-  const limit = role === "admin" ? 500 : DAILY_LIVE_RESEARCH_LIMITS[planId];
+  const limit = role === "admin" ? 500 : getPlan(planId).dailyResearchLimit;
   const used = Number(usageRes.rows[0]?.c || 0);
 
   return { dayKey, used, limit, planName: planId };

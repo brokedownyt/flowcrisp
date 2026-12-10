@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUserOrApiKey } from "@/lib/auth";
+import { userHasAppEntitlement } from "@/lib/session";
 import {
   createWaCampaign,
   deleteWaCampaign,
@@ -23,6 +24,17 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = await requireUserOrApiKey(req);
   if (!auth.ok) return auth.response;
+
+  if (!(await userHasAppEntitlement(auth.userId, "whatsapp"))) {
+    return NextResponse.json(
+      {
+        error:
+          "Bulk WhatsApp Broadcast Campaigns require WhatsApp Pro (₹599/$15 mo), a Custom Bundle, or All-Access.",
+        upgradeUrl: "/app?tab=billing&apps=whatsapp",
+      },
+      { status: 403 }
+    );
+  }
 
   try {
     const body = (await req.json()) as {

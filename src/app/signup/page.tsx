@@ -28,7 +28,13 @@ export default function SignupPage() {
         setError(data.error || "Sign up failed");
         return;
       }
-      router.push("/app");
+      const params = new URLSearchParams(window.location.search);
+      const apps = params.get("apps");
+      router.push(
+        apps
+          ? `/app?tab=billing&apps=${encodeURIComponent(apps)}`
+          : "/app"
+      );
       router.refresh();
     } catch {
       setError("Network error while creating account.");

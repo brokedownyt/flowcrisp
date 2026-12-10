@@ -388,12 +388,14 @@ export async function ensureDb(): Promise<Client> {
 export type Platform = "instagram" | "facebook" | "youtube";
 export type PostStatus = "scheduled" | "publishing" | "published" | "failed";
 
+import type { PlanId } from "./plans";
+
 export interface UserRow {
   id: string;
   name: string;
   email: string;
   role: "user" | "admin";
-  plan: "free" | "social_pro" | "all_access" | "agency";
+  plan: PlanId;
   plan_expires_at: string | null;
   entitled_apps?: string[];
   has_all_access?: boolean;

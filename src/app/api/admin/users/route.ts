@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureDb } from "@/lib/db";
 import { getCurrentUser, syncUserEntitlements } from "@/lib/session";
-import { normalizePlanId, PLAN_ORDER, type PlanId } from "@/lib/plans";
+import { ALL_PLAN_IDS, normalizePlanId, type PlanId } from "@/lib/plans";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -79,7 +79,7 @@ export async function PATCH(req: NextRequest) {
   };
 
   const normalized = body.plan ? normalizePlanId(body.plan) : null;
-  if (!body.userId || !normalized || !PLAN_ORDER.includes(normalized as PlanId)) {
+  if (!body.userId || !normalized || !ALL_PLAN_IDS.includes(normalized as PlanId)) {
     return NextResponse.json({ error: "Invalid userId or plan" }, { status: 400 });
   }
 

@@ -48,6 +48,10 @@ const WA_MCP_TOOLS = [
   "flowcrisp_wa_send_template",
   "flowcrisp_wa_send_text",
   "flowcrisp_wa_get_messages",
+  "flowcrisp_wa_list_contacts",
+  "flowcrisp_wa_import_contacts",
+  "flowcrisp_wa_create_campaign",
+  "flowcrisp_wa_send_interactive",
 ];
 
 const WA_FAQS = [
@@ -509,6 +513,120 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
         </div>
       </section>
 
+      {/* WHATSAPP PRICING */}
+      <section id="pricing" className="mx-auto max-w-6xl px-5 pt-20">
+        <FadeInUp className="mb-10 text-center">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            Simple, Transparent WhatsApp Pricing
+          </p>
+          <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
+            40%–75% Cheaper Than WATI &amp; AiSensy — With 0% Meta Markup
+          </h2>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-zinc-400">
+            Buy FlowCrisp WhatsApp standalone or bundle with Social &amp; Carousel Studio for 28% All-Access savings.
+            Pay Meta&apos;s direct conversation rates with zero FlowCrisp markup.
+          </p>
+        </FadeInUp>
+
+        <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {[
+            {
+              badge: "STANDALONE WHATSAPP",
+              name: "WhatsApp Pro",
+              priceInr: "₹599",
+              priceUsd: "$15",
+              compare: "vs WATI ₹2,499/mo + 15–20% markup",
+              href: isLoggedIn ? "/app?tab=billing&apps=whatsapp" : "/signup?apps=whatsapp",
+              highlight: true,
+              features: [
+                "1 Official Meta WhatsApp Number + Coexistence",
+                "0% Markup on Meta Conversation Rates",
+                "2-Way Team Chat Inbox + Interactive Buttons & Media",
+                "Bulk Broadcast Campaigns + 5,000 CSV CRM Contacts",
+                "Auto-Reply Rules, STOP Guard, Sheets CRM & 9 MCP Tools",
+              ],
+            },
+            {
+              badge: "ALL 3 APPS • SAVE 28%",
+              name: "FlowCrisp All-Access",
+              priceInr: "₹899",
+              priceUsd: "$25",
+              compare: "WhatsApp + Social + AI Carousel Studio",
+              href: isLoggedIn ? "/app?tab=billing&apps=social,whatsapp,carousel" : "/signup?apps=social,whatsapp,carousel",
+              highlight: false,
+              features: [
+                "2 WhatsApp Numbers & 25,000 CRM Contacts (0% Markup)",
+                "FlowCrisp Social (25 Accounts, 1,500 Posts/mo, YT SEO)",
+                "Unlimited 1080px AI Carousel Studio + Brand Kits",
+                "All 30 Unified MCP Tools & REST API",
+              ],
+            },
+            {
+              badge: "MULTI-CLIENT SCALE",
+              name: "Agency Unlimited",
+              priceInr: "₹1,999",
+              priceUsd: "$59",
+              compare: "Built for agencies & high-volume D2C brands",
+              href: isLoggedIn ? "/app?tab=billing" : "/signup",
+              highlight: false,
+              features: [
+                "5 WhatsApp Business Numbers (0% Markup)",
+                "Unlimited CSV CRM Contacts & Broadcast Campaigns",
+                "Unlimited Social Accounts + 5,000 Posts/mo",
+                "Multi-Project API Keys & Priority Support",
+              ],
+            },
+          ].map((tier) => (
+            <StaggerItem key={tier.name}>
+              <div
+                className={`flex h-full flex-col justify-between rounded-2xl border p-6 ${
+                  tier.highlight
+                    ? "border-emerald-500 bg-gradient-to-b from-emerald-500/15 to-zinc-950 shadow-xl shadow-emerald-500/10"
+                    : "border-zinc-800 bg-zinc-900/60"
+                }`}
+              >
+                <div>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide ${
+                      tier.highlight
+                        ? "bg-emerald-500 text-zinc-950"
+                        : "bg-zinc-800 text-zinc-300"
+                    }`}
+                  >
+                    {tier.badge}
+                  </span>
+                  <h3 className="mt-3 text-xl font-extrabold text-white">{tier.name}</h3>
+                  <div className="mt-3 flex items-baseline gap-2">
+                    <span className="text-3xl font-extrabold text-white">{tier.priceInr}</span>
+                    <span className="text-xs text-zinc-400">/ mo ({tier.priceUsd} USD)</span>
+                  </div>
+                  <p className="mt-1 text-[11px] font-medium text-emerald-400">{tier.compare}</p>
+                  <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
+                    {tier.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Link
+                  href={tier.href}
+                  className={`mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition ${
+                    tier.highlight
+                      ? "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
+                      : "border border-zinc-700 bg-zinc-800 text-white hover:bg-zinc-700"
+                  }`}
+                >
+                  Get {tier.name}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
+      </section>
+
       {/* COMPARISON TABLE */}
       <section className="mx-auto max-w-5xl px-5 py-20">
         <FadeInUp className="mb-10 text-center">
@@ -534,8 +652,10 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
               </thead>
               <tbody className="divide-y divide-zinc-800/70">
                 {[
+                  ["Monthly Platform Price", "₹599 / $15 mo", "₹2,499 / $49 mo", "₹999–₹2,399 mo", "Pay-per-msg"],
                   ["Per-Message Markup on Meta Rates", "0% (Direct Meta)", "15–20% Markup", "10–15% Markup", "Per-Msg Fee"],
                   ["WhatsApp Business App Coexistence", true, false, false, false],
+                  ["2-Way Team Chat + Bulk Broadcasts", true, true, true, false],
                   ["Native MCP Server for Claude / AI Agents", true, false, false, false],
                   ["HTTP 302-Safe Google Sheets CRM Forwarder", true, false, false, false],
                   ["Auto STOP Opt-Out Detection & Enforcement", true, true, true, false],
@@ -580,7 +700,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 AI-Native Messaging
               </p>
               <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-white">
-                5 WhatsApp MCP Tools Ready for Your AI Agents
+                9 WhatsApp MCP Tools Ready for Your AI Agents
               </h2>
               <div className="mt-5 flex flex-wrap gap-2">
                 {WA_MCP_TOOLS.map((tool) => (
@@ -595,10 +715,10 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             </div>
             <div className="shrink-0">
               <Link
-                href={isLoggedIn ? "/app?tab=whatsapp" : "/signup"}
+                href={isLoggedIn ? "/app?tab=billing&apps=whatsapp" : "/signup?apps=whatsapp"}
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-emerald-600/25 hover:bg-emerald-500 transition"
               >
-                {isLoggedIn ? "Launch FlowCrisp WhatsApp" : "Start Free with WhatsApp"}
+                {isLoggedIn ? "Get WhatsApp Pro (₹599/mo)" : "Launch WhatsApp Pro"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

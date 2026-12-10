@@ -7,6 +7,7 @@ import {
   isPaidPlanId,
   normalizePlanId,
   PLANS,
+  resolveCustomBundlePlan,
   type PaidPlanId,
 } from "@/lib/plans";
 
@@ -16,11 +17,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Please log in first." }, { status: 401 });
   }
 
-  const body = (await req.json()) as { plan?: string };
-  if (!isPaidPlanId(body.plan)) {
-    return NextResponse.json({ error: "Invalid plan selected." }, { status: 400 });
+  const body = (await req.json()) as { plan?: string; apps?: string[] };
+  let planId: PaidPlanId | null = null;
+  if (Array.isArray(body.apps) && body.apps.length > 0) {
+    const resolved = resolveCustomBundlePlan(body.apps);
+    if (resolved) planId = resolved.planId;
+  } else if (isPaidPlanId(body.plan)) {
+    planId = normalizePlanId(body.plan) as PaidPlanId;
   }
-  const planId = normalizePlanId(body.plan) as PaidPlanId;
+
+  if (!planId) {
+    return NextResponse.json(
+      { error: "Invalid plan or app bundle selected." },
+      { status: 400 }
+    );
+  }
 
   const settings = await getAllSettings();
   if (!settings.stripeSecretKey) {

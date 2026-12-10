@@ -209,8 +209,12 @@ export async function checkUserUsageLimits(userId: string): Promise<{
   postsThisMonth: number;
   researchToday: number;
   maxResearchPerDay: number;
+  waNumbersUsed: number;
+  maxWaNumbers: number;
   canAddAccount: boolean;
   canCreatePost: boolean;
+  canUseWhatsApp: boolean;
+  canAddWaNumber: boolean;
 }> {
   const db = await ensureDb();
   const userRes = await db.execute({
@@ -229,7 +233,7 @@ export async function checkUserUsageLimits(userId: string): Promise<{
   ) {
     planId = "free";
   }
-  const plan = getPlan(planId);
+  const plan = role === "admin" ? getPlan("agency") : getPlan(planId);
   const { entitledApps, hasAllAccess } = await getUserEntitlements(
     userId,
     planId,
@@ -241,25 +245,36 @@ export async function checkUserUsageLimits(userId: string): Promise<{
   monthStart.setUTCHours(0, 0, 0, 0);
   const dayKey = new Date().toISOString().slice(0, 10);
 
-  const [accCountRes, postCountRes, researchCountRes] = await Promise.all([
-    db.execute({
-      sql: "SELECT COUNT(*) as c FROM social_accounts WHERE user_id = ?",
-      args: [userId],
-    }),
-    db.execute({
-      sql: "SELECT COUNT(*) as c FROM posts WHERE user_id = ? AND created_at >= ?",
-      args: [userId, monthStart.toISOString()],
-    }),
-    db.execute({
-      sql: "SELECT COUNT(*) as c FROM youtube_research_usage WHERE user_id = ? AND day_key = ? AND cached = 0",
-      args: [userId, dayKey],
-    }),
-  ]);
+  const [accCountRes, postCountRes, researchCountRes, waCountRes] =
+    await Promise.all([
+      db.execute({
+        sql: "SELECT COUNT(*) as c FROM social_accounts WHERE user_id = ?",
+        args: [userId],
+      }),
+      db.execute({
+        sql: "SELECT COUNT(*) as c FROM posts WHERE user_id = ? AND created_at >= ?",
+        args: [userId, monthStart.toISOString()],
+      }),
+      db.execute({
+        sql: "SELECT COUNT(*) as c FROM youtube_research_usage WHERE user_id = ? AND day_key = ? AND cached = 0",
+        args: [userId, dayKey],
+      }),
+      db.execute({
+        sql: "SELECT COUNT(*) as c FROM wa_accounts WHERE user_id = ?",
+        args: [userId],
+      }),
+    ]);
 
   const accountsUsed = Number(accCountRes.rows[0]?.c ?? 0);
   const postsThisMonth = Number(postCountRes.rows[0]?.c ?? 0);
   const researchToday = Number(researchCountRes.rows[0]?.c ?? 0);
+  const waNumbersUsed = Number(waCountRes.rows[0]?.c ?? 0);
   const maxResearchPerDay = role === "admin" ? 500 : plan.dailyResearchLimit;
+  const maxWaNumbers = role === "admin" ? -1 : plan.maxWaNumbers;
+  const canUseWhatsApp =
+    role === "admin" || hasAllAccess || entitledApps.includes("whatsapp");
+  const canAddWaNumber =
+    canUseWhatsApp && (maxWaNumbers === -1 || waNumbersUsed < maxWaNumbers);
 
   return {
     plan,
@@ -269,8 +284,20 @@ export async function checkUserUsageLimits(userId: string): Promise<{
     postsThisMonth,
     researchToday,
     maxResearchPerDay,
+    waNumbersUsed,
+    maxWaNumbers,
     canAddAccount:
       plan.maxAccounts === -1 || accountsUsed < plan.maxAccounts,
     canCreatePost: postsThisMonth < plan.maxPostsPerMonth,
+    canUseWhatsApp,
+    canAddWaNumber,
   };
+}
+
+export async function userHasAppEntitlement(
+  userId: string,
+  appId: AppId
+): Promise<boolean> {
+  const usage = await checkUserUsageLimits(userId);
+  return usage.hasAllAccess || usage.entitledApps.includes(appId);
 }

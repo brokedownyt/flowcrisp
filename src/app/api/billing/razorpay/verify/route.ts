@@ -41,9 +41,19 @@ export async function POST(req: NextRequest) {
   }
 
   const db = await ensureDb();
+  const paymentRes = await db.execute({
+    sql: `SELECT plan FROM payments WHERE external_order_id = ? AND user_id = ? LIMIT 1`,
+    args: [razorpay_order_id, user.id],
+  });
+  const storedPlan = paymentRes.rows[0]?.plan
+    ? String(paymentRes.rows[0].plan)
+    : plan;
+
   const now = new Date().toISOString();
   const expiresAt = new Date(Date.now() + 30 * 86400_000).toISOString();
-  const targetPlan = isPaidPlanId(plan) ? normalizePlanId(plan) : "social_pro";
+  const targetPlan = isPaidPlanId(storedPlan)
+    ? normalizePlanId(storedPlan)
+    : "social_pro";
 
   await db.batch(
     [

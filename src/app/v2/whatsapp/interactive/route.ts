@@ -1,10 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUserOrApiKey } from "@/lib/auth";
+import { userHasAppEntitlement } from "@/lib/session";
 import { sendWhatsAppInteractiveOrMedia } from "@/lib/whatsappPhase2";
 
 export async function POST(req: NextRequest) {
   const auth = await requireUserOrApiKey(req);
   if (!auth.ok) return auth.response;
+
+  if (!(await userHasAppEntitlement(auth.userId, "whatsapp"))) {
+    return NextResponse.json(
+      {
+        error:
+          "WhatsApp Interactive & Media messages require WhatsApp Pro (₹599/$15 mo), a Custom Bundle, or All-Access.",
+        upgradeUrl: "/app?tab=billing&apps=whatsapp",
+      },
+      { status: 403 }
+    );
+  }
 
   try {
     const body = (await req.json()) as {

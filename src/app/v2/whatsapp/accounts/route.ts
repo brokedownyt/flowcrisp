@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUserOrApiKey } from "@/lib/auth";
+import { checkUserUsageLimits } from "@/lib/session";
 import {
   listUserWaAccounts,
   serializeWaAccount,
@@ -19,6 +20,18 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = await requireUserOrApiKey(req);
   if (!auth.ok) return auth.response;
+
+  const usage = await checkUserUsageLimits(auth.userId);
+  if (!usage.canUseWhatsApp) {
+    return NextResponse.json(
+      {
+        error:
+          "FlowCrisp WhatsApp Cloud API requires WhatsApp Pro (₹599/$15 mo), a Custom Bundle, or All-Access. Upgrade in Plans & Billing.",
+        upgradeUrl: "/app?tab=billing&apps=whatsapp",
+      },
+      { status: 403 }
+    );
+  }
 
   try {
     const body = (await req.json()) as {
