@@ -1403,16 +1403,86 @@ export default function WhatsAppPanel({
 
             {sendForm.type === "template" && (
               <div className="space-y-2">
-                <input
-                  type="text"
-                  required
-                  placeholder="Template Name (e.g. hello_world)"
-                  value={sendForm.templateName}
-                  onChange={(e) =>
-                    setSendForm({ ...sendForm, templateName: e.target.value })
-                  }
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
-                />
+                <div className="flex items-center gap-2">
+                  <select
+                    value={
+                      templates.some(
+                        (t) =>
+                          t.name === sendForm.templateName &&
+                          t.language === sendForm.languageCode
+                      )
+                        ? `${sendForm.templateName}::${sendForm.languageCode}`
+                        : "__custom__"
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "__custom__") {
+                        setSendForm({ ...sendForm, templateName: "" });
+                        return;
+                      }
+                      const [tName, tLang] = val.split("::");
+                      const found = templates.find(
+                        (t) => t.name === tName && t.language === tLang
+                      );
+                      setSendForm({
+                        ...sendForm,
+                        templateName: tName || "",
+                        languageCode: tLang || "en_US",
+                        category:
+                          found?.category?.toUpperCase() === "MARKETING"
+                            ? "MARKETING"
+                            : "UTILITY",
+                      });
+                    }}
+                    className="flex-1 min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  >
+                    <option value="__custom__">
+                      {templates.length > 0
+                        ? "Custom template name..."
+                        : "Sync templates or enter custom name..."}
+                    </option>
+                    {templates.map((t) => (
+                      <option
+                        key={`${t.id}-${t.name}-${t.language}`}
+                        value={`${t.name}::${t.language}`}
+                      >
+                        {t.name} ({t.language}) — {t.status}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => syncTemplates()}
+                    disabled={loadingTemplates || !selectedAccountId}
+                    title="Sync Meta Templates"
+                    className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-2 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${
+                        loadingTemplates ? "animate-spin" : ""
+                      }`}
+                    />
+                    Sync
+                  </button>
+                </div>
+
+                {!templates.some(
+                  (t) =>
+                    t.name === sendForm.templateName &&
+                    t.language === sendForm.languageCode
+                ) && (
+                  <input
+                    type="text"
+                    required
+                    placeholder="Template Name (lowercase, e.g. hello_world)"
+                    value={sendForm.templateName}
+                    onChange={(e) =>
+                      setSendForm({ ...sendForm, templateName: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  />
+                )}
+
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
