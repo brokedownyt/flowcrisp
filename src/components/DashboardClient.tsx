@@ -30,6 +30,7 @@ import {
   TrendingUp,
   Layers,
   MessageSquare,
+  Menu,
 } from "lucide-react";
 import {
   APPS,
@@ -292,6 +293,8 @@ export default function DashboardClient() {
 
   const [queueFilter, setQueueFilter] = useState<string>("all");
   const [showConnectModal, setShowConnectModal] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [showManualForm, setShowManualForm] = useState(false);
   const [manualAccount, setManualAccount] = useState({
     platform: "instagram",
@@ -369,6 +372,7 @@ export default function DashboardClient() {
 
   const selectTab = useCallback((nextTab: TabId) => {
     setActiveTab(nextTab);
+    setMobileMenuOpen(false);
     if (typeof window !== "undefined") {
       const nextUrl = nextTab === "overview" ? "/app" : `/app?tab=${nextTab}`;
       window.history.replaceState(null, "", nextUrl);
@@ -888,21 +892,92 @@ export default function DashboardClient() {
       : []),
   ];
 
+  const activeNavLabel =
+    navItems.find((n) => n.id === activeTab)?.label || "Dashboard";
+
   return (
     <div className="flex min-h-screen flex-col md:flex-row bg-zinc-950 text-zinc-100">
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-zinc-800/80 bg-zinc-900/50 p-4 flex flex-col justify-between">
+      {/* Mobile Sticky Top Header Bar */}
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur px-4 py-3 md:hidden">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 transition"
+            aria-label="Open side menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/20">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-bold leading-tight text-white truncate">
+              FlowCrisp
+            </p>
+            <p className="text-[11px] text-zinc-400 truncate">{activeNavLabel}</p>
+          </div>
+        </div>
+        {user && (
+          <span className="shrink-0 rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-300">
+            {user.plan}
+          </span>
+        )}
+      </header>
+
+      {/* Mobile Drawer Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs md:hidden"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Side Menu (Slide-over Drawer on Phone, Sticky Collapsible Side Menu on Desktop) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-zinc-950 md:bg-zinc-900/60 border-r border-zinc-800/80 p-4 flex flex-col justify-between overflow-y-auto transition-transform duration-200 ease-out md:sticky md:top-0 md:h-screen md:shrink-0 md:w-64 ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        } ${
+          desktopSidebarOpen
+            ? "md:translate-x-0 md:flex"
+            : "md:hidden"
+        }`}
+      >
         <div>
-          <div className="flex items-center gap-2.5 px-2 py-2 mb-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
-              <Sparkles className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-2 px-2 py-2 mb-5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-base font-bold tracking-tight text-white">
+                  FlowCrisp
+                </h1>
+                <p className="text-[11px] text-zinc-400 truncate">
+                  Social + Carousel + SEO
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-base font-bold tracking-tight text-white">
-                FlowCrisp
-              </h1>
-              <p className="text-[11px] text-zinc-400">Social + Carousel + SEO</p>
-            </div>
+            {/* Close button on Mobile */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="md:hidden rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
+              aria-label="Close side menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            {/* Collapse button on Desktop */}
+            <button
+              type="button"
+              onClick={() => setDesktopSidebarOpen(false)}
+              className="hidden md:inline-flex rounded-lg border border-zinc-800/80 p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
+              title="Collapse side menu"
+              aria-label="Collapse side menu"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
 
           <nav className="space-y-1">
@@ -980,7 +1055,19 @@ export default function DashboardClient() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto p-5 md:p-8 max-w-6xl w-full mx-auto">
+      <main className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-5 md:p-8 max-w-6xl w-full mx-auto">
+        {!desktopSidebarOpen && (
+          <div className="hidden md:flex items-center gap-2 mb-4">
+            <button
+              type="button"
+              onClick={() => setDesktopSidebarOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition"
+            >
+              <Menu className="h-4 w-4" />
+              Open Menu
+            </button>
+          </div>
+        )}
         {toast && (
           <div
             className={`mb-6 flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
