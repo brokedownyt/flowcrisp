@@ -151,6 +151,8 @@ interface AppSettings {
   razorpayWebhookSecret: string;
   stripeSecretKey: string;
   stripeWebhookSecret: string;
+  openaiApiKey: string;
+  geminiApiKey: string;
 }
 
 declare global {
@@ -233,6 +235,8 @@ export default function DashboardClient() {
     razorpayWebhookSecret: "",
     stripeSecretKey: "",
     stripeWebhookSecret: "",
+    openaiApiKey: "",
+    geminiApiKey: "",
   });
 
   const [loading, setLoading] = useState(true);
@@ -2997,9 +3001,57 @@ export default function DashboardClient() {
               onSubmit={handleSaveSettings}
               className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6"
             >
-              <h3 className="text-sm font-semibold text-white">
-                Global Platform Credentials (OAuth, Razorpay, Stripe, Cron)
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-white">
+                  Global Platform Credentials (OAuth, Razorpay, Stripe, AI Bot, Cron)
+                </h3>
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 ${
+                      settings.razorpayKeyId.startsWith("rzp_live_")
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                        : settings.razorpayKeyId
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        : "bg-zinc-800 text-zinc-400"
+                    }`}
+                  >
+                    Razorpay:{" "}
+                    {settings.razorpayKeyId.startsWith("rzp_live_")
+                      ? "LIVE"
+                      : settings.razorpayKeyId
+                      ? "TEST MODE"
+                      : "NOT SET"}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 ${
+                      settings.stripeSecretKey.startsWith("sk_live_")
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                        : settings.stripeSecretKey
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                        : "bg-zinc-800 text-zinc-400"
+                    }`}
+                  >
+                    Stripe:{" "}
+                    {settings.stripeSecretKey.startsWith("sk_live_")
+                      ? "LIVE"
+                      : settings.stripeSecretKey
+                      ? "TEST MODE"
+                      : "NOT SET"}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 ${
+                      settings.openaiApiKey || settings.geminiApiKey
+                        ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"
+                        : "bg-zinc-800 text-zinc-400"
+                    }`}
+                  >
+                    AI Chatbot LLM:{" "}
+                    {settings.openaiApiKey || settings.geminiApiKey
+                      ? "READY"
+                      : "BYOK / FALLBACK"}
+                  </span>
+                </div>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {(
                   [
@@ -3014,10 +3066,13 @@ export default function DashboardClient() {
                     ["instagramAppSecret", "Legacy Instagram App Secret (Optional)", "password", "Only for older Meta apps"],
                     ["googleClientId", "Google Client ID (YouTube)", "text", ""],
                     ["googleClientSecret", "Google Client Secret (YouTube)", "password", ""],
-                    ["razorpayKeyId", "Razorpay Key ID", "text", "rzp_live_..."],
+                    ["razorpayKeyId", "Razorpay Key ID (Live: rzp_live_...)", "text", "rzp_live_..."],
                     ["razorpayKeySecret", "Razorpay Key Secret", "password", ""],
-                    ["stripeSecretKey", "Stripe Secret Key", "password", "sk_live_..."],
-                    ["stripeWebhookSecret", "Stripe Webhook Secret", "password", "whsec_..."],
+                    ["razorpayWebhookSecret", "Razorpay Webhook Secret", "password", "From Razorpay Dashboard → Webhooks"],
+                    ["stripeSecretKey", "Stripe Secret Key (Live: sk_live_...)", "password", "sk_live_..."],
+                    ["stripeWebhookSecret", "Stripe Webhook Secret (whsec_...)", "password", "whsec_..."],
+                    ["openaiApiKey", "OpenAI API Key (Global AI Chatbot Fallback)", "password", "sk-... (optional)"],
+                    ["geminiApiKey", "Google Gemini API Key (Global AI Chatbot Fallback)", "password", "AIza... (optional)"],
                   ] as const
                 ).map(([field, label, type, placeholder]) => (
                   <div key={field}>
@@ -3026,7 +3081,7 @@ export default function DashboardClient() {
                     </label>
                     <input
                       type={type}
-                      value={settings[field]}
+                      value={settings[field] || ""}
                       placeholder={placeholder}
                       onChange={(e) =>
                         setSettings({ ...settings, [field]: e.target.value })
@@ -3037,10 +3092,14 @@ export default function DashboardClient() {
                 ))}
               </div>
               <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 text-xs text-zinc-400 space-y-1">
-                <p className="font-medium text-zinc-300">OAuth Callback Redirect URIs:</p>
+                <p className="font-medium text-zinc-300">OAuth Callback &amp; Production Webhook URLs:</p>
                 <p>• Instagram (Unified Login): <code className="text-pink-300">{settings.appUrl}/api/oauth/instagram/callback</code></p>
                 <p>• Facebook Pages: <code className="text-blue-300">{settings.appUrl}/api/oauth/meta/callback</code></p>
                 <p>• YouTube: <code className="text-red-300">{settings.appUrl}/api/oauth/youtube/callback</code></p>
+                <p>• Meta Data Deletion: <code className="text-zinc-200">{settings.appUrl}/api/oauth/meta/data-deletion</code></p>
+                <p>• WhatsApp Webhook: <code className="text-emerald-300">{settings.appUrl}/api/webhooks/whatsapp</code></p>
+                <p>• Razorpay Webhook (events: <code>payment.captured</code>, <code>order.paid</code>): <code className="text-indigo-300">{settings.appUrl}/api/billing/razorpay/webhook</code></p>
+                <p>• Stripe Webhook (event: <code>checkout.session.completed</code>): <code className="text-sky-300">{settings.appUrl}/api/billing/stripe/webhook</code></p>
               </div>
               <div className="flex justify-end">
                 <button

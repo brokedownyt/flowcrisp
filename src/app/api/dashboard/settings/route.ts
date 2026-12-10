@@ -53,6 +53,8 @@ export async function POST(req: NextRequest) {
     razorpayWebhookSecret?: string;
     stripeSecretKey?: string;
     stripeWebhookSecret?: string;
+    openaiApiKey?: string;
+    geminiApiKey?: string;
   };
 
   const updated = await saveSettings({
@@ -72,6 +74,8 @@ export async function POST(req: NextRequest) {
     RAZORPAY_WEBHOOK_SECRET: body.razorpayWebhookSecret,
     STRIPE_SECRET_KEY: body.stripeSecretKey,
     STRIPE_WEBHOOK_SECRET: body.stripeWebhookSecret,
+    OPENAI_API_KEY: body.openaiApiKey,
+    GEMINI_API_KEY: body.geminiApiKey,
   });
 
   return NextResponse.json({ ok: true, settings: updated });
