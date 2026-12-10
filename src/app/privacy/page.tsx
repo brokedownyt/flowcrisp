@@ -13,10 +13,12 @@ export default function PrivacyPolicyPage() {
     <div className="min-h-screen bg-zinc-950 text-zinc-200">
       <header className="border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white">
-              <Sparkles className="h-4 w-4" />
-            </div>
+          <Link href="/" className="flex items-center gap-2.5 select-none">
+            <img
+              src="/logo.png"
+              alt="FlowCrisp"
+              className="h-8 w-8 rounded-lg object-cover"
+            />
             <span className="text-sm font-bold text-white">FlowCrisp</span>
           </Link>
           <Link

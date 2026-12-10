@@ -40,10 +40,12 @@ export default function SignupPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-950 px-4">
       <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900/70 p-8 shadow-2xl">
-        <Link href="/" className="mb-6 flex items-center justify-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white">
-            <Sparkles className="h-5 w-5" />
-          </div>
+        <Link href="/" className="mb-6 flex items-center justify-center gap-2.5 select-none">
+          <img
+            src="/logo.png"
+            alt="FlowCrisp"
+            className="h-9 w-9 rounded-xl object-cover shadow-md shadow-indigo-500/20"
+          />
           <span className="text-lg font-bold text-white">FlowCrisp</span>
         </Link>
 

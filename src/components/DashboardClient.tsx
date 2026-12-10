@@ -914,9 +914,11 @@ export default function DashboardClient() {
             className="flex items-center gap-2.5 min-w-0 text-left select-none cursor-pointer rounded-lg active:opacity-80 transition"
             aria-label="Go to FlowCrisp Dashboard Overview"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-500/20">
-              <Sparkles className="h-4 w-4" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="FlowCrisp"
+              className="h-8 w-8 shrink-0 rounded-lg object-cover shadow-md shadow-indigo-500/20"
+            />
             <div className="min-w-0">
               <p className="text-sm font-bold leading-tight text-white truncate">
                 FlowCrisp
@@ -959,9 +961,11 @@ export default function DashboardClient() {
               className="flex items-center gap-2.5 min-w-0 text-left select-none cursor-pointer rounded-lg hover:opacity-90 active:opacity-80 transition"
               aria-label="Go to FlowCrisp Dashboard Overview"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
-                <Sparkles className="h-5 w-5" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="FlowCrisp"
+                className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-lg shadow-indigo-500/20"
+              />
               <div className="min-w-0">
                 <h1 className="text-base font-bold tracking-tight text-white">
                   FlowCrisp

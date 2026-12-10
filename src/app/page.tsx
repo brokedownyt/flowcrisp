@@ -24,10 +24,12 @@ export default async function LandingPage() {
       {/* Navbar */}
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/20">
-              <Sparkles className="h-5 w-5" />
-            </div>
+          <Link href="/" className="flex items-center gap-2.5 select-none">
+            <img
+              src="/logo.png"
+              alt="FlowCrisp"
+              className="h-9 w-9 rounded-xl object-cover shadow-lg shadow-indigo-500/20"
+            />
             <div>
               <span className="text-base font-bold tracking-tight text-white">
                 FlowCrisp
