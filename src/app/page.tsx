@@ -24,20 +24,15 @@ export default async function LandingPage() {
       {/* Navbar */}
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-          <Link href="/" className="flex items-center gap-2.5 select-none">
+          <Link href="/" className="flex items-center gap-2.5 select-none shrink-0">
             <img
               src="/logo.png"
               alt="FlowCrisp"
               className="h-9 w-9 rounded-xl object-cover shadow-lg shadow-indigo-500/20"
             />
-            <div>
-              <span className="text-base font-bold tracking-tight text-white">
-                FlowCrisp
-              </span>
-              <span className="ml-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-300">
-                flowcrisp.com
-              </span>
-            </div>
+            <span className="text-base font-bold tracking-tight text-white">
+              FlowCrisp
+            </span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-sm text-zinc-400">
@@ -55,11 +50,11 @@ export default async function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             {user ? (
               <Link
                 href="/app"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-indigo-500 transition"
               >
                 Open Dashboard <ArrowRight className="h-4 w-4" />
               </Link>
