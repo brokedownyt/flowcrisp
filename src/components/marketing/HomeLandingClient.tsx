@@ -2,22 +2,20 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   Bot,
   Check,
   CheckCheck,
   Copy,
-  Globe,
   HelpCircle,
-  KeyRound,
   Layers,
   Lightbulb,
   MessageCircle,
+  MessageSquare,
   Rocket,
   Send,
-  ShieldCheck,
   Sparkles,
   Terminal,
   TrendingUp,
@@ -29,12 +27,9 @@ import { MarketingFooter } from "./MarketingFooter";
 import {
   AmbientOrbs,
   FadeInUp,
-  GlowCard,
   StaggerContainer,
   StaggerItem,
 } from "./MotionPrimitives";
-
-type SuiteTab = "social" | "whatsapp" | "carousel";
 
 const MARQUEE_ITEMS = [
   "Instagram Graph API",
@@ -51,62 +46,6 @@ const MARQUEE_ITEMS = [
   "Google Sheets CRM Forwarder",
 ];
 
-const MCP_SCENARIOS = [
-  {
-    id: "social",
-    label: "Publish Reel + Short",
-    prompt:
-      "Schedule my launch video to Instagram Reels & YouTube Shorts for tomorrow at 7 PM and pull top comments.",
-    tool: "flowcrisp_publish_post",
-    response: `{
-  "status": "scheduled",
-  "platforms": ["instagram_reels", "youtube_shorts"],
-  "scheduled_at": "2026-12-10T19:00:00Z",
-  "post_id": "fc_post_9a82f1"
-}`,
-  },
-  {
-    id: "whatsapp",
-    label: "Send WhatsApp Template",
-    prompt:
-      "Send the order_confirmation template via Official Cloud API to +1 415 555 0192 with 0% markup.",
-    tool: "flowcrisp_wa_send_template",
-    response: `{
-  "status": "sent",
-  "wamid": "wamid.HBgLMTQxNTU1NTAxOTI=",
-  "markup_fee": "$0.00 (Direct Meta Rate)",
-  "coexistence": true
-}`,
-  },
-  {
-    id: "carousel",
-    label: "Generate 7-Slide Carousel",
-    prompt:
-      "Turn my latest YouTube video into a 7-slide Midnight Neon 1080px carousel and queue it to Instagram.",
-    tool: "flowcrisp_carousel_generate",
-    response: `{
-  "carousel_id": "fc_car_44e1c",
-  "theme": "midnight_neon",
-  "slides": 7,
-  "resolution": "1080x1350",
-  "ready_for_social": true
-}`,
-  },
-  {
-    id: "support",
-    label: "Demand a New Tool",
-    prompt:
-      "Submit a new tool demand on FlowCrisp for an AI LinkedIn Outreach & Lead Finder app.",
-    tool: "flowcrisp_submit_support_request",
-    response: `{
-  "submitted": true,
-  "type": "new_tool",
-  "boardUrl": "https://flowcrisp.com/support",
-  "status": "open"
-}`,
-  },
-];
-
 export function HomeLandingClient({
   isLoggedIn,
   plans,
@@ -114,8 +53,6 @@ export function HomeLandingClient({
   isLoggedIn: boolean;
   plans: PlanDefinition[];
 }) {
-  const [activeSuite, setActiveSuite] = useState<SuiteTab>("social");
-  const [activeMcp, setActiveMcp] = useState(0);
   const [currency, setCurrency] = useState<"USD" | "INR">("USD");
   const [copied, setCopied] = useState(false);
 
@@ -140,17 +77,16 @@ export function HomeLandingClient({
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <MarketingNavbar isLoggedIn={isLoggedIn} />
 
-      {/* CINEMATIC HERO */}
+      {/* HERO SECTION */}
       <section className="relative overflow-hidden border-b border-zinc-800/80">
         <AmbientOrbs variant="suite" />
 
-        {/* Subtle Top Spotlight Beam */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 left-1/2 h-[380px] w-[780px] -translate-x-1/2 rounded-full bg-gradient-to-b from-indigo-500/20 via-violet-500/10 to-transparent blur-3xl"
         />
 
-        <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-20 md:pt-24 md:pb-28">
+        <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-20 md:pt-24 md:pb-24">
           <div className="text-center">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -171,9 +107,9 @@ export function HomeLandingClient({
               transition={{ duration: 0.55, delay: 0.08 }}
               className="mx-auto max-w-5xl text-4xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl leading-[1.04]"
             >
-              The AI-Native Operating System for{" "}
+              Your All-in-One AI Suite for{" "}
               <span className="bg-gradient-to-r from-indigo-400 via-emerald-300 to-fuchsia-400 bg-clip-text text-transparent">
-                Growth &amp; Automation
+                Social, WhatsApp &amp; Visuals
               </span>
             </motion.h1>
 
@@ -183,11 +119,12 @@ export function HomeLandingClient({
               transition={{ duration: 0.55, delay: 0.16 }}
               className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed"
             >
-              Run <strong className="text-zinc-100">FlowCrisp Social</strong> (IG, FB, YouTube +
-              Outliers + Comments), <strong className="text-zinc-100">FlowCrisp WhatsApp</strong>{" "}
-              (Official Cloud API v22.0 with 0% markup), and{" "}
-              <strong className="text-zinc-100">AI Carousel Studio</strong> — from one sleek
-              workspace or directly inside <strong className="text-zinc-100">Claude, ChatGPT &amp; Cursor</strong>.
+              Automate <strong className="text-zinc-100">Instagram, Facebook &amp; YouTube</strong>,
+              run <strong className="text-zinc-100">Official WhatsApp Cloud API</strong> with 0%
+              per-message markup, and generate{" "}
+              <strong className="text-zinc-100">1080px AI Carousels</strong> — from one unified
+              dashboard or directly from{" "}
+              <strong className="text-zinc-100">Claude, ChatGPT &amp; Cursor</strong>.
             </motion.p>
 
             <motion.div
@@ -200,385 +137,121 @@ export function HomeLandingClient({
                 href={isLoggedIn ? "/app" : "/signup"}
                 className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-zinc-950 shadow-xl shadow-white/10 hover:bg-zinc-200 transition"
               >
-                {isLoggedIn ? "Open FlowCrisp Workspace" : "Start Free in 30 Seconds"}
+                {isLoggedIn ? "Open FlowCrisp Workspace" : "Start for FREE"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#apps"
                 className="inline-flex items-center gap-2 rounded-xl border border-zinc-700/90 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-800 transition backdrop-blur-sm"
               >
-                Explore All 3 Live Apps
+                Scroll Through All Apps ↓
               </a>
               <Link
                 href="/support?type=new_tool"
                 className="inline-flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-5 py-3.5 text-sm font-semibold text-indigo-200 hover:bg-indigo-500/20 transition"
               >
                 <Rocket className="h-4 w-4" />
-                Demand a Tool
+                Demand a New Tool
               </Link>
+            </motion.div>
+
+            {/* Quick Trust Chips */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.35 }}
+              className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-zinc-400"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-emerald-400" /> Official Meta &amp; YouTube APIs
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-emerald-400" /> No Credit Card Needed
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-emerald-400" /> 0% WhatsApp Message Markup
+              </span>
             </motion.div>
           </div>
 
-          {/* FULL-SCALE INTERACTIVE COMMAND CENTER MOCKUP */}
+          {/* LIVE UNIFIED SUITE SNAPSHOT (ALL 3 APPS VISIBLE AT ONCE) */}
           <motion.div
-            initial={{ opacity: 0, y: 32 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-14"
+            className="mt-14 rounded-3xl border border-zinc-800/90 bg-zinc-900/70 p-3 sm:p-4 shadow-[0_24px_90px_rgba(0,0,0,0.65)] backdrop-blur-2xl"
           >
-            <div className="rounded-3xl border border-zinc-800/90 bg-zinc-900/75 p-2 sm:p-3 shadow-[0_24px_90px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
-              <div className="overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-950">
-                {/* Window Chrome */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-900/60 px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-                    <span className="ml-2 rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-0.5 font-mono text-[11px] text-zinc-400">
-                      flowcrisp.com/app
-                    </span>
-                  </div>
-
-                  {/* App Switcher Pills */}
-                  <div className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
-                    {(
-                      [
-                        { id: "social", label: "Social", icon: Send, dot: "bg-indigo-400" },
-                        {
-                          id: "whatsapp",
-                          label: "WhatsApp",
-                          icon: MessageCircle,
-                          dot: "bg-emerald-400",
-                        },
-                        {
-                          id: "carousel",
-                          label: "Carousel",
-                          icon: Layers,
-                          dot: "bg-fuchsia-400",
-                        },
-                      ] as const
-                    ).map((tab) => {
-                      const Icon = tab.icon;
-                      const active = activeSuite === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setActiveSuite(tab.id)}
-                          className={`relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                            active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="command-center-pill"
-                              transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                              className="absolute inset-0 rounded-lg bg-zinc-800 border border-zinc-700"
-                            />
-                          )}
-                          <span className={`relative z-10 h-1.5 w-1.5 rounded-full ${tab.dot}`} />
-                          <Icon className="relative z-10 h-3.5 w-3.5" />
-                          <span className="relative z-10">{tab.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <Link
-                    href={`/${activeSuite}`}
-                    className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-indigo-300 hover:text-indigo-200"
-                  >
-                    Deep Dive <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-
-                {/* Inner Workspace Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-12">
-                  {/* Left Mini Sidebar */}
-                  <div className="hidden lg:flex lg:col-span-3 flex-col justify-between border-r border-zinc-800/80 bg-zinc-900/30 p-4">
-                    <div className="space-y-1.5">
-                      <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                        Live Apps
-                      </div>
-                      {(
-                        [
-                          {
-                            id: "social",
-                            label: "FlowCrisp Social",
-                            sub: "11 MCP Tools",
-                            icon: Send,
-                            color: "text-indigo-400",
-                          },
-                          {
-                            id: "whatsapp",
-                            label: "FlowCrisp WhatsApp",
-                            sub: "0% Markup • v22.0",
-                            icon: MessageCircle,
-                            color: "text-emerald-400",
-                          },
-                          {
-                            id: "carousel",
-                            label: "AI Carousel Studio",
-                            sub: "6 Themes • 1080px",
-                            icon: Layers,
-                            color: "text-fuchsia-400",
-                          },
-                        ] as const
-                      ).map((nav) => {
-                        const Icon = nav.icon;
-                        const active = activeSuite === nav.id;
-                        return (
-                          <button
-                            key={nav.id}
-                            type="button"
-                            onClick={() => setActiveSuite(nav.id)}
-                            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
-                              active
-                                ? "bg-zinc-800/90 text-white border border-zinc-700/70"
-                                : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
-                            }`}
-                          >
-                            <Icon className={`h-4 w-4 shrink-0 ${nav.color}`} />
-                            <div>
-                              <div className="text-xs font-semibold">{nav.label}</div>
-                              <div className="text-[10px] text-zinc-500">{nav.sub}</div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3 text-[11px]">
-                      <div className="flex items-center justify-between text-zinc-300 font-semibold">
-                        <span>MCP Server</span>
-                        <span className="text-emerald-400">● Online</span>
-                      </div>
-                      <p className="mt-1 text-zinc-500">25 tools exposed on /api/mcp</p>
-                    </div>
-                  </div>
-
-                  {/* Right Dynamic Interactive Stage */}
-                  <div className="lg:col-span-9 p-5 sm:p-6 min-h-[300px]">
-                    <AnimatePresence mode="wait">
-                      {activeSuite === "social" && (
-                        <motion.div
-                          key="stage-social"
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -12 }}
-                          transition={{ duration: 0.25 }}
-                          className="grid grid-cols-1 gap-4 md:grid-cols-2"
-                        >
-                          {/* Multi-Platform Publish Queue */}
-                          <div className="rounded-2xl border border-indigo-500/25 bg-zinc-900/60 p-4">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-white">
-                                Multi-Platform Auto-Scheduler
-                              </span>
-                              <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
-                                1-Min Cron
-                              </span>
-                            </div>
-                            <div className="mt-3.5 space-y-2.5 text-xs">
-                              {[
-                                {
-                                  name: "Instagram Reels",
-                                  meta: "9:16 • Auto-published",
-                                  status: "LIVE ✓",
-                                  pill: "bg-emerald-500/15 text-emerald-300",
-                                },
-                                {
-                                  name: "YouTube Shorts",
-                                  meta: "SEO tags + Thumbnail Grid",
-                                  status: "7:00 PM",
-                                  pill: "bg-indigo-500/15 text-indigo-300",
-                                },
-                                {
-                                  name: "Facebook Page",
-                                  meta: "Cross-posted natively",
-                                  status: "QUEUED",
-                                  pill: "bg-amber-500/15 text-amber-300",
-                                },
-                              ].map((row) => (
-                                <div
-                                  key={row.name}
-                                  className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/90 px-3 py-2.5"
-                                >
-                                  <div>
-                                    <div className="font-semibold text-zinc-100">{row.name}</div>
-                                    <div className="text-[10px] text-zinc-500">{row.meta}</div>
-                                  </div>
-                                  <span
-                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${row.pill}`}
-                                  >
-                                    {row.status}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* Outlier Velocity + Comments */}
-                          <div className="space-y-4">
-                            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold text-white">
-                                  YouTube Pro Outlier Velocity
-                                </span>
-                                <TrendingUp className="h-4 w-4 text-sky-400" />
-                              </div>
-                              <div className="mt-3 flex items-end gap-2 h-20">
-                                {[35, 52, 44, 68, 92, 78, 100].map((h, i) => (
-                                  <motion.div
-                                    key={i}
-                                    initial={{ height: 0 }}
-                                    animate={{ height: `${h}%` }}
-                                    transition={{ duration: 0.5, delay: i * 0.05 }}
-                                    className={`flex-1 rounded-t-md ${
-                                      i >= 4
-                                        ? "bg-gradient-to-t from-indigo-600 to-sky-400"
-                                        : "bg-zinc-800"
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                              <div className="mt-2 flex items-center justify-between text-[11px] text-zinc-400">
-                                <span>9.4x Outlier Detected</span>
-                                <span className="text-sky-300 font-semibold">8 Precision Filters</span>
-                              </div>
-                            </div>
-
-                            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-3.5 text-xs">
-                              <div className="flex items-center justify-between">
-                                <span className="font-bold text-white">Unified Comments Reader</span>
-                                <span className="text-[10px] text-indigo-300">YT + IG + FB</span>
-                              </div>
-                              <p className="mt-1.5 text-[11px] text-zinc-300">
-                                <span className="font-semibold text-indigo-300">@creator_pro:</span>{" "}
-                                &ldquo;Multi-selected 35 comments and exported JSON in 1 click!&rdquo;
-                              </p>
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {activeSuite === "whatsapp" && (
-                        <motion.div
-                          key="stage-whatsapp"
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -12 }}
-                          transition={{ duration: 0.25 }}
-                          className="grid grid-cols-1 gap-4 md:grid-cols-2"
-                        >
-                          {/* Live Chat & Coexistence */}
-                          <div className="rounded-2xl border border-emerald-500/30 bg-zinc-900/60 p-4 flex flex-col justify-between">
-                            <div>
-                              <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
-                                <span className="text-xs font-bold text-white">
-                                  Cloud API v22.0 + Coexistence
-                                </span>
-                                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                                  0% MARKUP
-                                </span>
-                              </div>
-                              <div className="mt-3 space-y-2.5 text-[11px]">
-                                <div className="w-fit rounded-xl rounded-tl-none bg-zinc-800 px-3 py-2 text-zinc-200">
-                                  Customer: &ldquo;Send your wholesale catalog&rdquo;
-                                </div>
-                                <div className="ml-auto w-fit rounded-xl rounded-tr-none border border-emerald-500/35 bg-emerald-600/20 px-3 py-2 text-emerald-100">
-                                  24h Auto-Reply: Sent PDF catalog + live quote link!{" "}
-                                  <CheckCheck className="inline h-3 w-3 text-sky-400" />
-                                </div>
-                              </div>
-                            </div>
-                            <div className="mt-3 flex items-center justify-between text-[11px] text-zinc-400 border-t border-zinc-800/80 pt-2.5">
-                              <span>Auto STOP Opt-Out Guard</span>
-                              <span className="text-emerald-300 font-semibold">Active ✓</span>
-                            </div>
-                          </div>
-
-                          {/* Webhook + Savings */}
-                          <div className="space-y-4">
-                            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-                              <div className="flex items-center justify-between text-xs font-bold text-white">
-                                <span className="flex items-center gap-1.5">
-                                  <Webhook className="h-3.5 w-3.5 text-emerald-400" />
-                                  CRM Webhook Forwarder
-                                </span>
-                                <span className="font-mono text-[10px] text-emerald-400">200 OK</span>
-                              </div>
-                              <div className="mt-3 space-y-1.5 font-mono text-[11px] text-zinc-300">
-                                <div className="text-emerald-400">✓ X-Hub-Signature-256 verified</div>
-                                <div>→ 302-safe push to Google Sheets</div>
-                                <div className="text-zinc-500">→ Status: sent → delivered → read</div>
-                              </div>
-                            </div>
-
-                            <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs">
-                              <div className="font-bold text-emerald-200">
-                                Keep Your WhatsApp Business App
-                              </div>
-                              <p className="mt-1 text-[11px] text-zinc-400">
-                                1-Click Meta Embedded Signup with Coexistence lets your team reply
-                                on mobile while FlowCrisp automates API templates.
-                              </p>
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {activeSuite === "carousel" && (
-                        <motion.div
-                          key="stage-carousel"
-                          initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -12 }}
-                          transition={{ duration: 0.25 }}
-                          className="grid grid-cols-1 gap-4 md:grid-cols-3"
-                        >
-                          {[
-                            {
-                              num: "01 / HOOK",
-                              title: "Turn 1 YouTube Link into 7 Slides",
-                              bg: "from-fuchsia-600/30 via-purple-950 to-zinc-950 border-fuchsia-500/40",
-                            },
-                            {
-                              num: "02 / DESIGN",
-                              title: "6 Pro Themes + Sticky Split Editor",
-                              bg: "from-indigo-600/30 via-slate-950 to-zinc-950 border-indigo-500/40",
-                            },
-                            {
-                              num: "03 / PUBLISH",
-                              title: "1080px PNG Export & 1-Click Social",
-                              bg: "from-amber-500/25 via-rose-950 to-zinc-950 border-amber-500/40",
-                            },
-                          ].map((card, i) => (
-                            <motion.div
-                              key={card.num}
-                              whileHover={{ y: -6, scale: 1.02 }}
-                              transition={{ type: "spring", stiffness: 320, damping: 22 }}
-                              className={`flex min-h-[210px] flex-col justify-between rounded-2xl border bg-gradient-to-br p-5 ${card.bg}`}
-                            >
-                              <div className="flex items-center justify-between text-[10px] font-bold tracking-widest text-zinc-300">
-                                <span>{card.num}</span>
-                                <span>1080×1350</span>
-                              </div>
-                              <h4 className="text-lg font-extrabold leading-snug text-white">
-                                {card.title}
-                              </h4>
-                              <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[10px] text-zinc-400">
-                                <span>@yourbrand</span>
-                                <span>Slide 0{i + 1} →</span>
-                              </div>
-                            </motion.div>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </div>
+            <div className="mb-3 flex items-center justify-between px-2 text-xs text-zinc-400">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
+                <span className="ml-2 font-mono text-[11px] text-zinc-400">
+                  flowcrisp.com — Live Unified Suite
+                </span>
               </div>
+              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                25 MCP TOOLS ONLINE
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <Link
+                href="/social"
+                className="group rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-500/12 to-zinc-950 p-4 transition hover:border-indigo-400/70"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
+                    <Send className="h-4 w-4 text-indigo-400" /> FlowCrisp Social
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-indigo-300 group-hover:translate-x-0.5 transition" />
+                </div>
+                <p className="mt-2 text-[11px] text-zinc-400">
+                  IG Reels + FB + YT Shorts • Comments Reader • 8-Filter Outlier Engine
+                </p>
+                <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
+                  <span className="text-zinc-300">9.4x Outlier Found</span>
+                  <span className="font-semibold text-indigo-300">11 MCP Tools</span>
+                </div>
+              </Link>
+
+              <Link
+                href="/whatsapp"
+                className="group rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/12 to-zinc-950 p-4 transition hover:border-emerald-400/70"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
+                    <MessageCircle className="h-4 w-4 text-emerald-400" /> FlowCrisp WhatsApp
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition" />
+                </div>
+                <p className="mt-2 text-[11px] text-zinc-400">
+                  Cloud API v22.0 + Coexistence • 24h Auto-Replies • CRM Forwarder
+                </p>
+                <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
+                  <span className="text-emerald-300 font-semibold">0% Message Markup</span>
+                  <span className="text-zinc-400">5 MCP Tools</span>
+                </div>
+              </Link>
+
+              <Link
+                href="/carousel"
+                className="group rounded-2xl border border-fuchsia-500/30 bg-gradient-to-br from-fuchsia-500/12 to-zinc-950 p-4 transition hover:border-fuchsia-400/70"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
+                    <Layers className="h-4 w-4 text-fuchsia-400" /> AI Carousel Studio
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-fuchsia-300 group-hover:translate-x-0.5 transition" />
+                </div>
+                <p className="mt-2 text-[11px] text-zinc-400">
+                  Prompt / YouTube → 1080px Slides • 6 Pro Themes • 1-Click Publish
+                </p>
+                <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
+                  <span className="text-zinc-300">1080×1350 PNG Ready</span>
+                  <span className="font-semibold text-fuchsia-300">5 MCP Tools</span>
+                </div>
+              </Link>
             </div>
           </motion.div>
         </div>
@@ -601,177 +274,432 @@ export function HomeLandingClient({
         </div>
       </section>
 
-      {/* 3 LIVE APPS DEEP SHOWCASE (ZERO COMING SOON) */}
-      <section id="apps" className="mx-auto max-w-6xl px-5 py-20 md:py-24">
-        <FadeInUp className="mb-12 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-              100% Live Today on flowcrisp.com
-            </p>
-            <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
-              Three Flagship Apps. Zero Bloat.
-            </h2>
-          </div>
-          <p className="max-w-md text-sm text-zinc-400">
-            Everything listed here is live, battle-tested, and controllable via our dashboard, REST
-            API, and 25-tool MCP Server.
+      {/* IMPACT STATS BAND */}
+      <section className="border-b border-zinc-800/80 bg-zinc-950 py-14 px-5">
+        <div className="mx-auto max-w-6xl">
+          <StaggerContainer className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {[
+              { value: "3 Live", label: "Flagship AI SaaS Apps", color: "text-indigo-400" },
+              { value: "0%", label: "WhatsApp Per-Message Markup", color: "text-emerald-400" },
+              { value: "25 Tools", label: "Unified MCP Server (/api/mcp)", color: "text-fuchsia-400" },
+              { value: "80%+", label: "Saved vs 5 Separate Tools", color: "text-sky-400" },
+            ].map((stat) => (
+              <StaggerItem key={stat.label}>
+                <div className="rounded-2xl border border-zinc-800/90 bg-zinc-900/40 p-5 text-center">
+                  <div className={`text-3xl sm:text-4xl font-black ${stat.color}`}>
+                    {stat.value}
+                  </div>
+                  <div className="mt-1.5 text-xs text-zinc-400">{stat.label}</div>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        </div>
+      </section>
+
+      {/* SCROLL-REVEALED ALTERNATING FEATURE SHOWCASES (NO CLICK TABS NEEDED!) */}
+      <section id="apps" className="mx-auto max-w-6xl px-5 py-20 md:py-28 space-y-24 md:space-y-32">
+        <FadeInUp className="text-center max-w-3xl mx-auto">
+          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
+            Scroll to Explore the Entire FlowCrisp Suite
+          </p>
+          <h2 className="mt-2 text-3xl sm:text-5xl font-extrabold text-white leading-tight">
+            Every App Live Today. Zero Coming Soon.
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-zinc-400">
+            Keep scrolling to see how FlowCrisp Social, WhatsApp Cloud API, AI Carousel Studio, and
+            our 25-tool MCP Server work together seamlessly.
           </p>
         </FadeInUp>
 
-        <StaggerContainer className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {/* App 1: Social */}
-          <StaggerItem>
-            <GlowCard
-              accent="indigo"
-              className="flex h-full flex-col justify-between bg-gradient-to-b from-indigo-500/12 via-zinc-900/80 to-zinc-950 p-6"
-            >
-              <div>
-                <div className="mb-5 flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-500/35 bg-indigo-500/15 text-indigo-300">
-                    <Send className="h-5 w-5" />
-                  </div>
-                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                    LIVE • 11 MCP TOOLS
-                  </span>
-                </div>
-                <h3 className="text-xl font-extrabold text-white">FlowCrisp Social</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                  Publish &amp; schedule to Instagram, Facebook &amp; YouTube, read &amp; export
-                  comments across platforms, and uncover viral YouTube outliers.
-                </p>
-                <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
-                  {[
-                    "IG Reels, FB Pages & YouTube Shorts",
-                    "Unified Comments Reader + JSON/Text Export",
-                    "YouTube Outlier Engine (8 Filters + 12h Cache)",
-                    "Thumbnail Preview Grid & 7-Day Auto-Cleanup",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-400" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-7 flex items-center justify-between border-t border-zinc-800/80 pt-4">
-                <Link
-                  href="/social"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-300 hover:text-indigo-200 transition"
-                >
-                  Explore Social <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href={isLoggedIn ? "/app?tab=compose" : "/signup"}
-                  className="rounded-lg bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 transition"
-                >
-                  Launch
-                </Link>
-              </div>
-            </GlowCard>
-          </StaggerItem>
+        {/* ROW 01: FLOWCRISP SOCIAL */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp className="lg:col-span-5 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/35 bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-300">
+              01 · FLOWCRISP SOCIAL
+            </div>
+            <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Publish Everywhere. Spot Viral Outliers. Read Every Comment.
+            </h3>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Auto-schedule Reels, Shorts, and Posts across Instagram, Facebook &amp; YouTube.
+              Uncover breakout YouTube videos with our 8-filter Outlier Engine (12h cache) and
+              export viewer comments across all 3 platforms in 1 click.
+            </p>
+            <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-300">
+              {[
+                "1-Minute Precision Scheduler + Thumbnail Preview Grid",
+                "Unified Comments Reader (YT + IG + FB) with JSON/Text Export",
+                "YouTube Pro Outlier Engine (8 Precision Filters + Daily Quota Guard)",
+                "11 Social MCP Tools + Clean /v2 REST API",
+              ].map((pt) => (
+                <li key={pt} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                href="/social"
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+              >
+                Explore FlowCrisp Social <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href={isLoggedIn ? "/app?tab=compose" : "/signup"}
+                className="text-xs font-semibold text-zinc-300 hover:text-white transition"
+              >
+                Launch App →
+              </Link>
+            </div>
+          </FadeInUp>
 
-          {/* App 2: WhatsApp */}
-          <StaggerItem>
-            <GlowCard
-              accent="emerald"
-              className="flex h-full flex-col justify-between bg-gradient-to-b from-emerald-500/12 via-zinc-900/80 to-zinc-950 p-6"
-            >
-              <div>
-                <div className="mb-5 flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-300">
-                    <MessageCircle className="h-5 w-5" />
+          {/* Animated Social Visual */}
+          <FadeInUp delay={0.12} className="lg:col-span-7">
+            <div className="rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/50 via-zinc-900/90 to-zinc-950 p-5 sm:p-6 shadow-2xl space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-white">Multi-Platform Queue</span>
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                      LIVE
+                    </span>
                   </div>
-                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                    LIVE • 0% MARKUP
-                  </span>
+                  <div className="mt-3 space-y-2 text-xs">
+                    {[
+                      ["Instagram Reels", "Published ✓", "text-emerald-400"],
+                      ["YouTube Shorts", "Scheduled 7 PM", "text-indigo-300"],
+                      ["Facebook Page", "Published ✓", "text-emerald-400"],
+                    ].map(([p, s, c]) => (
+                      <div
+                        key={p}
+                        className="flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-3 py-2"
+                      >
+                        <span className="text-zinc-200">{p}</span>
+                        <span className={`font-semibold ${c}`}>{s}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <h3 className="text-xl font-extrabold text-white">FlowCrisp WhatsApp</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                  Official Meta WhatsApp Cloud API v22.0 + Coexistence with zero per-message markup.
-                  Templates, 24h auto-replies, STOP opt-out guard &amp; CRM webhooks.
-                </p>
-                <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
-                  {[
-                    "Direct Meta Rates — 0% Per-Message Markup",
-                    "1-Click Meta Embedded Signup + Coexistence",
-                    "24h Free-Window Keyword Auto-Replies",
-                    "HTTP 302-Safe Google Sheets CRM Forwarder",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mt-7 flex items-center justify-between border-t border-zinc-800/80 pt-4">
-                <Link
-                  href="/whatsapp"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-300 hover:text-emerald-200 transition"
-                >
-                  Explore WhatsApp <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href={isLoggedIn ? "/app?tab=whatsapp" : "/signup"}
-                  className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition"
-                >
-                  Launch
-                </Link>
-              </div>
-            </GlowCard>
-          </StaggerItem>
 
-          {/* App 3: Carousel Studio */}
-          <StaggerItem>
-            <GlowCard
-              accent="fuchsia"
-              className="flex h-full flex-col justify-between bg-gradient-to-b from-fuchsia-500/12 via-zinc-900/80 to-zinc-950 p-6"
-            >
-              <div>
-                <div className="mb-5 flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-fuchsia-500/35 bg-fuchsia-500/15 text-fuchsia-300">
-                    <Layers className="h-5 w-5" />
+                <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-white">YouTube Outlier Velocity</span>
+                    <TrendingUp className="h-4 w-4 text-sky-400" />
                   </div>
-                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                    LIVE • 5 MCP TOOLS
-                  </span>
+                  <div className="mt-4 flex items-end gap-2 h-24">
+                    {[30, 48, 40, 65, 92, 82, 100].map((h, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ height: 0 }}
+                        whileInView={{ height: `${h}%` }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.55, delay: i * 0.06 }}
+                        className={`flex-1 rounded-t-md ${
+                          i >= 4
+                            ? "bg-gradient-to-t from-indigo-600 to-sky-400"
+                            : "bg-zinc-800"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between text-[11px] text-zinc-400">
+                    <span>9.4x Breakout Video</span>
+                    <span className="text-sky-300 font-semibold">12h Cache</span>
+                  </div>
                 </div>
-                <h3 className="text-xl font-extrabold text-white">AI Carousel Studio</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                  Turn any prompt or YouTube video into crisp 1080px carousels with 6 curated pro
-                  themes, sticky split-screen editing &amp; 1-click social publishing.
-                </p>
-                <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
-                  {[
-                    "Prompt or YouTube URL → Complete Slide Deck",
-                    "6 Visual Themes + Live Split-Screen Editor",
-                    "1080px High-Res Canvas PNG Export",
-                    "1-Click Dispatch Straight to FlowCrisp Social",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fuchsia-400" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
-              <div className="mt-7 flex items-center justify-between border-t border-zinc-800/80 pt-4">
-                <Link
-                  href="/carousel"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-fuchsia-300 hover:text-fuchsia-200 transition"
-                >
-                  Explore Carousel <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href={isLoggedIn ? "/app?tab=carousel" : "/signup"}
-                  className="rounded-lg bg-fuchsia-500/15 px-3 py-1.5 text-xs font-semibold text-fuchsia-200 hover:bg-fuchsia-500/25 transition"
-                >
-                  Launch
-                </Link>
+
+              <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/10 p-4 flex items-start gap-3">
+                <MessageSquare className="h-5 w-5 text-indigo-300 shrink-0 mt-0.5" />
+                <div className="text-xs">
+                  <div className="font-bold text-white">
+                    Unified Comments Reader — YT + IG + FB
+                  </div>
+                  <p className="mt-0.5 text-zinc-300">
+                    &ldquo;Multi-selected 40 viewer answers and exported clean JSON for our next
+                    video shoutout in 10 seconds!&rdquo;
+                  </p>
+                </div>
               </div>
-            </GlowCard>
-          </StaggerItem>
-        </StaggerContainer>
+            </div>
+          </FadeInUp>
+        </div>
+
+        {/* ROW 02: FLOWCRISP WHATSAPP (ALTERNATING: VISUAL LEFT, COPY RIGHT) */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          {/* Animated WhatsApp Visual */}
+          <FadeInUp delay={0.12} className="lg:col-span-7 order-2 lg:order-1">
+            <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/50 via-zinc-900/90 to-zinc-950 p-5 sm:p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/20 text-emerald-300">
+                    <MessageCircle className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-white">
+                      Official Meta Cloud API v22.0 + Coexistence
+                    </div>
+                    <div className="text-[11px] text-zinc-400">
+                      WhatsApp Business App + API on Same Number
+                    </div>
+                  </div>
+                </div>
+                <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                  0% MARKUP
+                </span>
+              </div>
+
+              <div className="space-y-2.5 text-xs">
+                <motion.div
+                  initial={{ opacity: 0, x: -12 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4 }}
+                  className="w-fit max-w-[85%] rounded-2xl rounded-tl-none bg-zinc-800 px-4 py-2.5 text-zinc-100"
+                >
+                  Customer: &ldquo;Hi! Send me your wholesale catalog and pricing.&rdquo;
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, x: 12 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: 0.15 }}
+                  className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-none border border-emerald-500/35 bg-emerald-600/20 px-4 py-2.5 text-emerald-50"
+                >
+                  Auto-Reply (24h Free Window): &ldquo;Here is our 2026 wholesale catalog + live
+                  pricing sheet! Reply STOP anytime to opt out.&rdquo;{" "}
+                  <CheckCheck className="inline h-3.5 w-3.5 text-sky-400 ml-1" />
+                </motion.div>
+              </div>
+
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-3.5 font-mono text-[11px] space-y-1">
+                <div className="flex items-center justify-between text-emerald-400">
+                  <span className="flex items-center gap-1.5">
+                    <Webhook className="h-3.5 w-3.5" /> X-Hub-Signature-256 verified ✓
+                  </span>
+                  <span>200 OK</span>
+                </div>
+                <div className="text-zinc-300">
+                  → Forwarded non-blocking (302-safe) to Google Sheets CRM
+                </div>
+                <div className="text-zinc-500">
+                  → Delivery receipts logged: sent → delivered → read
+                </div>
+              </div>
+            </div>
+          </FadeInUp>
+
+          <FadeInUp className="lg:col-span-5 order-1 lg:order-2 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
+              02 · FLOWCRISP WHATSAPP
+            </div>
+            <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Official WhatsApp Cloud API with Zero Per-Message Markup
+            </h3>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Why pay 15%–25% markup on every conversation to legacy BSPs? Connect in 1 click with
+              Meta Embedded Signup, keep your WhatsApp Business mobile app active via Coexistence,
+              and pay Meta directly.
+            </p>
+            <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-300">
+              {[
+                "0% Per-Message Markup — Direct Meta Rates Only",
+                "1-Click Meta Embedded Signup + Coexistence Mode",
+                "Live Template Sync, Quick-Create & B2B Starter Pack",
+                "Auto STOP Opt-Out Guard + 24h Keyword Auto-Replies",
+                "HTTP 302-Safe CRM Forwarder (Google Sheets Ready) + 5 MCP Tools",
+              ].map((pt) => (
+                <li key={pt} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                href="/whatsapp"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500 transition"
+              >
+                Explore FlowCrisp WhatsApp <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href={isLoggedIn ? "/app?tab=whatsapp" : "/signup"}
+                className="text-xs font-semibold text-zinc-300 hover:text-white transition"
+              >
+                Connect Free →
+              </Link>
+            </div>
+          </FadeInUp>
+        </div>
+
+        {/* ROW 03: AI CAROUSEL & VISUAL STUDIO */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp className="lg:col-span-5 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-fuchsia-500/35 bg-fuchsia-500/15 px-3 py-1 text-xs font-bold text-fuchsia-300">
+              03 · AI CAROUSEL &amp; VISUAL STUDIO
+            </div>
+            <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Turn Any Prompt or YouTube Link into 1080px Viral Carousels
+            </h3>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Go from a rough idea or YouTube video URL to a publish-ready Instagram &amp; LinkedIn
+              carousel in under 60 seconds. Tweak slides in our sticky split-screen editor across 6
+              pro themes and dispatch straight to FlowCrisp Social in 1 click.
+            </p>
+            <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-300">
+              {[
+                "Prompt or YouTube URL → Complete Multi-Slide Deck",
+                "6 Curated Pro Themes + Sticky Split-Screen Live Editor",
+                "1080×1350 Crisp Canvas PNG Export",
+                "1-Click Send to FlowCrisp Social + 5 Carousel MCP Tools",
+              ].map((pt) => (
+                <li key={pt} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-400" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                href="/carousel"
+                className="inline-flex items-center gap-2 rounded-xl bg-fuchsia-600 px-5 py-3 text-sm font-semibold text-white hover:bg-fuchsia-500 transition"
+              >
+                Explore Carousel Studio <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href={isLoggedIn ? "/app?tab=carousel" : "/signup"}
+                className="text-xs font-semibold text-zinc-300 hover:text-white transition"
+              >
+                Design Free →
+              </Link>
+            </div>
+          </FadeInUp>
+
+          {/* Animated Fanned 1080px Carousel Cards */}
+          <FadeInUp delay={0.12} className="lg:col-span-7">
+            <div className="rounded-3xl border border-fuchsia-500/30 bg-gradient-to-br from-fuchsia-950/40 via-zinc-900/90 to-zinc-950 p-5 sm:p-6 shadow-2xl">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                {[
+                  {
+                    num: "01 / HOOK",
+                    title: "Turn 1 YouTube Link into 7 High-Retention Slides",
+                    bg: "from-fuchsia-600/35 via-purple-950 to-zinc-950 border-fuchsia-500/40",
+                  },
+                  {
+                    num: "02 / THEME",
+                    title: "Switch 6 Studio Themes Live in Split-Screen",
+                    bg: "from-indigo-600/35 via-slate-950 to-zinc-950 border-indigo-500/40",
+                  },
+                  {
+                    num: "03 / SHIP",
+                    title: "Export 1080px PNGs or 1-Click Publish",
+                    bg: "from-amber-500/30 via-rose-950 to-zinc-950 border-amber-500/40",
+                  },
+                ].map((slide, idx) => (
+                  <motion.div
+                    key={slide.num}
+                    whileHover={{ y: -8, scale: 1.02 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 22 }}
+                    className={`flex min-h-[220px] flex-col justify-between rounded-2xl border bg-gradient-to-br p-4 ${slide.bg}`}
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-bold tracking-wider text-zinc-300">
+                      <span>{slide.num}</span>
+                      <span>1080px</span>
+                    </div>
+                    <h4 className="text-base font-extrabold leading-snug text-white">
+                      {slide.title}
+                    </h4>
+                    <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[10px] text-zinc-400">
+                      <span>@yourbrand</span>
+                      <span>0{idx + 1} →</span>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </FadeInUp>
+        </div>
+
+        {/* ROW 04: UNIFIED 25-TOOL MCP SERVER (ALTERNATING: TERMINAL LEFT, COPY RIGHT) */}
+        <div id="ai-control" className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp delay={0.12} className="lg:col-span-7 order-2 lg:order-1 space-y-4">
+            <div className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6 shadow-2xl">
+              <div className="mb-3.5 flex items-center justify-between text-xs">
+                <span className="flex items-center gap-2 font-bold text-white">
+                  <Terminal className="h-4 w-4 text-indigo-400" />
+                  Streamable MCP Server (https://flowcrisp.com/api/mcp)
+                </span>
+                <button
+                  type="button"
+                  onClick={copyMcp}
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:text-white transition"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-400" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" /> Copy Config
+                    </>
+                  )}
+                </button>
+              </div>
+              <pre className="overflow-x-auto rounded-2xl border border-zinc-800/80 bg-black/60 p-4 text-xs leading-relaxed text-zinc-200">
+                {mcpSnippet}
+              </pre>
+              <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[11px]">
+                {[
+                  ["11 Tools", "Social & YT SEO", "text-indigo-300"],
+                  ["5 Tools", "WhatsApp API", "text-emerald-300"],
+                  ["5 Tools", "Carousel Studio", "text-fuchsia-300"],
+                  ["4 Tools", "Suite & Support", "text-sky-300"],
+                ].map(([count, label, color]) => (
+                  <div
+                    key={label}
+                    className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-2.5 py-2"
+                  >
+                    <div className={`font-bold ${color}`}>{count}</div>
+                    <div className="text-[10px] text-zinc-400">{label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </FadeInUp>
+
+          <FadeInUp className="lg:col-span-5 order-1 lg:order-2 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/35 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300">
+              04 · AI-NATIVE MCP &amp; REST HUB
+            </div>
+            <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Run Your Entire Stack from Claude, ChatGPT, or Cursor
+            </h3>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Every single FlowCrisp app is 100% controllable by AI agents out of the box. Paste
+              one JSON snippet into Claude, Cursor, Antigravity, or ChatGPT Actions and automate
+              publishing, WhatsApp templates, carousels, and even support tickets.
+            </p>
+            <div className="flex flex-wrap gap-2 text-xs">
+              <Link
+                href="/llms.txt"
+                className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-zinc-300 hover:text-white transition"
+              >
+                /llms.txt
+              </Link>
+              <Link
+                href="/api/openapi.json"
+                className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-zinc-300 hover:text-white transition"
+              >
+                /api/openapi.json
+              </Link>
+              <span className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-emerald-300">
+                25 Publicly Discoverable Tools
+              </span>
+            </div>
+          </FadeInUp>
+        </div>
       </section>
 
       {/* CONSOLIDATE & SAVE SECTION */}
@@ -830,7 +758,7 @@ export function HomeLandingClient({
                     "FlowCrisp WhatsApp (Official Cloud API v22.0 + Coexistence + 0% Markup)",
                     "AI Carousel Studio (6 Pro Themes + 1080px PNG + 1-Click Social)",
                     "Unified 25-Tool Streamable MCP Server + OpenAPI + /v2 REST API",
-                    "Direct Support, Feature Requests & Community-Driven Roadmap",
+                    "Direct Support, Feature Requests & Community-Driven Tool Demands",
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
@@ -855,332 +783,193 @@ export function HomeLandingClient({
         </div>
       </section>
 
-      {/* UNIFIED 25-TOOL MCP PLAYGROUND */}
-      <section id="ai-control" className="mx-auto max-w-6xl px-5 py-20 md:py-24">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 items-start">
-          <FadeInUp className="space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-              Unified MCP Server v2.0.0 • 25 Live Tools
+      {/* SUPPORT, FEATURE REQUEST & NEW TOOL DEMAND HUB */}
+      <section className="mx-auto max-w-6xl px-5 py-20">
+        <FadeInUp className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+              Built With Our Users
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-              Control Every App from Claude, ChatGPT, or Cursor
+            <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
+              Need Support? Want a Feature or Brand-New Tool?
             </h2>
-            <p className="text-sm leading-relaxed text-zinc-400">
-              Connect a single endpoint (<code className="text-indigo-300">/api/mcp</code>) and give
-              your AI agents full, secure control across Social, WhatsApp, Carousel Studio, and
-              Support. Tool discovery is 100% public; execution is locked to your personal API key.
-            </p>
+          </div>
+          <Link
+            href="/support"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-300 hover:text-sky-200 transition"
+          >
+            Open Support &amp; Ideas Hub <ArrowRight className="h-4 w-4" />
+          </Link>
+        </FadeInUp>
 
-            <div className="space-y-2.5 pt-1">
-              <p className="text-xs font-semibold text-zinc-300">
-                Click a scenario to inspect the live MCP call:
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {MCP_SCENARIOS.map((sc, idx) => (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    onClick={() => setActiveMcp(idx)}
-                    className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition border ${
-                      activeMcp === idx
-                        ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-200"
-                        : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-white"
-                    }`}
-                  >
-                    {sc.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              {[
-                {
-                  icon: <Bot className="h-4 w-4 text-indigo-400" />,
-                  title: "Streamable MCP (/api/mcp)",
-                  desc: "Claude, Cursor, Antigravity & Windsurf",
-                },
-                {
-                  icon: <Globe className="h-4 w-4 text-emerald-400" />,
-                  title: "ChatGPT OpenAPI Actions",
-                  desc: "1-click schema at /api/openapi.json",
-                },
-                {
-                  icon: <KeyRound className="h-4 w-4 text-amber-400" />,
-                  title: "Clean /v2 REST API",
-                  desc: "Automate from n8n, Make & custom scripts",
-                },
-                {
-                  icon: <ShieldCheck className="h-4 w-4 text-fuchsia-400" />,
-                  title: "Per-User Isolation",
-                  desc: "Dedicated keys, accounts & rate guards",
-                },
-              ].map((feat) => (
-                <div
-                  key={feat.title}
-                  className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5"
+        <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {[
+            {
+              href: "/support?type=support",
+              icon: HelpCircle,
+              badge: "DIRECT HELP",
+              title: "Request Support",
+              desc: "Stuck on OAuth, WhatsApp webhook setup, API keys, or billing? Open a private ticket and get fast engineering help.",
+              cta: "Open Support Ticket",
+              accent: "border-sky-500/30 hover:border-sky-500/60 text-sky-300",
+              iconBg: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+            },
+            {
+              href: "/support?type=feature_request",
+              icon: Lightbulb,
+              badge: "COMMUNITY BOARD",
+              title: "Request a New Feature",
+              desc: "Want a new capability inside Social, WhatsApp, or Carousel Studio? Submit it and let the community upvote it.",
+              cta: "Request a Feature",
+              accent: "border-indigo-500/30 hover:border-indigo-500/60 text-indigo-300",
+              iconBg: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
+            },
+            {
+              href: "/support?type=new_tool",
+              icon: Rocket,
+              badge: "TOOL DEMAND",
+              title: "Demand a New Tool / App",
+              desc: "Tell us which brand-new AI app you want next on FlowCrisp. High-demand tools go straight to the top of our build queue.",
+              cta: "Demand a New Tool",
+              accent: "border-fuchsia-500/30 hover:border-fuchsia-500/60 text-fuchsia-300",
+              iconBg: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30",
+            },
+          ].map((card) => {
+            const Icon = card.icon;
+            return (
+              <StaggerItem key={card.title}>
+                <Link
+                  href={card.href}
+                  className={`flex h-full flex-col justify-between rounded-2xl border bg-zinc-900/60 p-6 transition hover:-translate-y-1 ${card.accent}`}
                 >
-                  <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                    {feat.icon}
-                    {feat.title}
+                  <div>
+                    <div className="mb-4 flex items-center justify-between">
+                      <div
+                        className={`flex h-11 w-11 items-center justify-center rounded-xl border ${card.iconBg}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span className="rounded-full bg-zinc-950 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-zinc-400">
+                        {card.badge}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-white">{card.title}</h3>
+                    <p className="mt-2 text-xs leading-relaxed text-zinc-400">{card.desc}</p>
                   </div>
-                  <p className="mt-1 text-xs text-zinc-400">{feat.desc}</p>
-                </div>
-              ))}
-            </div>
-          </FadeInUp>
-
-          <FadeInUp delay={0.1} className="space-y-4">
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 shadow-2xl">
-              <div className="mb-3 flex items-center justify-between text-xs">
-                <span className="flex items-center gap-2 font-semibold text-zinc-200">
-                  <Terminal className="h-3.5 w-3.5 text-indigo-400" />
-                  Live MCP Execution Preview
-                </span>
-                <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
-                  200 OK
-                </span>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={MCP_SCENARIOS[activeMcp].id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22 }}
-                  className="space-y-3"
-                >
-                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-3 text-xs text-zinc-200">
-                    <span className="text-zinc-500">Prompt: </span>
-                    &ldquo;{MCP_SCENARIOS[activeMcp].prompt}&rdquo;
-                  </div>
-                  <div className="text-[11px] font-mono text-indigo-300">
-                    → tools/call: <strong>{MCP_SCENARIOS[activeMcp].tool}</strong>
-                  </div>
-                  <pre className="overflow-x-auto rounded-xl border border-zinc-800/80 bg-black/60 p-3.5 text-[11px] leading-relaxed text-emerald-300">
-                    {MCP_SCENARIOS[activeMcp].response}
-                  </pre>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
-              <div className="mb-3 flex items-center justify-between text-xs text-zinc-400">
-                <span className="font-semibold text-zinc-200">
-                  Connect in 10 Seconds (mcpServers)
-                </span>
-                <button
-                  type="button"
-                  onClick={copyMcp}
-                  className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:text-white transition"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-3 w-3 text-emerald-400" /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3" /> Copy JSON
-                    </>
-                  )}
-                </button>
-              </div>
-              <pre className="overflow-x-auto text-xs leading-relaxed text-zinc-300">
-                {mcpSnippet}
-              </pre>
-            </div>
-          </FadeInUp>
-        </div>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold">
+                    {card.cta} <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </Link>
+              </StaggerItem>
+            );
+          })}
+        </StaggerContainer>
       </section>
 
-      {/* SUPPORT, FEATURE REQUEST & NEW TOOL DEMAND HUB */}
-      <section className="border-y border-zinc-800/80 bg-zinc-900/30 py-20 px-5">
+      {/* PRICING SECTION */}
+      <section id="pricing" className="border-t border-zinc-800/80 bg-zinc-900/20 py-20 md:py-24 px-5">
         <div className="mx-auto max-w-6xl">
-          <FadeInUp className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                Built With Our Users
-              </p>
-              <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
-                Need Support? Want a Feature or Brand-New Tool?
-              </h2>
+          <FadeInUp className="mb-12 text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
+              Transparent Global Pricing
+            </p>
+            <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
+              Start Free. Upgrade Anytime.
+            </h2>
+            <p className="mt-2 text-sm text-zinc-400">
+              Pay with International Cards (Stripe) or UPI / Cards (Razorpay). Zero hidden fees.
+            </p>
+
+            <div className="mt-6 inline-flex items-center rounded-xl border border-zinc-800 bg-zinc-900 p-1 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setCurrency("USD")}
+                className={`rounded-lg px-3.5 py-1.5 transition ${
+                  currency === "USD" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                USD ($)
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrency("INR")}
+                className={`rounded-lg px-3.5 py-1.5 transition ${
+                  currency === "INR" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                INR (₹)
+              </button>
             </div>
-            <Link
-              href="/support"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-300 hover:text-sky-200 transition"
-            >
-              Open Full Support &amp; Ideas Hub <ArrowRight className="h-4 w-4" />
-            </Link>
           </FadeInUp>
 
-          <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {[
-              {
-                href: "/support?type=support",
-                icon: HelpCircle,
-                badge: "DIRECT HELP",
-                title: "Request Support",
-                desc: "Stuck on OAuth, WhatsApp webhook setup, API keys, or billing? Open a private ticket and get fast engineering help.",
-                cta: "Open Support Ticket",
-                accent: "border-sky-500/30 hover:border-sky-500/60 text-sky-300",
-                iconBg: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-              },
-              {
-                href: "/support?type=feature_request",
-                icon: Lightbulb,
-                badge: "COMMUNITY BOARD",
-                title: "Request a New Feature",
-                desc: "Want a new capability inside Social, WhatsApp, or Carousel Studio? Submit it and let the community upvote it.",
-                cta: "Request a Feature",
-                accent: "border-indigo-500/30 hover:border-indigo-500/60 text-indigo-300",
-                iconBg: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
-              },
-              {
-                href: "/support?type=new_tool",
-                icon: Rocket,
-                badge: "TOOL DEMAND",
-                title: "Demand a New Tool / App",
-                desc: "Tell us which brand-new AI app you want next on FlowCrisp. High-demand tools go straight to the top of our build queue.",
-                cta: "Demand a New Tool",
-                accent: "border-fuchsia-500/30 hover:border-fuchsia-500/60 text-fuchsia-300",
-                iconBg: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30",
-              },
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <StaggerItem key={card.title}>
-                  <Link
-                    href={card.href}
-                    className={`flex h-full flex-col justify-between rounded-2xl border bg-zinc-950/90 p-6 transition hover:-translate-y-1 ${card.accent}`}
-                  >
-                    <div>
-                      <div className="mb-4 flex items-center justify-between">
-                        <div
-                          className={`flex h-11 w-11 items-center justify-center rounded-xl border ${card.iconBg}`}
-                        >
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <span className="rounded-full bg-zinc-900 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-zinc-400">
-                          {card.badge}
+          <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {plans.map((p) => (
+              <StaggerItem key={p.id}>
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                  className={`flex h-full flex-col justify-between rounded-2xl border p-6 ${
+                    p.highlighted
+                      ? "border-indigo-500 bg-gradient-to-b from-indigo-500/15 to-zinc-900/80 shadow-xl shadow-indigo-500/10"
+                      : "border-zinc-800 bg-zinc-900/50"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
+                          p.scope === "all_access"
+                            ? "bg-indigo-600 text-white"
+                            : "bg-zinc-800 text-zinc-300"
+                        }`}
+                      >
+                        {p.badge}
+                      </span>
+                      {p.highlighted && (
+                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                          BEST VALUE
                         </span>
-                      </div>
-                      <h3 className="text-lg font-bold text-white">{card.title}</h3>
-                      <p className="mt-2 text-xs leading-relaxed text-zinc-400">{card.desc}</p>
+                      )}
                     </div>
-                    <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold">
-                      {card.cta} <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
+                    <h3 className="mt-3 text-lg font-bold text-white">{p.name}</h3>
+                    <p className="mt-1 text-xs text-zinc-400">{p.tagline}</p>
+
+                    <div className="mt-5 flex items-baseline gap-1.5">
+                      <span className="text-3xl font-extrabold text-white">
+                        {currency === "USD" ? `$${p.priceUsd}` : `₹${p.priceInr}`}
+                      </span>
+                      <span className="text-xs text-zinc-400">/ mo</span>
+                    </div>
+
+                    <ul className="mt-6 space-y-2.5 text-xs text-zinc-300">
+                      {p.features.map((f) => (
+                        <li key={f} className="flex items-start gap-2">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Link
+                    href={isLoggedIn ? "/app?tab=billing" : "/signup"}
+                    className={`mt-7 block w-full rounded-xl py-2.5 text-center text-sm font-semibold transition ${
+                      p.highlighted
+                        ? "bg-indigo-600 text-white hover:bg-indigo-500"
+                        : "border border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700"
+                    }`}
+                  >
+                    {p.priceInr === 0 ? "Start Free" : `Get ${p.name}`}
                   </Link>
-                </StaggerItem>
-              );
-            })}
+                </motion.div>
+              </StaggerItem>
+            ))}
           </StaggerContainer>
         </div>
       </section>
 
-      {/* PRICING SECTION */}
-      <section id="pricing" className="mx-auto max-w-6xl px-5 py-20 md:py-24">
-        <FadeInUp className="mb-12 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-            Transparent Global Pricing
-          </p>
-          <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
-            Start Free. Upgrade Anytime.
-          </h2>
-          <p className="mt-2 text-sm text-zinc-400">
-            Pay with International Cards (Stripe) or UPI / Cards (Razorpay). Zero hidden fees.
-          </p>
-
-          <div className="mt-6 inline-flex items-center rounded-xl border border-zinc-800 bg-zinc-900 p-1 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setCurrency("USD")}
-              className={`rounded-lg px-3.5 py-1.5 transition ${
-                currency === "USD" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              USD ($)
-            </button>
-            <button
-              type="button"
-              onClick={() => setCurrency("INR")}
-              className={`rounded-lg px-3.5 py-1.5 transition ${
-                currency === "INR" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              INR (₹)
-            </button>
-          </div>
-        </FadeInUp>
-
-        <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {plans.map((p) => (
-            <StaggerItem key={p.id}>
-              <motion.div
-                whileHover={{ y: -4 }}
-                transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                className={`flex h-full flex-col justify-between rounded-2xl border p-6 ${
-                  p.highlighted
-                    ? "border-indigo-500 bg-gradient-to-b from-indigo-500/15 to-zinc-900/80 shadow-xl shadow-indigo-500/10"
-                    : "border-zinc-800 bg-zinc-900/50"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
-                        p.scope === "all_access"
-                          ? "bg-indigo-600 text-white"
-                          : "bg-zinc-800 text-zinc-300"
-                      }`}
-                    >
-                      {p.badge}
-                    </span>
-                    {p.highlighted && (
-                      <span className="rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                        BEST VALUE
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="mt-3 text-lg font-bold text-white">{p.name}</h3>
-                  <p className="mt-1 text-xs text-zinc-400">{p.tagline}</p>
-
-                  <div className="mt-5 flex items-baseline gap-1.5">
-                    <span className="text-3xl font-extrabold text-white">
-                      {currency === "USD" ? `$${p.priceUsd}` : `₹${p.priceInr}`}
-                    </span>
-                    <span className="text-xs text-zinc-400">/ mo</span>
-                  </div>
-
-                  <ul className="mt-6 space-y-2.5 text-xs text-zinc-300">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  href={isLoggedIn ? "/app?tab=billing" : "/signup"}
-                  className={`mt-7 block w-full rounded-xl py-2.5 text-center text-sm font-semibold transition ${
-                    p.highlighted
-                      ? "bg-indigo-600 text-white hover:bg-indigo-500"
-                      : "border border-zinc-700 bg-zinc-800 text-zinc-100 hover:bg-zinc-700"
-                  }`}
-                >
-                  {p.priceInr === 0 ? "Start Free" : `Get ${p.name}`}
-                </Link>
-              </motion.div>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
-      </section>
-
       {/* FINAL CTA */}
-      <section className="px-5 pb-20">
+      <section className="px-5 py-20">
         <FadeInUp className="mx-auto max-w-6xl">
           <div className="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-600/20 via-zinc-900 to-fuchsia-600/15 p-8 sm:p-14 text-center">
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">

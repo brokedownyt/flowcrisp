@@ -2,20 +2,14 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   Bot,
-  CalendarClock,
   Check,
   Download,
-  Filter,
-  Grid,
-  MessageSquare,
   Send,
-  ShieldCheck,
   Sparkles,
-  Trash2,
   TrendingUp,
   X,
 } from "lucide-react";
@@ -24,12 +18,10 @@ import { MarketingFooter } from "./MarketingFooter";
 import {
   AmbientOrbs,
   FadeInUp,
-  GlowCard,
+  FaqAccordion,
   StaggerContainer,
   StaggerItem,
 } from "./MotionPrimitives";
-
-type DemoTab = "publisher" | "comments" | "outliers";
 
 const DEMO_COMMENTS = [
   {
@@ -96,8 +88,26 @@ const SOCIAL_MCP_TOOLS = [
   "flowcrisp_get_post_comments",
 ];
 
+const SOCIAL_FAQS = [
+  {
+    q: "Which social platforms does FlowCrisp Social support?",
+    a: "FlowCrisp Social natively connects to Instagram Business/Creator accounts (Reels, Posts, Carousels), Facebook Pages, and YouTube Channels (Long-form & Shorts) using official Meta Graph and YouTube Data v3 APIs.",
+  },
+  {
+    q: "How does the Unified Comments Reader work?",
+    a: "Connect your YouTube, Instagram, or Facebook accounts (or paste any public YouTube video URL) to search, sort, multi-select, and export viewer comments as JSON or plain text — ideal for Q&A videos, riddle shoutouts, and AI workflows.",
+  },
+  {
+    q: "Does FlowCrisp Social protect my YouTube API quota during Outlier Research?",
+    a: "Yes! Every scan is backed by a 12-hour SQLite cache, a daily quota guard, and persistent research history so repeat lookups cost zero extra quota.",
+  },
+  {
+    q: "Can Claude, ChatGPT, or n8n publish posts automatically?",
+    a: "Yes — all 11 Social MCP tools are live on https://flowcrisp.com/api/mcp and mirrored on our /v2 REST API for n8n, Make, and custom scripts.",
+  },
+];
+
 export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const [demoTab, setDemoTab] = useState<DemoTab>("publisher");
   const [selectedComments, setSelectedComments] = useState<string[]>(["c1", "c2"]);
   const [outlierFilter, setOutlierFilter] = useState<string>("All");
   const [publishedNow, setPublishedNow] = useState(false);
@@ -121,388 +131,290 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
       <section className="relative overflow-hidden border-b border-zinc-800/80">
         <AmbientOrbs variant="social" />
 
-        <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-20 md:pt-24 md:pb-28">
-          <div className="text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-medium text-indigo-300"
-            >
-              <Send className="h-3.5 w-3.5" />
-              FlowCrisp Social • IG, FB, YouTube + Comments + Outlier Engine
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08 }}
-              className="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl leading-[1.08]"
-            >
-              Publish Everywhere.{" "}
-              <span className="bg-gradient-to-r from-indigo-400 via-sky-300 to-violet-400 bg-clip-text text-transparent">
-                Spot Viral Outliers.
-              </span>{" "}
-              Read Every Comment.
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16 }}
-              className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed"
-            >
-              Replace separate social schedulers, YouTube SEO tools, and comment scrapers with one
-              lightning-fast workspace — controllable from our UI or directly by your AI agents via
-              11 Social MCP tools.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.24 }}
-              className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
-            >
-              <Link
-                href={isLoggedIn ? "/app?tab=compose" : "/signup"}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-600/25 hover:bg-indigo-500 transition"
-              >
-                {isLoggedIn ? "Launch FlowCrisp Social" : "Start Free with Social"}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a
-                href="#interactive-demo"
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 transition"
-              >
-                Try Interactive Demo
-              </a>
-            </motion.div>
-          </div>
-
-          {/* INTERACTIVE PRODUCT DEMO */}
+        <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-20 md:pt-24 md:pb-24 text-center">
           <motion.div
-            id="interactive-demo"
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.3 }}
-            className="mt-14"
+            transition={{ duration: 0.45 }}
+            className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-medium text-indigo-300"
           >
-            <div className="mx-auto flex w-fit flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-1.5">
-              {(
-                [
-                  { id: "publisher", label: "Multi-Platform Queue", icon: CalendarClock },
-                  { id: "comments", label: "Unified Comments Reader", icon: MessageSquare },
-                  { id: "outliers", label: "YouTube Outlier Engine", icon: TrendingUp },
-                ] as const
-              ).map((tab) => {
-                const Icon = tab.icon;
-                const active = demoTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setDemoTab(tab.id)}
-                    className={`relative flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition ${
-                      active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="social-demo-pill"
-                        transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                        className="absolute inset-0 rounded-xl bg-indigo-600/25 border border-indigo-500/40"
-                      />
-                    )}
-                    <Icon className="relative z-10 h-3.5 w-3.5 text-indigo-300" />
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-7 shadow-2xl backdrop-blur-xl">
-              <AnimatePresence mode="wait">
-                {demoTab === "publisher" && (
-                  <motion.div
-                    key="demo-publisher"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.24 }}
-                    className="grid grid-cols-1 gap-6 lg:grid-cols-2 items-center"
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-white">
-                          Simultaneous Multi-Platform Dispatch
-                        </span>
-                        <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                          1-Min Precision Cron
-                        </span>
-                      </div>
-                      <p className="text-xs leading-relaxed text-zinc-400">
-                        Upload once, preview in our Thumbnail Grid, and publish natively to
-                        Instagram Reels, Facebook Pages, and YouTube Shorts. Temporary media
-                        auto-cleans after 7 days.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setPublishedNow((v) => !v)}
-                        className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition"
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        {publishedNow ? "Reset Simulation" : "Simulate 1-Click Publish"}
-                      </button>
-                    </div>
-
-                    <div className="space-y-3">
-                      {[
-                        {
-                          name: "Instagram Reels (@brand_hq)",
-                          type: "9:16 Video • 1080p",
-                          done: "Published via Graph API ✓",
-                          queued: "Scheduled • 7:00 PM UTC",
-                        },
-                        {
-                          name: "YouTube Shorts (Main Channel)",
-                          type: "Shorts • SEO Tags Applied",
-                          done: "Published via YouTube Data v3 ✓",
-                          queued: "Scheduled • 7:00 PM UTC",
-                        },
-                        {
-                          name: "Facebook Page (Official)",
-                          type: "Native Video + Caption",
-                          done: "Published to Feed ✓",
-                          queued: "Scheduled • 7:00 PM UTC",
-                        },
-                      ].map((row, i) => (
-                        <motion.div
-                          key={row.name}
-                          animate={{
-                            borderColor: publishedNow
-                              ? "rgba(16, 185, 129, 0.45)"
-                              : "rgba(39, 39, 42, 1)",
-                          }}
-                          transition={{ delay: i * 0.1 }}
-                          className="flex items-center justify-between rounded-xl border bg-zinc-950/90 px-4 py-3"
-                        >
-                          <div>
-                            <div className="text-xs font-semibold text-white">{row.name}</div>
-                            <div className="text-[11px] text-zinc-500">{row.type}</div>
-                          </div>
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                              publishedNow
-                                ? "bg-emerald-500/15 text-emerald-300"
-                                : "bg-zinc-800 text-zinc-300"
-                            }`}
-                          >
-                            {publishedNow ? row.done : row.queued}
-                          </span>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-
-                {demoTab === "comments" && (
-                  <motion.div
-                    key="demo-comments"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.24 }}
-                    className="grid grid-cols-1 gap-6 lg:grid-cols-3"
-                  >
-                    <div className="lg:col-span-2 space-y-2.5">
-                      <div className="flex items-center justify-between text-xs text-zinc-400">
-                        <span>Click comments to select for video shoutout export:</span>
-                        <span className="font-semibold text-indigo-300">
-                          {selectedComments.length} selected
-                        </span>
-                      </div>
-                      {DEMO_COMMENTS.map((c) => {
-                        const checked = selectedComments.includes(c.id);
-                        return (
-                          <button
-                            key={c.id}
-                            type="button"
-                            onClick={() => toggleComment(c.id)}
-                            className={`w-full text-left rounded-xl border p-3.5 transition ${
-                              checked
-                                ? "border-indigo-500/50 bg-indigo-500/10"
-                                : "border-zinc-800 bg-zinc-950/80 hover:border-zinc-700"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between text-xs">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`flex h-4 w-4 items-center justify-center rounded border ${
-                                    checked
-                                      ? "border-indigo-400 bg-indigo-500 text-white"
-                                      : "border-zinc-600"
-                                  }`}
-                                >
-                                  {checked && <Check className="h-3 w-3" />}
-                                </span>
-                                <span className="font-semibold text-white">{c.author}</span>
-                                <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300">
-                                  {c.platform}
-                                </span>
-                              </div>
-                              <span className="text-[11px] text-zinc-400">{c.likes} likes</span>
-                            </div>
-                            <p className="mt-1.5 pl-6 text-xs text-zinc-300">{c.text}</p>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between text-xs font-semibold text-white">
-                          <span>Live JSON Export</span>
-                          <Download className="h-3.5 w-3.5 text-indigo-400" />
-                        </div>
-                        <pre className="mt-3 max-h-48 overflow-auto rounded-lg bg-black/60 p-3 text-[10px] text-emerald-300">
-                          {JSON.stringify(
-                            DEMO_COMMENTS.filter((c) => selectedComments.includes(c.id)).map(
-                              ({ platform, author, text }) => ({ platform, author, text })
-                            ),
-                            null,
-                            2
-                          )}
-                        </pre>
-                      </div>
-                      <p className="mt-3 text-[11px] text-zinc-500">
-                        Built for Q&amp;A creators, riddle channels &amp; AI comment workflows via{" "}
-                        <code className="text-indigo-300">/v2/comments</code>.
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-
-                {demoTab === "outliers" && (
-                  <motion.div
-                    key="demo-outliers"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.24 }}
-                    className="space-y-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {["All", "Long-Form", "Shorts", "Under 30d"].map((f) => (
-                          <button
-                            key={f}
-                            type="button"
-                            onClick={() => setOutlierFilter(f)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition border ${
-                              outlierFilter === f
-                                ? "border-sky-500/50 bg-sky-500/15 text-sky-200"
-                                : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white"
-                            }`}
-                          >
-                            {f}
-                          </button>
-                        ))}
-                      </div>
-                      <span className="text-[11px] text-zinc-400">
-                        8 Precision Filters • 12h SQLite Cache • Daily Quota Guard
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                      {filteredOutliers.map((item) => (
-                        <div
-                          key={item.title}
-                          className="rounded-xl border border-zinc-800 bg-zinc-950/90 p-4"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="rounded-full bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
-                              {item.score} Outlier
-                            </span>
-                            <span className="text-[11px] text-zinc-500">{item.tag}</span>
-                          </div>
-                          <h4 className="mt-3 text-sm font-bold text-white leading-snug">
-                            {item.title}
-                          </h4>
-                          <div className="mt-3 flex items-center justify-between border-t border-zinc-800/80 pt-2.5 text-[11px] text-zinc-400">
-                            <span>{item.channel}</span>
-                            <span className="text-zinc-200 font-medium">
-                              {item.views} views • {item.subs} subs
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <Send className="h-3.5 w-3.5" />
+            FlowCrisp Social • IG, FB, YouTube + Comments + Outlier Engine
           </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="mx-auto max-w-4xl text-4xl font-black tracking-tight text-white sm:text-6xl leading-[1.06]"
+          >
+            Publish Everywhere.{" "}
+            <span className="bg-gradient-to-r from-indigo-400 via-sky-300 to-violet-400 bg-clip-text text-transparent">
+              Spot Viral Outliers.
+            </span>{" "}
+            Read Every Comment.
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.16 }}
+            className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed"
+          >
+            Replace separate social schedulers, YouTube SEO tools, and comment scrapers with one
+            lightning-fast workspace — controllable from our UI or directly by your AI agents via 11
+            Social MCP tools.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.24 }}
+            className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
+          >
+            <Link
+              href={isLoggedIn ? "/app?tab=compose" : "/signup"}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-600/25 hover:bg-indigo-500 transition"
+            >
+              {isLoggedIn ? "Launch FlowCrisp Social" : "Start Free with Social"}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a
+              href="#features"
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 transition"
+            >
+              Scroll Through Features ↓
+            </a>
+          </motion.div>
+
+          {/* Key Metric Strip */}
+          <StaggerContainer className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {[
+              { value: "3 Platforms", label: "Instagram, Facebook & YouTube" },
+              { value: "8 Filters", label: "Pro YouTube Outlier Engine" },
+              { value: "1-Min", label: "Precision Auto-Publish Cron" },
+              { value: "11 Tools", label: "Native Social MCP Endpoints" },
+            ].map((s) => (
+              <StaggerItem key={s.label}>
+                <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+                  <div className="text-2xl font-black text-indigo-300">{s.value}</div>
+                  <div className="mt-1 text-xs text-zinc-400">{s.label}</div>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
         </div>
       </section>
 
-      {/* FEATURE BENTO GRID */}
-      <section className="mx-auto max-w-6xl px-5 py-20">
-        <FadeInUp className="mb-12 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-            Engineered for Creators &amp; Agencies
-          </p>
-          <h2 className="mt-1 text-3xl sm:text-4xl font-bold text-white">
-            Everything You Need to Research, Publish &amp; Engage
-          </h2>
-        </FadeInUp>
+      {/* SCROLL-REVEALED ALTERNATING FEATURE SHOWCASES */}
+      <section id="features" className="mx-auto max-w-6xl px-5 py-20 md:py-28 space-y-24 md:space-y-32">
+        {/* 01: MULTI-PLATFORM PUBLISHER */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp className="lg:col-span-5 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/35 bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-300">
+              01 · MULTI-PLATFORM PUBLISHER
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Upload Once. Schedule &amp; Publish Everywhere Automatically.
+            </h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Preview your upcoming Reels, Shorts, and Carousels in our visual Thumbnail Preview
+              Grid, schedule down to the exact minute, and let 7-day auto-cleanup keep storage lean.
+            </p>
+            <button
+              type="button"
+              onClick={() => setPublishedNow((v) => !v)}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {publishedNow ? "Reset Dispatch Preview" : "Simulate 1-Click Publish"}
+            </button>
+          </FadeInUp>
 
-        <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {[
-            {
-              icon: Grid,
-              title: "Visual Thumbnail Preview Grid",
-              desc: "Inspect your scheduled Reels, Shorts, and carousels in a crisp grid before they go live.",
-            },
-            {
-              icon: MessageSquare,
-              title: "Unified Comments Reader",
-              desc: "Search, sort, multi-select, and export YouTube, Instagram & Facebook comments in JSON or plain text.",
-            },
-            {
-              icon: Filter,
-              title: "8-Filter Outlier Research",
-              desc: "Filter by view velocity, channel size, duration, publish window & outlier ratio — backed by 12h SQLite caching.",
-            },
-            {
-              icon: Trash2,
-              title: "7-Day Upload Auto-Cleanup",
-              desc: "Keep storage lean and fast with automated cleanup of published temporary media files.",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Daily Quota Guard & History",
-              desc: "Never burn your YouTube API quota unexpectedly. Every research scan is saved to persistent history.",
-            },
-            {
-              icon: Bot,
-              title: "11 Native Social MCP Tools",
-              desc: "Let Claude, Cursor, ChatGPT or n8n schedule posts, audit channels, and pull comments automatically.",
-            },
-          ].map((feat) => {
-            const Icon = feat.icon;
-            return (
-              <StaggerItem key={feat.title}>
-                <GlowCard accent="indigo" className="h-full p-6">
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-300">
-                    <Icon className="h-5 w-5" />
+          <FadeInUp delay={0.1} className="lg:col-span-7">
+            <div className="rounded-3xl border border-indigo-500/30 bg-zinc-900/70 p-5 sm:p-6 shadow-2xl space-y-3">
+              {[
+                {
+                  name: "Instagram Reels (@brand_hq)",
+                  type: "9:16 Video • 1080p • Thumbnail Preview Grid",
+                  done: "Published via Graph API ✓",
+                  queued: "Scheduled • 7:00 PM UTC",
+                },
+                {
+                  name: "YouTube Shorts (Main Channel)",
+                  type: "Shorts • SEO Title & Tags Applied",
+                  done: "Published via YouTube Data v3 ✓",
+                  queued: "Scheduled • 7:00 PM UTC",
+                },
+                {
+                  name: "Facebook Page (Official)",
+                  type: "Native Video + Cross-Posted Caption",
+                  done: "Published to Feed ✓",
+                  queued: "Scheduled • 7:00 PM UTC",
+                },
+              ].map((row, i) => (
+                <motion.div
+                  key={row.name}
+                  animate={{
+                    borderColor: publishedNow
+                      ? "rgba(16, 185, 129, 0.5)"
+                      : "rgba(39, 39, 42, 1)",
+                  }}
+                  transition={{ delay: i * 0.08 }}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-zinc-950/90 px-4 py-3.5"
+                >
+                  <div>
+                    <div className="text-xs sm:text-sm font-bold text-white">{row.name}</div>
+                    <div className="text-[11px] text-zinc-500">{row.type}</div>
                   </div>
-                  <h3 className="text-base font-bold text-white">{feat.title}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-400">{feat.desc}</p>
-                </GlowCard>
-              </StaggerItem>
-            );
-          })}
-        </StaggerContainer>
+                  <span
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                      publishedNow
+                        ? "bg-emerald-500/15 text-emerald-300"
+                        : "bg-zinc-800 text-zinc-300"
+                    }`}
+                  >
+                    {publishedNow ? row.done : row.queued}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+          </FadeInUp>
+        </div>
+
+        {/* 02: UNIFIED COMMENTS READER */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp delay={0.1} className="lg:col-span-7 order-2 lg:order-1">
+            <div className="rounded-3xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-6 shadow-2xl space-y-4">
+              <div className="space-y-2.5">
+                {DEMO_COMMENTS.map((c) => {
+                  const checked = selectedComments.includes(c.id);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => toggleComment(c.id)}
+                      className={`w-full text-left rounded-2xl border p-3.5 transition ${
+                        checked
+                          ? "border-indigo-500/50 bg-indigo-500/10"
+                          : "border-zinc-800 bg-zinc-950/80 hover:border-zinc-700"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`flex h-4 w-4 items-center justify-center rounded border ${
+                              checked
+                                ? "border-indigo-400 bg-indigo-500 text-white"
+                                : "border-zinc-600"
+                            }`}
+                          >
+                            {checked && <Check className="h-3 w-3" />}
+                          </span>
+                          <span className="font-bold text-white">{c.author}</span>
+                          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300">
+                            {c.platform}
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-zinc-400">{c.likes} likes</span>
+                      </div>
+                      <p className="mt-1.5 pl-6 text-xs text-zinc-300">{c.text}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-3.5">
+                <div className="flex items-center justify-between text-xs font-bold text-white">
+                  <span>Live JSON Shoutout Export ({selectedComments.length} selected)</span>
+                  <Download className="h-3.5 w-3.5 text-indigo-400" />
+                </div>
+                <pre className="mt-2 max-h-32 overflow-auto rounded-lg bg-black/60 p-2.5 text-[10px] text-emerald-300">
+                  {JSON.stringify(
+                    DEMO_COMMENTS.filter((c) => selectedComments.includes(c.id)).map(
+                      ({ platform, author, text }) => ({ platform, author, text })
+                    ),
+                    null,
+                    2
+                  )}
+                </pre>
+              </div>
+            </div>
+          </FadeInUp>
+
+          <FadeInUp className="lg:col-span-5 order-1 lg:order-2 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/35 bg-violet-500/15 px-3 py-1 text-xs font-bold text-violet-300">
+              02 · UNIFIED COMMENTS READER
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Read, Filter &amp; Export Viewer Comments Across YT, IG &amp; FB
+            </h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Built for Q&amp;A creators, riddle channels, and community managers. Pull comments
+              from connected accounts or any public YouTube video URL, select winners, and export
+              JSON or plain text in 1 click — or fetch them via{" "}
+              <code className="text-indigo-300">/v2/comments</code>.
+            </p>
+          </FadeInUp>
+        </div>
+
+        {/* 03: YOUTUBE PRO OUTLIER ENGINE */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp className="lg:col-span-5 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/35 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300">
+              03 · YOUTUBE PRO OUTLIER ENGINE
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Discover Breakout Video Ideas Before Everyone Else
+            </h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Scan any niche with 8 precision filters (duration, outlier score, channel size,
+              publish date, velocity). Backed by 12-hour SQLite caching, daily quota protection, and
+              persistent search history.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {["All", "Long-Form", "Shorts", "Under 30d"].map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setOutlierFilter(f)}
+                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition border ${
+                    outlierFilter === f
+                      ? "border-sky-500/60 bg-sky-500/15 text-sky-200"
+                      : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </FadeInUp>
+
+          <FadeInUp delay={0.1} className="lg:col-span-7">
+            <div className="rounded-3xl border border-sky-500/25 bg-zinc-900/70 p-5 sm:p-6 shadow-2xl space-y-3">
+              {filteredOutliers.map((item) => (
+                <div
+                  key={item.title}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
+                        {item.score} Outlier
+                      </span>
+                      <span className="text-[11px] text-zinc-500">{item.tag}</span>
+                    </div>
+                    <h4 className="mt-2 text-sm font-bold text-white">{item.title}</h4>
+                    <p className="mt-0.5 text-[11px] text-zinc-400">
+                      {item.channel} • {item.views} views • {item.subs} subs
+                    </p>
+                  </div>
+                  <TrendingUp className="h-5 w-5 text-sky-400 shrink-0" />
+                </div>
+              ))}
+            </div>
+          </FadeInUp>
+        </div>
       </section>
 
       {/* COMPARISON TABLE */}
@@ -512,7 +424,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
               Why Switch to FlowCrisp Social
             </p>
-            <h2 className="mt-1 text-3xl font-bold text-white">
+            <h2 className="mt-1 text-3xl font-extrabold text-white">
               Replace 3 Subscriptions with 1 AI-Native Tool
             </h2>
           </FadeInUp>
@@ -570,22 +482,17 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
         </div>
       </section>
 
-      {/* MCP TOOLS CLOUD */}
-      <section className="mx-auto max-w-6xl px-5 py-20">
+      {/* MCP TOOLS + FAQ */}
+      <section className="mx-auto max-w-6xl px-5 py-20 space-y-20">
         <FadeInUp className="rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-600/15 via-zinc-900 to-zinc-950 p-8 sm:p-12">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                Built for Autonomous Agents
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                <Bot className="h-4 w-4" /> Built for Autonomous Agents
               </p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
+              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-white">
                 11 Live Social MCP Tools Ready Out of the Box
               </h2>
-              <p className="mt-2 text-sm text-zinc-400">
-                Connect <code className="text-indigo-300">https://flowcrisp.com/api/mcp</code> to
-                Claude, ChatGPT, Cursor, or Antigravity and let your AI research outliers, audit
-                channels, read viewer comments, and publish posts.
-              </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {SOCIAL_MCP_TOOLS.map((tool) => (
                   <code
@@ -597,7 +504,6 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 ))}
               </div>
             </div>
-
             <div className="shrink-0">
               <Link
                 href={isLoggedIn ? "/app?tab=compose" : "/signup"}
@@ -609,6 +515,15 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             </div>
           </div>
         </FadeInUp>
+
+        <div className="mx-auto max-w-3xl">
+          <FadeInUp className="mb-8 text-center">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              FlowCrisp Social FAQs
+            </h2>
+          </FadeInUp>
+          <FaqAccordion items={SOCIAL_FAQS} />
+        </div>
       </section>
 
       <MarketingFooter />

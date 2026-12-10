@@ -170,3 +170,52 @@ export function AmbientOrbs({
     </div>
   );
 }
+
+export function FaqAccordion({
+  items,
+}: {
+  items: Array<{ q: string; a: string }>;
+}) {
+  const [openIdx, setOpenIdx] = React.useState<number | null>(0);
+
+  return (
+    <div className="space-y-3">
+      {items.map((item, idx) => {
+        const open = openIdx === idx;
+        return (
+          <div
+            key={item.q}
+            className="overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-900/60 transition-colors hover:border-zinc-700"
+          >
+            <button
+              type="button"
+              onClick={() => setOpenIdx(open ? null : idx)}
+              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-white"
+            >
+              <span>{item.q}</span>
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-zinc-700 bg-zinc-950 text-xs text-zinc-300 transition-transform ${
+                  open ? "rotate-45 text-indigo-300 border-indigo-500/50" : ""
+                }`}
+              >
+                +
+              </span>
+            </button>
+            {open && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="border-t border-zinc-800/70 px-5 py-3.5 text-xs sm:text-sm leading-relaxed text-zinc-400"
+              >
+                {item.a}
+              </motion.div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+

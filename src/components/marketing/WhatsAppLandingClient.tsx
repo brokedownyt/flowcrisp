@@ -9,21 +9,19 @@ import {
   Check,
   CheckCheck,
   FileText,
-  Lock,
   MessageCircle,
   Send,
   ShieldAlert,
   Smartphone,
   Webhook,
   X,
-  Zap,
 } from "lucide-react";
 import { MarketingNavbar } from "./MarketingNavbar";
 import { MarketingFooter } from "./MarketingFooter";
 import {
   AmbientOrbs,
   FadeInUp,
-  GlowCard,
+  FaqAccordion,
   StaggerContainer,
   StaggerItem,
 } from "./MotionPrimitives";
@@ -39,7 +37,7 @@ const INITIAL_CHAT: SimMessage[] = [
   {
     id: 1,
     from: "bot",
-    text: "Welcome to FlowCrisp Demo Store! Reply CATALOG, PRICE, or STOP to test live Cloud API rules.",
+    text: "Welcome! Reply CATALOG, PRICE, or STOP to test live Cloud API rules & automatic opt-out.",
     time: "10:02 AM",
   },
 ];
@@ -50,6 +48,25 @@ const WA_MCP_TOOLS = [
   "flowcrisp_wa_send_template",
   "flowcrisp_wa_send_text",
   "flowcrisp_wa_get_messages",
+];
+
+const WA_FAQS = [
+  {
+    q: "Does FlowCrisp charge any per-message markup on WhatsApp API?",
+    a: "Zero! FlowCrisp charges 0% per-message markup. You connect directly to Meta's Official WhatsApp Cloud API v22.0 and pay Meta's direct rates only — saving 15%–25% compared to legacy BSPs.",
+  },
+  {
+    q: "Can I keep using the WhatsApp Business mobile app on the same phone number?",
+    a: "Yes! FlowCrisp supports Meta's Official Coexistence Mode via 1-Click Meta Embedded Signup, allowing your team to keep replying on the mobile app while FlowCrisp runs Cloud API templates and auto-replies on the same number.",
+  },
+  {
+    q: "How does the Google Sheets / CRM Webhook Forwarder work?",
+    a: "Every incoming message and delivery status verified by X-Hub-Signature-256 is forwarded non-blocking to your webhook URL. Our forwarder automatically follows HTTP 302 redirects so Google Apps Script / Google Sheets endpoints work seamlessly.",
+  },
+  {
+    q: "How does automatic STOP opt-out protection work?",
+    a: "Whenever a contact replies STOP, UNSUBSCRIBE, or opt-out keywords, FlowCrisp immediately flags them with an OPT-OUT badge in your SQLite database and blocks accidental outbound marketing messages.",
+  },
 ];
 
 export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
@@ -112,357 +129,459 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
       <section className="relative overflow-hidden border-b border-zinc-800/80">
         <AmbientOrbs variant="whatsapp" />
 
-        <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-20 md:pt-24 md:pb-28">
-          <div className="text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45 }}
-              className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-300"
-            >
-              <MessageCircle className="h-3.5 w-3.5" />
-              Official Meta WhatsApp Cloud API v22.0 + Coexistence
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08 }}
-              className="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl leading-[1.08]"
-            >
-              Official WhatsApp API.{" "}
-              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                Zero Per-Message Markup.
-              </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16 }}
-              className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed"
-            >
-              Stop paying 15%–25% markup per WhatsApp conversation to WATI, AiSensy, or Twilio.
-              Connect in 1 click via <strong className="text-zinc-200">Meta Embedded Signup</strong>,
-              keep using your WhatsApp Business mobile app with{" "}
-              <strong className="text-zinc-200">Coexistence</strong>, and automate templates,
-              auto-replies &amp; CRM webhooks via UI or MCP.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.24 }}
-              className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
-            >
-              <Link
-                href={isLoggedIn ? "/app?tab=whatsapp" : "/signup"}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-emerald-600/25 hover:bg-emerald-500 transition"
-              >
-                {isLoggedIn ? "Open FlowCrisp WhatsApp" : "Connect WhatsApp Free"}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a
-                href="#wa-simulator"
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 transition"
-              >
-                Test Live Auto-Reply Simulator
-              </a>
-            </motion.div>
-          </div>
-
-          {/* LIVE INTERACTIVE WHATSAPP SIMULATOR */}
+        <div className="relative mx-auto max-w-6xl px-5 pt-16 pb-20 md:pt-24 md:pb-24 text-center">
           <motion.div
-            id="wa-simulator"
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.3 }}
-            className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch"
+            transition={{ duration: 0.45 }}
+            className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-300"
           >
-            {/* Left: Simulated WhatsApp Phone */}
-            <div className="lg:col-span-7 rounded-2xl border border-emerald-500/30 bg-zinc-900/80 p-5 shadow-2xl backdrop-blur-xl flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                      <MessageCircle className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 text-sm font-bold text-white">
-                        FlowCrisp Business API
-                        {optedOut ? (
-                          <span className="rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
-                            OPT-OUT
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                            Coexistence Active
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-zinc-400">
-                        Cloud API v22.0 • 24h Service Window Open
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-zinc-500">0% markup</span>
-                </div>
-
-                {/* Chat Thread */}
-                <div className="mt-4 max-h-60 space-y-2.5 overflow-y-auto pr-1">
-                  <AnimatePresence initial={false}>
-                    {messages.map((m) => (
-                      <motion.div
-                        key={m.id}
-                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.22 }}
-                        className={`flex ${
-                          m.from === "customer"
-                            ? "justify-start"
-                            : m.from === "system"
-                            ? "justify-center"
-                            : "justify-end"
-                        }`}
-                      >
-                        {m.from === "system" ? (
-                          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-[11px] font-medium text-rose-200">
-                            {m.text}
-                          </div>
-                        ) : (
-                          <div
-                            className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
-                              m.from === "customer"
-                                ? "rounded-tl-none bg-zinc-800 text-zinc-100"
-                                : "rounded-tr-none bg-emerald-600/25 border border-emerald-500/35 text-emerald-50"
-                            }`}
-                          >
-                            <p>{m.text}</p>
-                            <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-zinc-400">
-                              <span>{m.time}</span>
-                              {m.from === "bot" && (
-                                <CheckCheck className="h-3 w-3 text-sky-400" />
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              {/* Interactive Trigger Buttons */}
-              <div className="mt-4 border-t border-zinc-800 pt-3.5">
-                <p className="mb-2 text-[11px] text-zinc-400">
-                  Simulate an incoming customer WhatsApp message:
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => triggerCustomerMessage("CATALOG")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition"
-                  >
-                    <Send className="h-3 w-3" /> Send &ldquo;CATALOG&rdquo;
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => triggerCustomerMessage("PRICE")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-500/15 px-3.5 py-2 text-xs font-semibold text-teal-200 hover:bg-teal-500/25 transition"
-                  >
-                    <Send className="h-3 w-3" /> Send &ldquo;PRICE&rdquo;
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => triggerCustomerMessage("STOP")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition"
-                  >
-                    <ShieldAlert className="h-3 w-3" /> Send &ldquo;STOP&rdquo; (Test Opt-Out)
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Real-Time Webhook & CRM Pipeline */}
-            <div className="lg:col-span-5 rounded-2xl border border-zinc-800 bg-zinc-950/90 p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                  <span className="flex items-center gap-2 text-xs font-bold text-white">
-                    <Webhook className="h-4 w-4 text-emerald-400" />
-                    Multi-Tenant Webhook &amp; CRM Forwarder
-                  </span>
-                  <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
-                    LIVE
-                  </span>
-                </div>
-
-                <div className="mt-4 space-y-2 font-mono text-[11px]">
-                  {webhookEvents.map((ev, idx) => (
-                    <motion.div
-                      key={`${ev}-${idx}`}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      className="rounded-lg border border-zinc-800/90 bg-zinc-900/70 px-3 py-2 text-zinc-200"
-                    >
-                      <span className="text-emerald-400 mr-1.5">›</span>
-                      {ev}
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-3.5 text-xs text-zinc-400">
-                <strong className="text-zinc-200">Google Sheets &amp; Apps Script Ready:</strong>{" "}
-                Our non-blocking CRM webhook forwarder follows HTTP 302 redirects automatically so
-                inbound leads land straight in your spreadsheet or CRM in milliseconds.
-              </div>
-            </div>
+            <MessageCircle className="h-3.5 w-3.5" />
+            Official Meta WhatsApp Cloud API v22.0 + Coexistence
           </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="mx-auto max-w-4xl text-4xl font-black tracking-tight text-white sm:text-6xl leading-[1.06]"
+          >
+            Official WhatsApp API.{" "}
+            <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+              Zero Per-Message Markup.
+            </span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.16 }}
+            className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed"
+          >
+            Stop paying 15%–25% markup per conversation to WATI, AiSensy, or Twilio. Connect in 1
+            click via <strong className="text-zinc-200">Meta Embedded Signup</strong>, keep your
+            WhatsApp Business mobile app active with{" "}
+            <strong className="text-zinc-200">Coexistence</strong>, and automate templates,
+            auto-replies &amp; CRM webhooks via UI or MCP.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.24 }}
+            className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
+          >
+            <Link
+              href={isLoggedIn ? "/app?tab=whatsapp" : "/signup"}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-emerald-600/25 hover:bg-emerald-500 transition"
+            >
+              {isLoggedIn ? "Open FlowCrisp WhatsApp" : "Connect WhatsApp Free"}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a
+              href="#features"
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 transition"
+            >
+              Scroll Through Features ↓
+            </a>
+          </motion.div>
+
+          {/* Impact Metrics */}
+          <StaggerContainer className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {[
+              { value: "98%", label: "WhatsApp Message Open Rate" },
+              { value: "0%", label: "FlowCrisp Per-Message Markup" },
+              { value: "24h Free", label: "Customer Service Auto-Replies" },
+              { value: "v22.0", label: "Official Meta Cloud API + Coexistence" },
+            ].map((s) => (
+              <StaggerItem key={s.label}>
+                <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+                  <div className="text-2xl font-black text-emerald-300">{s.value}</div>
+                  <div className="mt-1 text-xs text-zinc-400">{s.label}</div>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
         </div>
       </section>
 
-      {/* FEATURE BENTO GRID */}
-      <section className="mx-auto max-w-6xl px-5 py-20">
-        <FadeInUp className="mb-12 text-center">
+      {/* SCROLL-REVEALED ALTERNATING FEATURE SHOWCASES (01 -> 04) */}
+      <section id="features" className="mx-auto max-w-6xl px-5 py-20 md:py-28 space-y-24 md:space-y-32">
+        {/* 01: COEXISTENCE + EMBEDDED SIGNUP */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp className="lg:col-span-5 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
+              01 · COEXISTENCE &amp; EMBEDDED SIGNUP
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Keep Your WhatsApp Business App AND Unlock Cloud API
+            </h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              No need to abandon your phone or buy a second SIM. Connect via 1-Click Meta Embedded
+              Signup with Coexistence Mode (or Manual Connect) and run automated API workflows
+              alongside your mobile WhatsApp Business app.
+            </p>
+            <ul className="space-y-2 text-xs sm:text-sm text-zinc-300">
+              {[
+                "1-Click Meta Embedded Signup with Coexistence support",
+                "Manual Phone Number ID + System User Token option",
+                "Multi-tenant isolated SQLite storage per workspace",
+              ].map((pt) => (
+                <li key={pt} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          </FadeInUp>
+
+          <FadeInUp delay={0.1} className="lg:col-span-7">
+            <div className="rounded-3xl border border-emerald-500/30 bg-zinc-900/70 p-6 shadow-2xl grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
+                <Smartphone className="h-6 w-6 text-emerald-400" />
+                <h3 className="mt-3 text-sm font-bold text-white">WhatsApp Business Mobile App</h3>
+                <p className="mt-1.5 text-xs text-zinc-400">
+                  Keep chatting 1:1 with VIP clients, sending voice notes &amp; checking status on
+                  your existing phone.
+                </p>
+                <span className="mt-4 inline-block rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                  SYNCED LIVE ✓
+                </span>
+              </div>
+              <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5">
+                <Bot className="h-6 w-6 text-emerald-300" />
+                <h3 className="mt-3 text-sm font-bold text-white">FlowCrisp Cloud API v22.0</h3>
+                <p className="mt-1.5 text-xs text-zinc-300">
+                  Simultaneously fire approved templates, 24h auto-replies, CRM webhooks &amp; MCP
+                  agent actions on the exact same number.
+                </p>
+                <span className="mt-4 inline-block rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
+                  0% MARKUP ACTIVE ✓
+                </span>
+              </div>
+            </div>
+          </FadeInUp>
+        </div>
+
+        {/* 02: INTERACTIVE AUTO-REPLY & STOP OPT-OUT GUARD */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp delay={0.1} className="lg:col-span-7 order-2 lg:order-1">
+            <div className="rounded-3xl border border-emerald-500/30 bg-zinc-900/80 p-5 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+                    <MessageCircle className="h-4 w-4" />
+                  </div>
+                  <div className="text-xs font-bold text-white flex items-center gap-2">
+                    Live Inbox Simulator
+                    {optedOut ? (
+                      <span className="rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-[10px] text-rose-300">
+                        OPT-OUT
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-300">
+                        24h Window Open
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <span className="font-mono text-[10px] text-zinc-500">Click below to test</span>
+              </div>
+
+              <div className="mt-4 max-h-56 space-y-2.5 overflow-y-auto pr-1">
+                <AnimatePresence initial={false}>
+                  {messages.map((m) => (
+                    <motion.div
+                      key={m.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className={`flex ${
+                        m.from === "customer"
+                          ? "justify-start"
+                          : m.from === "system"
+                          ? "justify-center"
+                          : "justify-end"
+                      }`}
+                    >
+                      {m.from === "system" ? (
+                        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-[11px] text-rose-200">
+                          {m.text}
+                        </div>
+                      ) : (
+                        <div
+                          className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-xs ${
+                            m.from === "customer"
+                              ? "rounded-tl-none bg-zinc-800 text-zinc-100"
+                              : "rounded-tr-none bg-emerald-600/25 border border-emerald-500/35 text-emerald-50"
+                          }`}
+                        >
+                          <p>{m.text}</p>
+                          <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-zinc-400">
+                            <span>{m.time}</span>
+                            {m.from === "bot" && <CheckCheck className="h-3 w-3 text-sky-400" />}
+                          </div>
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-zinc-800 pt-3.5">
+                <button
+                  type="button"
+                  onClick={() => triggerCustomerMessage("CATALOG")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition"
+                >
+                  <Send className="h-3 w-3" /> Send &ldquo;CATALOG&rdquo;
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerCustomerMessage("PRICE")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-500/15 px-3 py-1.5 text-xs font-semibold text-teal-200 hover:bg-teal-500/25 transition"
+                >
+                  <Send className="h-3 w-3" /> Send &ldquo;PRICE&rdquo;
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerCustomerMessage("STOP")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition"
+                >
+                  <ShieldAlert className="h-3 w-3" /> Test &ldquo;STOP&rdquo; Opt-Out
+                </button>
+              </div>
+            </div>
+          </FadeInUp>
+
+          <FadeInUp className="lg:col-span-5 order-1 lg:order-2 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/35 bg-teal-500/15 px-3 py-1 text-xs font-bold text-teal-300">
+              02 · 24H AUTO-REPLIES &amp; OPT-OUT GUARD
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Instant Keyword Auto-Replies &amp; Automatic STOP Compliance
+            </h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Reply automatically to customer inquiries inside Meta&apos;s free 24-hour service
+              window. If anyone replies STOP, FlowCrisp immediately flags them with an{" "}
+              <code className="text-rose-300">OPT-OUT</code> badge to protect your phone quality
+              rating.
+            </p>
+          </FadeInUp>
+        </div>
+
+        {/* 03: LIVE TEMPLATE SYNC & STARTER PACKS */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp className="lg:col-span-5 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/35 bg-cyan-500/15 px-3 py-1 text-xs font-bold text-cyan-300">
+              03 · LIVE META TEMPLATES &amp; STARTER PACK
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Sync, Create &amp; Dispatch Approved Templates in Seconds
+            </h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Pull all existing Meta templates in 1 click, submit new templates right from the
+              dashboard, or deploy our 1-click B2B Wholesale Starter Pack and track real-time{" "}
+              <code className="text-emerald-300">sent / delivered / read / failed</code> receipts.
+            </p>
+          </FadeInUp>
+
+          <FadeInUp delay={0.1} className="lg:col-span-7">
+            <div className="rounded-3xl border border-zinc-800 bg-zinc-900/70 p-5 sm:p-6 shadow-2xl space-y-3">
+              {[
+                {
+                  name: "order_confirmation_v1",
+                  cat: "UTILITY",
+                  status: "APPROVED",
+                  preview: "Hi {{1}}, your order #{{2}} is confirmed and ships today!",
+                },
+                {
+                  name: "wholesale_catalog_drop",
+                  cat: "MARKETING",
+                  status: "APPROVED",
+                  preview: "New seasonal wholesale pricing is live! Reply CATALOG for PDF.",
+                },
+                {
+                  name: "payment_receipt_instant",
+                  cat: "UTILITY",
+                  status: "APPROVED",
+                  preview: "Received {{1}} for Invoice #{{2}}. Thank you for your business!",
+                },
+              ].map((tpl) => (
+                <div
+                  key={tpl.name}
+                  className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2 font-mono font-bold text-white">
+                      <FileText className="h-3.5 w-3.5 text-emerald-400" />
+                      {tpl.name}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
+                        {tpl.cat}
+                      </span>
+                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                        {tpl.status}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs text-zinc-400">{tpl.preview}</p>
+                </div>
+              ))}
+            </div>
+          </FadeInUp>
+        </div>
+
+        {/* 04: REAL-TIME CRM WEBHOOK FORWARDER */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
+          <FadeInUp delay={0.1} className="lg:col-span-7 order-2 lg:order-1">
+            <div className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <span className="flex items-center gap-2 text-xs font-bold text-white">
+                  <Webhook className="h-4 w-4 text-emerald-400" />
+                  Live Webhook &amp; CRM Forwarder Pipeline
+                </span>
+                <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                  302-SAFE
+                </span>
+              </div>
+              <div className="mt-4 space-y-2 font-mono text-[11px]">
+                {webhookEvents.map((ev, idx) => (
+                  <div
+                    key={`${ev}-${idx}`}
+                    className="rounded-xl border border-zinc-800 bg-zinc-900/70 px-3.5 py-2.5 text-zinc-200"
+                  >
+                    <span className="text-emerald-400 mr-2">›</span>
+                    {ev}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </FadeInUp>
+
+          <FadeInUp className="lg:col-span-5 order-1 lg:order-2 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
+              04 · CRM WEBHOOK FORWARDER &amp; MCP
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+              Push Every Inbound Lead Straight to Google Sheets or Your CRM
+            </h2>
+            <p className="text-sm leading-relaxed text-zinc-400">
+              Every Meta event is verified with timing-safe{" "}
+              <code className="text-emerald-300">X-Hub-Signature-256</code> and forwarded
+              non-blocking with HTTP 302 redirect support — ready for Google Apps Script, n8n,
+              Make, or custom backends.
+            </p>
+          </FadeInUp>
+        </div>
+      </section>
+
+      {/* GO LIVE IN 4 STEPS */}
+      <section className="border-y border-zinc-800/80 bg-zinc-900/30 py-20 px-5">
+        <div className="mx-auto max-w-6xl">
+          <FadeInUp className="mb-12 text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              Go Live in Minutes
+            </p>
+            <h2 className="mt-1 text-3xl font-extrabold text-white">
+              4 Simple Steps to Official WhatsApp Cloud API
+            </h2>
+          </FadeInUp>
+
+          <StaggerContainer className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["01", "Create Free Account", "Sign up on FlowCrisp in 30 seconds — no credit card required."],
+              ["02", "1-Click Meta Signup", "Connect your Meta Business Portfolio with Coexistence enabled."],
+              ["03", "Sync Templates & Rules", "Load approved Meta templates & set 24h keyword auto-replies."],
+              ["04", "Automate via UI or MCP", "Send templates, forward leads to CRM, or control via Claude."],
+            ].map(([num, title, desc]) => (
+              <StaggerItem key={num}>
+                <div className="h-full rounded-2xl border border-zinc-800 bg-zinc-950/90 p-5">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 font-mono text-xs font-bold text-emerald-300 border border-emerald-500/30">
+                    {num}
+                  </span>
+                  <h3 className="mt-4 text-base font-bold text-white">{title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{desc}</p>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        </div>
+      </section>
+
+      {/* COMPARISON TABLE */}
+      <section className="mx-auto max-w-5xl px-5 py-20">
+        <FadeInUp className="mb-10 text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            Production-Grade Cloud API Infrastructure
+            Transparent Cost Advantage
           </p>
-          <h2 className="mt-1 text-3xl sm:text-4xl font-bold text-white">
-            Built for High-Volume Businesses &amp; AI Workflows
+          <h2 className="mt-1 text-3xl font-extrabold text-white">
+            FlowCrisp WhatsApp vs Legacy BSPs
           </h2>
         </FadeInUp>
 
-        <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {[
-            {
-              icon: Smartphone,
-              title: "Meta Embedded Signup + Coexistence",
-              desc: "Connect your WABA in 60 seconds and keep using the official WhatsApp Business mobile app on the exact same number.",
-            },
-            {
-              icon: FileText,
-              title: "Live Template Sync & Starter Packs",
-              desc: "Sync approved Meta templates, quick-create new ones, or deploy our 1-click B2B Wholesale Starter Pack instantly.",
-            },
-            {
-              icon: Zap,
-              title: "24h Free-Window Auto-Replies",
-              desc: "Trigger instant keyword-matched replies inside Meta's 24-hour customer service window with zero conversation cost.",
-            },
-            {
-              icon: Lock,
-              title: "Timing-Safe Signature Verification",
-              desc: "Every Meta webhook is verified with X-Hub-Signature-256 and logged idempotently with sent/delivered/read/failed status.",
-            },
-            {
-              icon: ShieldAlert,
-              title: "Automatic STOP Opt-Out Guard",
-              desc: "Instant compliance: contacts replying STOP are flagged with an OPT-OUT badge and protected from accidental outreach.",
-            },
-            {
-              icon: Bot,
-              title: "5 WhatsApp MCP Tools + REST API",
-              desc: "Let Claude, ChatGPT, or n8n list templates, dispatch messages, and read live inbox history via /v2/whatsapp/* or /api/mcp.",
-            },
-          ].map((feat) => {
-            const Icon = feat.icon;
-            return (
-              <StaggerItem key={feat.title}>
-                <GlowCard accent="emerald" className="h-full p-6">
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-300">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="text-base font-bold text-white">{feat.title}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-400">{feat.desc}</p>
-                </GlowCard>
-              </StaggerItem>
-            );
-          })}
-        </StaggerContainer>
-      </section>
-
-      {/* COMPARISON TABLE: FLOWCRISP VS WATI / AISENSY / TWILIO */}
-      <section className="border-y border-zinc-800/80 bg-zinc-900/30 py-20 px-5">
-        <div className="mx-auto max-w-5xl">
-          <FadeInUp className="mb-10 text-center">
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              Transparent Cost Advantage
-            </p>
-            <h2 className="mt-1 text-3xl font-bold text-white">
-              FlowCrisp WhatsApp vs Legacy BSPs
-            </h2>
-            <p className="mt-2 text-sm text-zinc-400">
-              Pay Meta directly with 0% per-message markup — save thousands every year as you scale.
-            </p>
-          </FadeInUp>
-
-          <FadeInUp>
-            <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-950/90">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className="border-b border-zinc-800 text-zinc-400">
-                    <th className="px-5 py-4 font-semibold">Feature</th>
-                    <th className="px-5 py-4 font-bold text-emerald-300">FlowCrisp WhatsApp</th>
-                    <th className="px-5 py-4 font-semibold">WATI</th>
-                    <th className="px-5 py-4 font-semibold">AiSensy</th>
-                    <th className="px-5 py-4 font-semibold">Twilio</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-800/70">
-                  {[
-                    ["Per-Message Markup on Meta Rates", "0% (Direct Meta)", "15–20% Markup", "10–15% Markup", "Per-Msg Fee"],
-                    ["WhatsApp Business App Coexistence", true, false, false, false],
-                    ["Native MCP Server for Claude / AI Agents", true, false, false, false],
-                    ["HTTP 302-Safe Google Sheets CRM Forwarder", true, false, false, false],
-                    ["Auto STOP Opt-Out Detection & Enforcement", true, true, true, false],
-                    ["Included in All-Access AI Suite", true, false, false, false],
-                  ].map(([label, fc, wati, aisensy, twilio]) => (
-                    <tr key={String(label)} className="hover:bg-zinc-900/40">
-                      <td className="px-5 py-3.5 font-medium text-zinc-200">{label}</td>
-                      <td className="px-5 py-3.5 font-semibold text-emerald-400">
-                        {typeof fc === "string" ? (
-                          fc
+        <FadeInUp>
+          <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-950/90">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-zinc-800 text-zinc-400">
+                  <th className="px-5 py-4 font-semibold">Feature</th>
+                  <th className="px-5 py-4 font-bold text-emerald-300">FlowCrisp WhatsApp</th>
+                  <th className="px-5 py-4 font-semibold">WATI</th>
+                  <th className="px-5 py-4 font-semibold">AiSensy</th>
+                  <th className="px-5 py-4 font-semibold">Twilio</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/70">
+                {[
+                  ["Per-Message Markup on Meta Rates", "0% (Direct Meta)", "15–20% Markup", "10–15% Markup", "Per-Msg Fee"],
+                  ["WhatsApp Business App Coexistence", true, false, false, false],
+                  ["Native MCP Server for Claude / AI Agents", true, false, false, false],
+                  ["HTTP 302-Safe Google Sheets CRM Forwarder", true, false, false, false],
+                  ["Auto STOP Opt-Out Detection & Enforcement", true, true, true, false],
+                  ["Included in All-Access AI Suite", true, false, false, false],
+                ].map(([label, fc, wati, aisensy, twilio]) => (
+                  <tr key={String(label)} className="hover:bg-zinc-900/40">
+                    <td className="px-5 py-3.5 font-medium text-zinc-200">{label}</td>
+                    <td className="px-5 py-3.5 font-semibold text-emerald-400">
+                      {typeof fc === "string" ? (
+                        fc
+                      ) : (
+                        <span className="inline-flex items-center gap-1">
+                          <Check className="h-4 w-4" /> Yes
+                        </span>
+                      )}
+                    </td>
+                    {[wati, aisensy, twilio].map((val, idx) => (
+                      <td key={idx} className="px-5 py-3.5 text-zinc-400">
+                        {typeof val === "string" ? (
+                          <span className="text-rose-300/90">{val}</span>
+                        ) : val ? (
+                          <Check className="h-4 w-4 text-zinc-400" />
                         ) : (
-                          <span className="inline-flex items-center gap-1">
-                            <Check className="h-4 w-4" /> Yes
-                          </span>
+                          <X className="h-4 w-4 text-zinc-600" />
                         )}
                       </td>
-                      {[wati, aisensy, twilio].map((val, idx) => (
-                        <td key={idx} className="px-5 py-3.5 text-zinc-400">
-                          {typeof val === "string" ? (
-                            <span className="text-rose-300/90">{val}</span>
-                          ) : val ? (
-                            <Check className="h-4 w-4 text-zinc-400" />
-                          ) : (
-                            <X className="h-4 w-4 text-zinc-600" />
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </FadeInUp>
-        </div>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </FadeInUp>
       </section>
 
-      {/* MCP TOOLS CTA */}
-      <section className="mx-auto max-w-6xl px-5 py-20">
+      {/* MCP TOOLS + FAQ */}
+      <section className="mx-auto max-w-6xl px-5 pb-20 space-y-20">
         <FadeInUp className="rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-600/15 via-zinc-900 to-zinc-950 p-8 sm:p-12">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-xl">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
                 AI-Native Messaging
               </p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
+              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-white">
                 5 WhatsApp MCP Tools Ready for Your AI Agents
               </h2>
-              <p className="mt-2 text-sm text-zinc-400">
-                Give Claude, ChatGPT, or custom agents controlled access to list templates, send
-                approved notifications, and inspect customer threads securely.
-              </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {WA_MCP_TOOLS.map((tool) => (
                   <code
@@ -474,7 +593,6 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 ))}
               </div>
             </div>
-
             <div className="shrink-0">
               <Link
                 href={isLoggedIn ? "/app?tab=whatsapp" : "/signup"}
@@ -486,6 +604,15 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             </div>
           </div>
         </FadeInUp>
+
+        <div className="mx-auto max-w-3xl">
+          <FadeInUp className="mb-8 text-center">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              WhatsApp Cloud API FAQs
+            </h2>
+          </FadeInUp>
+          <FaqAccordion items={WA_FAQS} />
+        </div>
       </section>
 
       <MarketingFooter />
