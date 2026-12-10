@@ -36,7 +36,7 @@ export async function GET() {
       name: SERVER_INFO.name,
       version: SERVER_INFO.version,
       protocol: "MCP Streamable HTTP (JSON-RPC 2.0)",
-      auth: "Public install & tools/list. Pass your API key in 'Authorization: Bearer <KEY>' or 'blotato-api-key: <KEY>' for tools/call.",
+      auth: "Public install & tools/list. Pass your API key in 'Authorization: Bearer <KEY>' or 'x-api-key: <KEY>' for tools/call.",
       totalTools: MCP_TOOL_REGISTRY.length,
       toolsByApp,
       tools: MCP_TOOL_REGISTRY.map((t) => t.name),

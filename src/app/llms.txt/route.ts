@@ -12,14 +12,14 @@ export async function GET() {
 
   const content = `# FlowCrisp (${baseUrl}) — Unified AI Agent & MCP Integration Guide
 
-FlowCrisp is an AI-native SaaS suite where EVERY app (FlowCrisp Social, AI Carousel & Visual Studio, and all future apps) is controllable by humans via the dashboard AND directly by AI agents (Claude, ChatGPT, Cursor, Antigravity, Windsurf, OpenAI Agents, n8n) via one unified MCP Server.
+FlowCrisp is an AI-native SaaS suite where EVERY app (FlowCrisp Social, FlowCrisp WhatsApp, and AI Carousel & Visual Studio) is controllable by humans via the dashboard AND directly by AI agents (Claude, ChatGPT, Cursor, Antigravity, Windsurf, OpenAI Agents, n8n) via one unified MCP Server.
 
 ## 1. Unified Multi-App MCP Server (Recommended)
 - Endpoint: ${baseUrl}/api/mcp
 - Transport: Streamable HTTP (JSON-RPC 2.0)
 - Public Install: initialize, ping, and tools/list require NO API key.
-- Execution Auth: Authorization: Bearer YOUR_API_KEY (or blotato-api-key: YOUR_API_KEY)
-- Get a free API key at: ${baseUrl}/signup -> ${baseUrl}/app?tab=ai
+- Execution Auth: Authorization: Bearer YOUR_API_KEY (or x-api-key: YOUR_API_KEY)
+- Get an API key at: ${baseUrl}/signup -> ${baseUrl}/app?tab=ai
 
 Available MCP Tools (${MCP_TOOL_REGISTRY.length} total across all FlowCrisp apps):
 ${toolLines}
@@ -28,9 +28,9 @@ ${toolLines}
 - Import OpenAPI URL: ${baseUrl}/api/openapi.json
 - Auth Type: API Key -> Bearer -> YOUR_API_KEY
 
-## 3. Blotato-Compatible REST API (/v2)
+## 3. FlowCrisp v2 REST API (/v2)
 - Base URL: ${baseUrl}/v2
-- Header: blotato-api-key: YOUR_API_KEY
+- Header: Authorization: Bearer YOUR_API_KEY
 - GET /v2/users/me/accounts
 - POST /v2/media
 - POST /v2/posts

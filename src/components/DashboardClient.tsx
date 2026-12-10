@@ -2808,15 +2808,15 @@ export default function DashboardClient() {
               </p>
             </div>
 
-            {/* Blotato Drop-In REST */}
+            {/* FlowCrisp v2 REST API */}
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-2.5 text-xs">
               <h3 className="text-sm font-semibold text-white">
-                3. Blotato-Compatible REST API (n8n / Scripts / Other Projects)
+                3. FlowCrisp v2 REST API (n8n / Scripts / Other Projects)
               </h3>
               <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-zinc-300">
 {`curl -X POST "${baseUrl}/v2/posts" \\
   -H "Content-Type: application/json" \\
-  -H "blotato-api-key: ${primaryKey}" \\
+  -H "Authorization: Bearer ${primaryKey}" \\
   -d '{
     "post": {
       "accountId": "${accounts[0]?.id || "YOUR_ACCOUNT_ID"}",
