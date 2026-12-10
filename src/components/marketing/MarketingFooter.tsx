@@ -57,7 +57,7 @@ export function MarketingFooter() {
             <ul className="mt-3 space-y-2 text-xs text-zinc-400">
               <li>
                 <Link href="/#ai-control" className="hover:text-white transition">
-                  Unified MCP Server (25 Tools)
+                  Unified MCP Server (32 Tools)
                 </Link>
               </li>
               <li>
@@ -80,17 +80,17 @@ export function MarketingFooter() {
             <ul className="mt-3 space-y-2 text-xs text-zinc-400">
               <li>
                 <Link href="/support?type=support" className="hover:text-white transition">
-                  Request Support
+                  Contact &amp; Support
                 </Link>
+              </li>
+              <li>
+                <a href="mailto:support@flowcrisp.com" className="hover:text-white transition">
+                  support@flowcrisp.com
+                </a>
               </li>
               <li>
                 <Link href="/support?type=feature_request" className="hover:text-white transition">
                   Request a Feature
-                </Link>
-              </li>
-              <li>
-                <Link href="/support?type=new_tool" className="hover:text-white transition">
-                  Demand a New Tool
                 </Link>
               </li>
               <li>
@@ -103,6 +103,11 @@ export function MarketingFooter() {
                   Terms of Service
                 </Link>
               </li>
+              <li>
+                <Link href="/refund-policy" className="hover:text-white transition">
+                  Refund &amp; Cancellation Policy
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
@@ -111,7 +116,7 @@ export function MarketingFooter() {
           <span>
             © {new Date().getFullYear()} FlowCrisp (flowcrisp.com). All rights reserved.
           </span>
-          <span>25 Live MCP Tools • Official Meta &amp; YouTube APIs</span>
+          <span>32 Live MCP Tools • Official Meta &amp; YouTube APIs</span>
         </div>
       </div>
     </footer>
