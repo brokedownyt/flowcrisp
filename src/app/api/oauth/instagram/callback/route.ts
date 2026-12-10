@@ -145,7 +145,11 @@ export async function GET(req: NextRequest) {
           grantedScopes = debugData.data.scopes || [];
           for (const gs of debugData.data.granular_scopes || []) {
             if (
-              ["instagram_basic", "instagram_content_publish"].includes(gs.scope)
+              [
+                "instagram_basic",
+                "instagram_content_publish",
+                "instagram_manage_comments",
+              ].includes(gs.scope)
             ) {
               for (const tid of gs.target_ids || []) {
                 granularIgIds.add(String(tid));

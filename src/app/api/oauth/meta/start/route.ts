@@ -19,20 +19,28 @@ export async function GET(req: NextRequest) {
 
   const scopes =
     targetPlatform === "facebook"
-      ? ["pages_show_list", "pages_read_engagement", "pages_manage_posts"]
+      ? [
+          "pages_show_list",
+          "pages_read_engagement",
+          "pages_manage_posts",
+          "pages_read_user_content",
+        ]
       : targetPlatform === "instagram"
       ? [
           "pages_show_list",
           "pages_read_engagement",
           "instagram_basic",
           "instagram_content_publish",
+          "instagram_manage_comments",
         ]
       : [
           "pages_show_list",
           "pages_read_engagement",
           "pages_manage_posts",
+          "pages_read_user_content",
           "instagram_basic",
           "instagram_content_publish",
+          "instagram_manage_comments",
         ];
 
   if (req.nextUrl.searchParams.get("business") === "1") {

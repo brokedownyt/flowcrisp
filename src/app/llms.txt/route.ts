@@ -35,6 +35,7 @@ ${toolLines}
 - POST /v2/media
 - POST /v2/posts
 - GET /v2/posts/:postSubmissionId
+- GET /v2/comments?action=posts|comments&accountId=...&postId=... (or youtubeUrl=...)
 `;
 
   return new NextResponse(content, {

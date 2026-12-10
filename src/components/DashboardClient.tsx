@@ -29,6 +29,7 @@ import {
   BarChart3,
   TrendingUp,
   Layers,
+  MessageSquare,
 } from "lucide-react";
 import {
   APPS,
@@ -39,12 +40,14 @@ import {
 } from "@/lib/plans";
 import CarouselStudio from "@/components/CarouselStudio";
 import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
+import CommentsReader from "@/components/CommentsReader";
 
 type TabId =
   | "overview"
   | "compose"
   | "carousel"
   | "queue"
+  | "comments"
   | "analytics"
   | "accounts"
   | "ai"
@@ -403,6 +406,7 @@ export default function DashboardClient() {
       "compose",
       "carousel",
       "queue",
+      "comments",
       "analytics",
       "accounts",
       "ai",
@@ -864,6 +868,12 @@ export default function DashboardClient() {
       badge: "NEW",
     },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-4 w-4" /> },
+    {
+      id: "comments",
+      label: "Comments Reader",
+      icon: <MessageSquare className="h-4 w-4" />,
+      badge: "NEW",
+    },
     {
       id: "analytics",
       label: "SEO & Outliers",
@@ -1957,6 +1967,14 @@ export default function DashboardClient() {
               )}
             </div>
           </div>
+        )}
+
+        {/* COMMENTS READER */}
+        {activeTab === "comments" && (
+          <CommentsReader
+            accounts={accounts}
+            onOpenConnect={() => setShowConnectModal(true)}
+          />
         )}
 
         {/* ANALYTICS & SEO */}

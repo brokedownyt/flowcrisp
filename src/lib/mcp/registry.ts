@@ -18,6 +18,14 @@ import {
   runYouTubeKeywordResearch,
   runYouTubeOutlierFinder,
 } from "@/lib/youtubeResearch";
+import {
+  getPostCommentsForAccount,
+  getUserSocialAccount,
+  getYouTubeVideoComments,
+  listAccountPosts,
+  type CommentSort,
+} from "@/lib/comments";
+import type { SocialAccountRow } from "@/lib/db";
 
 export interface McpToolDefinition {
   app: AppId | "suite";
@@ -650,6 +658,148 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         userId,
         query: String(args.query || ""),
       });
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_list_account_posts",
+    description:
+      "[FlowCrisp Social] List recent published videos, Reels, or posts from a connected YouTube, Instagram, or Facebook Page account (with post IDs, titles/captions, thumbnails, permalinks, like counts, and comment counts) so you can fetch their viewer comments.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId"],
+      properties: {
+        accountId: {
+          type: "string",
+          description:
+            "Connected social account ID from flowcrisp_list_accounts (YouTube, Instagram, or Facebook).",
+        },
+        limit: {
+          type: "number",
+          description: "Maximum number of recent posts to return (1–30, default 15).",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const accountId = String(args.accountId || "").trim();
+      if (!accountId) throw new Error("accountId is required.");
+      const account = await getUserSocialAccount(userId, accountId);
+      if (!account) throw new Error("Connected account not found.");
+      const limit = Math.min(Math.max(Number(args.limit || 15), 1), 30);
+      const posts = await listAccountPosts(account, limit);
+      return {
+        accountId: account.id,
+        platform: account.platform,
+        username: account.username,
+        total: posts.length,
+        posts,
+      };
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_get_post_comments",
+    description:
+      "[FlowCrisp Social] Read viewer comments (author name, @handle, avatar URL, comment text, like count, timestamp, and replies) from a YouTube video (via youtubeUrl/videoId or connected account), Instagram post/Reel, or Facebook Page post. Supports sorting (top/newest), keyword search, and minLikes filtering — ideal for featuring viewer comments in videos.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        accountId: {
+          type: "string",
+          description:
+            "Connected account ID from flowcrisp_list_accounts (required for Instagram & Facebook; optional for YouTube if youtubeUrl is provided).",
+        },
+        postId: {
+          type: "string",
+          description:
+            "Post/Media/Video ID from flowcrisp_list_account_posts (required for Instagram & Facebook).",
+        },
+        youtubeUrl: {
+          type: "string",
+          description:
+            "Direct YouTube video/Shorts URL or 11-character video ID (shortcut for reading comments on any YouTube video).",
+        },
+        sort: {
+          type: "string",
+          enum: ["top", "newest"],
+          description: "Sort order: 'top' (most liked / relevance) or 'newest'. Default 'top'.",
+        },
+        limit: {
+          type: "number",
+          description: "Maximum number of comments to fetch (1–100, default 50).",
+        },
+        query: {
+          type: "string",
+          description: "Optional keyword filter to match inside comment text or author name.",
+        },
+        minLikes: {
+          type: "number",
+          description: "Optional minimum like count filter.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const accountId = args.accountId ? String(args.accountId).trim() : "";
+      const postId = args.postId ? String(args.postId).trim() : "";
+      const youtubeUrl = args.youtubeUrl ? String(args.youtubeUrl).trim() : "";
+      const sort: CommentSort = args.sort === "newest" ? "newest" : "top";
+      const limit = Math.min(Math.max(Number(args.limit || 50), 1), 100);
+      const query = args.query ? String(args.query) : "";
+      const minLikes = Math.max(0, Number(args.minLikes || 0));
+
+      if (youtubeUrl) {
+        let ytAccount: SocialAccountRow | null = null;
+        if (accountId) {
+          const candidate = await getUserSocialAccount(userId, accountId);
+          if (candidate?.platform === "youtube") ytAccount = candidate;
+        } else {
+          const db = await ensureDb();
+          const ytRes = await db.execute({
+            sql: "SELECT * FROM social_accounts WHERE user_id = ? AND platform = 'youtube' ORDER BY created_at DESC LIMIT 1",
+            args: [userId],
+          });
+          if (ytRes.rows.length > 0) {
+            ytAccount = ytRes.rows[0] as unknown as SocialAccountRow;
+          }
+        }
+        const { videoId, comments } = await getYouTubeVideoComments(youtubeUrl, {
+          account: ytAccount,
+          sort,
+          limit,
+          query,
+          minLikes,
+        });
+        return {
+          platform: "youtube",
+          postId: videoId,
+          total: comments.length,
+          comments,
+        };
+      }
+
+      if (!accountId || !postId) {
+        throw new Error(
+          "Provide accountId and postId (or youtubeUrl for YouTube videos)."
+        );
+      }
+
+      const account = await getUserSocialAccount(userId, accountId);
+      if (!account) throw new Error("Connected account not found.");
+
+      const comments = await getPostCommentsForAccount(account, postId, {
+        sort,
+        limit,
+        query,
+        minLikes,
+      });
+
+      return {
+        platform: account.platform,
+        accountId: account.id,
+        postId,
+        total: comments.length,
+        comments,
+      };
     },
   },
 

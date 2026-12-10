@@ -138,6 +138,54 @@ export async function GET() {
           },
         },
       },
+      "/v2/comments": {
+        get: {
+          operationId: "getSocialComments",
+          summary:
+            "List recent posts (action=posts) or read viewer comments (action=comments) from YouTube, Instagram, and Facebook Pages",
+          parameters: [
+            {
+              name: "action",
+              in: "query",
+              required: false,
+              schema: { type: "string", enum: ["posts", "comments"] },
+            },
+            {
+              name: "accountId",
+              in: "query",
+              required: false,
+              schema: { type: "string" },
+            },
+            {
+              name: "postId",
+              in: "query",
+              required: false,
+              schema: { type: "string" },
+            },
+            {
+              name: "youtubeUrl",
+              in: "query",
+              required: false,
+              schema: { type: "string" },
+            },
+            {
+              name: "sort",
+              in: "query",
+              required: false,
+              schema: { type: "string", enum: ["top", "newest"] },
+            },
+            {
+              name: "limit",
+              in: "query",
+              required: false,
+              schema: { type: "number" },
+            },
+          ],
+          responses: {
+            "200": { description: "List of posts or viewer comments" },
+          },
+        },
+      },
     },
   };
 

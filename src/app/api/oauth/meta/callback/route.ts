@@ -135,15 +135,24 @@ export async function GET(req: NextRequest) {
         grantedScopes = debugData.data.scopes || [];
         for (const gs of debugData.data.granular_scopes || []) {
           if (
-            ["pages_show_list", "pages_read_engagement", "pages_manage_posts"].includes(
-              gs.scope
-            )
+            [
+              "pages_show_list",
+              "pages_read_engagement",
+              "pages_manage_posts",
+              "pages_read_user_content",
+            ].includes(gs.scope)
           ) {
             for (const tid of gs.target_ids || []) {
               granularPageIds.add(String(tid));
             }
           }
-          if (["instagram_basic", "instagram_content_publish"].includes(gs.scope)) {
+          if (
+            [
+              "instagram_basic",
+              "instagram_content_publish",
+              "instagram_manage_comments",
+            ].includes(gs.scope)
+          ) {
             for (const tid of gs.target_ids || []) {
               granularIgIds.add(String(tid));
             }
