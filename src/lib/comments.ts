@@ -595,7 +595,7 @@ export async function getFacebookPostComments(
   opts: FetchCommentsOptions = {}
 ): Promise<SocialCommentItem[]> {
   const limit = Math.min(Math.max(Number(opts.limit) || 50, 1), 100);
-  const order = opts.sort === "newest" ? "reverse_chronological" : "ranked";
+  const order = "reverse_chronological";
   const fields =
     "id,from{id,name,picture{url}},message,created_time,like_count,comment_count,comments.limit(5){id,from{id,name},message,created_time,like_count}";
 
