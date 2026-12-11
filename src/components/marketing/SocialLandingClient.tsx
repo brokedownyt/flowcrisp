@@ -80,10 +80,6 @@ const SOCIAL_MCP_TOOLS = [
   "flowcrisp_list_posts",
   "flowcrisp_get_post_status",
   "flowcrisp_delete_post",
-  "flowcrisp_youtube_seo_score",
-  "flowcrisp_youtube_keyword_research",
-  "flowcrisp_youtube_find_outliers",
-  "flowcrisp_youtube_channel_audit",
   "flowcrisp_list_account_posts",
   "flowcrisp_get_post_comments",
 ];
@@ -95,15 +91,15 @@ const SOCIAL_FAQS = [
   },
   {
     q: "How does the Unified Comments Reader work?",
-    a: "Connect your YouTube, Instagram, or Facebook accounts (or paste any public YouTube video URL) to search, sort, multi-select, and export viewer comments as JSON or plain text — ideal for Q&A videos, riddle shoutouts, and AI workflows.",
+    a: "Inside the FlowCrisp web dashboard, connect your YouTube, Instagram, or Facebook accounts to search, sort, multi-select, and export viewer comments as JSON or plain text.",
   },
   {
     q: "Does FlowCrisp Social protect my YouTube API quota during Outlier Research?",
-    a: "Yes! Every scan is backed by a 12-hour SQLite cache, a daily quota guard, and persistent research history so repeat lookups cost zero extra quota.",
+    a: "Yes! Every web-dashboard scan is backed by a 12-hour SQLite cache, a daily quota guard, and persistent research history so repeat lookups cost zero extra quota.",
   },
   {
     q: "Can Claude, ChatGPT, or n8n publish posts automatically?",
-    a: "Yes — all 11 Social MCP tools are live on https://flowcrisp.com/api/mcp and mirrored on our /v2 REST API for n8n, Make, and custom scripts.",
+    a: "Yes for Instagram and Facebook Pages — all 7 Social MCP tools are live on https://flowcrisp.com/api/mcp and mirrored on our /v2 REST API. YouTube uploads, scheduling, analytics, and comments are strictly first-party web-dashboard features initiated directly by the authenticated creator and are excluded from MCP and external REST API access.",
   },
 ];
 
@@ -161,9 +157,9 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             transition={{ duration: 0.55, delay: 0.16 }}
             className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed"
           >
-            Replace separate social schedulers, YouTube SEO tools, and comment scrapers with one
-            lightning-fast workspace — controllable from our UI or directly by your AI agents via 11
-            Social MCP tools.
+            Replace separate social schedulers, YouTube SEO tools, and comment readers with one
+            lightning-fast web dashboard — plus 7 MCP tools for Instagram &amp; Facebook Page
+            automation (YouTube is strictly web-dashboard only).
           </motion.p>
 
           <motion.div
@@ -190,10 +186,10 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           {/* Key Metric Strip */}
           <StaggerContainer className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
-              { value: "3 Platforms", label: "Instagram, Facebook & YouTube" },
+              { value: "3 Platforms", label: "Instagram, Facebook & YouTube (Web)" },
               { value: "8 Filters", label: "Pro YouTube Outlier Engine" },
               { value: "1-Min", label: "Precision Auto-Publish Cron" },
-              { value: "11 Tools", label: "Native Social MCP Endpoints" },
+              { value: "7 Tools", label: "IG & FB Social MCP Endpoints" },
             ].map((s) => (
               <StaggerItem key={s.label}>
                 <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
@@ -444,9 +440,9 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                   {[
                     ["IG Reels + FB + YT Shorts Scheduling", true, true, false],
                     ["Unified Comments Reader + JSON Export", true, false, false],
-                    ["YouTube Outlier Engine (8 Filters + Cache)", true, false, true],
-                    ["Native Streamable MCP Server (11 Tools)", true, false, false],
-                    ["REST /v2 API Included on Free & Pro", true, false, false],
+                    ["YouTube Outlier Engine (8 Filters + Cache, Web Dashboard)", true, false, true],
+                    ["Native Streamable MCP Server (7 IG/FB Social Tools)", true, false, false],
+                    ["REST /v2 API Included on Free & Pro (IG/FB)", true, false, false],
                   ].map(([label, fc, sched, seo]) => (
                     <tr key={String(label)} className="hover:bg-zinc-900/40">
                       <td className="px-5 py-3.5 font-medium text-zinc-200">{label}</td>
@@ -488,11 +484,15 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-xl">
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                <Bot className="h-4 w-4" /> Built for Autonomous Agents
+                <Bot className="h-4 w-4" /> Built for Instagram &amp; Facebook Automation
               </p>
               <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-white">
-                11 Live Social MCP Tools Ready Out of the Box
+                7 Live IG &amp; FB Social MCP Tools Ready Out of the Box
               </h2>
+              <p className="mt-2 text-xs text-zinc-400">
+                Note: YouTube uploads, scheduling, analytics, and comments are strictly first-party
+                web-dashboard features and are excluded from MCP and external REST API access.
+              </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {SOCIAL_MCP_TOOLS.map((tool) => (
                   <code

@@ -12,7 +12,9 @@ export async function GET() {
 
   const content = `# FlowCrisp (${baseUrl}) — Unified AI Agent & MCP Integration Guide
 
-FlowCrisp is an AI-native SaaS suite where EVERY app (FlowCrisp Social, FlowCrisp WhatsApp, and AI Carousel & Visual Studio) is controllable by humans via the dashboard AND directly by AI agents (Claude, ChatGPT, Cursor, Antigravity, Windsurf, OpenAI Agents, n8n) via one unified MCP Server.
+FlowCrisp is an AI-native SaaS suite where supported platforms (Instagram, Facebook Pages, WhatsApp Cloud API, and AI Carousel & Visual Studio) are controllable by humans via the dashboard AND by AI agents (Claude, ChatGPT, Cursor, Antigravity, Windsurf, OpenAI Agents, n8n) via one unified MCP Server.
+
+Note: YouTube integration (channel management, video/Shorts uploads, analytics, comments, and SEO research) is exclusively available directly to authenticated creators inside the FlowCrisp web dashboard (${baseUrl}/app) and is strictly excluded from our MCP server and /v2 REST API in compliance with YouTube API Services Developer Policies.
 
 ## 1. Unified Multi-App MCP Server (Recommended)
 - Endpoint: ${baseUrl}/api/mcp
@@ -21,21 +23,21 @@ FlowCrisp is an AI-native SaaS suite where EVERY app (FlowCrisp Social, FlowCris
 - Execution Auth: Authorization: Bearer YOUR_API_KEY (or x-api-key: YOUR_API_KEY)
 - Get an API key at: ${baseUrl}/signup -> ${baseUrl}/app?tab=ai
 
-Available MCP Tools (${MCP_TOOL_REGISTRY.length} total across all FlowCrisp apps):
+Available MCP Tools (${MCP_TOOL_REGISTRY.length} total across supported FlowCrisp apps):
 ${toolLines}
 
 ## 2. ChatGPT Custom GPT Actions (OpenAPI 3.1)
 - Import OpenAPI URL: ${baseUrl}/api/openapi.json
 - Auth Type: API Key -> Bearer -> YOUR_API_KEY
 
-## 3. FlowCrisp v2 REST API (/v2)
+## 3. FlowCrisp v2 REST API (/v2 — Instagram, Facebook & WhatsApp)
 - Base URL: ${baseUrl}/v2
 - Header: Authorization: Bearer YOUR_API_KEY
 - GET /v2/users/me/accounts
 - POST /v2/media
 - POST /v2/posts
 - GET /v2/posts/:postSubmissionId
-- GET /v2/comments?action=posts|comments&accountId=...&postId=... (or youtubeUrl=...)
+- GET /v2/comments?action=posts|comments&accountId=...&postId=...
 
 ## 4. FlowCrisp WhatsApp Cloud API v22.0 (/v2/whatsapp)
 - Webhook URL (Meta): ${baseUrl}/api/webhooks/whatsapp

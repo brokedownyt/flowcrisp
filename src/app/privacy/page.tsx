@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <h1 className="mt-1 text-3xl font-bold text-white">Privacy Policy</h1>
           <p className="mt-2 text-xs text-zinc-400">
-            Effective Date: December 9, 2026 • Domain: https://flowcrisp.com
+            Effective Date: December 11, 2026 • Domain: https://flowcrisp.com
           </p>
         </div>
 
@@ -46,12 +46,15 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-lg font-semibold text-white">1. Overview</h2>
           <p>
             FlowCrisp (&ldquo;FlowCrisp&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or
-            &ldquo;us&rdquo;) operates the multi-app AI &amp; social automation
-            platform at <strong>https://flowcrisp.com</strong>, including{" "}
-            <strong>FlowCrisp Social</strong>, our Model Context Protocol (MCP)
-            server, and our REST APIs. This Privacy Policy explains what
-            information we collect, how we use it, and how you can delete your
-            data at any time.
+            &ldquo;us&rdquo;) operates the multi-app AI &amp; social platform at{" "}
+            <strong>https://flowcrisp.com</strong>, including{" "}
+            <strong>FlowCrisp Social</strong>,{" "}
+            <strong>FlowCrisp WhatsApp</strong>,{" "}
+            <strong>AI Carousel &amp; Visual Studio</strong>, our Model Context
+            Protocol (MCP) server, and our REST APIs (for Instagram, Facebook
+            Pages, WhatsApp Cloud API, and Carousel Studio). This Privacy Policy
+            explains what information we collect, how we use it, and how you can
+            delete your data at any time.
           </p>
         </section>
 
@@ -75,7 +78,9 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Content &amp; Scheduling Data:</strong> Captions, titles,
               media URLs, uploaded media assets, and scheduled timestamps
-              created through the FlowCrisp dashboard, REST API, or MCP tools.
+              created through the FlowCrisp web dashboard (and, for supported
+              non-YouTube platforms such as Instagram, Facebook Pages, and
+              WhatsApp, via our REST API or MCP tools).
             </li>
             <li>
               <strong>Billing Information:</strong> Subscriptions and payments
@@ -109,9 +114,25 @@ export default function PrivacyPolicyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
+              <strong>First-Party Web Dashboard Only (No MCP / External API Access):</strong>{" "}
+              All YouTube features — including connecting your YouTube channel,
+              viewing channel analytics or viewer comments, and uploading or
+              scheduling videos and Shorts — are strictly restricted to
+              authenticated users acting directly inside the FlowCrisp web
+              dashboard (<code>https://flowcrisp.com/app</code>). FlowCrisp&apos;s
+              MCP server (<code>/api/mcp</code>) and external REST API (
+              <code>/v2/*</code>) do <strong>not</strong> expose YouTube API
+              data, do <strong>not</strong> proxy YouTube API Services, and do{" "}
+              <strong>not</strong> allow external AI agents, connectors, or
+              third-party applications to access YouTube data or perform
+              YouTube uploads, posts, or replies (in strict compliance with
+              Section III.I.15 of the YouTube API Services Developer Policies).
+            </li>
+            <li>
               We request YouTube Data API permissions strictly to list your
               connected channel metadata and upload/publish videos or Shorts
-              that you schedule or trigger.
+              that you explicitly create and trigger inside the FlowCrisp web
+              dashboard.
             </li>
             <li>
               We never sell Google user data, never use it for advertising, and

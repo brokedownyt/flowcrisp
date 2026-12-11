@@ -6,21 +6,30 @@ export async function GET(req: NextRequest) {
   const auth = await requireApiKey(req);
   if (!auth.ok) return auth.response;
 
-  const platform = req.nextUrl.searchParams.get("platform");
+  const platform = req.nextUrl.searchParams.get("platform")?.toLowerCase() || null;
+  if (platform === "youtube") {
+    return NextResponse.json(
+      {
+        error:
+          "YouTube accounts are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from external REST API access per YouTube API Services Developer Policies.",
+      },
+      { status: 403 }
+    );
+  }
   const db = await ensureDb();
 
   const res = platform
     ? await db.execute({
         sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, created_at
               FROM social_accounts
-              WHERE user_id = ? AND platform = ?
+              WHERE user_id = ? AND platform = ? AND platform != 'youtube'
               ORDER BY created_at DESC`,
-        args: [auth.userId, platform.toLowerCase()],
+        args: [auth.userId, platform],
       })
     : await db.execute({
         sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, created_at
               FROM social_accounts
-              WHERE user_id = ?
+              WHERE user_id = ? AND platform != 'youtube'
               ORDER BY created_at DESC`,
         args: [auth.userId],
       });

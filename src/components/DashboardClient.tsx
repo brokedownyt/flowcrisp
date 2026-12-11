@@ -2874,8 +2874,11 @@ export default function DashboardClient() {
                 Connect Your AI (MCP, ChatGPT & REST API)
               </h2>
               <p className="text-sm text-zinc-400">
-                Let Claude, Cursor, Antigravity, ChatGPT, or n8n control your
-                accounts directly using your personal API keys.
+                Let Claude, Cursor, Antigravity, ChatGPT, or n8n manage your
+                Instagram, Facebook, WhatsApp, and Carousel Studio workflows
+                using your personal API keys. (YouTube uploads, analytics, and
+                comments are strictly web-dashboard only and excluded from MCP
+                and REST API access.)
               </p>
             </div>
 

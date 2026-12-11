@@ -126,7 +126,7 @@ export default function TermsOfServicePage() {
             connected third-party platforms, including Meta (Instagram &amp;
             Facebook) and Google (YouTube). FlowCrisp uses YouTube API Services;
             by connecting a YouTube channel or publishing content to YouTube
-            through FlowCrisp, you agree to be bound by the{" "}
+            through the FlowCrisp web dashboard, you agree to be bound by the{" "}
             <a
               href="https://www.youtube.com/t/terms"
               target="_blank"
@@ -135,7 +135,10 @@ export default function TermsOfServicePage() {
             >
               YouTube Terms of Service
             </a>
-            . You may not use FlowCrisp to publish spam, illegal content,
+            . All YouTube features are restricted exclusively to direct actions
+            initiated by authenticated users inside the FlowCrisp web dashboard
+            and are excluded from FlowCrisp&apos;s MCP server and external REST
+            API. You may not use FlowCrisp to publish spam, illegal content,
             copyright-infringing material, or automated abuse. We reserve the
             right to suspend accounts that violate platform policies or abuse
             API limits.

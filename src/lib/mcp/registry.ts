@@ -20,14 +20,8 @@ import {
   type CarouselTone,
 } from "@/lib/carousel";
 import {
-  runYouTubeChannelAudit,
-  runYouTubeKeywordResearch,
-  runYouTubeOutlierFinder,
-} from "@/lib/youtubeResearch";
-import {
   getPostCommentsForAccount,
   getUserSocialAccount,
-  getYouTubeVideoComments,
   listAccountPosts,
   type CommentSort,
 } from "@/lib/comments";
@@ -57,7 +51,6 @@ import {
   type SupportAppScope,
   type SupportRequestType,
 } from "@/lib/support";
-import type { SocialAccountRow } from "@/lib/db";
 
 export interface McpToolDefinition {
   app: AppId | "suite";
@@ -65,116 +58,6 @@ export interface McpToolDefinition {
   description: string;
   inputSchema: Record<string, unknown>;
   handler: (userId: string, args: Record<string, unknown>) => Promise<unknown>;
-}
-
-async function fetchYoutubeTitle(url: string): Promise<{ title: string; author: string } | null> {
-  try {
-    const clean = url.trim();
-    if (!clean.includes("youtube.com") && !clean.includes("youtu.be")) return null;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch(
-      `https://www.youtube.com/oembed?url=${encodeURIComponent(clean)}&format=json`,
-      { signal: controller.signal }
-    );
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const data = (await res.json()) as { title?: string; author_name?: string };
-    if (!data.title) return null;
-    return {
-      title: String(data.title),
-      author: data.author_name ? String(data.author_name) : "",
-    };
-  } catch {
-    return null;
-  }
-}
-
-function scoreYoutubeTitleSeo(title: string, targetKeyword?: string) {
-  const clean = title.trim();
-  const len = clean.length;
-  const words = clean.split(/\s+/).filter(Boolean);
-  let score = 40;
-  const tips: string[] = [];
-
-  if (len >= 40 && len <= 70) {
-    score += 20;
-  } else if (len < 40) {
-    score += 8;
-    tips.push("Title is a bit short — aim for 45–68 characters for higher CTR.");
-  } else {
-    score += 10;
-    tips.push("Title may truncate on mobile — keep core hook within first 65 characters.");
-  }
-
-  if (/\d/.test(clean)) {
-    score += 12;
-  } else {
-    tips.push("Consider adding a concrete number (e.g., 5 Ways, 2026, $10K) to boost CTR.");
-  }
-
-  const powerWords = [
-    "how",
-    "why",
-    "secret",
-    "best",
-    "stop",
-    "never",
-    "truth",
-    "free",
-    "fast",
-    "guide",
-    "mistake",
-    "explained",
-    "proven",
-    "ai",
-  ];
-  const lower = clean.toLowerCase();
-  if (powerWords.some((w) => lower.includes(w))) {
-    score += 14;
-  } else {
-    tips.push("Include a curiosity or power word (How, Why, Proven, Mistake, Explained).");
-  }
-
-  if (targetKeyword && targetKeyword.trim()) {
-    const kw = targetKeyword.trim().toLowerCase();
-    if (lower.includes(kw)) {
-      score += 14;
-    } else {
-      tips.push(`Include your target keyword "${targetKeyword.trim()}" near the start of the title.`);
-    }
-  } else {
-    score += 8;
-  }
-
-  score = Math.min(100, score);
-
-  const baseTokens = clean
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length >= 3 && !["the", "and", "for", "with", "that", "this", "your", "from", "into"].includes(w));
-
-  const unique = Array.from(new Set(baseTokens)).slice(0, 6);
-  const suggestedTags = Array.from(
-    new Set([
-      ...(targetKeyword?.trim() ? [targetKeyword.trim()] : []),
-      ...unique,
-      ...unique.slice(0, 3).map((w) => `${w} tips`),
-      "youtube growth",
-      "tutorial",
-    ])
-  ).slice(0, 12);
-
-  return {
-    title: clean,
-    characterCount: len,
-    wordCount: words.length,
-    seoScore: score,
-    grade: score >= 85 ? "A" : score >= 70 ? "B" : score >= 55 ? "C" : "D",
-    tips,
-    suggestedTags,
-  };
 }
 
 /**
@@ -309,35 +192,40 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
   },
 
   // =========================================================================
-  // APP #1: FLOWCRISP SOCIAL & YOUTUBE SEO
+  // APP #1: FLOWCRISP SOCIAL (INSTAGRAM & FACEBOOK — YOUTUBE IS WEB-DASHBOARD-ONLY)
   // =========================================================================
   {
     app: "social",
     name: "flowcrisp_list_accounts",
     description:
-      "[FlowCrisp Social] List all connected Instagram, Facebook, and YouTube social media accounts for the authenticated user. Call this first to get valid accountId values.",
+      "[FlowCrisp Social] List all connected Instagram and Facebook Page accounts for the authenticated user. Call this first to get valid accountId values. (YouTube channels are managed directly inside the FlowCrisp web dashboard only.)",
     inputSchema: {
       type: "object",
       properties: {
         platform: {
           type: "string",
-          enum: ["instagram", "facebook", "youtube"],
-          description: "Optional filter by platform",
+          enum: ["instagram", "facebook"],
+          description: "Optional filter by platform (instagram or facebook)",
         },
       },
     },
     handler: async (userId, args) => {
       const db = await ensureDb();
-      const platform = args.platform ? String(args.platform) : null;
+      const platform = args.platform ? String(args.platform).toLowerCase() : null;
+      if (platform === "youtube") {
+        throw new Error(
+          "YouTube channels are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from MCP/API access per YouTube API Services Developer Policies."
+        );
+      }
       const res = platform
         ? await db.execute({
             sql: `SELECT id, platform, external_id, username, fullname FROM social_accounts
-                  WHERE user_id = ? AND platform = ? ORDER BY created_at DESC`,
+                  WHERE user_id = ? AND platform = ? AND platform != 'youtube' ORDER BY created_at DESC`,
             args: [userId, platform],
           })
         : await db.execute({
             sql: `SELECT id, platform, external_id, username, fullname FROM social_accounts
-                  WHERE user_id = ? ORDER BY created_at DESC`,
+                  WHERE user_id = ? AND platform != 'youtube' ORDER BY created_at DESC`,
             args: [userId],
           });
 
@@ -355,14 +243,14 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_publish_post",
     description:
-      "[FlowCrisp Social] Publish a post immediately or schedule it for later to Instagram (Image, Reel, Story, Carousel), Facebook Page (Text, Photo, Video), or YouTube (Video/Shorts).",
+      "[FlowCrisp Social] Publish a post immediately or schedule it for later to Instagram (Image, Reel, Story, Carousel) or Facebook Page (Text, Photo, Video). YouTube uploads are exclusively available directly inside the FlowCrisp web dashboard.",
     inputSchema: {
       type: "object",
       required: ["accountId", "text"],
       properties: {
         accountId: {
           type: "string",
-          description: "The connected accountId returned by flowcrisp_list_accounts",
+          description: "The connected Instagram or Facebook accountId returned by flowcrisp_list_accounts",
         },
         text: {
           type: "string",
@@ -372,7 +260,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           type: "array",
           items: { type: "string" },
           description:
-            "Publicly accessible image/video URLs (required for Instagram and YouTube)",
+            "Publicly accessible image/video URLs (required for Instagram)",
         },
         scheduledTime: {
           type: "string",
@@ -381,34 +269,12 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         },
         title: {
           type: "string",
-          description: "Optional YouTube or Facebook video title",
-        },
-        privacyStatus: {
-          type: "string",
-          enum: ["public", "unlisted", "private"],
-          description: "YouTube privacy status (default: public)",
+          description: "Optional Facebook video title",
         },
         mediaType: {
           type: "string",
           enum: ["post", "reel", "story"],
           description: "Instagram media format (default: reel for video, post for image/carousel)",
-        },
-        tags: {
-          type: "array",
-          items: { type: "string" },
-          description: "Optional YouTube SEO tags array",
-        },
-        categoryId: {
-          type: "string",
-          description: "Optional YouTube category ID (default: 22)",
-        },
-        thumbnailUrl: {
-          type: "string",
-          description: "Optional public image URL for custom YouTube thumbnail",
-        },
-        isMadeForKids: {
-          type: "boolean",
-          description: "YouTube Made for Kids COPPA flag (default: false)",
         },
         shareToFeed: {
           type: "boolean",
@@ -447,19 +313,17 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       }
 
       const platform = String(acctRes.rows[0].platform);
+      if (platform === "youtube") {
+        throw new Error(
+          "YouTube uploads and scheduling are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and cannot be triggered via MCP or external REST API."
+        );
+      }
+
       const postId = crypto.randomUUID();
       const now = new Date().toISOString();
       const targetConfig = {
         title: args.title ? String(args.title) : undefined,
-        privacyStatus: args.privacyStatus ? String(args.privacyStatus) : "public",
         mediaType: args.mediaType ? String(args.mediaType) : undefined,
-        tags: Array.isArray(args.tags) ? args.tags.map(String) : undefined,
-        categoryId: args.categoryId ? String(args.categoryId) : undefined,
-        thumbnailUrl: args.thumbnailUrl ? String(args.thumbnailUrl) : undefined,
-        isMadeForKids:
-          typeof args.isMadeForKids === "boolean"
-            ? args.isMadeForKids
-            : undefined,
         shareToFeed:
           typeof args.shareToFeed === "boolean" ? args.shareToFeed : undefined,
         link: args.link ? String(args.link) : undefined,
@@ -504,7 +368,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_list_posts",
     description:
-      "[FlowCrisp Social] List recent scheduled, published, or failed posts for the authenticated user.",
+      "[FlowCrisp Social] List recent scheduled, published, or failed Instagram and Facebook posts for the authenticated user.",
     inputSchema: {
       type: "object",
       properties: {
@@ -525,12 +389,12 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       const res = status
         ? await db.execute({
             sql: `SELECT id, account_id, platform, status, text, scheduled_time, published_at, public_url, error_message
-                  FROM posts WHERE user_id = ? AND status = ? ORDER BY created_at DESC LIMIT ?`,
+                  FROM posts WHERE user_id = ? AND status = ? AND platform != 'youtube' ORDER BY created_at DESC LIMIT ?`,
             args: [userId, status, limit],
           })
         : await db.execute({
             sql: `SELECT id, account_id, platform, status, text, scheduled_time, published_at, public_url, error_message
-                  FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT ?`,
+                  FROM posts WHERE user_id = ? AND platform != 'youtube' ORDER BY created_at DESC LIMIT ?`,
             args: [userId, limit],
           });
 
@@ -553,7 +417,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_get_post_status",
     description:
-      "[FlowCrisp Social] Get the latest publishing status, live publicUrl, or errorMessage for a specific postSubmissionId.",
+      "[FlowCrisp Social] Get the latest publishing status, live publicUrl, or errorMessage for a specific Instagram or Facebook postSubmissionId.",
     inputSchema: {
       type: "object",
       required: ["postSubmissionId"],
@@ -565,7 +429,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       const db = await ensureDb();
       const postId = String(args.postSubmissionId || "");
       const res = await db.execute({
-        sql: "SELECT * FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
+        sql: "SELECT * FROM posts WHERE id = ? AND user_id = ? AND platform != 'youtube' LIMIT 1",
         args: [postId, userId],
       });
       if (res.rows.length === 0) {
@@ -587,7 +451,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_delete_post",
     description:
-      "[FlowCrisp Social] Cancel or delete a scheduled or failed post by postSubmissionId.",
+      "[FlowCrisp Social] Cancel or delete a scheduled or failed Instagram or Facebook post by postSubmissionId.",
     inputSchema: {
       type: "object",
       required: ["postSubmissionId"],
@@ -599,7 +463,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       const db = await ensureDb();
       const postId = String(args.postSubmissionId || "");
       await db.execute({
-        sql: "DELETE FROM posts WHERE id = ? AND user_id = ?",
+        sql: "DELETE FROM posts WHERE id = ? AND user_id = ? AND platform != 'youtube'",
         args: [postId, userId],
       });
       return { deleted: true, postSubmissionId: postId };
@@ -607,159 +471,9 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
   },
   {
     app: "social",
-    name: "flowcrisp_youtube_seo_score",
-    description:
-      "[FlowCrisp Social & SEO] Analyze a YouTube video title (and optional target keyword) to get an SEO score (0-100), CTR improvement tips, and suggested SEO tags.",
-    inputSchema: {
-      type: "object",
-      required: ["title"],
-      properties: {
-        title: {
-          type: "string",
-          description: "The YouTube video or Short title to score",
-        },
-        targetKeyword: {
-          type: "string",
-          description: "Optional primary keyword to check inside the title",
-        },
-      },
-    },
-    handler: async (_userId, args) => {
-      const title = String(args.title || "").trim();
-      if (!title) throw new Error("title is required");
-      return scoreYoutubeTitleSeo(
-        title,
-        args.targetKeyword ? String(args.targetKeyword) : undefined
-      );
-    },
-  },
-  {
-    app: "social",
-    name: "flowcrisp_youtube_keyword_research",
-    description:
-      "[FlowCrisp Social & SEO] Run live YouTube Keyword Research: returns Demand Score, Competition Score, Opportunity Score, live YouTube Autocomplete long-tail keywords, most-used competitor tags, and top ranking videos with Outlier Multipliers.",
-    inputSchema: {
-      type: "object",
-      required: ["keyword"],
-      properties: {
-        keyword: {
-          type: "string",
-          description: "Seed keyword or topic to research on YouTube",
-        },
-        regionCode: {
-          type: "string",
-          description: "2-letter country code (default: US, e.g. IN, GB, CA, AU)",
-        },
-        publishedDays: {
-          type: "number",
-          description: "Optional filter for videos uploaded within last N days (e.g. 30, 90, 365)",
-        },
-      },
-    },
-    handler: async (userId, args) => {
-      return await runYouTubeKeywordResearch({
-        userId,
-        keyword: String(args.keyword || ""),
-        regionCode: args.regionCode ? String(args.regionCode) : "US",
-        publishedDays: args.publishedDays ? Number(args.publishedDays) : null,
-      });
-    },
-  },
-  {
-    app: "social",
-    name: "flowcrisp_youtube_find_outliers",
-    description:
-      "[FlowCrisp Social & SEO] Find viral YouTube Outlier videos in any niche (videos getting 2x-10x+ more views than their channel's normal average) with precision filters for channel size cap, minimum views, language, region, duration, and sort strategy.",
-    inputSchema: {
-      type: "object",
-      required: ["niche"],
-      properties: {
-        niche: {
-          type: "string",
-          description: "Niche, topic, or search query (e.g. 'ai tools', 'personal finance', 'history')",
-        },
-        publishedDays: {
-          type: "number",
-          description: "Lookback window in days (default: 30, max 365)",
-        },
-        duration: {
-          type: "string",
-          enum: ["any", "short", "medium", "long"],
-          description: "Video length filter: short (<4m / Shorts), medium (4-20m), long (>20m), or any",
-        },
-        minOutlierScore: {
-          type: "number",
-          description: "Minimum outlier multiplier vs channel average views (default: 1.5)",
-        },
-        sortBy: {
-          type: "string",
-          enum: ["relevance", "viewCount", "date"],
-          description: "Discovery strategy: relevance (best niche match), viewCount, or date (newest breakouts)",
-        },
-        regionCode: {
-          type: "string",
-          description: "Optional 2-letter country code (e.g. US, IN, GB, CA, AU) or ANY",
-        },
-        relevanceLanguage: {
-          type: "string",
-          description: "Optional language code (e.g. en, hi, es) or any",
-        },
-        maxChannelSubs: {
-          type: "number",
-          description: "Optional max subscriber cap (e.g. 50000 or 250000) to find replicable smaller-channel breakouts",
-        },
-        minViews: {
-          type: "number",
-          description: "Optional minimum view count floor (e.g. 10000 or 50000)",
-        },
-      },
-    },
-    handler: async (userId, args) => {
-      return await runYouTubeOutlierFinder({
-        userId,
-        niche: String(args.niche || ""),
-        publishedDays: args.publishedDays ? Number(args.publishedDays) : 30,
-        duration: (["any", "short", "medium", "long"].includes(String(args.duration))
-          ? String(args.duration)
-          : "any") as "any" | "short" | "medium" | "long",
-        minOutlierScore: args.minOutlierScore ? Number(args.minOutlierScore) : 1.5,
-        sortBy: (["relevance", "viewCount", "date"].includes(String(args.sortBy))
-          ? String(args.sortBy)
-          : "relevance") as "relevance" | "viewCount" | "date",
-        regionCode: args.regionCode ? String(args.regionCode) : "ANY",
-        relevanceLanguage: args.relevanceLanguage ? String(args.relevanceLanguage) : "any",
-        maxChannelSubs: args.maxChannelSubs ? Number(args.maxChannelSubs) : null,
-        minViews: args.minViews ? Number(args.minViews) : 0,
-      });
-    },
-  },
-  {
-    app: "social",
-    name: "flowcrisp_youtube_channel_audit",
-    description:
-      "[FlowCrisp Social & SEO] Audit any competitor YouTube channel by @handle, URL, or name to see its average views, engagement rate, top-performing outlier videos, and most-used SEO tags.",
-    inputSchema: {
-      type: "object",
-      required: ["query"],
-      properties: {
-        query: {
-          type: "string",
-          description: "YouTube @handle (e.g. @MrBeast), channel URL, or channel name",
-        },
-      },
-    },
-    handler: async (userId, args) => {
-      return await runYouTubeChannelAudit({
-        userId,
-        query: String(args.query || ""),
-      });
-    },
-  },
-  {
-    app: "social",
     name: "flowcrisp_list_account_posts",
     description:
-      "[FlowCrisp Social] List recent published videos, Reels, or posts from a connected YouTube, Instagram, or Facebook Page account (with post IDs, titles/captions, thumbnails, permalinks, like counts, and comment counts) so you can fetch their viewer comments.",
+      "[FlowCrisp Social] List recent published Reels or posts from a connected Instagram or Facebook Page account (with post IDs, captions, thumbnails, permalinks, like counts, and comment counts) so you can fetch their viewer comments.",
     inputSchema: {
       type: "object",
       required: ["accountId"],
@@ -767,7 +481,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         accountId: {
           type: "string",
           description:
-            "Connected social account ID from flowcrisp_list_accounts (YouTube, Instagram, or Facebook).",
+            "Connected social account ID from flowcrisp_list_accounts (Instagram or Facebook).",
         },
         limit: {
           type: "number",
@@ -780,6 +494,11 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       if (!accountId) throw new Error("accountId is required.");
       const account = await getUserSocialAccount(userId, accountId);
       if (!account) throw new Error("Connected account not found.");
+      if (account.platform === "youtube") {
+        throw new Error(
+          "YouTube videos and comments are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from MCP/API access."
+        );
+      }
       const limit = Math.min(Math.max(Number(args.limit || 15), 1), 30);
       const posts = await listAccountPosts(account, limit);
       return {
@@ -795,24 +514,20 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_get_post_comments",
     description:
-      "[FlowCrisp Social] Read viewer comments (author name, @handle, avatar URL, comment text, like count, timestamp, and replies) from a YouTube video (via youtubeUrl/videoId or connected account), Instagram post/Reel, or Facebook Page post. Supports sorting (top/newest), keyword search, and minLikes filtering — ideal for featuring viewer comments in videos.",
+      "[FlowCrisp Social] Read viewer comments (author name, @handle, avatar URL, comment text, like count, timestamp, and replies) from a connected Instagram post/Reel or Facebook Page post. Supports sorting (top/newest), keyword search, and minLikes filtering.",
     inputSchema: {
       type: "object",
+      required: ["accountId", "postId"],
       properties: {
         accountId: {
           type: "string",
           description:
-            "Connected account ID from flowcrisp_list_accounts (required for Instagram & Facebook; optional for YouTube if youtubeUrl is provided).",
+            "Connected Instagram or Facebook account ID from flowcrisp_list_accounts.",
         },
         postId: {
           type: "string",
           description:
-            "Post/Media/Video ID from flowcrisp_list_account_posts (required for Instagram & Facebook).",
-        },
-        youtubeUrl: {
-          type: "string",
-          description:
-            "Direct YouTube video/Shorts URL or 11-character video ID (shortcut for reading comments on any YouTube video).",
+            "Post or Media ID from flowcrisp_list_account_posts.",
         },
         sort: {
           type: "string",
@@ -836,50 +551,24 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     handler: async (userId, args) => {
       const accountId = args.accountId ? String(args.accountId).trim() : "";
       const postId = args.postId ? String(args.postId).trim() : "";
-      const youtubeUrl = args.youtubeUrl ? String(args.youtubeUrl).trim() : "";
       const sort: CommentSort = args.sort === "newest" ? "newest" : "top";
       const limit = Math.min(Math.max(Number(args.limit || 50), 1), 100);
       const query = args.query ? String(args.query) : "";
       const minLikes = Math.max(0, Number(args.minLikes || 0));
 
-      if (youtubeUrl) {
-        let ytAccount: SocialAccountRow | null = null;
-        if (accountId) {
-          const candidate = await getUserSocialAccount(userId, accountId);
-          if (candidate?.platform === "youtube") ytAccount = candidate;
-        } else {
-          const db = await ensureDb();
-          const ytRes = await db.execute({
-            sql: "SELECT * FROM social_accounts WHERE user_id = ? AND platform = 'youtube' ORDER BY created_at DESC LIMIT 1",
-            args: [userId],
-          });
-          if (ytRes.rows.length > 0) {
-            ytAccount = ytRes.rows[0] as unknown as SocialAccountRow;
-          }
-        }
-        const { videoId, comments } = await getYouTubeVideoComments(youtubeUrl, {
-          account: ytAccount,
-          sort,
-          limit,
-          query,
-          minLikes,
-        });
-        return {
-          platform: "youtube",
-          postId: videoId,
-          total: comments.length,
-          comments,
-        };
-      }
-
       if (!accountId || !postId) {
         throw new Error(
-          "Provide accountId and postId (or youtubeUrl for YouTube videos)."
+          "Provide accountId and postId for a connected Instagram or Facebook account."
         );
       }
 
       const account = await getUserSocialAccount(userId, accountId);
       if (!account) throw new Error("Connected account not found.");
+      if (account.platform === "youtube") {
+        throw new Error(
+          "YouTube comments are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from MCP/API access."
+        );
+      }
 
       const comments = await getPostCommentsForAccount(account, postId, {
         sort,
@@ -905,17 +594,14 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "carousel",
     name: "flowcrisp_carousel_generate",
     description:
-      "[AI Carousel & Visual Studio] Generate a complete multi-slide Instagram/Facebook/LinkedIn carousel (slides + caption + hashtags) from a topic prompt or YouTube URL, and optionally save it directly into the user's FlowCrisp Carousel Studio workspace.",
+      "[AI Carousel & Visual Studio] Generate a complete multi-slide Instagram/Facebook/LinkedIn carousel (slides + caption + hashtags) from a topic prompt, and optionally save it directly into the user's FlowCrisp Carousel Studio workspace.",
     inputSchema: {
       type: "object",
+      required: ["topic"],
       properties: {
         topic: {
           type: "string",
-          description: "Topic or prompt for the carousel (required if youtubeUrl is omitted)",
-        },
-        youtubeUrl: {
-          type: "string",
-          description: "Optional YouTube video URL to repurpose into a carousel",
+          description: "Topic or prompt for the carousel",
         },
         slideCount: {
           type: "number",
@@ -952,7 +638,6 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     },
     handler: async (userId, args) => {
       const rawTopic = String(args.topic || "").trim();
-      const youtubeUrl = String(args.youtubeUrl || "").trim();
       const slideCount = Math.max(4, Math.min(10, Number(args.slideCount) || 6));
       const tone = (args.tone ? String(args.tone) : "educational") as CarouselTone;
       const themeId = (
@@ -975,21 +660,11 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           : DEFAULT_BRAND_KIT.brandHandle,
       };
 
-      let effectiveTopic = rawTopic;
-      let sourceLabel = "";
-      if (youtubeUrl) {
-        const ytMeta = await fetchYoutubeTitle(youtubeUrl);
-        if (ytMeta?.title) {
-          effectiveTopic = rawTopic ? `${ytMeta.title} — ${rawTopic}` : ytMeta.title;
-          sourceLabel = ytMeta.author ? `YouTube • ${ytMeta.author}` : "YouTube";
-        } else if (!effectiveTopic) {
-          effectiveTopic = "Key Takeaways from This YouTube Video";
-          sourceLabel = "YouTube";
-        }
-      }
+      const effectiveTopic = rawTopic;
+      const sourceLabel = "";
 
       if (!effectiveTopic) {
-        throw new Error("Provide either 'topic' or 'youtubeUrl'.");
+        throw new Error("Provide a 'topic' prompt to generate a carousel.");
       }
 
       const generated = generateStructuredCarousel({

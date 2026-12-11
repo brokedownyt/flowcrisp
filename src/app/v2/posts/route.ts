@@ -12,21 +12,15 @@ const CreatePostSchema = z.object({
     content: z.object({
       text: z.string().default(""),
       mediaUrls: z.array(z.string()).default([]),
-      platform: z.enum(["instagram", "facebook", "youtube"]).optional(),
+      platform: z.enum(["instagram", "facebook"]).optional(),
     }),
     target: z
       .object({
-        targetType: z.enum(["instagram", "facebook", "youtube"]).optional(),
+        targetType: z.enum(["instagram", "facebook"]).optional(),
         pageId: z.string().optional(),
         title: z.string().optional(),
-        privacyStatus: z.enum(["public", "unlisted", "private"]).optional(),
-        shouldNotifySubscribers: z.boolean().optional(),
-        isMadeForKids: z.boolean().optional(),
         mediaType: z.enum(["post", "reel", "story"]).optional(),
         shareToFeed: z.boolean().optional(),
-        tags: z.array(z.string()).optional(),
-        categoryId: z.string().optional(),
-        thumbnailUrl: z.string().optional(),
         altText: z.string().optional(),
         link: z.string().optional(),
       })
@@ -40,14 +34,23 @@ export async function GET(req: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const status = req.nextUrl.searchParams.get("status");
-  const platform = req.nextUrl.searchParams.get("platform");
+  const platform = req.nextUrl.searchParams.get("platform")?.toLowerCase() || null;
+  if (platform === "youtube") {
+    return NextResponse.json(
+      {
+        error:
+          "YouTube posts are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from external REST API access.",
+      },
+      { status: 403 }
+    );
+  }
   const limit = Math.min(
     Number(req.nextUrl.searchParams.get("limit") || 50),
     200
   );
 
   const db = await ensureDb();
-  const clauses: string[] = ["user_id = ?"];
+  const clauses: string[] = ["user_id = ?", "platform != 'youtube'"];
   const args: (string | number)[] = [auth.userId];
 
   if (status) {
@@ -128,6 +131,15 @@ export async function POST(req: NextRequest) {
     }
 
     const platform = String(acctRes.rows[0].platform);
+    if (platform === "youtube") {
+      return NextResponse.json(
+        {
+          error:
+            "YouTube uploads and scheduling are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and cannot be triggered via external REST API or MCP.",
+        },
+        { status: 403 }
+      );
+    }
     const postId = crypto.randomUUID();
     const now = new Date().toISOString();
 
