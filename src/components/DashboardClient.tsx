@@ -995,10 +995,28 @@ export default function DashboardClient() {
   const primaryKey = apiKeys[0]?.keyValue || "YOUR_API_KEY";
   const baseUrl = settings.appUrl || "https://flowcrisp.com";
 
-  const filteredPosts =
+  const filteredPosts = (
     queueFilter === "all"
-      ? posts
-      : posts.filter((p) => p.status === queueFilter);
+      ? [...posts]
+      : posts.filter((p) => p.status === queueFilter)
+  ).sort((a, b) => {
+    if (queueFilter === "scheduled" || queueFilter === "pending_approval") {
+      const aTime = a.scheduledTime
+        ? new Date(a.scheduledTime).getTime()
+        : Number.MAX_SAFE_INTEGER;
+      const bTime = b.scheduledTime
+        ? new Date(b.scheduledTime).getTime()
+        : Number.MAX_SAFE_INTEGER;
+      if (aTime !== bTime) return aTime - bTime;
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    }
+    if (queueFilter === "published") {
+      const aPub = new Date(a.publishedAt || a.createdAt).getTime();
+      const bPub = new Date(b.publishedAt || b.createdAt).getTime();
+      return bPub - aPub;
+    }
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
 
   const mcpSnippet = JSON.stringify(
     {
