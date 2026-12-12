@@ -69,7 +69,7 @@ export const APPS: Record<AppId, AppDefinition> = {
     highlights: [
       "10 Social Accounts (IG, FB, YT) & 300 Posts/month",
       "YouTube Keyword, SEO & Outlier Research (25 live scans/day)",
-      "Unified Comments Reader + 11 Social MCP Tools",
+      "Unified Comments Reader + 7 IG/FB Social MCP Tools",
     ],
   },
   whatsapp: {
@@ -88,7 +88,7 @@ export const APPS: Record<AppId, AppDefinition> = {
     highlights: [
       "0% Markup on Meta Rates + WhatsApp Business App Coexistence",
       "2-Way Team Chat Inbox + Bulk Broadcast Campaigns & CSV CRM",
-      "Auto-Reply Rules, STOP Opt-Out Guard, Sheets Forwarder & 9 MCP Tools",
+      "Auto-Reply Rules, STOP Opt-Out Guard, Sheets Forwarder & 11 MCP Tools",
     ],
   },
   carousel: {
@@ -324,7 +324,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       "All 3 Live Apps (Social + WhatsApp Cloud API + AI Carousel Studio)",
       "25 Social Accounts, 1,500 Posts/mo & 60 YT live scans/day",
       "2 WhatsApp Numbers, 25,000 CRM Contacts & 0% Meta Markup",
-      "Unlimited 1080px Carousels + All 30 Unified MCP Tools",
+      "Unlimited 1080px Carousels + All 28 Unified MCP Tools",
     ],
   },
   agency: {
@@ -348,7 +348,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       "All 3 Live FlowCrisp Apps with Agency Scale Limits",
       "Unlimited Social Accounts & 5,000 Posts/month",
       "5 WhatsApp Numbers, Unlimited CRM Contacts & Broadcasts (0% Markup)",
-      "150 YT live scans/day, Multi-Project API Keys & All 30 MCP Tools",
+      "150 YT live scans/day, Multi-Project API Keys & All 28 MCP Tools",
     ],
   },
 };

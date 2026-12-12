@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
                   text: [
                     "FlowCrisp API key required to run this action.",
                     "1. Create a free account at https://flowcrisp.com/signup",
-                    "2. Connect your Instagram, Facebook, or YouTube account (or use Carousel Studio immediately)",
+                    "2. Connect your Instagram or Facebook account (or use Carousel Studio immediately)",
                     "3. Copy your API key (fc_live_...) from https://flowcrisp.com/app?tab=ai",
                     '4. Add header "Authorization: Bearer fc_live_..." to your FlowCrisp MCP config.',
                   ].join("\n"),

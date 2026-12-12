@@ -4,9 +4,27 @@ import path from "path";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
+import { requireUserOrApiKey } from "@/lib/auth";
 
-// POST /api/media/upload (multipart form upload from the Dashboard UI)
+const MAX_UPLOAD_BYTES = 100 * 1024 * 1024; // 100 MB
+const ALLOWED_MEDIA_EXTS = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".gif",
+  ".mp4",
+  ".mov",
+  ".m4v",
+  ".webm",
+  ".pdf",
+]);
+
+// POST /api/media/upload (authenticated multipart form upload from Dashboard UI / API)
 export async function POST(req: NextRequest) {
+  const auth = await requireUserOrApiKey(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const formData = await req.formData();
     const file = formData.get("file");
@@ -14,17 +32,40 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
+    if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "File size must be between 1 byte and 100 MB." },
+        { status: 413 }
+      );
+    }
+
+    const rawExt = path.extname(file.name).toLowerCase().replace(/[^a-z0-9.]/g, "");
+    if (!rawExt || !ALLOWED_MEDIA_EXTS.has(rawExt)) {
+      return NextResponse.json(
+        {
+          error:
+            "Unsupported file type. Allowed formats: JPG, PNG, WEBP, GIF, MP4, MOV, M4V, WEBM, PDF.",
+        },
+        { status: 415 }
+      );
+    }
+
     const uploadsDir = path.join(process.cwd(), "public", "uploads");
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
 
-    const ext = path.extname(file.name).replace(/[^a-zA-Z0-9.]/g, "") || ".bin";
     const id = crypto.randomUUID();
-    const safeFile = `${id}${ext}`;
+    const safeFile = `${id}${rawExt}`;
     const fullPath = path.join(uploadsDir, safeFile);
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    if (buffer.byteLength > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "File exceeds maximum allowed size of 100 MB." },
+        { status: 413 }
+      );
+    }
     fs.writeFileSync(fullPath, buffer);
 
     const settings = await getAllSettings();

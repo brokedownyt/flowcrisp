@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
-import { getCurrentUser } from "@/lib/session";
+import { canConnectSocialAccount, getCurrentUser } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
   const settings = await getAllSettings();
@@ -70,6 +70,15 @@ export async function GET(req: NextRequest) {
     const channel = channelData.items?.[0];
     if (!channel) {
       throw new Error("No YouTube channel found on this Google account.");
+    }
+
+    const quota = await canConnectSocialAccount(user.id, "youtube", channel.id);
+    if (!quota.allowed) {
+      return NextResponse.redirect(
+        `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
+          quota.reason || "Account limit reached. Please upgrade your plan."
+        )}`
+      );
     }
 
     const now = new Date().toISOString();

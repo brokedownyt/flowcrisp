@@ -88,6 +88,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const uniqueAccountIds = Array.from(new Set(body.accountIds.map(String)));
+    const remainingPosts = usage.plan.maxPostsPerMonth - usage.postsThisMonth;
+    if (uniqueAccountIds.length > remainingPosts) {
+      return NextResponse.json(
+        {
+          error: `Monthly post limit would be exceeded: you selected ${uniqueAccountIds.length} account(s) but have ${Math.max(0, remainingPosts)} post(s) remaining this month (${usage.postsThisMonth}/${usage.plan.maxPostsPerMonth} on ${usage.plan.name}). Upgrade your plan to continue.`,
+        },
+        { status: 402 }
+      );
+    }
+
     const db = await ensureDb();
     const now = new Date().toISOString();
     const scheduledTime = body.scheduledTime || null;
@@ -104,7 +115,7 @@ export async function POST(req: NextRequest) {
       errorMessage?: string;
     }> = [];
 
-    for (const accountId of body.accountIds) {
+    for (const accountId of uniqueAccountIds) {
       const acctRes = await db.execute({
         sql: "SELECT id, platform FROM social_accounts WHERE id = ? AND user_id = ? LIMIT 1",
         args: [accountId, user.id],

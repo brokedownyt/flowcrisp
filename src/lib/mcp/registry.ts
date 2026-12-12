@@ -1461,5 +1461,13 @@ export async function executeRegisteredMcpTool(
       `Unknown MCP tool: ${toolName}. Call tools/list or flowcrisp_list_apps to see all available FlowCrisp tools.`
     );
   }
+  if (tool.app === "whatsapp") {
+    const usage = await checkUserUsageLimits(userId);
+    if (!usage.canUseWhatsApp) {
+      throw new Error(
+        "FlowCrisp WhatsApp MCP tools require FlowCrisp WhatsApp Pro (₹599/$15 mo), a Custom Bundle, or All-Access. Upgrade at https://flowcrisp.com/app?tab=billing&apps=whatsapp."
+      );
+    }
+  }
   return await tool.handler(userId, args);
 }

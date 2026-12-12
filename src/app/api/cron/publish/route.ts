@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
+import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { runDueScheduledPosts } from "@/lib/publishers";
 import { getAllSettings } from "@/lib/settings";
+import { getCurrentUser } from "@/lib/session";
 import { processDueWaCampaigns } from "@/lib/whatsappPhase2";
+
+function safeSecretEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
 
 let lastCleanupMs = 0;
 
@@ -79,16 +88,21 @@ async function cleanupExpiredUploads(): Promise<number> {
 async function handleCron(req: NextRequest) {
   const settings = await getAllSettings();
 
-  // If CRON_SECRET is configured, allow either matching secret OR internal dashboard call
+  // If CRON_SECRET is configured, require either matching secret OR a real authenticated user session
   if (settings.cronSecret) {
     const provided =
       req.nextUrl.searchParams.get("secret") ||
       req.headers.get("x-cron-secret") ||
-      req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+      req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
+      "";
 
-    const isDashboardTrigger = req.headers.get("x-dashboard-trigger") === "1";
+    const hasValidSecret =
+      Boolean(provided) && safeSecretEqual(provided, settings.cronSecret);
+    const hasAuthenticatedDashboardSession =
+      req.headers.get("x-dashboard-trigger") === "1" &&
+      Boolean(await getCurrentUser());
 
-    if (!isDashboardTrigger && provided !== settings.cronSecret) {
+    if (!hasValidSecret && !hasAuthenticatedDashboardSession) {
       return NextResponse.json({ error: "Unauthorized cron trigger" }, { status: 401 });
     }
   }

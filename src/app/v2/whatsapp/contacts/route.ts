@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUserOrApiKey } from "@/lib/auth";
+import { checkUserUsageLimits } from "@/lib/session";
 import {
   listWaContacts,
   updateWaContact,
@@ -31,6 +32,18 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = await requireUserOrApiKey(req);
   if (!auth.ok) return auth.response;
+
+  const usage = await checkUserUsageLimits(auth.userId);
+  if (!usage.canUseWhatsApp) {
+    return NextResponse.json(
+      {
+        error:
+          "FlowCrisp WhatsApp CRM requires WhatsApp Pro (₹599/$15 mo), a Custom Bundle, or All-Access.",
+        upgradeUrl: "/app?tab=billing&apps=whatsapp",
+      },
+      { status: 403 }
+    );
+  }
 
   try {
     const body = (await req.json()) as {
@@ -69,6 +82,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "Provide contacts array or csvText (phone,name,tags)." },
         { status: 400 }
+      );
+    }
+
+    if (
+      usage.maxWaContacts !== -1 &&
+      usage.waContactsUsed + contacts.length > usage.maxWaContacts
+    ) {
+      const remaining = Math.max(0, usage.maxWaContacts - usage.waContactsUsed);
+      return NextResponse.json(
+        {
+          error: `WhatsApp contact limit exceeded (${usage.waContactsUsed}/${usage.maxWaContacts} on ${usage.plan.name}; ${remaining} slot(s) remaining). Upgrade your plan to import more contacts.`,
+        },
+        { status: 402 }
       );
     }
 

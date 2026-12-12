@@ -213,13 +213,13 @@ export function PricingBundleBuilder({
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-3.5">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${style.bg}`}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${style.bg}`}
                     >
                       <Icon className={`h-5 w-5 ${style.iconColor}`} />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-base font-bold text-white">
                           {app.name}
@@ -230,42 +230,48 @@ export function PricingBundleBuilder({
                           {style.badge}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-zinc-400">
-                        {app.tagline}
+                      <p className="mt-0.5 text-[11px] text-zinc-400">
+                        Replaces{" "}
+                        <span className="line-through text-zinc-500">
+                          {app.competitorLabel} ({fmt(app.competitorPriceInr, app.competitorPriceUsd)}/mo)
+                        </span>
                       </p>
-                      <ul className="mt-3 space-y-1.5 text-xs text-zinc-300">
-                        {app.highlights.map((h) => (
-                          <li key={h} className="flex items-start gap-2">
-                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                            <span>{h}</span>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
                   </div>
 
-                  <div className="shrink-0 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <span className="text-xl font-extrabold text-white">
+                  <div className="shrink-0 flex items-center gap-2.5">
+                    <div className="text-right">
+                      <span className="text-xl font-extrabold text-white leading-none">
                         {fmt(app.priceInr, app.priceUsd)}
                       </span>
-                      <span
-                        className={`flex h-6 w-6 items-center justify-center rounded-full border transition ${
-                          isSelected
-                            ? "border-emerald-400 bg-emerald-500 text-zinc-950"
-                            : "border-zinc-700 bg-zinc-950 text-transparent"
-                        }`}
-                      >
-                        <Check className="h-3.5 w-3.5 stroke-[3]" />
+                      <span className="block text-[10px] text-zinc-400 mt-0.5">
+                        / month
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-400">/ month</p>
-                    <p className="mt-1 text-[10px] text-zinc-500 line-through">
-                      {app.competitorLabel}:{" "}
-                      {fmt(app.competitorPriceInr, app.competitorPriceUsd)}
-                    </p>
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition ${
+                        isSelected
+                          ? "border-emerald-400 bg-emerald-500 text-zinc-950"
+                          : "border-zinc-700 bg-zinc-950 text-transparent"
+                      }`}
+                    >
+                      <Check className="h-3.5 w-3.5 stroke-[3]" />
+                    </span>
                   </div>
                 </div>
+
+                <p className="mt-3 text-xs leading-relaxed text-zinc-400">
+                  {app.tagline}
+                </p>
+
+                <ul className="mt-3 grid grid-cols-1 gap-1.5 text-xs text-zinc-300">
+                  {app.highlights.map((h) => (
+                    <li key={h} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
               </motion.button>
             );
           })}

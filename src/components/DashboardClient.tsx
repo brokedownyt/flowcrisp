@@ -33,6 +33,7 @@ import {
   MessageSquare,
   MessageCircle,
   Menu,
+  Crown,
 } from "lucide-react";
 import {
   ALL_PLAN_IDS,
@@ -81,6 +82,8 @@ interface UsageInfo {
   postsThisMonth: number;
   researchToday?: number;
   maxResearchPerDay?: number;
+  waNumbersUsed?: number;
+  maxWaNumbers?: number;
   canAddAccount: boolean;
   canCreatePost: boolean;
 }
@@ -2706,21 +2709,74 @@ export default function DashboardClient() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-bold text-white">Social Accounts</h2>
-                <p className="text-sm text-zinc-400">
+                <div className="flex items-center gap-2.5">
+                  <h2 className="text-2xl font-bold text-white">Social Accounts</h2>
+                  {usage && (
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                        usage.plan.maxAccounts !== -1 &&
+                        usage.accountsUsed > usage.plan.maxAccounts
+                          ? "border-rose-500/40 bg-rose-500/15 text-rose-400"
+                          : usage.plan.maxAccounts !== -1 &&
+                            usage.accountsUsed >= usage.plan.maxAccounts
+                          ? "border-amber-500/40 bg-amber-500/15 text-amber-400"
+                          : "border-zinc-700 bg-zinc-800/80 text-zinc-300"
+                      }`}
+                    >
+                      {usage.accountsUsed} /{" "}
+                      {usage.plan.maxAccounts === -1 ? "∞" : usage.plan.maxAccounts}{" "}
+                      used ({usage.plan.name})
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-zinc-400 mt-1">
                   Connect your Instagram Business/Creator, Facebook Pages, and YouTube channels.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowConnectModal(true)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition"
-                >
-                  <Plus className="h-4 w-4" /> Connect Account
-                </button>
+                {usage && !usage.canAddAccount ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("billing")}
+                    className="inline-flex items-center gap-2 rounded-lg bg-amber-600 hover:bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition"
+                  >
+                    <Crown className="h-4 w-4" /> Upgrade Plan to Add More
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowConnectModal(true)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition"
+                  >
+                    <Plus className="h-4 w-4" /> Connect Account
+                  </button>
+                )}
               </div>
             </div>
+
+            {usage &&
+              usage.plan.maxAccounts !== -1 &&
+              usage.accountsUsed >= usage.plan.maxAccounts && (
+                <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs text-rose-300 space-y-0.5">
+                    <p className="font-semibold text-sm">
+                      {usage.accountsUsed > usage.plan.maxAccounts
+                        ? `Plan Account Limit Exceeded (${usage.accountsUsed} connected / ${usage.plan.maxAccounts} allowed on ${usage.plan.name})`
+                        : `Account Limit Reached (${usage.accountsUsed} / ${usage.plan.maxAccounts} on ${usage.plan.name})`}
+                    </p>
+                    <p>
+                      New account connections are blocked until you upgrade your plan or disconnect extra accounts below.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("billing")}
+                    className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white transition"
+                  >
+                    View Plans &amp; Upgrade →
+                  </button>
+                </div>
+              )}
 
             {showManualForm && (
               <form
@@ -2996,81 +3052,239 @@ export default function DashboardClient() {
         )}
 
         {/* BILLING & PLANS */}
-        {activeTab === "billing" && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold text-white">Plans & Billing</h2>
-              <p className="text-sm text-zinc-400">
-                Current plan:{" "}
-                <strong className="text-indigo-300">
-                  {user?.plan ? PLANS[user.plan]?.name || user.plan : "Starter Free"}
-                </strong>
-                {user?.has_all_access && (
-                  <span className="ml-2 rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
-                    ALL-ACCESS UNLOCKED
-                  </span>
-                )}
-                . Choose a Single-App plan or unlock every FlowCrisp app with All-Access.
-              </p>
-            </div>
+        {activeTab === "billing" && (() => {
+          const activePlanId = user?.plan || "free";
+          const activePlan = PLANS[activePlanId] || PLANS.free;
+          const isFreePlan = activePlanId === "free" && user?.role !== "admin";
+          const accountsMax = usage?.plan.maxAccounts ?? activePlan.maxAccounts;
+          const accountsUsed = usage?.accountsUsed ?? accounts.length;
+          const isOverAccountLimit = accountsMax !== -1 && accountsUsed > accountsMax;
+          const postsMax = usage?.plan.maxPostsPerMonth ?? activePlan.maxPostsPerMonth;
+          const postsUsed = usage?.postsThisMonth ?? 0;
+          const researchMax = usage?.maxResearchPerDay ?? activePlan.dailyResearchLimit;
+          const researchUsed = usage?.researchToday ?? 0;
+          const waMax = usage?.maxWaNumbers ?? activePlan.maxWaNumbers;
+          const waUsed = usage?.waNumbersUsed ?? 0;
 
-            {/* Active App Entitlements Strip */}
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">
-                Your FlowCrisp App Access
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {(Object.keys(APPS) as Array<keyof typeof APPS>).map((appKey) => {
-                  const app = APPS[appKey];
-                  const isUnlocked =
-                    user?.has_all_access ||
-                    (user?.entitled_apps || ["social"]).includes(appKey);
-                  return (
-                    <div
-                      key={app.id}
-                      className={`rounded-lg border p-3 flex items-center justify-between ${
-                        isUnlocked
-                          ? "border-emerald-500/30 bg-emerald-500/5"
-                          : "border-zinc-800 bg-zinc-950/60 opacity-75"
-                      }`}
-                    >
-                      <div>
-                        <p className="text-xs font-semibold text-white">
-                          {app.name}
-                        </p>
-                        <p className="text-[11px] text-zinc-400">
-                          Live Now • ₹{app.priceInr}/mo (${app.priceUsd})
-                        </p>
-                      </div>
+          const meterPct = (used: number, max: number) =>
+            max <= 0 ? 0 : Math.min(100, Math.round((used / max) * 100));
+
+          return (
+            <div className="space-y-8">
+              <div>
+                <h2 className="text-2xl font-bold text-white">Plans &amp; Billing</h2>
+                <p className="text-sm text-zinc-400 mt-1">
+                  Review your active subscription, live usage quotas, and upgrade anytime.
+                </p>
+              </div>
+
+              {/* ACTIVE SUBSCRIPTION & LIVE USAGE SUMMARY CARD */}
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 space-y-6 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800/80 pb-5">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                        Your Active Plan
+                      </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          isUnlocked
-                            ? "bg-emerald-500/20 text-emerald-300"
-                            : "bg-zinc-800 text-zinc-400"
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                          isFreePlan
+                            ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
+                            : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                         }`}
                       >
-                        {isUnlocked ? "UNLOCKED" : "UPGRADE"}
+                        {isFreePlan ? "FREE TIER" : "ACTIVE PAID PLAN"}
+                      </span>
+                      {user?.has_all_access && (
+                        <span className="rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2.5 py-0.5 text-[10px] font-bold text-indigo-300">
+                          ALL-ACCESS
+                        </span>
+                      )}
+                      {isOverAccountLimit && (
+                        <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-bold text-rose-300">
+                          OVER ACCOUNT LIMIT
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-2xl font-extrabold text-white">
+                      {activePlan.name}
+                    </h3>
+                    <p className="text-xs text-zinc-400">
+                      {activePlan.tagline}
+                      {user?.plan_expires_at && !isFreePlan && (
+                        <span className="ml-2 text-zinc-300 font-medium">
+                          • Valid until{" "}
+                          {new Date(user.plan_expires_at).toLocaleDateString()}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="text-left sm:text-right">
+                    <div className="text-2xl font-extrabold text-white">
+                      {isFreePlan
+                        ? "₹0 / mo"
+                        : billingCurrency === "INR"
+                        ? `₹${activePlan.priceInr.toLocaleString("en-IN")} / mo`
+                        : `$${activePlan.priceUsd} / mo`}
+                    </div>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">
+                      {isFreePlan ? "No active subscription" : "30-day billing cycle"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 4 Clean Live Usage Meters */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {/* Social Accounts */}
+                  <div
+                    className={`rounded-xl border p-4 space-y-2 ${
+                      isOverAccountLimit
+                        ? "border-rose-500/50 bg-rose-500/10"
+                        : "border-zinc-800 bg-zinc-950/60"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-zinc-400">Social Accounts</span>
+                      <span
+                        className={`font-bold ${
+                          isOverAccountLimit ? "text-rose-400" : "text-white"
+                        }`}
+                      >
+                        {accountsUsed} / {accountsMax === -1 ? "∞" : accountsMax}
                       </span>
                     </div>
-                  );
-                })}
+                    <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          isOverAccountLimit ? "bg-rose-500" : "bg-indigo-500"
+                        }`}
+                        style={{
+                          width: `${accountsMax === -1 ? 15 : meterPct(accountsUsed, accountsMax)}%`,
+                        }}
+                      />
+                    </div>
+                    {isOverAccountLimit && (
+                      <p className="text-[10px] font-medium text-rose-300">
+                        Exceeds {activePlan.name} limit. Upgrade or disconnect extra accounts.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Monthly Posts */}
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-zinc-400">Monthly Posts</span>
+                      <span className="font-bold text-white">
+                        {postsUsed} / {postsMax}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-indigo-500"
+                        style={{ width: `${meterPct(postsUsed, postsMax)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* YT Research / Day */}
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-zinc-400">YT Research / Day</span>
+                      <span className="font-bold text-white">
+                        {researchUsed} / {researchMax}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-sky-500"
+                        style={{ width: `${meterPct(researchUsed, researchMax)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* WhatsApp Numbers */}
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-zinc-400">WhatsApp Numbers</span>
+                      <span className="font-bold text-white">
+                        {waMax === 0
+                          ? "Paid Only"
+                          : `${waUsed} / ${waMax === -1 ? "∞" : waMax}`}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-emerald-500"
+                        style={{
+                          width: `${waMax <= 0 ? 0 : meterPct(waUsed, waMax)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* App Entitlements Row */}
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mr-1">
+                    App Access:
+                  </span>
+                  {(Object.keys(APPS) as Array<keyof typeof APPS>).map((appKey) => {
+                    const app = APPS[appKey];
+                    const isUnlocked =
+                      user?.has_all_access ||
+                      (user?.entitled_apps || ["social"]).includes(appKey);
+                    const badgeLabel = isUnlocked
+                      ? isFreePlan
+                        ? "Free Tier"
+                        : "Pro Unlocked"
+                      : "Paid Plan Required";
+                    return (
+                      <span
+                        key={app.id}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+                          isUnlocked
+                            ? isFreePlan
+                              ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-300"
+                              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                            : "border-zinc-800 bg-zinc-950 text-zinc-400"
+                        }`}
+                      >
+                        <span className="font-semibold">{app.shortName}:</span>
+                        <span>{badgeLabel}</span>
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* UPGRADE / CUSTOMIZE SECTION */}
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-bold text-white">
+                    {isFreePlan ? "Upgrade Your Plan" : "Change or Expand Your Plan"}
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Pick a single app or bundle multiple apps to save up to 28%.
+                  </p>
+                </div>
+
+                <PricingBundleBuilder
+                  key={(billingInitialApps || ["social", "whatsapp", "carousel"]).join(",")}
+                  mode="billing"
+                  currency={billingCurrency}
+                  onCurrencyChange={setBillingCurrency}
+                  isLoggedIn={true}
+                  initialApps={billingInitialApps}
+                  currentPlan={user?.plan}
+                  payingPlan={payingPlan}
+                  onPayRazorpay={handleRazorpayUpgrade}
+                  onPayStripe={handleStripeUpgrade}
+                />
               </div>
             </div>
-
-            <PricingBundleBuilder
-              key={(billingInitialApps || ["social", "whatsapp", "carousel"]).join(",")}
-              mode="billing"
-              currency={billingCurrency}
-              onCurrencyChange={setBillingCurrency}
-              isLoggedIn={true}
-              initialApps={billingInitialApps}
-              currentPlan={user?.plan}
-              payingPlan={payingPlan}
-              onPayRazorpay={handleRazorpayUpgrade}
-              onPayStripe={handleStripeUpgrade}
-            />
-          </div>
-        )}
+          );
+        })()}
 
         {/* ADMIN PANEL */}
         {activeTab === "admin" && user?.role === "admin" && (

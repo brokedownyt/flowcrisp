@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
-import { getCurrentUser } from "@/lib/session";
+import { canConnectSocialAccount, getCurrentUser } from "@/lib/session";
 
 const FB_GRAPH_BASE = "https://graph.facebook.com/v21.0";
 const IG_GRAPH_BASE = "https://graph.instagram.com/v21.0";
@@ -199,8 +199,16 @@ export async function GET(req: NextRequest) {
       const db = await ensureDb();
       const now = new Date().toISOString();
       let count = 0;
+      let skippedByQuota = 0;
+      let quotaLimitReason = "";
 
       for (const ig of igMap.values()) {
+        const igQuota = await canConnectSocialAccount(user.id, "instagram", ig.id);
+        if (!igQuota.allowed) {
+          skippedByQuota++;
+          quotaLimitReason = igQuota.reason || quotaLimitReason;
+          continue;
+        }
         const username = ig.username || ig.id;
         const fullname = ig.name || ig.username || "Instagram Account";
         await db.execute({
@@ -238,6 +246,15 @@ export async function GET(req: NextRequest) {
         count++;
       }
 
+      if (count === 0 && skippedByQuota > 0) {
+        return NextResponse.redirect(
+          `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
+            quotaLimitReason ||
+              "Account limit reached on your current plan. Upgrade your plan or disconnect an existing account to connect more."
+          )}`
+        );
+      }
+
       if (count === 0) {
         const scopeSummary =
           grantedScopes.length > 0 ? grantedScopes.join(", ") : "none";
@@ -253,6 +270,14 @@ export async function GET(req: NextRequest) {
         return NextResponse.redirect(
           `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
             parts.join(" ")
+          )}`
+        );
+      }
+
+      if (skippedByQuota > 0) {
+        return NextResponse.redirect(
+          `${settings.appUrl}/app?tab=accounts&connected=instagram&count=${count}&error=${encodeURIComponent(
+            `Connected ${count} Instagram account(s), but ${skippedByQuota} additional account(s) were skipped because your plan limit was reached. Upgrade your plan to connect more.`
           )}`
         );
       }
@@ -342,6 +367,15 @@ export async function GET(req: NextRequest) {
     );
     if (!igUserId) {
       throw new Error("Instagram did not return a valid professional account user_id.");
+    }
+
+    const quota = await canConnectSocialAccount(user.id, "instagram", igUserId);
+    if (!quota.allowed) {
+      return NextResponse.redirect(
+        `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
+          quota.reason || "Account limit reached. Please upgrade your plan."
+        )}`
+      );
     }
 
     const username = profileData.username || igUserId;

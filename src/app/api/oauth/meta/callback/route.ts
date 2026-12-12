@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
-import { getCurrentUser } from "@/lib/session";
+import { canConnectSocialAccount, getCurrentUser } from "@/lib/session";
 
 const GRAPH_BASE = "https://graph.facebook.com/v21.0";
 const PAGE_FIELDS =
@@ -218,48 +218,25 @@ export async function GET(req: NextRequest) {
     let count = 0;
     const savedIgIds = new Set<string>();
 
+    let skippedByQuota = 0;
+    let quotaLimitReason = "";
+
     for (const page of pagesMap.values()) {
       if (!page.access_token) continue;
       const pageName = page.name || `Facebook Page ${page.id}`;
 
       if (saveFacebook) {
-        await db.execute({
-          sql: `INSERT INTO social_accounts (
-                  id, user_id, platform, external_id, username, fullname, avatar_url,
-                  access_token, token_expires_at, metadata, created_at, updated_at
-                ) VALUES (?, ?, 'facebook', ?, ?, ?, ?, ?, ?, '{}', ?, ?)
-                ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
-                  fullname = excluded.fullname,
-                  avatar_url = excluded.avatar_url,
-                  access_token = excluded.access_token,
-                  token_expires_at = excluded.token_expires_at,
-                  updated_at = excluded.updated_at`,
-          args: [
-            crypto.randomUUID(),
-            user.id,
-            page.id,
-            pageName.toLowerCase().replace(/\s+/g, "_"),
-            pageName,
-            page.picture?.data?.url || null,
-            page.access_token,
-            expiresAt,
-            now,
-            now,
-          ],
-        });
-        count++;
-      }
-
-      if (saveInstagram) {
-        const ig = page.instagram_business_account || page.connected_instagram_account;
-        if (ig?.id) {
+        const fbQuota = await canConnectSocialAccount(user.id, "facebook", page.id);
+        if (!fbQuota.allowed) {
+          skippedByQuota++;
+          quotaLimitReason = fbQuota.reason || quotaLimitReason;
+        } else {
           await db.execute({
             sql: `INSERT INTO social_accounts (
-                    id, user_id, platform, external_id, parent_account_id, username, fullname, avatar_url,
+                    id, user_id, platform, external_id, username, fullname, avatar_url,
                     access_token, token_expires_at, metadata, created_at, updated_at
-                  ) VALUES (?, ?, 'instagram', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                  ) VALUES (?, ?, 'facebook', ?, ?, ?, ?, ?, ?, '{}', ?, ?)
                   ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
-                    username = excluded.username,
                     fullname = excluded.fullname,
                     avatar_url = excluded.avatar_url,
                     access_token = excluded.access_token,
@@ -268,20 +245,58 @@ export async function GET(req: NextRequest) {
             args: [
               crypto.randomUUID(),
               user.id,
-              ig.id,
               page.id,
-              ig.username || ig.id,
-              ig.name || ig.username || "Instagram Account",
-              ig.profile_picture_url || null,
+              pageName.toLowerCase().replace(/\s+/g, "_"),
+              pageName,
+              page.picture?.data?.url || null,
               page.access_token,
               expiresAt,
-              JSON.stringify({ linkedPageId: page.id, linkedPageName: pageName }),
               now,
               now,
             ],
           });
-          savedIgIds.add(ig.id);
           count++;
+        }
+      }
+
+      if (saveInstagram) {
+        const ig = page.instagram_business_account || page.connected_instagram_account;
+        if (ig?.id) {
+          const igQuota = await canConnectSocialAccount(user.id, "instagram", ig.id);
+          if (!igQuota.allowed) {
+            skippedByQuota++;
+            quotaLimitReason = igQuota.reason || quotaLimitReason;
+          } else {
+            await db.execute({
+              sql: `INSERT INTO social_accounts (
+                      id, user_id, platform, external_id, parent_account_id, username, fullname, avatar_url,
+                      access_token, token_expires_at, metadata, created_at, updated_at
+                    ) VALUES (?, ?, 'instagram', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
+                      username = excluded.username,
+                      fullname = excluded.fullname,
+                      avatar_url = excluded.avatar_url,
+                      access_token = excluded.access_token,
+                      token_expires_at = excluded.token_expires_at,
+                      updated_at = excluded.updated_at`,
+              args: [
+                crypto.randomUUID(),
+                user.id,
+                ig.id,
+                page.id,
+                ig.username || ig.id,
+                ig.name || ig.username || "Instagram Account",
+                ig.profile_picture_url || null,
+                page.access_token,
+                expiresAt,
+                JSON.stringify({ linkedPageId: page.id, linkedPageName: pageName }),
+                now,
+                now,
+              ],
+            });
+            savedIgIds.add(ig.id);
+            count++;
+          }
         }
       }
     }
@@ -298,6 +313,12 @@ export async function GET(req: NextRequest) {
             error?: { message?: string };
           };
           if (igRes.ok && igData.id) {
+            const igQuota = await canConnectSocialAccount(user.id, "instagram", igData.id);
+            if (!igQuota.allowed) {
+              skippedByQuota++;
+              quotaLimitReason = igQuota.reason || quotaLimitReason;
+              continue;
+            }
             await db.execute({
               sql: `INSERT INTO social_accounts (
                       id, user_id, platform, external_id, parent_account_id, username, fullname, avatar_url,
@@ -340,6 +361,15 @@ export async function GET(req: NextRequest) {
         ? "instagram"
         : "meta";
 
+    if (count === 0 && skippedByQuota > 0) {
+      return NextResponse.redirect(
+        `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
+          quotaLimitReason ||
+            "Account limit reached on your current plan. Upgrade your plan or disconnect an existing account to connect more."
+        )}`
+      );
+    }
+
     if (count === 0) {
       const scopeSummary =
         grantedScopes.length > 0 ? grantedScopes.join(", ") : "none";
@@ -379,6 +409,14 @@ export async function GET(req: NextRequest) {
       return NextResponse.redirect(
         `${settings.appUrl}/app?tab=accounts&error=${encodeURIComponent(
           detailParts.join(" ")
+        )}`
+      );
+    }
+
+    if (skippedByQuota > 0) {
+      return NextResponse.redirect(
+        `${settings.appUrl}/app?tab=accounts&connected=${connectedLabel}&count=${count}&error=${encodeURIComponent(
+          `Connected ${count} account(s), but ${skippedByQuota} additional account(s) were skipped because your plan limit was reached. Upgrade your plan to connect more.`
         )}`
       );
     }

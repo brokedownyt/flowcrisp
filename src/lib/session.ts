@@ -211,6 +211,8 @@ export async function checkUserUsageLimits(userId: string): Promise<{
   maxResearchPerDay: number;
   waNumbersUsed: number;
   maxWaNumbers: number;
+  waContactsUsed: number;
+  maxWaContacts: number;
   canAddAccount: boolean;
   canCreatePost: boolean;
   canUseWhatsApp: boolean;
@@ -245,7 +247,7 @@ export async function checkUserUsageLimits(userId: string): Promise<{
   monthStart.setUTCHours(0, 0, 0, 0);
   const dayKey = new Date().toISOString().slice(0, 10);
 
-  const [accCountRes, postCountRes, researchCountRes, waCountRes] =
+  const [accCountRes, postCountRes, researchCountRes, waCountRes, waContactCountRes] =
     await Promise.all([
       db.execute({
         sql: "SELECT COUNT(*) as c FROM social_accounts WHERE user_id = ?",
@@ -263,14 +265,20 @@ export async function checkUserUsageLimits(userId: string): Promise<{
         sql: "SELECT COUNT(*) as c FROM wa_accounts WHERE user_id = ?",
         args: [userId],
       }),
+      db.execute({
+        sql: "SELECT COUNT(*) as c FROM wa_contacts WHERE user_id = ?",
+        args: [userId],
+      }),
     ]);
 
   const accountsUsed = Number(accCountRes.rows[0]?.c ?? 0);
   const postsThisMonth = Number(postCountRes.rows[0]?.c ?? 0);
   const researchToday = Number(researchCountRes.rows[0]?.c ?? 0);
   const waNumbersUsed = Number(waCountRes.rows[0]?.c ?? 0);
+  const waContactsUsed = Number(waContactCountRes.rows[0]?.c ?? 0);
   const maxResearchPerDay = role === "admin" ? 500 : plan.dailyResearchLimit;
   const maxWaNumbers = role === "admin" ? -1 : plan.maxWaNumbers;
+  const maxWaContacts = role === "admin" ? -1 : plan.maxWaContacts;
   const canUseWhatsApp =
     role === "admin" || hasAllAccess || entitledApps.includes("whatsapp");
   const canAddWaNumber =
@@ -286,11 +294,49 @@ export async function checkUserUsageLimits(userId: string): Promise<{
     maxResearchPerDay,
     waNumbersUsed,
     maxWaNumbers,
+    waContactsUsed,
+    maxWaContacts,
     canAddAccount:
       plan.maxAccounts === -1 || accountsUsed < plan.maxAccounts,
     canCreatePost: postsThisMonth < plan.maxPostsPerMonth,
     canUseWhatsApp,
     canAddWaNumber,
+  };
+}
+
+/**
+ * Checks whether a user can connect/save a social account (platform + externalId).
+ * Re-connecting an already-connected account (token refresh) is ALWAYS allowed,
+ * while connecting a brand-new account strictly enforces plan.maxAccounts.
+ */
+export async function canConnectSocialAccount(
+  userId: string,
+  platform: string,
+  externalId: string
+): Promise<{
+  allowed: boolean;
+  isExisting: boolean;
+  reason?: string;
+}> {
+  const db = await ensureDb();
+  const existing = await db.execute({
+    sql: `SELECT id FROM social_accounts
+          WHERE user_id = ? AND platform = ? AND external_id = ? LIMIT 1`,
+    args: [userId, platform, externalId],
+  });
+  if (existing.rows.length > 0) {
+    return { allowed: true, isExisting: true };
+  }
+
+  const usage = await checkUserUsageLimits(userId);
+  if (usage.canAddAccount) {
+    return { allowed: true, isExisting: false };
+  }
+
+  return {
+    allowed: false,
+    isExisting: false,
+    reason: `Account limit reached (${usage.accountsUsed}/${usage.plan.maxAccounts} on ${usage.plan.name}). Upgrade your plan or disconnect an existing account to connect more.`,
   };
 }
 

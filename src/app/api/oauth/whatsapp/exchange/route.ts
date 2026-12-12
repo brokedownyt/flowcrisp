@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUserOrApiKey } from "@/lib/auth";
+import { checkUserUsageLimits } from "@/lib/session";
 import {
   exchangeWhatsAppEmbeddedSignupCode,
   serializeWaAccount,
@@ -8,6 +9,25 @@ import {
 export async function POST(req: NextRequest) {
   const auth = await requireUserOrApiKey(req);
   if (!auth.ok) return auth.response;
+
+  const usage = await checkUserUsageLimits(auth.userId);
+  if (!usage.canUseWhatsApp) {
+    return NextResponse.json(
+      {
+        error:
+          "FlowCrisp WhatsApp requires FlowCrisp WhatsApp Pro (₹599/mo), All-Access, or Agency plan. Upgrade in Plans & Billing to connect WhatsApp Cloud API.",
+      },
+      { status: 402 }
+    );
+  }
+  if (!usage.canAddWaNumber) {
+    return NextResponse.json(
+      {
+        error: `WhatsApp number limit reached (${usage.waNumbersUsed}/${usage.maxWaNumbers} on ${usage.plan.name}). Upgrade your plan to connect more WhatsApp numbers.`,
+      },
+      { status: 402 }
+    );
+  }
 
   try {
     const body = (await req.json()) as {
