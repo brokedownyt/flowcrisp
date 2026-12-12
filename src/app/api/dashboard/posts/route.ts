@@ -183,14 +183,20 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = (await req.json()) as { id?: string; action?: string };
+  const body = (await req.json()) as {
+    id?: string;
+    action?: string;
+    text?: string;
+    title?: string;
+    scheduledTime?: string | null;
+  };
   if (!body.id) {
     return NextResponse.json({ error: "Missing post id" }, { status: 400 });
   }
 
   const db = await ensureDb();
   const check = await db.execute({
-    sql: "SELECT id, status, scheduled_time, platform FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
+    sql: "SELECT id, status, scheduled_time, platform, text, target_config FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
     args: [body.id, user.id],
   });
   if (check.rows.length === 0) {
@@ -199,6 +205,81 @@ export async function PATCH(req: NextRequest) {
 
   const row = check.rows[0];
   const now = new Date().toISOString();
+
+  if (body.action === "edit") {
+    const currentStatus = String(row.status);
+    if (currentStatus === "published" || currentStatus === "publishing") {
+      return NextResponse.json(
+        { error: "Cannot edit a post that is already publishing or published." },
+        { status: 409 }
+      );
+    }
+
+    const nextText =
+      typeof body.text === "string" ? body.text : String(row.text || "");
+    const nextScheduledTime =
+      body.scheduledTime === undefined
+        ? row.scheduled_time
+          ? String(row.scheduled_time)
+          : null
+        : body.scheduledTime
+        ? new Date(body.scheduledTime).toISOString()
+        : null;
+
+    if (
+      body.scheduledTime &&
+      Number.isNaN(new Date(body.scheduledTime).getTime())
+    ) {
+      return NextResponse.json(
+        { error: "Invalid scheduledTime format." },
+        { status: 400 }
+      );
+    }
+
+    let targetObj: Record<string, unknown> = {};
+    try {
+      targetObj = JSON.parse(String(row.target_config || "{}"));
+    } catch {
+      targetObj = {};
+    }
+    if (typeof body.title === "string") {
+      targetObj.title = body.title.trim() || undefined;
+    }
+
+    // If a failed post is rescheduled to a future time, reset it to 'scheduled'
+    const nextStatus =
+      currentStatus === "failed" &&
+      nextScheduledTime &&
+      new Date(nextScheduledTime).getTime() > Date.now()
+        ? "scheduled"
+        : currentStatus;
+
+    await db.execute({
+      sql: `UPDATE posts
+            SET text = ?, target_config = ?, scheduled_time = ?, status = ?, error_message = NULL, updated_at = ?
+            WHERE id = ? AND user_id = ?`,
+      args: [
+        nextText,
+        JSON.stringify(targetObj),
+        nextScheduledTime,
+        nextStatus,
+        now,
+        body.id,
+        user.id,
+      ],
+    });
+
+    return NextResponse.json({
+      ok: true,
+      post: {
+        id: body.id,
+        status: nextStatus,
+        text: nextText,
+        target: targetObj,
+        scheduledTime: nextScheduledTime,
+      },
+    });
+  }
 
   if (body.action === "approve") {
     const scheduledTime = row.scheduled_time ? String(row.scheduled_time) : null;

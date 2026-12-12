@@ -105,6 +105,7 @@ interface PostItem {
   status: "pending_approval" | "scheduled" | "publishing" | "published" | "failed";
   text: string;
   mediaUrls: string[];
+  target?: { title?: string; [key: string]: unknown };
   scheduledTime: string | null;
   publishedAt: string | null;
   publicUrl: string | null;
@@ -219,6 +220,11 @@ export default function DashboardClient() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [publishingIds, setPublishingIds] = useState<Record<string, string>>({});
   const [expandedPostIds, setExpandedPostIds] = useState<Record<string, boolean>>({});
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editText, setEditText] = useState("");
+  const [editScheduledTime, setEditScheduledTime] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
   const [socialMenuOpen, setSocialMenuOpen] = useState(false);
   const [billingCurrency, setBillingCurrency] = useState<"INR" | "USD">("INR");
   const [billingInitialApps, setBillingInitialApps] = useState<AppId[] | undefined>(() => {
@@ -775,6 +781,53 @@ export default function DashboardClient() {
     });
     showToast("success", "Post deleted.");
     await loadAll();
+  };
+
+  const toLocalDateTimeInput = (iso: string | null) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+      d.getHours()
+    )}:${pad(d.getMinutes())}`;
+  };
+
+  const startEditPost = (post: PostItem) => {
+    setEditingPostId(post.id);
+    setEditTitle(post.target?.title ? String(post.target.title) : "");
+    setEditText(post.text || "");
+    setEditScheduledTime(toLocalDateTimeInput(post.scheduledTime));
+  };
+
+  const handleSaveEditPost = async (id: string) => {
+    setSavingEdit(true);
+    try {
+      const isoSchedule = editScheduledTime
+        ? new Date(editScheduledTime).toISOString()
+        : null;
+      const res = await fetch("/api/dashboard/posts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          action: "edit",
+          title: editTitle,
+          text: editText,
+          scheduledTime: isoSchedule,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("error", data.error || "Failed to update post.");
+      } else {
+        showToast("success", "Post & schedule updated!");
+        setEditingPostId(null);
+        await loadAll();
+      }
+    } finally {
+      setSavingEdit(false);
+    }
   };
 
   const handleManualAccountSubmit = async (e: React.FormEvent) => {
@@ -2456,6 +2509,23 @@ export default function DashboardClient() {
                               </>
                             )}
                             {!isPublishing &&
+                              (post.status === "pending_approval" ||
+                                post.status === "scheduled" ||
+                                post.status === "failed") && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    editingPostId === post.id
+                                      ? setEditingPostId(null)
+                                      : startEditPost(post)
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 text-xs text-zinc-200 transition"
+                                >
+                                  <CalendarClock className="h-3 w-3" />
+                                  {editingPostId === post.id ? "Close" : "Edit"}
+                                </button>
+                              )}
+                            {!isPublishing &&
                               (post.status === "scheduled" ||
                                 post.status === "failed") && (
                                 <button
@@ -2501,42 +2571,122 @@ export default function DashboardClient() {
                             <strong>Waiting for your approval:</strong> This YouTube draft is saved only inside FlowCrisp and will not upload to YouTube until you click Approve above.
                           </div>
                         )}
-                        {(() => {
-                          const captionText = post.text || "(No caption)";
-                          const isLong =
-                            captionText.length > 140 ||
-                            captionText.split("\n").length > 2;
-                          const isExpanded = Boolean(expandedPostIds[post.id]);
-                          return (
-                            <div className="space-y-1">
-                              <p
-                                className={`text-sm text-zinc-300 ${
-                                  isExpanded
-                                    ? "whitespace-pre-wrap"
-                                    : "line-clamp-2 whitespace-pre-line"
-                                }`}
-                              >
-                                {captionText}
-                              </p>
-                              {isLong && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setExpandedPostIds((prev) => ({
-                                      ...prev,
-                                      [post.id]: !prev[post.id],
-                                    }))
-                                  }
-                                  className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition"
-                                >
-                                  {isExpanded
-                                    ? "Show less ▲"
-                                    : "Show full caption ▼"}
-                                </button>
+                        {editingPostId === post.id && !isPublishing ? (
+                          <div className="rounded-xl border border-indigo-500/30 bg-zinc-950/70 p-4 space-y-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                                  Schedule Date &amp; Time (Local)
+                                </label>
+                                <div className="flex items-center gap-2">
+                                  <input
+                                    type="datetime-local"
+                                    value={editScheduledTime}
+                                    onChange={(e) =>
+                                      setEditScheduledTime(e.target.value)
+                                    }
+                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-white"
+                                  />
+                                  {editScheduledTime && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditScheduledTime("")}
+                                      className="shrink-0 rounded-lg border border-zinc-800 px-2 py-1.5 text-[11px] text-zinc-400 hover:text-white"
+                                    >
+                                      Clear
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                              {(post.platform === "youtube" ||
+                                post.platform === "facebook") && (
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                                    Video Title
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={editTitle}
+                                    onChange={(e) => setEditTitle(e.target.value)}
+                                    placeholder="Optional video title"
+                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-white"
+                                  />
+                                </div>
                               )}
                             </div>
-                          );
-                        })()}
+                            <div>
+                              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                                Caption / Description
+                              </label>
+                              <textarea
+                                rows={4}
+                                value={editText}
+                                onChange={(e) => setEditText(e.target.value)}
+                                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                              />
+                            </div>
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setEditingPostId(null)}
+                                className="rounded-lg border border-zinc-800 px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                disabled={savingEdit}
+                                onClick={() => handleSaveEditPost(post.id)}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-3.5 py-1.5 text-xs font-semibold text-white transition"
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                                {savingEdit ? "Saving..." : "Save Changes"}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          (() => {
+                            const captionText = post.text || "(No caption)";
+                            const isLong =
+                              captionText.length > 140 ||
+                              captionText.split("\n").length > 2;
+                            const isExpanded = Boolean(expandedPostIds[post.id]);
+                            return (
+                              <div className="space-y-1">
+                                {post.target?.title && (
+                                  <p className="text-xs font-semibold text-white">
+                                    {String(post.target.title)}
+                                  </p>
+                                )}
+                                <p
+                                  className={`text-sm text-zinc-300 ${
+                                    isExpanded
+                                      ? "whitespace-pre-wrap"
+                                      : "line-clamp-2 whitespace-pre-line"
+                                  }`}
+                                >
+                                  {captionText}
+                                </p>
+                                {isLong && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedPostIds((prev) => ({
+                                        ...prev,
+                                        [post.id]: !prev[post.id],
+                                      }))
+                                    }
+                                    className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition"
+                                  >
+                                    {isExpanded
+                                      ? "Show less ▲"
+                                      : "Show full caption ▼"}
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })()
+                        )}
                         {!isPublishing && post.errorMessage && (
                           <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
                             <strong>Error:</strong> {post.errorMessage}
