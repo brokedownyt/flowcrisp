@@ -218,6 +218,7 @@ export default function DashboardClient() {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [publishingIds, setPublishingIds] = useState<Record<string, string>>({});
+  const [expandedPostIds, setExpandedPostIds] = useState<Record<string, boolean>>({});
   const [socialMenuOpen, setSocialMenuOpen] = useState(false);
   const [billingCurrency, setBillingCurrency] = useState<"INR" | "USD">("INR");
   const [billingInitialApps, setBillingInitialApps] = useState<AppId[] | undefined>(() => {
@@ -2500,9 +2501,42 @@ export default function DashboardClient() {
                             <strong>Waiting for your approval:</strong> This YouTube draft is saved only inside FlowCrisp and will not upload to YouTube until you click Approve above.
                           </div>
                         )}
-                        <p className="text-sm text-zinc-300 whitespace-pre-wrap">
-                          {post.text || "(No caption)"}
-                        </p>
+                        {(() => {
+                          const captionText = post.text || "(No caption)";
+                          const isLong =
+                            captionText.length > 140 ||
+                            captionText.split("\n").length > 2;
+                          const isExpanded = Boolean(expandedPostIds[post.id]);
+                          return (
+                            <div className="space-y-1">
+                              <p
+                                className={`text-sm text-zinc-300 ${
+                                  isExpanded
+                                    ? "whitespace-pre-wrap"
+                                    : "line-clamp-2 whitespace-pre-line"
+                                }`}
+                              >
+                                {captionText}
+                              </p>
+                              {isLong && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedPostIds((prev) => ({
+                                      ...prev,
+                                      [post.id]: !prev[post.id],
+                                    }))
+                                  }
+                                  className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition"
+                                >
+                                  {isExpanded
+                                    ? "Show less ▲"
+                                    : "Show full caption ▼"}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()}
                         {!isPublishing && post.errorMessage && (
                           <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
                             <strong>Error:</strong> {post.errorMessage}
