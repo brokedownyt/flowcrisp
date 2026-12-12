@@ -5,19 +5,14 @@ import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { requireApiKey } from "@/lib/auth";
 import { getAllSettings } from "@/lib/settings";
-
-function extFromMime(mime: string): string {
-  const map: Record<string, string> = {
-    "image/jpeg": ".jpg",
-    "image/png": ".png",
-    "image/webp": ".webp",
-    "image/gif": ".gif",
-    "video/mp4": ".mp4",
-    "video/quicktime": ".mov",
-    "video/webm": ".webm",
-  };
-  return map[mime.toLowerCase()] || ".bin";
-}
+import {
+  ALLOWED_MEDIA_EXTS,
+  MAX_UPLOAD_BYTES,
+  extFromMime,
+  getPublicUploadUrl,
+  getUploadsDir,
+  isBlockedInternalUrl,
+} from "@/lib/uploads";
 
 export async function POST(req: NextRequest) {
   const auth = await requireApiKey(req);
@@ -33,14 +28,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
-
+    const uploadsDir = getUploadsDir();
     let buffer: Buffer;
     let mimeType = "application/octet-stream";
-    let ext = ".bin";
+    let ext = "";
 
     if (inputUrl.startsWith("data:")) {
       const match = inputUrl.match(/^data:([^;]+);base64,(.+)$/);
@@ -54,6 +45,12 @@ export async function POST(req: NextRequest) {
       ext = extFromMime(mimeType);
       buffer = Buffer.from(match[2], "base64");
     } else {
+      if (isBlockedInternalUrl(inputUrl)) {
+        return NextResponse.json(
+          { error: "Invalid or blocked media URL." },
+          { status: 400 }
+        );
+      }
       const remoteRes = await fetch(inputUrl);
       if (!remoteRes.ok) {
         return NextResponse.json(
@@ -65,9 +62,26 @@ export async function POST(req: NextRequest) {
         remoteRes.headers.get("content-type")?.split(";")[0] ||
         "application/octet-stream";
       const parsedPath = new URL(inputUrl).pathname;
-      const urlExt = path.extname(parsedPath);
-      ext = urlExt || extFromMime(mimeType);
+      const urlExt = path.extname(parsedPath).toLowerCase();
+      ext = ALLOWED_MEDIA_EXTS.has(urlExt) ? urlExt : extFromMime(mimeType);
       buffer = Buffer.from(await remoteRes.arrayBuffer());
+    }
+
+    if (!ext || !ALLOWED_MEDIA_EXTS.has(ext)) {
+      return NextResponse.json(
+        {
+          error:
+            "Unsupported media type. Allowed formats: JPG, PNG, WEBP, GIF, MP4, MOV, M4V, WEBM, PDF.",
+        },
+        { status: 415 }
+      );
+    }
+
+    if (buffer.byteLength <= 0 || buffer.byteLength > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "Media file size must be between 1 byte and 100 MB." },
+        { status: 413 }
+      );
     }
 
     const id = crypto.randomUUID();
@@ -76,7 +90,7 @@ export async function POST(req: NextRequest) {
     fs.writeFileSync(fullPath, buffer);
 
     const settings = await getAllSettings();
-    const publicUrl = `${settings.appUrl}/uploads/${safeFile}`;
+    const publicUrl = getPublicUploadUrl(settings.appUrl, safeFile);
 
     const db = await ensureDb();
     await db.execute({

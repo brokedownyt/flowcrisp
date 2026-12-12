@@ -5,20 +5,12 @@ import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
 import { requireUserOrApiKey } from "@/lib/auth";
-
-const MAX_UPLOAD_BYTES = 100 * 1024 * 1024; // 100 MB
-const ALLOWED_MEDIA_EXTS = new Set([
-  ".jpg",
-  ".jpeg",
-  ".png",
-  ".webp",
-  ".gif",
-  ".mp4",
-  ".mov",
-  ".m4v",
-  ".webm",
-  ".pdf",
-]);
+import {
+  ALLOWED_MEDIA_EXTS,
+  MAX_UPLOAD_BYTES,
+  getPublicUploadUrl,
+  getUploadsDir,
+} from "@/lib/uploads";
 
 // PUT /api/media/upload/:fileId (authenticated presigned-style binary upload)
 export async function PUT(
@@ -42,11 +34,7 @@ export async function PUT(
       );
     }
 
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
-
+    const uploadsDir = getUploadsDir();
     const fullPath = path.join(uploadsDir, safeName);
     if (fs.existsSync(fullPath)) {
       return NextResponse.json(
@@ -66,7 +54,7 @@ export async function PUT(
     fs.writeFileSync(fullPath, buffer);
 
     const settings = await getAllSettings();
-    const publicUrl = `${settings.appUrl}/uploads/${safeName}`;
+    const publicUrl = getPublicUploadUrl(settings.appUrl, safeName);
     const mimeType =
       req.headers.get("content-type") || "application/octet-stream";
 

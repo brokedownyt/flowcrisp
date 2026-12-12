@@ -5,20 +5,12 @@ import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
 import { requireUserOrApiKey } from "@/lib/auth";
-
-const MAX_UPLOAD_BYTES = 100 * 1024 * 1024; // 100 MB
-const ALLOWED_MEDIA_EXTS = new Set([
-  ".jpg",
-  ".jpeg",
-  ".png",
-  ".webp",
-  ".gif",
-  ".mp4",
-  ".mov",
-  ".m4v",
-  ".webm",
-  ".pdf",
-]);
+import {
+  ALLOWED_MEDIA_EXTS,
+  MAX_UPLOAD_BYTES,
+  getPublicUploadUrl,
+  getUploadsDir,
+} from "@/lib/uploads";
 
 // POST /api/media/upload (authenticated multipart form upload from Dashboard UI / API)
 export async function POST(req: NextRequest) {
@@ -50,11 +42,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
-
+    const uploadsDir = getUploadsDir();
     const id = crypto.randomUUID();
     const safeFile = `${id}${rawExt}`;
     const fullPath = path.join(uploadsDir, safeFile);
@@ -69,7 +57,7 @@ export async function POST(req: NextRequest) {
     fs.writeFileSync(fullPath, buffer);
 
     const settings = await getAllSettings();
-    const publicUrl = `${settings.appUrl}/uploads/${safeFile}`;
+    const publicUrl = getPublicUploadUrl(settings.appUrl, safeFile);
 
     const db = await ensureDb();
     await db.execute({
