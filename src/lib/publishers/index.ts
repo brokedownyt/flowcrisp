@@ -5,7 +5,7 @@ import { publishToYouTube, type YouTubeTargetConfig } from "./youtube";
 
 export interface PublishOutcome {
   postSubmissionId: string;
-  status: "published" | "failed";
+  status: "publishing" | "published" | "failed";
   publicUrl?: string;
   externalPostId?: string;
   errorMessage?: string;
@@ -23,6 +23,34 @@ export async function publishPostById(postId: string): Promise<PublishOutcome> {
   }
 
   const post = postRes.rows[0] as unknown as PostRow;
+
+  // Idempotent guard: never double-publish an already published post
+  if (post.status === "published") {
+    return {
+      postSubmissionId: postId,
+      status: "published",
+      externalPostId: post.external_post_id || undefined,
+      publicUrl: post.public_url || undefined,
+    };
+  }
+
+  // Atomic lock: only one worker/click can transition a post into 'publishing'
+  const now = new Date().toISOString();
+  const lockRes = await db.execute({
+    sql: `UPDATE posts
+          SET status = 'publishing', error_message = NULL, updated_at = ?
+          WHERE id = ? AND status NOT IN ('publishing', 'published')`,
+    args: [now, postId],
+  });
+
+  if (Number(lockRes.rowsAffected ?? 0) === 0) {
+    return {
+      postSubmissionId: postId,
+      status: "publishing",
+      errorMessage: "This post is already uploading & publishing. Please wait.",
+    };
+  }
+
   const accountRes = await db.execute({
     sql: "SELECT * FROM social_accounts WHERE id = ? LIMIT 1",
     args: [post.account_id],
@@ -38,12 +66,6 @@ export async function publishPostById(postId: string): Promise<PublishOutcome> {
   }
 
   const account = accountRes.rows[0] as unknown as SocialAccountRow;
-  const now = new Date().toISOString();
-
-  await db.execute({
-    sql: "UPDATE posts SET status = 'publishing', error_message = NULL, updated_at = ? WHERE id = ?",
-    args: [now, postId],
-  });
 
   try {
     const mediaUrls = JSON.parse(post.media_urls || "[]") as string[];

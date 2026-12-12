@@ -192,7 +192,11 @@ function StatusBadge({ status }: { status: string }) {
     failed: "bg-rose-500/15 text-rose-300 border-rose-500/30",
   };
   const label =
-    status === "pending_approval" ? "Pending Approval" : status;
+    status === "pending_approval"
+      ? "Pending Approval"
+      : status === "publishing"
+      ? "Uploading & Publishing..."
+      : status;
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
@@ -200,6 +204,7 @@ function StatusBadge({ status }: { status: string }) {
       }`}
     >
       {status === "pending_approval" && <Shield className="h-3 w-3" />}
+      {status === "publishing" && <RefreshCw className="h-3 w-3 animate-spin" />}
       {status === "published" && <CheckCircle2 className="h-3 w-3" />}
       {status === "scheduled" && <Clock className="h-3 w-3" />}
       {status === "failed" && <AlertCircle className="h-3 w-3" />}
@@ -212,6 +217,7 @@ export default function DashboardClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [publishingIds, setPublishingIds] = useState<Record<string, string>>({});
   const [socialMenuOpen, setSocialMenuOpen] = useState(false);
   const [billingCurrency, setBillingCurrency] = useState<"INR" | "USD">("INR");
   const [billingInitialApps, setBillingInitialApps] = useState<AppId[] | undefined>(() => {
@@ -672,44 +678,94 @@ export default function DashboardClient() {
     }
   };
 
-  const handleApprovePost = async (id: string, publishNow = false) => {
-    const res = await fetch("/api/dashboard/posts", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id,
-        action: publishNow ? "approve_publish_now" : "approve",
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      showToast("error", data.error || "Approval failed.");
-    } else if (data.outcome?.status === "published") {
-      showToast("success", "Approved and published to YouTube!");
-    } else if (data.outcome?.status === "scheduled") {
-      showToast(
-        "success",
-        "Approved! Scheduled inside FlowCrisp — will publish directly at the scheduled time."
-      );
-    } else {
-      showToast("error", data.outcome?.errorMessage || "Upload failed after approval.");
+  const handleApprovePost = async (
+    id: string,
+    publishNow = false,
+    platform = "youtube"
+  ) => {
+    if (publishingIds[id]) return;
+    const platName =
+      platform === "youtube"
+        ? "YouTube"
+        : platform === "instagram"
+        ? "Instagram"
+        : "Facebook";
+    setPublishingIds((prev) => ({
+      ...prev,
+      [id]: publishNow
+        ? `Uploading media & publishing to ${platName}... Please wait.`
+        : "Approving & scheduling inside FlowCrisp...",
+    }));
+    try {
+      const res = await fetch("/api/dashboard/posts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          action: publishNow ? "approve_publish_now" : "approve",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast("error", data.error || "Approval failed.");
+      } else if (data.outcome?.status === "published") {
+        showToast("success", `Approved and published to ${platName}!`);
+      } else if (data.outcome?.status === "scheduled") {
+        showToast(
+          "success",
+          "Approved! Scheduled inside FlowCrisp — will publish directly at the scheduled time."
+        );
+      } else if (data.outcome?.status === "publishing") {
+        showToast("success", "Already uploading & publishing — please wait.");
+      } else {
+        showToast("error", data.outcome?.errorMessage || "Upload failed after approval.");
+      }
+      await loadAll();
+    } finally {
+      setPublishingIds((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
     }
-    await loadAll();
   };
 
-  const handleRetryPost = async (id: string) => {
-    const res = await fetch("/api/dashboard/posts", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, action: "retry" }),
-    });
-    const data = await res.json();
-    if (data.outcome?.status === "published") {
-      showToast("success", "Post published!");
-    } else {
-      showToast("error", data.outcome?.errorMessage || "Post failed again.");
+  const handleRetryPost = async (id: string, platform = "social") => {
+    if (publishingIds[id]) return;
+    const platName =
+      platform === "youtube"
+        ? "YouTube"
+        : platform === "instagram"
+        ? "Instagram"
+        : platform === "facebook"
+        ? "Facebook"
+        : "social platform";
+    setPublishingIds((prev) => ({
+      ...prev,
+      [id]: `Uploading media & publishing to ${platName}... Please wait (do not click again).`,
+    }));
+    try {
+      const res = await fetch("/api/dashboard/posts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, action: "retry" }),
+      });
+      const data = await res.json();
+      if (data.outcome?.status === "published") {
+        showToast("success", `Published to ${platName}!`);
+      } else if (data.outcome?.status === "publishing") {
+        showToast("success", "Already uploading & publishing — please wait.");
+      } else {
+        showToast("error", data.outcome?.errorMessage || "Post failed again.");
+      }
+      await loadAll();
+    } finally {
+      setPublishingIds((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
     }
-    await loadAll();
   };
 
   const handleDeletePost = async (id: string) => {
@@ -2252,6 +2308,15 @@ export default function DashboardClient() {
                   </div>
                 ) : (
                   filteredPosts.map((post) => {
+                    const isPublishing =
+                      Boolean(publishingIds[post.id]) ||
+                      post.status === "publishing";
+                    const effectiveStatus = isPublishing
+                      ? "publishing"
+                      : post.status;
+                    const publishingMessage =
+                      publishingIds[post.id] ||
+                      "Uploading media & publishing to platform... Please wait.";
                     const hasFutureSchedule =
                       Boolean(post.scheduledTime) &&
                       new Date(post.scheduledTime!).getTime() > Date.now() + 5000;
@@ -2259,7 +2324,9 @@ export default function DashboardClient() {
                       <div
                         key={post.id}
                         className={`rounded-xl border p-4 space-y-2.5 ${
-                          post.status === "pending_approval"
+                          isPublishing
+                            ? "border-sky-500/40 bg-sky-500/5"
+                            : post.status === "pending_approval"
                             ? "border-indigo-500/40 bg-indigo-500/5"
                             : "border-zinc-800 bg-zinc-900/60"
                         }`}
@@ -2270,7 +2337,7 @@ export default function DashboardClient() {
                             <span className="text-sm font-semibold text-white">
                               {post.accountFullname}
                             </span>
-                            <StatusBadge status={post.status} />
+                            <StatusBadge status={effectiveStatus} />
                             {post.scheduledTime && (
                               <span className="text-[11px] text-zinc-400">
                                 • {new Date(post.scheduledTime).toLocaleString()}
@@ -2288,45 +2355,74 @@ export default function DashboardClient() {
                                 Live <ExternalLink className="h-3 w-3" />
                               </a>
                             )}
-                            {post.status === "pending_approval" && (
+                            {!isPublishing && post.status === "pending_approval" && (
                               <>
                                 {hasFutureSchedule && (
                                   <button
-                                    onClick={() => handleApprovePost(post.id, false)}
-                                    className="inline-flex items-center gap-1 rounded-md bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition"
+                                    disabled={isPublishing}
+                                    onClick={() =>
+                                      handleApprovePost(post.id, false, post.platform)
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
                                   >
                                     <Check className="h-3.5 w-3.5" />
                                     Approve &amp; Schedule
                                   </button>
                                 )}
                                 <button
-                                  onClick={() => handleApprovePost(post.id, true)}
-                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white transition"
+                                  disabled={isPublishing}
+                                  onClick={() =>
+                                    handleApprovePost(post.id, true, post.platform)
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
                                 >
                                   <Play className="h-3 w-3" />
                                   Approve &amp; Publish Now
                                 </button>
                               </>
                             )}
-                            {(post.status === "scheduled" || post.status === "failed") && (
-                              <button
-                                onClick={() => handleRetryPost(post.id)}
-                                className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-xs text-indigo-300"
-                              >
-                                <Play className="h-3 w-3" />
-                                {post.status === "failed" ? "Retry" : "Publish Now"}
-                              </button>
+                            {!isPublishing &&
+                              (post.status === "scheduled" ||
+                                post.status === "failed") && (
+                                <button
+                                  disabled={isPublishing}
+                                  onClick={() =>
+                                    handleRetryPost(post.id, post.platform)
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 disabled:opacity-50 px-2.5 py-1 text-xs text-indigo-300 transition"
+                                >
+                                  <Play className="h-3 w-3" />
+                                  {post.status === "failed" ? "Retry" : "Publish Now"}
+                                </button>
+                              )}
+                            {isPublishing && (
+                              <span className="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-300">
+                                <RefreshCw className="h-3 w-3 animate-spin" />
+                                Uploading...
+                              </span>
                             )}
                             <button
+                              disabled={isPublishing}
                               onClick={() => handleDeletePost(post.id)}
-                              className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
+                              className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400 disabled:opacity-40 disabled:pointer-events-none"
                               title="Delete"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </div>
-                        {post.status === "pending_approval" && (
+                        {isPublishing && (
+                          <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2.5 space-y-1.5">
+                            <div className="flex items-center gap-2 text-xs font-medium text-sky-200">
+                              <RefreshCw className="h-3.5 w-3.5 animate-spin shrink-0 text-sky-400" />
+                              <span>{publishingMessage}</span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-sky-950/60">
+                              <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-indigo-500 via-sky-400 to-indigo-500" />
+                            </div>
+                          </div>
+                        )}
+                        {!isPublishing && post.status === "pending_approval" && (
                           <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-200">
                             <strong>Waiting for your approval:</strong> This YouTube draft is saved only inside FlowCrisp and will not upload to YouTube until you click Approve above.
                           </div>
@@ -2334,7 +2430,7 @@ export default function DashboardClient() {
                         <p className="text-sm text-zinc-300 whitespace-pre-wrap">
                           {post.text || "(No caption)"}
                         </p>
-                        {post.errorMessage && (
+                        {!isPublishing && post.errorMessage && (
                           <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
                             <strong>Error:</strong> {post.errorMessage}
                           </div>
