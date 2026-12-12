@@ -114,19 +114,19 @@ export default function PrivacyPolicyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong>First-Party Web Dashboard Only (No MCP / External API Access):</strong>{" "}
-              All YouTube features — including connecting your YouTube channel,
-              viewing channel analytics or viewer comments, and uploading or
-              scheduling videos and Shorts — are strictly restricted to
-              authenticated users acting directly inside the FlowCrisp web
-              dashboard (<code>https://flowcrisp.com/app</code>). FlowCrisp&apos;s
-              MCP server (<code>/api/mcp</code>) and external REST API (
-              <code>/v2/*</code>) do <strong>not</strong> expose YouTube API
-              data, do <strong>not</strong> proxy YouTube API Services, and do{" "}
-              <strong>not</strong> allow external AI agents, connectors, or
-              third-party applications to access YouTube data or perform
-              YouTube uploads, posts, or replies (in strict compliance with
-              Section III.I.15 of the YouTube API Services Developer Policies).
+              <strong>Mandatory User Approval &amp; No YouTube API Proxy (Section III.I.15 Compliance):</strong>{" "}
+              FlowCrisp&apos;s MCP server (<code>/api/mcp</code>) and external
+              REST API (<code>/v2/*</code>) do <strong>not</strong> expose
+              YouTube API data (such as YouTube comments, channel analytics, or
+              audits) and do <strong>not</strong> perform automatic or
+              unattended uploads, posts, or replies on YouTube. If an external
+              workflow or AI tool prepares a YouTube video submission via
+              FlowCrisp, it is stored strictly as a local{" "}
+              <strong>Pending Approval</strong> draft inside FlowCrisp&apos;s
+              database and <strong>never</strong> calls YouTube API Services
+              until the authenticated channel owner manually reviews the video
+              details and explicitly clicks <strong>Approve</strong> inside the
+              FlowCrisp web dashboard (<code>https://flowcrisp.com/app</code>).
             </li>
             <li>
               We request YouTube Data API permissions strictly to list your

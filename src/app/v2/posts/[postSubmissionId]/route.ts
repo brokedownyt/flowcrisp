@@ -12,7 +12,7 @@ export async function GET(
   const { postSubmissionId } = await context.params;
   const db = await ensureDb();
   const res = await db.execute({
-    sql: "SELECT * FROM posts WHERE id = ? AND user_id = ? AND platform != 'youtube' LIMIT 1",
+    sql: "SELECT * FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
     args: [postSubmissionId, auth.userId],
   });
 
@@ -48,7 +48,7 @@ export async function DELETE(
   const { postSubmissionId } = await context.params;
   const db = await ensureDb();
   await db.execute({
-    sql: "DELETE FROM posts WHERE id = ? AND user_id = ? AND platform != 'youtube'",
+    sql: "DELETE FROM posts WHERE id = ? AND user_id = ?",
     args: [postSubmissionId, auth.userId],
   });
 

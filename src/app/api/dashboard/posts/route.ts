@@ -190,14 +190,49 @@ export async function PATCH(req: NextRequest) {
 
   const db = await ensureDb();
   const check = await db.execute({
-    sql: "SELECT id FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
+    sql: "SELECT id, status, scheduled_time, platform FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
     args: [body.id, user.id],
   });
   if (check.rows.length === 0) {
     return NextResponse.json({ error: "Post not found" }, { status: 404 });
   }
 
-  if (body.action === "publish_now" || body.action === "retry") {
+  const row = check.rows[0];
+  const now = new Date().toISOString();
+
+  if (body.action === "approve") {
+    const scheduledTime = row.scheduled_time ? String(row.scheduled_time) : null;
+    const isFuture =
+      Boolean(scheduledTime) &&
+      new Date(scheduledTime!).getTime() > Date.now() + 5000;
+
+    await db.execute({
+      sql: "UPDATE posts SET status = 'scheduled', updated_at = ? WHERE id = ? AND user_id = ?",
+      args: [now, body.id, user.id],
+    });
+
+    if (isFuture) {
+      return NextResponse.json({
+        ok: true,
+        outcome: {
+          postSubmissionId: body.id,
+          status: "scheduled",
+          scheduledTime,
+        },
+      });
+    }
+
+    const outcome = await publishPostById(body.id);
+    return NextResponse.json({ ok: true, outcome });
+  }
+
+  if (body.action === "approve_publish_now" || body.action === "publish_now" || body.action === "retry") {
+    if (String(row.status) === "pending_approval") {
+      await db.execute({
+        sql: "UPDATE posts SET status = 'scheduled', updated_at = ? WHERE id = ? AND user_id = ?",
+        args: [now, body.id, user.id],
+      });
+    }
     const outcome = await publishPostById(body.id);
     return NextResponse.json({ ok: true, outcome });
   }

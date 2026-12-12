@@ -192,50 +192,49 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
   },
 
   // =========================================================================
-  // APP #1: FLOWCRISP SOCIAL (INSTAGRAM & FACEBOOK — YOUTUBE IS WEB-DASHBOARD-ONLY)
+  // APP #1: FLOWCRISP SOCIAL (IG/FB DIRECT + YOUTUBE DRAFT/APPROVAL REQUIRED)
   // =========================================================================
   {
     app: "social",
     name: "flowcrisp_list_accounts",
     description:
-      "[FlowCrisp Social] List all connected Instagram and Facebook Page accounts for the authenticated user. Call this first to get valid accountId values. (YouTube channels are managed directly inside the FlowCrisp web dashboard only.)",
+      "[FlowCrisp Social] List connected Instagram, Facebook Page, and YouTube accounts for the authenticated user. Note: YouTube channels are marked approvalRequired=true — YouTube posts created via MCP are saved strictly as Pending Approval Drafts inside FlowCrisp and require manual user approval in the web dashboard before any YouTube upload occurs.",
     inputSchema: {
       type: "object",
       properties: {
         platform: {
           type: "string",
-          enum: ["instagram", "facebook"],
-          description: "Optional filter by platform (instagram or facebook)",
+          enum: ["instagram", "facebook", "youtube"],
+          description: "Optional filter by platform (instagram, facebook, or youtube)",
         },
       },
     },
     handler: async (userId, args) => {
       const db = await ensureDb();
       const platform = args.platform ? String(args.platform).toLowerCase() : null;
-      if (platform === "youtube") {
-        throw new Error(
-          "YouTube channels are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from MCP/API access per YouTube API Services Developer Policies."
-        );
-      }
       const res = platform
         ? await db.execute({
             sql: `SELECT id, platform, external_id, username, fullname FROM social_accounts
-                  WHERE user_id = ? AND platform = ? AND platform != 'youtube' ORDER BY created_at DESC`,
+                  WHERE user_id = ? AND platform = ? ORDER BY created_at DESC`,
             args: [userId, platform],
           })
         : await db.execute({
             sql: `SELECT id, platform, external_id, username, fullname FROM social_accounts
-                  WHERE user_id = ? AND platform != 'youtube' ORDER BY created_at DESC`,
+                  WHERE user_id = ? ORDER BY created_at DESC`,
             args: [userId],
           });
 
       return {
-        accounts: res.rows.map((r) => ({
-          accountId: String(r.id),
-          platform: String(r.platform),
-          username: String(r.username),
-          fullname: String(r.fullname),
-        })),
+        accounts: res.rows.map((r) => {
+          const plat = String(r.platform);
+          return {
+            accountId: String(r.id),
+            platform: plat,
+            username: String(r.username),
+            fullname: String(r.fullname),
+            approvalRequired: plat === "youtube",
+          };
+        }),
       };
     },
   },
@@ -243,38 +242,60 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_publish_post",
     description:
-      "[FlowCrisp Social] Publish a post immediately or schedule it for later to Instagram (Image, Reel, Story, Carousel) or Facebook Page (Text, Photo, Video). YouTube uploads are exclusively available directly inside the FlowCrisp web dashboard.",
+      "[FlowCrisp Social] Publish or schedule a post to Instagram (Image, Reel, Story, Carousel) or Facebook Page (Text, Photo, Video), OR prepare a YouTube Video/Shorts Draft (saved strictly as 'pending_approval' in FlowCrisp — NEVER uploaded to YouTube until the user manually clicks Approve in the FlowCrisp web dashboard).",
     inputSchema: {
       type: "object",
       required: ["accountId", "text"],
       properties: {
         accountId: {
           type: "string",
-          description: "The connected Instagram or Facebook accountId returned by flowcrisp_list_accounts",
+          description: "The connected accountId returned by flowcrisp_list_accounts",
         },
         text: {
           type: "string",
-          description: "Post caption, description, or message text",
+          description: "Post caption, YouTube description, or message text",
         },
         mediaUrls: {
           type: "array",
           items: { type: "string" },
           description:
-            "Publicly accessible image/video URLs (required for Instagram)",
+            "Publicly accessible image/video URLs (required for Instagram and YouTube)",
         },
         scheduledTime: {
           type: "string",
           description:
-            "Optional ISO-8601 UTC timestamp (e.g. 2026-12-20T10:00:00Z). Omit to publish immediately.",
+            "Optional ISO-8601 UTC timestamp (e.g. 2026-12-20T10:00:00Z). For YouTube, stored inside FlowCrisp's local schedule and only activated after manual user approval in the web dashboard.",
         },
         title: {
           type: "string",
-          description: "Optional Facebook video title",
+          description: "Optional YouTube or Facebook video title",
+        },
+        privacyStatus: {
+          type: "string",
+          enum: ["public", "unlisted", "private"],
+          description: "YouTube privacy status (default: public)",
         },
         mediaType: {
           type: "string",
           enum: ["post", "reel", "story"],
           description: "Instagram media format (default: reel for video, post for image/carousel)",
+        },
+        tags: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional YouTube SEO tags array",
+        },
+        categoryId: {
+          type: "string",
+          description: "Optional YouTube category ID (default: 22)",
+        },
+        thumbnailUrl: {
+          type: "string",
+          description: "Optional public image URL for custom YouTube thumbnail",
+        },
+        isMadeForKids: {
+          type: "boolean",
+          description: "YouTube Made for Kids COPPA flag (default: false)",
         },
         shareToFeed: {
           type: "boolean",
@@ -313,21 +334,58 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       }
 
       const platform = String(acctRes.rows[0].platform);
-      if (platform === "youtube") {
-        throw new Error(
-          "YouTube uploads and scheduling are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and cannot be triggered via MCP or external REST API."
-        );
-      }
-
       const postId = crypto.randomUUID();
       const now = new Date().toISOString();
       const targetConfig = {
         title: args.title ? String(args.title) : undefined,
+        privacyStatus: args.privacyStatus ? String(args.privacyStatus) : "public",
         mediaType: args.mediaType ? String(args.mediaType) : undefined,
+        tags: Array.isArray(args.tags) ? args.tags.map(String) : undefined,
+        categoryId: args.categoryId ? String(args.categoryId) : undefined,
+        thumbnailUrl: args.thumbnailUrl ? String(args.thumbnailUrl) : undefined,
+        isMadeForKids:
+          typeof args.isMadeForKids === "boolean"
+            ? args.isMadeForKids
+            : undefined,
         shareToFeed:
           typeof args.shareToFeed === "boolean" ? args.shareToFeed : undefined,
         link: args.link ? String(args.link) : undefined,
       };
+
+      // Per YouTube API Services Developer Policies Section III.I.15:
+      // YouTube submissions via MCP NEVER call YouTube API directly or auto-schedule.
+      // They are saved strictly as local 'pending_approval' drafts in FlowCrisp until
+      // the authenticated user manually reviews and clicks Approve in the web dashboard.
+      if (platform === "youtube") {
+        await db.execute({
+          sql: `INSERT INTO posts (
+                  id, user_id, account_id, platform, status, text, media_urls, target_config,
+                  scheduled_time, created_at, updated_at
+                ) VALUES (?, ?, ?, 'youtube', 'pending_approval', ?, ?, ?, ?, ?, ?)`,
+          args: [
+            postId,
+            userId,
+            accountId,
+            text,
+            JSON.stringify(mediaUrls),
+            JSON.stringify(targetConfig),
+            scheduledTime,
+            now,
+            now,
+          ],
+        });
+
+        return {
+          postSubmissionId: postId,
+          status: "pending_approval",
+          platform: "youtube",
+          requiresUserApproval: true,
+          scheduledTime,
+          approvalUrl: "https://flowcrisp.com/app?tab=queue",
+          message:
+            "Saved as a YouTube Draft (pending_approval) in FlowCrisp. No YouTube upload will happen until you manually click Approve inside https://flowcrisp.com/app?tab=queue.",
+        };
+      }
 
       const isFuture =
         Boolean(scheduledTime) &&
@@ -368,13 +426,13 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_list_posts",
     description:
-      "[FlowCrisp Social] List recent scheduled, published, or failed Instagram and Facebook posts for the authenticated user.",
+      "[FlowCrisp Social] List recent pending_approval drafts, scheduled, published, or failed posts for the authenticated user.",
     inputSchema: {
       type: "object",
       properties: {
         status: {
           type: "string",
-          enum: ["scheduled", "publishing", "published", "failed"],
+          enum: ["pending_approval", "scheduled", "publishing", "published", "failed"],
         },
         limit: {
           type: "number",
@@ -389,12 +447,12 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       const res = status
         ? await db.execute({
             sql: `SELECT id, account_id, platform, status, text, scheduled_time, published_at, public_url, error_message
-                  FROM posts WHERE user_id = ? AND status = ? AND platform != 'youtube' ORDER BY created_at DESC LIMIT ?`,
+                  FROM posts WHERE user_id = ? AND status = ? ORDER BY created_at DESC LIMIT ?`,
             args: [userId, status, limit],
           })
         : await db.execute({
             sql: `SELECT id, account_id, platform, status, text, scheduled_time, published_at, public_url, error_message
-                  FROM posts WHERE user_id = ? AND platform != 'youtube' ORDER BY created_at DESC LIMIT ?`,
+                  FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT ?`,
             args: [userId, limit],
           });
 
@@ -417,7 +475,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_get_post_status",
     description:
-      "[FlowCrisp Social] Get the latest publishing status, live publicUrl, or errorMessage for a specific Instagram or Facebook postSubmissionId.",
+      "[FlowCrisp Social] Get the latest status (pending_approval, scheduled, published, failed), live publicUrl, or errorMessage for a specific postSubmissionId.",
     inputSchema: {
       type: "object",
       required: ["postSubmissionId"],
@@ -429,7 +487,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       const db = await ensureDb();
       const postId = String(args.postSubmissionId || "");
       const res = await db.execute({
-        sql: "SELECT * FROM posts WHERE id = ? AND user_id = ? AND platform != 'youtube' LIMIT 1",
+        sql: "SELECT * FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
         args: [postId, userId],
       });
       if (res.rows.length === 0) {
@@ -451,7 +509,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_delete_post",
     description:
-      "[FlowCrisp Social] Cancel or delete a scheduled or failed Instagram or Facebook post by postSubmissionId.",
+      "[FlowCrisp Social] Cancel or delete a pending_approval draft, scheduled, or failed post by postSubmissionId.",
     inputSchema: {
       type: "object",
       required: ["postSubmissionId"],
@@ -463,7 +521,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       const db = await ensureDb();
       const postId = String(args.postSubmissionId || "");
       await db.execute({
-        sql: "DELETE FROM posts WHERE id = ? AND user_id = ? AND platform != 'youtube'",
+        sql: "DELETE FROM posts WHERE id = ? AND user_id = ?",
         args: [postId, userId],
       });
       return { deleted: true, postSubmissionId: postId };

@@ -11,7 +11,7 @@ export async function GET() {
       title: "FlowCrisp — FlowCrisp Social Automation API",
       version: "2.0.0",
       description:
-        "Publish and schedule posts, Reels, and Stories to Instagram and Facebook Pages, plus manage WhatsApp Cloud API messaging. Note: YouTube integration is exclusively available directly to authenticated creators inside the FlowCrisp web dashboard and is excluded from the REST API and MCP server.",
+        "Publish and schedule posts, Reels, and Stories to Instagram and Facebook Pages, prepare YouTube Pending-Approval drafts, and manage WhatsApp Cloud API messaging. Note: YouTube API data (comments, analytics) is excluded from this API, and any YouTube post created via /v2/posts is saved strictly as a local 'pending_approval' draft requiring explicit user approval inside the FlowCrisp web dashboard before upload.",
     },
     servers: [{ url: baseUrl }],
     components: {
@@ -27,7 +27,7 @@ export async function GET() {
       "/v2/users/me/accounts": {
         get: {
           operationId: "listConnectedAccounts",
-          summary: "List connected Instagram and Facebook accounts",
+          summary: "List connected Instagram, Facebook, and YouTube accounts (YouTube accounts require manual web approval for uploads)",
           responses: {
             "200": { description: "List of connected social accounts" },
           },
@@ -36,14 +36,14 @@ export async function GET() {
       "/v2/posts": {
         get: {
           operationId: "listPosts",
-          summary: "List scheduled, published, and failed Instagram/Facebook posts",
+          summary: "List pending_approval drafts, scheduled, published, and failed posts",
           responses: {
             "200": { description: "List of posts" },
           },
         },
         post: {
           operationId: "createPost",
-          summary: "Publish immediately or schedule an Instagram or Facebook post",
+          summary: "Publish/schedule an Instagram or Facebook post, or create a YouTube pending_approval draft (requires manual user approval in web dashboard)",
           requestBody: {
             required: true,
             content: {
@@ -67,7 +67,7 @@ export async function GET() {
                             },
                             platform: {
                               type: "string",
-                              enum: ["instagram", "facebook"],
+                              enum: ["instagram", "facebook", "youtube"],
                             },
                           },
                         },
@@ -76,9 +76,13 @@ export async function GET() {
                           properties: {
                             targetType: {
                               type: "string",
-                              enum: ["instagram", "facebook"],
+                              enum: ["instagram", "facebook", "youtube"],
                             },
                             title: { type: "string" },
+                            privacyStatus: {
+                              type: "string",
+                              enum: ["public", "unlisted", "private"],
+                            },
                             mediaType: {
                               type: "string",
                               enum: ["post", "reel", "story"],

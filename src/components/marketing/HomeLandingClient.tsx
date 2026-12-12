@@ -685,10 +685,11 @@ export function HomeLandingClient({
               automate Instagram &amp; Facebook publishing, WhatsApp Cloud API templates, carousels,
               and support tickets.{" "}
               <strong className="text-zinc-200">
-                YouTube integration is strictly excluded from our MCP server and REST API
+                Every YouTube upload requires explicit user approval in the FlowCrisp web dashboard
               </strong>{" "}
-              — all YouTube uploads, scheduling, analytics, and comments are performed exclusively
-              by authenticated creators inside the FlowCrisp web dashboard.
+              — YouTube API data (analytics &amp; comments) is web-dashboard only, and any YouTube
+              draft prepared via MCP/API stays paused as <em>Pending Approval</em> until you
+              manually review and click Approve.
             </p>
             <div className="flex flex-wrap gap-2 text-xs">
               <Link

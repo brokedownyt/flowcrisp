@@ -135,10 +135,12 @@ export default function TermsOfServicePage() {
             >
               YouTube Terms of Service
             </a>
-            . All YouTube features are restricted exclusively to direct actions
-            initiated by authenticated users inside the FlowCrisp web dashboard
-            and are excluded from FlowCrisp&apos;s MCP server and external REST
-            API. You may not use FlowCrisp to publish spam, illegal content,
+            . YouTube API data (analytics, comments, and SEO research) is
+            exclusively available inside the FlowCrisp web dashboard, and every
+            YouTube upload requires explicit manual approval by the
+            authenticated channel owner inside the FlowCrisp web dashboard
+            before execution (no unattended MCP or external API uploads to
+            YouTube). You may not use FlowCrisp to publish spam, illegal content,
             copyright-infringing material, or automated abuse. We reserve the
             right to suspend accounts that violate platform policies or abuse
             API limits.

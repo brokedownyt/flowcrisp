@@ -102,7 +102,7 @@ interface PostItem {
   accountId: string;
   accountFullname: string;
   platform: "instagram" | "facebook" | "youtube";
-  status: "scheduled" | "publishing" | "published" | "failed";
+  status: "pending_approval" | "scheduled" | "publishing" | "published" | "failed";
   text: string;
   mediaUrls: string[];
   scheduledTime: string | null;
@@ -185,21 +185,25 @@ function PlatformBadge({ platform }: { platform: string }) {
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
+    pending_approval: "bg-indigo-500/15 text-indigo-300 border-indigo-500/40",
     published: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
     scheduled: "bg-amber-500/15 text-amber-300 border-amber-500/30",
     publishing: "bg-sky-500/15 text-sky-300 border-sky-500/30",
     failed: "bg-rose-500/15 text-rose-300 border-rose-500/30",
   };
+  const label =
+    status === "pending_approval" ? "Pending Approval" : status;
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
         styles[status] || "bg-zinc-800 text-zinc-300 border-zinc-700"
       }`}
     >
+      {status === "pending_approval" && <Shield className="h-3 w-3" />}
       {status === "published" && <CheckCircle2 className="h-3 w-3" />}
       {status === "scheduled" && <Clock className="h-3 w-3" />}
       {status === "failed" && <AlertCircle className="h-3 w-3" />}
-      {status}
+      {label}
     </span>
   );
 }
@@ -666,6 +670,31 @@ export default function DashboardClient() {
     } finally {
       setRunningCron(false);
     }
+  };
+
+  const handleApprovePost = async (id: string, publishNow = false) => {
+    const res = await fetch("/api/dashboard/posts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id,
+        action: publishNow ? "approve_publish_now" : "approve",
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast("error", data.error || "Approval failed.");
+    } else if (data.outcome?.status === "published") {
+      showToast("success", "Approved and published to YouTube!");
+    } else if (data.outcome?.status === "scheduled") {
+      showToast(
+        "success",
+        "Approved! Scheduled inside FlowCrisp — will publish directly at the scheduled time."
+      );
+    } else {
+      showToast("error", data.outcome?.errorMessage || "Upload failed after approval.");
+    }
+    await loadAll();
   };
 
   const handleRetryPost = async (id: string) => {
@@ -2184,87 +2213,140 @@ export default function DashboardClient() {
         )}
 
         {/* QUEUE */}
-        {activeTab === "queue" && (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl font-bold text-white">Posts Queue</h2>
-              <div className="flex gap-2">
-                {["all", "scheduled", "published", "failed"].map((st) => (
-                  <button
-                    key={st}
-                    onClick={() => setQueueFilter(st)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize ${
-                      queueFilter === st
-                        ? "bg-indigo-600 text-white"
-                        : "border border-zinc-800 bg-zinc-900 text-zinc-400"
-                    }`}
-                  >
-                    {st}
-                  </button>
-                ))}
+        {activeTab === "queue" && (() => {
+          const pendingApprovalCount = posts.filter(
+            (p) => p.status === "pending_approval"
+          ).length;
+          return (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-2xl font-bold text-white">Posts Queue</h2>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    ["all", "All"],
+                    ["pending_approval", `Pending Approval${pendingApprovalCount > 0 ? ` (${pendingApprovalCount})` : ""}`],
+                    ["scheduled", "Scheduled"],
+                    ["published", "Published"],
+                    ["failed", "Failed"],
+                  ].map(([st, label]) => (
+                    <button
+                      key={st}
+                      onClick={() => setQueueFilter(st)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+                        queueFilter === st
+                          ? "bg-indigo-600 text-white"
+                          : st === "pending_approval" && pendingApprovalCount > 0
+                          ? "border border-indigo-500/40 bg-indigo-500/10 text-indigo-300"
+                          : "border border-zinc-800 bg-zinc-900 text-zinc-400"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-3">
+                {filteredPosts.length === 0 ? (
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-center text-sm text-zinc-400">
+                    No posts found.
+                  </div>
+                ) : (
+                  filteredPosts.map((post) => {
+                    const hasFutureSchedule =
+                      Boolean(post.scheduledTime) &&
+                      new Date(post.scheduledTime!).getTime() > Date.now() + 5000;
+                    return (
+                      <div
+                        key={post.id}
+                        className={`rounded-xl border p-4 space-y-2.5 ${
+                          post.status === "pending_approval"
+                            ? "border-indigo-500/40 bg-indigo-500/5"
+                            : "border-zinc-800 bg-zinc-900/60"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <PlatformBadge platform={post.platform} />
+                            <span className="text-sm font-semibold text-white">
+                              {post.accountFullname}
+                            </span>
+                            <StatusBadge status={post.status} />
+                            {post.scheduledTime && (
+                              <span className="text-[11px] text-zinc-400">
+                                • {new Date(post.scheduledTime).toLocaleString()}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {post.publicUrl && (
+                              <a
+                                href={post.publicUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300"
+                              >
+                                Live <ExternalLink className="h-3 w-3" />
+                              </a>
+                            )}
+                            {post.status === "pending_approval" && (
+                              <>
+                                {hasFutureSchedule && (
+                                  <button
+                                    onClick={() => handleApprovePost(post.id, false)}
+                                    className="inline-flex items-center gap-1 rounded-md bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition"
+                                  >
+                                    <Check className="h-3.5 w-3.5" />
+                                    Approve &amp; Schedule
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => handleApprovePost(post.id, true)}
+                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white transition"
+                                >
+                                  <Play className="h-3 w-3" />
+                                  Approve &amp; Publish Now
+                                </button>
+                              </>
+                            )}
+                            {(post.status === "scheduled" || post.status === "failed") && (
+                              <button
+                                onClick={() => handleRetryPost(post.id)}
+                                className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-xs text-indigo-300"
+                              >
+                                <Play className="h-3 w-3" />
+                                {post.status === "failed" ? "Retry" : "Publish Now"}
+                              </button>
+                            )}
+                            <button
+                              onClick={() => handleDeletePost(post.id)}
+                              className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
+                              title="Delete"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                        {post.status === "pending_approval" && (
+                          <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-200">
+                            <strong>Waiting for your approval:</strong> This YouTube draft is saved only inside FlowCrisp and will not upload to YouTube until you click Approve above.
+                          </div>
+                        )}
+                        <p className="text-sm text-zinc-300 whitespace-pre-wrap">
+                          {post.text || "(No caption)"}
+                        </p>
+                        {post.errorMessage && (
+                          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                            <strong>Error:</strong> {post.errorMessage}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </div>
-            <div className="space-y-3">
-              {filteredPosts.length === 0 ? (
-                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-center text-sm text-zinc-400">
-                  No posts found.
-                </div>
-              ) : (
-                filteredPosts.map((post) => (
-                  <div
-                    key={post.id}
-                    className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-2.5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <PlatformBadge platform={post.platform} />
-                        <span className="text-sm font-semibold text-white">
-                          {post.accountFullname}
-                        </span>
-                        <StatusBadge status={post.status} />
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {post.publicUrl && (
-                          <a
-                            href={post.publicUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300"
-                          >
-                            Live <ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
-                        {(post.status === "scheduled" || post.status === "failed") && (
-                          <button
-                            onClick={() => handleRetryPost(post.id)}
-                            className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-xs text-indigo-300"
-                          >
-                            <Play className="h-3 w-3" />
-                            {post.status === "failed" ? "Retry" : "Publish Now"}
-                          </button>
-                        )}
-                        <button
-                          onClick={() => handleDeletePost(post.id)}
-                          className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                    <p className="text-sm text-zinc-300 whitespace-pre-wrap">
-                      {post.text || "(No caption)"}
-                    </p>
-                    {post.errorMessage && (
-                      <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-                        <strong>Error:</strong> {post.errorMessage}
-                      </div>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* WHATSAPP CLOUD API + COEXISTENCE */}
         {activeTab === "whatsapp" && (

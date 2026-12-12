@@ -14,7 +14,7 @@ export async function GET() {
 
 FlowCrisp is an AI-native SaaS suite where supported platforms (Instagram, Facebook Pages, WhatsApp Cloud API, and AI Carousel & Visual Studio) are controllable by humans via the dashboard AND by AI agents (Claude, ChatGPT, Cursor, Antigravity, Windsurf, OpenAI Agents, n8n) via one unified MCP Server.
 
-Note: YouTube integration (channel management, video/Shorts uploads, analytics, comments, and SEO research) is exclusively available directly to authenticated creators inside the FlowCrisp web dashboard (${baseUrl}/app) and is strictly excluded from our MCP server and /v2 REST API in compliance with YouTube API Services Developer Policies.
+Note: YouTube API data (comments, analytics, SEO research) is strictly web-dashboard only and excluded from MCP and /v2 REST API. Any YouTube video submitted via MCP or /v2/posts is saved strictly as a local 'pending_approval' draft inside FlowCrisp and NEVER uploaded to YouTube until the authenticated creator manually clicks Approve inside ${baseUrl}/app?tab=queue.
 
 ## 1. Unified Multi-App MCP Server (Recommended)
 - Endpoint: ${baseUrl}/api/mcp
