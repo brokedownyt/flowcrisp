@@ -49,6 +49,7 @@ import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 import CommentsReader from "@/components/CommentsReader";
 import WhatsAppPanel from "@/components/WhatsAppPanel";
 import { PricingBundleBuilder } from "@/components/marketing/PricingBundleBuilder";
+import EditPostModal from "@/components/EditPostModal";
 
 type TabId =
   | "overview"
@@ -220,11 +221,10 @@ export default function DashboardClient() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [publishingIds, setPublishingIds] = useState<Record<string, string>>({});
   const [expandedPostIds, setExpandedPostIds] = useState<Record<string, boolean>>({});
-  const [editingPostId, setEditingPostId] = useState<string | null>(null);
-  const [editTitle, setEditTitle] = useState("");
-  const [editText, setEditText] = useState("");
-  const [editScheduledTime, setEditScheduledTime] = useState("");
-  const [savingEdit, setSavingEdit] = useState(false);
+  const [editModalState, setEditModalState] = useState<{
+    posts: PostItem[];
+    initialPostId: string;
+  } | null>(null);
   const [socialMenuOpen, setSocialMenuOpen] = useState(false);
   const [billingCurrency, setBillingCurrency] = useState<"INR" | "USD">("INR");
   const [billingInitialApps, setBillingInitialApps] = useState<AppId[] | undefined>(() => {
@@ -783,50 +783,35 @@ export default function DashboardClient() {
     await loadAll();
   };
 
-  const toLocalDateTimeInput = (iso: string | null) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
-    const pad = (n: number) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
-      d.getHours()
-    )}:${pad(d.getMinutes())}`;
-  };
-
-  const startEditPost = (post: PostItem) => {
-    setEditingPostId(post.id);
-    setEditTitle(post.target?.title ? String(post.target.title) : "");
-    setEditText(post.text || "");
-    setEditScheduledTime(toLocalDateTimeInput(post.scheduledTime));
-  };
-
-  const handleSaveEditPost = async (id: string) => {
-    setSavingEdit(true);
-    try {
-      const isoSchedule = editScheduledTime
-        ? new Date(editScheduledTime).toISOString()
-        : null;
-      const res = await fetch("/api/dashboard/posts", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id,
-          action: "edit",
-          title: editTitle,
-          text: editText,
-          scheduledTime: isoSchedule,
-        }),
+  const handleDeleteGroup = async (ids: string[]) => {
+    for (const id of ids) {
+      await fetch(`/api/dashboard/posts?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
       });
-      const data = await res.json();
-      if (!res.ok) {
-        showToast("error", data.error || "Failed to update post.");
-      } else {
-        showToast("success", "Post & schedule updated!");
-        setEditingPostId(null);
-        await loadAll();
+    }
+    showToast(
+      "success",
+      ids.length > 1 ? `Deleted ${ids.length} platform posts.` : "Post deleted."
+    );
+    await loadAll();
+  };
+
+  const handleApproveGroup = async (
+    items: PostItem[],
+    publishNow = false
+  ) => {
+    for (const item of items) {
+      if (item.status === "pending_approval") {
+        await handleApprovePost(item.id, publishNow, item.platform);
       }
-    } finally {
-      setSavingEdit(false);
+    }
+  };
+
+  const handlePublishGroup = async (items: PostItem[]) => {
+    for (const item of items) {
+      if (item.status === "scheduled" || item.status === "failed") {
+        await handleRetryPost(item.id, item.platform);
+      }
     }
   };
 
@@ -2418,6 +2403,35 @@ export default function DashboardClient() {
           const pendingApprovalCount = posts.filter(
             (p) => p.status === "pending_approval"
           ).length;
+
+          // Group posts that share the same media (or title) + scheduledTime across multiple platforms into 1 card
+          type PostGroup = { key: string; items: PostItem[] };
+          const groups: PostGroup[] = [];
+          const groupMap = new Map<string, PostGroup>();
+          for (const post of filteredPosts) {
+            const firstMedia = (post.mediaUrls?.[0] || "").trim();
+            const titleKey = (post.target?.title ? String(post.target.title) : "").trim();
+            const schedKey = post.scheduledTime || "immediate";
+            let gKey = `single::${post.id}`;
+            if (firstMedia) {
+              gKey = `media::${firstMedia}::${schedKey}`;
+            } else if (titleKey) {
+              gKey = `title::${titleKey}::${schedKey}`;
+            }
+            const existing = groupMap.get(gKey);
+            if (
+              existing &&
+              !existing.items.some((item) => item.platform === post.platform && item.accountId === post.accountId)
+            ) {
+              existing.items.push(post);
+            } else {
+              const uniqueKey = existing ? `${gKey}::${post.id}` : gKey;
+              const grp: PostGroup = { key: uniqueKey, items: [post] };
+              groupMap.set(uniqueKey, grp);
+              groups.push(grp);
+            }
+          }
+
           return (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2447,52 +2461,120 @@ export default function DashboardClient() {
                 </div>
               </div>
               <div className="space-y-3">
-                {filteredPosts.length === 0 ? (
+                {groups.length === 0 ? (
                   <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-center text-sm text-zinc-400">
                     No posts found.
                   </div>
                 ) : (
-                  filteredPosts.map((post) => {
-                    const isPublishing =
-                      Boolean(publishingIds[post.id]) ||
-                      post.status === "publishing";
-                    const effectiveStatus = isPublishing
-                      ? "publishing"
-                      : post.status;
+                  groups.map((group) => {
+                    const primary =
+                      group.items.find((p) => p.platform === "youtube") ||
+                      group.items[0];
+                    const isMulti = group.items.length > 1;
+                    const publishingItem = group.items.find(
+                      (p) =>
+                        Boolean(publishingIds[p.id]) || p.status === "publishing"
+                    );
+                    const isPublishing = Boolean(publishingItem);
                     const publishingMessage =
-                      publishingIds[post.id] ||
+                      (publishingItem && publishingIds[publishingItem.id]) ||
                       "Uploading media & publishing to platform... Please wait.";
+
+                    const pendingItems = group.items.filter(
+                      (p) => p.status === "pending_approval"
+                    );
+                    const runnableItems = group.items.filter(
+                      (p) => p.status === "scheduled" || p.status === "failed"
+                    );
+                    const editableItems = group.items.filter(
+                      (p) =>
+                        p.status === "pending_approval" ||
+                        p.status === "scheduled" ||
+                        p.status === "failed"
+                    );
+                    const failedItems = group.items.filter(
+                      (p) => p.status === "failed" && p.errorMessage
+                    );
+                    const liveItems = group.items.filter((p) =>
+                      Boolean(p.publicUrl)
+                    );
+
+                    const uniqueStatuses = Array.from(
+                      new Set(
+                        group.items.map((p) =>
+                          Boolean(publishingIds[p.id]) || p.status === "publishing"
+                            ? "publishing"
+                            : p.status
+                        )
+                      )
+                    );
+                    const headerStatus = isPublishing
+                      ? "publishing"
+                      : uniqueStatuses.length === 1
+                      ? uniqueStatuses[0]
+                      : pendingItems.length > 0
+                      ? "pending_approval"
+                      : failedItems.length > 0
+                      ? "failed"
+                      : "scheduled";
+
+                    const uniqueAccountNames = Array.from(
+                      new Set(group.items.map((p) => p.accountFullname))
+                    );
                     const hasFutureSchedule =
-                      Boolean(post.scheduledTime) &&
-                      new Date(post.scheduledTime!).getTime() > Date.now() + 5000;
+                      Boolean(primary.scheduledTime) &&
+                      new Date(primary.scheduledTime!).getTime() >
+                        Date.now() + 5000;
+
+                    const displayTitle =
+                      group.items.find((p) => p.target?.title)?.target?.title ||
+                      "";
+                    const captionText = primary.text || "(No caption)";
+                    const isLong =
+                      captionText.length > 140 ||
+                      captionText.split("\n").length > 2;
+                    const isExpanded = Boolean(expandedPostIds[group.key]);
+
                     return (
                       <div
-                        key={post.id}
+                        key={group.key}
                         className={`rounded-xl border p-4 space-y-2.5 ${
                           isPublishing
                             ? "border-sky-500/40 bg-sky-500/5"
-                            : post.status === "pending_approval"
+                            : pendingItems.length > 0
                             ? "border-indigo-500/40 bg-indigo-500/5"
                             : "border-zinc-800 bg-zinc-900/60"
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <PlatformBadge platform={post.platform} />
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex items-center gap-1.5">
+                              {group.items.map((item) => (
+                                <PlatformBadge
+                                  key={item.id}
+                                  platform={item.platform}
+                                />
+                              ))}
+                            </div>
                             <span className="text-sm font-semibold text-white">
-                              {post.accountFullname}
+                              {uniqueAccountNames.join(" • ")}
                             </span>
-                            <StatusBadge status={effectiveStatus} />
-                            {post.scheduledTime && (
+                            {isMulti && (
+                              <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                                {group.items.length} platforms
+                              </span>
+                            )}
+                            <StatusBadge status={headerStatus} />
+                            {primary.scheduledTime && (
                               <span className="text-[11px] text-zinc-400">
-                                • {new Date(post.scheduledTime).toLocaleString()}
+                                • {new Date(primary.scheduledTime).toLocaleString()}
                               </span>
                             )}
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
-                            {post.publicUrl && (
+                            {!isMulti && liveItems[0]?.publicUrl && (
                               <a
-                                href={post.publicUrl}
+                                href={liveItems[0].publicUrl}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300"
@@ -2500,13 +2582,13 @@ export default function DashboardClient() {
                                 Live <ExternalLink className="h-3 w-3" />
                               </a>
                             )}
-                            {!isPublishing && post.status === "pending_approval" && (
+                            {!isPublishing && pendingItems.length > 0 && (
                               <>
                                 {hasFutureSchedule && (
                                   <button
                                     disabled={isPublishing}
                                     onClick={() =>
-                                      handleApprovePost(post.id, false, post.platform)
+                                      handleApproveGroup(pendingItems, false)
                                     }
                                     className="inline-flex items-center gap-1 rounded-md bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
                                   >
@@ -2517,7 +2599,7 @@ export default function DashboardClient() {
                                 <button
                                   disabled={isPublishing}
                                   onClick={() =>
-                                    handleApprovePost(post.id, true, post.platform)
+                                    handleApproveGroup(pendingItems, true)
                                   }
                                   className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
                                 >
@@ -2526,37 +2608,37 @@ export default function DashboardClient() {
                                 </button>
                               </>
                             )}
-                            {!isPublishing &&
-                              (post.status === "pending_approval" ||
-                                post.status === "scheduled" ||
-                                post.status === "failed") && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    editingPostId === post.id
-                                      ? setEditingPostId(null)
-                                      : startEditPost(post)
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 text-xs text-zinc-200 transition"
-                                >
-                                  <CalendarClock className="h-3 w-3" />
-                                  {editingPostId === post.id ? "Close" : "Edit"}
-                                </button>
-                              )}
-                            {!isPublishing &&
-                              (post.status === "scheduled" ||
-                                post.status === "failed") && (
-                                <button
-                                  disabled={isPublishing}
-                                  onClick={() =>
-                                    handleRetryPost(post.id, post.platform)
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 disabled:opacity-50 px-2.5 py-1 text-xs text-indigo-300 transition"
-                                >
-                                  <Play className="h-3 w-3" />
-                                  {post.status === "failed" ? "Retry" : "Publish Now"}
-                                </button>
-                              )}
+                            {!isPublishing && editableItems.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditModalState({
+                                    posts: group.items,
+                                    initialPostId: editableItems[0].id,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 text-xs text-zinc-200 transition"
+                              >
+                                <CalendarClock className="h-3 w-3" />
+                                Edit
+                              </button>
+                            )}
+                            {!isPublishing && runnableItems.length > 0 && (
+                              <button
+                                disabled={isPublishing}
+                                onClick={() =>
+                                  handlePublishGroup(runnableItems)
+                                }
+                                className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 disabled:opacity-50 px-2.5 py-1 text-xs text-indigo-300 transition"
+                              >
+                                <Play className="h-3 w-3" />
+                                {runnableItems.every((p) => p.status === "failed")
+                                  ? "Retry"
+                                  : isMulti && runnableItems.length > 1
+                                  ? "Publish All Now"
+                                  : "Publish Now"}
+                              </button>
+                            )}
                             {isPublishing && (
                               <span className="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-300">
                                 <RefreshCw className="h-3 w-3 animate-spin" />
@@ -2565,14 +2647,70 @@ export default function DashboardClient() {
                             )}
                             <button
                               disabled={isPublishing}
-                              onClick={() => handleDeletePost(post.id)}
+                              onClick={() =>
+                                handleDeleteGroup(group.items.map((p) => p.id))
+                              }
                               className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400 disabled:opacity-40 disabled:pointer-events-none"
-                              title="Delete"
+                              title={isMulti ? "Delete all platforms in this post" : "Delete"}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         </div>
+
+                        {isMulti && (
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            {group.items.map((item) => {
+                              const itemStatus =
+                                Boolean(publishingIds[item.id]) ||
+                                item.status === "publishing"
+                                  ? "publishing"
+                                  : item.status;
+                              const itemEditable =
+                                item.status !== "published" &&
+                                item.status !== "publishing";
+                              return (
+                                <div
+                                  key={item.id}
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950/60 px-2.5 py-1 text-[11px]"
+                                >
+                                  <span className="capitalize font-semibold text-zinc-200">
+                                    {item.platform}
+                                  </span>
+                                  <span className="text-zinc-500">
+                                    ({item.accountFullname})
+                                  </span>
+                                  <StatusBadge status={itemStatus} />
+                                  {item.publicUrl && (
+                                    <a
+                                      href={item.publicUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-0.5 text-emerald-400 hover:underline ml-1"
+                                    >
+                                      Live <ExternalLink className="h-2.5 w-2.5" />
+                                    </a>
+                                  )}
+                                  {!isPublishing && itemEditable && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setEditModalState({
+                                          posts: group.items,
+                                          initialPostId: item.id,
+                                        })
+                                      }
+                                      className="ml-1 text-indigo-400 hover:text-indigo-300 font-medium"
+                                    >
+                                      Edit
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
                         {isPublishing && (
                           <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2.5 space-y-1.5">
                             <div className="flex items-center gap-2 text-xs font-medium text-sky-200">
@@ -2584,132 +2722,58 @@ export default function DashboardClient() {
                             </div>
                           </div>
                         )}
-                        {!isPublishing && post.status === "pending_approval" && (
+
+                        {!isPublishing && pendingItems.length > 0 && (
                           <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-200">
                             <strong>Waiting for your approval:</strong> This YouTube draft is saved only inside FlowCrisp and will not upload to YouTube until you click Approve above.
                           </div>
                         )}
-                        {editingPostId === post.id && !isPublishing ? (
-                          <div className="rounded-xl border border-indigo-500/30 bg-zinc-950/70 p-4 space-y-3">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              <div>
-                                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                                  Schedule Date &amp; Time (Local)
-                                </label>
-                                <div className="flex items-center gap-2">
-                                  <input
-                                    type="datetime-local"
-                                    value={editScheduledTime}
-                                    onChange={(e) =>
-                                      setEditScheduledTime(e.target.value)
-                                    }
-                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-white"
-                                  />
-                                  {editScheduledTime && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setEditScheduledTime("")}
-                                      className="shrink-0 rounded-lg border border-zinc-800 px-2 py-1.5 text-[11px] text-zinc-400 hover:text-white"
-                                    >
-                                      Clear
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                              {(post.platform === "youtube" ||
-                                post.platform === "facebook") && (
-                                <div>
-                                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                                    Video Title
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={editTitle}
-                                    onChange={(e) => setEditTitle(e.target.value)}
-                                    placeholder="Optional video title"
-                                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-white"
-                                  />
-                                </div>
-                              )}
+
+                        <div className="space-y-1">
+                          {displayTitle && (
+                            <p className="text-xs font-semibold text-white">
+                              {String(displayTitle)}
+                            </p>
+                          )}
+                          <p
+                            className={`text-sm text-zinc-300 ${
+                              isExpanded
+                                ? "whitespace-pre-wrap"
+                                : "line-clamp-2 whitespace-pre-line"
+                            }`}
+                          >
+                            {captionText}
+                          </p>
+                          {isLong && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedPostIds((prev) => ({
+                                  ...prev,
+                                  [group.key]: !prev[group.key],
+                                }))
+                              }
+                              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition"
+                            >
+                              {isExpanded
+                                ? "Show less ▲"
+                                : "Show full caption ▼"}
+                            </button>
+                          )}
+                        </div>
+
+                        {!isPublishing &&
+                          failedItems.map((item) => (
+                            <div
+                              key={`err-${item.id}`}
+                              className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200"
+                            >
+                              <strong className="capitalize">
+                                {item.platform} Error:
+                              </strong>{" "}
+                              {item.errorMessage}
                             </div>
-                            <div>
-                              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
-                                Caption / Description
-                              </label>
-                              <textarea
-                                rows={4}
-                                value={editText}
-                                onChange={(e) => setEditText(e.target.value)}
-                                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
-                              />
-                            </div>
-                            <div className="flex items-center justify-end gap-2">
-                              <button
-                                type="button"
-                                onClick={() => setEditingPostId(null)}
-                                className="rounded-lg border border-zinc-800 px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
-                              >
-                                Cancel
-                              </button>
-                              <button
-                                type="button"
-                                disabled={savingEdit}
-                                onClick={() => handleSaveEditPost(post.id)}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-3.5 py-1.5 text-xs font-semibold text-white transition"
-                              >
-                                <Check className="h-3.5 w-3.5" />
-                                {savingEdit ? "Saving..." : "Save Changes"}
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          (() => {
-                            const captionText = post.text || "(No caption)";
-                            const isLong =
-                              captionText.length > 140 ||
-                              captionText.split("\n").length > 2;
-                            const isExpanded = Boolean(expandedPostIds[post.id]);
-                            return (
-                              <div className="space-y-1">
-                                {post.target?.title && (
-                                  <p className="text-xs font-semibold text-white">
-                                    {String(post.target.title)}
-                                  </p>
-                                )}
-                                <p
-                                  className={`text-sm text-zinc-300 ${
-                                    isExpanded
-                                      ? "whitespace-pre-wrap"
-                                      : "line-clamp-2 whitespace-pre-line"
-                                  }`}
-                                >
-                                  {captionText}
-                                </p>
-                                {isLong && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setExpandedPostIds((prev) => ({
-                                        ...prev,
-                                        [post.id]: !prev[post.id],
-                                      }))
-                                    }
-                                    className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition"
-                                  >
-                                    {isExpanded
-                                      ? "Show less ▲"
-                                      : "Show full caption ▼"}
-                                  </button>
-                                )}
-                              </div>
-                            );
-                          })()
-                        )}
-                        {!isPublishing && post.errorMessage && (
-                          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-                            <strong>Error:</strong> {post.errorMessage}
-                          </div>
-                        )}
+                          ))}
                       </div>
                     );
                   })
@@ -4076,6 +4140,19 @@ export default function DashboardClient() {
             </div>
           </div>
         </div>
+      )}
+
+      {editModalState && (
+        <EditPostModal
+          posts={editModalState.posts}
+          accounts={accounts}
+          initialPostId={editModalState.initialPostId}
+          onClose={() => setEditModalState(null)}
+          onSaved={async (msg) => {
+            showToast("success", msg);
+            await loadAll();
+          }}
+        />
       )}
     </div>
   );

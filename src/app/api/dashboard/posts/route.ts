@@ -186,9 +186,13 @@ export async function PATCH(req: NextRequest) {
   const body = (await req.json()) as {
     id?: string;
     action?: string;
+    accountId?: string;
     text?: string;
     title?: string;
+    mediaUrls?: string[];
+    target?: Record<string, unknown>;
     scheduledTime?: string | null;
+    syncScheduleIds?: string[];
   };
   if (!body.id) {
     return NextResponse.json({ error: "Missing post id" }, { status: 400 });
@@ -196,7 +200,7 @@ export async function PATCH(req: NextRequest) {
 
   const db = await ensureDb();
   const check = await db.execute({
-    sql: "SELECT id, status, scheduled_time, platform, text, target_config FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
+    sql: "SELECT id, account_id, status, scheduled_time, platform, text, media_urls, target_config FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
     args: [body.id, user.id],
   });
   if (check.rows.length === 0) {
@@ -215,8 +219,38 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
+    let nextAccountId = String(row.account_id);
+    let nextPlatform = String(row.platform);
+    if (body.accountId && body.accountId !== nextAccountId) {
+      const acctCheck = await db.execute({
+        sql: "SELECT id, platform FROM social_accounts WHERE id = ? AND user_id = ? LIMIT 1",
+        args: [body.accountId, user.id],
+      });
+      if (acctCheck.rows.length === 0) {
+        return NextResponse.json(
+          { error: "Selected account not found." },
+          { status: 404 }
+        );
+      }
+      nextAccountId = String(acctCheck.rows[0].id);
+      nextPlatform = String(acctCheck.rows[0].platform);
+    }
+
     const nextText =
       typeof body.text === "string" ? body.text : String(row.text || "");
+
+    let nextMediaUrls: string[] = [];
+    try {
+      nextMediaUrls = JSON.parse(String(row.media_urls || "[]"));
+    } catch {
+      nextMediaUrls = [];
+    }
+    if (Array.isArray(body.mediaUrls)) {
+      nextMediaUrls = body.mediaUrls
+        .map((u) => String(u).trim())
+        .filter(Boolean);
+    }
+
     const nextScheduledTime =
       body.scheduledTime === undefined
         ? row.scheduled_time
@@ -242,8 +276,16 @@ export async function PATCH(req: NextRequest) {
     } catch {
       targetObj = {};
     }
+    if (body.target && typeof body.target === "object") {
+      targetObj = { ...targetObj, ...body.target };
+    }
     if (typeof body.title === "string") {
       targetObj.title = body.title.trim() || undefined;
+    }
+
+    // Clean empty optional fields
+    for (const k of ["title", "thumbnailUrl", "altText", "link", "categoryId"]) {
+      if (targetObj[k] === "") delete targetObj[k];
     }
 
     // If a failed post is rescheduled to a future time, reset it to 'scheduled'
@@ -256,10 +298,13 @@ export async function PATCH(req: NextRequest) {
 
     await db.execute({
       sql: `UPDATE posts
-            SET text = ?, target_config = ?, scheduled_time = ?, status = ?, error_message = NULL, updated_at = ?
+            SET account_id = ?, platform = ?, text = ?, media_urls = ?, target_config = ?, scheduled_time = ?, status = ?, error_message = NULL, updated_at = ?
             WHERE id = ? AND user_id = ?`,
       args: [
+        nextAccountId,
+        nextPlatform,
         nextText,
+        JSON.stringify(nextMediaUrls),
         JSON.stringify(targetObj),
         nextScheduledTime,
         nextStatus,
@@ -269,12 +314,28 @@ export async function PATCH(req: NextRequest) {
       ],
     });
 
+    // Optionally sync schedule time across sibling posts in the same multi-platform group
+    if (Array.isArray(body.syncScheduleIds) && body.syncScheduleIds.length > 0) {
+      for (const siblingId of body.syncScheduleIds) {
+        if (!siblingId || siblingId === body.id) continue;
+        await db.execute({
+          sql: `UPDATE posts
+                SET scheduled_time = ?, updated_at = ?
+                WHERE id = ? AND user_id = ? AND status NOT IN ('published', 'publishing')`,
+          args: [nextScheduledTime, now, String(siblingId), user.id],
+        });
+      }
+    }
+
     return NextResponse.json({
       ok: true,
       post: {
         id: body.id,
+        accountId: nextAccountId,
+        platform: nextPlatform,
         status: nextStatus,
         text: nextText,
+        mediaUrls: nextMediaUrls,
         target: targetObj,
         scheduledTime: nextScheduledTime,
       },
