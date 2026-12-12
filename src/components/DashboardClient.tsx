@@ -1432,24 +1432,97 @@ export default function DashboardClient() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { label: "Connected Accounts", value: accounts.length, accent: "text-indigo-400" },
-                { label: "Scheduled", value: scheduledCount, accent: "text-amber-400" },
-                { label: "Published", value: publishedCount, accent: "text-emerald-400" },
-                { label: "Failed", value: failedCount, accent: "text-rose-400" },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5"
-                >
-                  <p className="text-xs font-medium text-zinc-400">{stat.label}</p>
-                  <p className={`mt-2 text-3xl font-bold ${stat.accent}`}>
-                    {loading ? "—" : stat.value}
-                  </p>
+            {(() => {
+              const pendingApprovalCount = posts.filter(
+                (p) => p.status === "pending_approval"
+              ).length;
+              const stats = [
+                {
+                  label: "Pending Approval",
+                  value: pendingApprovalCount,
+                  accent:
+                    pendingApprovalCount > 0
+                      ? "text-indigo-400"
+                      : "text-zinc-400",
+                  highlight: pendingApprovalCount > 0,
+                  sub: pendingApprovalCount > 0 ? "Tap to Review →" : undefined,
+                  onClick: () => {
+                    setQueueFilter("pending_approval");
+                    selectTab("queue");
+                  },
+                },
+                {
+                  label: "Connected Accounts",
+                  value: accounts.length,
+                  accent: "text-indigo-400",
+                  highlight: false,
+                  onClick: () => selectTab("accounts"),
+                },
+                {
+                  label: "Scheduled",
+                  value: scheduledCount,
+                  accent: "text-amber-400",
+                  highlight: false,
+                  onClick: () => {
+                    setQueueFilter("scheduled");
+                    selectTab("queue");
+                  },
+                },
+                {
+                  label: "Published",
+                  value: publishedCount,
+                  accent: "text-emerald-400",
+                  highlight: false,
+                  onClick: () => {
+                    setQueueFilter("published");
+                    selectTab("queue");
+                  },
+                },
+                {
+                  label: "Failed",
+                  value: failedCount,
+                  accent: "text-rose-400",
+                  highlight: false,
+                  onClick: () => {
+                    setQueueFilter("failed");
+                    selectTab("queue");
+                  },
+                },
+              ];
+              return (
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                  {stats.map((stat) => (
+                    <button
+                      type="button"
+                      key={stat.label}
+                      onClick={stat.onClick}
+                      className={`text-left rounded-xl border p-5 transition hover:border-indigo-500/50 ${
+                        stat.highlight
+                          ? "col-span-2 lg:col-span-1 border-indigo-500/50 bg-indigo-500/10"
+                          : "border-zinc-800 bg-zinc-900/60"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-medium text-zinc-400">
+                          {stat.label}
+                        </p>
+                        {stat.highlight && (
+                          <span className="h-2 w-2 rounded-full bg-indigo-400 animate-pulse" />
+                        )}
+                      </div>
+                      <p className={`mt-2 text-3xl font-bold ${stat.accent}`}>
+                        {loading ? "—" : stat.value}
+                      </p>
+                      {stat.sub && (
+                        <p className="mt-1 text-[11px] font-semibold text-indigo-300">
+                          {stat.sub}
+                        </p>
+                      )}
+                    </button>
+                  ))}
                 </div>
-              ))}
-            </div>
+              );
+            })()}
 
             {/* FlowCrisp Suite — Live Apps & Tools Launcher */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
