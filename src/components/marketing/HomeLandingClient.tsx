@@ -34,16 +34,15 @@ import {
 
 const MARQUEE_ITEMS = [
   "Instagram Graph API",
-  "YouTube Data v3",
+  "YouTube Data API v3",
   "Meta WhatsApp Cloud API v22.0",
   "WhatsApp Coexistence Mode",
   "0% Per-Message Markup",
-  "28 Unified MCP Tools",
+  "23 Unified MCP Tools",
   "Claude & Cursor Native",
   "ChatGPT OpenAPI Actions",
   "Unified Comments Reader",
-  "YouTube Outlier Engine",
-  "1080px Canvas Carousel Studio",
+  "YouTube Video & Channel Explorer",
   "Google Sheets CRM Forwarder",
 ];
 
@@ -99,7 +98,7 @@ export function HomeLandingClient({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
-              3 Live AI Apps • 28 Unified MCP Tools • 0% WhatsApp Markup
+              2 Live AI Apps • 23 Unified MCP Tools • 0% WhatsApp Markup
             </motion.div>
 
             <motion.h1
@@ -109,8 +108,8 @@ export function HomeLandingClient({
               className="mx-auto max-w-5xl text-4xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl leading-[1.04]"
             >
               Your All-in-One AI Suite for{" "}
-              <span className="bg-gradient-to-r from-indigo-400 via-emerald-300 to-fuchsia-400 bg-clip-text text-transparent">
-                Social, WhatsApp &amp; Visuals
+              <span className="bg-gradient-to-r from-indigo-400 via-emerald-300 to-sky-400 bg-clip-text text-transparent">
+                Social &amp; WhatsApp
               </span>
             </motion.h1>
 
@@ -121,12 +120,10 @@ export function HomeLandingClient({
               className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed"
             >
               Manage <strong className="text-zinc-100">Instagram, Facebook &amp; YouTube</strong>{" "}
-              from one web dashboard, run{" "}
+              from one web dashboard and run{" "}
               <strong className="text-zinc-100">Official WhatsApp Cloud API</strong> with 0%
-              per-message markup, and generate{" "}
-              <strong className="text-zinc-100">1080px AI Carousels</strong> — with MCP &amp; REST
-              API automation for Instagram, Facebook, WhatsApp &amp; Carousels (YouTube is strictly
-              web-dashboard only).
+              per-message markup — with MCP &amp; REST API automation for Instagram, Facebook Pages
+              &amp; WhatsApp (YouTube is strictly web-dashboard-only).
             </motion.p>
 
             <motion.div
@@ -146,7 +143,7 @@ export function HomeLandingClient({
                 href="#apps"
                 className="inline-flex items-center gap-2 rounded-xl border border-zinc-700/90 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-800 transition backdrop-blur-sm"
               >
-                Scroll Through All Apps ↓
+                Explore Live Apps ↓
               </a>
               <Link
                 href="/support?type=new_tool"
@@ -176,7 +173,7 @@ export function HomeLandingClient({
             </motion.div>
           </div>
 
-          {/* LIVE UNIFIED SUITE SNAPSHOT (ALL 3 APPS VISIBLE AT ONCE) */}
+          {/* LIVE UNIFIED SUITE SNAPSHOT */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -193,11 +190,11 @@ export function HomeLandingClient({
                 </span>
               </div>
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                28 MCP TOOLS ONLINE
+                23 MCP TOOLS ONLINE
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <Link
                 href="/social"
                 className="group rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-500/12 to-zinc-950 p-4 transition hover:border-indigo-400/70"
@@ -209,7 +206,7 @@ export function HomeLandingClient({
                   <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-indigo-300 group-hover:translate-x-0.5 transition" />
                 </div>
                 <p className="mt-2 text-[11px] text-zinc-400">
-                  IG Reels + FB + YT Shorts (Dashboard) • Comments Reader • Outlier Engine
+                  IG Reels + FB + YT Shorts (Dashboard) • Comments Reader • YouTube Explorer
                 </p>
                 <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
                   <span className="text-zinc-300">YT: Web Dashboard Only</span>
@@ -233,25 +230,6 @@ export function HomeLandingClient({
                 <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
                   <span className="text-emerald-300 font-semibold">0% Message Markup</span>
                   <span className="text-zinc-400">11 MCP Tools</span>
-                </div>
-              </Link>
-
-              <Link
-                href="/carousel"
-                className="group rounded-2xl border border-fuchsia-500/30 bg-gradient-to-br from-fuchsia-500/12 to-zinc-950 p-4 transition hover:border-fuchsia-400/70"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
-                    <Layers className="h-4 w-4 text-fuchsia-400" /> AI Carousel Studio
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-fuchsia-300 group-hover:translate-x-0.5 transition" />
-                </div>
-                <p className="mt-2 text-[11px] text-zinc-400">
-                  Prompt → 1080px Slides • 6 Pro Themes • 1-Click Publish
-                </p>
-                <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
-                  <span className="text-zinc-300">1080×1350 PNG Ready</span>
-                  <span className="font-semibold text-fuchsia-300">5 MCP Tools</span>
                 </div>
               </Link>
             </div>
@@ -309,8 +287,8 @@ export function HomeLandingClient({
             Every App Live Today. Zero Coming Soon.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-zinc-400">
-            Keep scrolling to see how FlowCrisp Social, WhatsApp Cloud API, AI Carousel Studio, and
-            our 28-tool MCP Server work together seamlessly.
+            Keep scrolling to see how FlowCrisp Social, WhatsApp Cloud API, and
+            our 23-tool MCP Server work together seamlessly.
           </p>
         </FadeInUp>
 
@@ -321,20 +299,20 @@ export function HomeLandingClient({
               01 · FLOWCRISP SOCIAL
             </div>
             <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-              Publish Everywhere. Spot Viral Outliers. Read Every Comment.
+              Publish Everywhere. Explore Channels. Read Every Comment.
             </h3>
             <p className="text-sm leading-relaxed text-zinc-400">
               Schedule Reels, Shorts, and Posts across Instagram, Facebook &amp; YouTube directly
-              from your FlowCrisp web dashboard. Uncover breakout YouTube videos with our 8-filter
-              Outlier Engine and export viewer comments in 1 click. (YouTube features are
-              exclusively first-party web-dashboard tools; MCP &amp; REST API cover Instagram and
-              Facebook Pages only.)
+              from your FlowCrisp web dashboard. Inspect official YouTube Data API v3 video and
+              channel statistics and export viewer comments in 1 click. (All YouTube features are
+              strictly web-dashboard-only; MCP &amp; REST API cover Instagram and Facebook Pages
+              only.)
             </p>
             <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-300">
               {[
-                "1-Minute Precision Scheduler + Thumbnail Preview Grid",
+                "1-Minute Precision Scheduler + Grouped Multi-Platform Queue",
                 "Unified Comments Reader (YT + IG + FB in Web Dashboard)",
-                "YouTube Pro Outlier Engine (Web Dashboard Only + 12h Cache)",
+                "YouTube Video & Channel Explorer (Official YouTube Data API v3)",
                 "7 Instagram & Facebook MCP Tools + Clean /v2 REST API",
               ].map((pt) => (
                 <li key={pt} className="flex items-start gap-2.5">
@@ -389,28 +367,23 @@ export function HomeLandingClient({
 
                 <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-white">YouTube Outlier Velocity</span>
+                    <span className="font-bold text-white">YouTube Data API v3</span>
                     <TrendingUp className="h-4 w-4 text-sky-400" />
                   </div>
-                  <div className="mt-4 flex items-end gap-2 h-24">
-                    {[30, 48, 40, 65, 92, 82, 100].map((h, i) => (
-                      <motion.div
-                        key={i}
-                        initial={{ height: 0 }}
-                        whileInView={{ height: `${h}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.55, delay: i * 0.06 }}
-                        className={`flex-1 rounded-t-md ${
-                          i >= 4
-                            ? "bg-gradient-to-t from-indigo-600 to-sky-400"
-                            : "bg-zinc-800"
-                        }`}
-                      />
+                  <div className="mt-3 space-y-2 text-xs">
+                    {[
+                      ["Views", "Official YouTube API", "text-sky-300"],
+                      ["Likes & Comments", "Unmodified Stats", "text-indigo-300"],
+                      ["Channel Subscribers", "Web Dashboard Only", "text-emerald-300"],
+                    ].map(([k, v, c]) => (
+                      <div
+                        key={k}
+                        className="flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-900/70 px-3 py-2"
+                      >
+                        <span className="text-zinc-200">{k}</span>
+                        <span className={`font-semibold ${c}`}>{v}</span>
+                      </div>
                     ))}
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-between text-[11px] text-zinc-400">
-                    <span>9.4x Breakout Video</span>
-                    <span className="text-sky-300 font-semibold">12h Cache</span>
                   </div>
                 </div>
               </div>
@@ -538,95 +511,7 @@ export function HomeLandingClient({
           </FadeInUp>
         </div>
 
-        {/* ROW 03: AI CAROUSEL & VISUAL STUDIO */}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
-          <FadeInUp className="lg:col-span-5 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-fuchsia-500/35 bg-fuchsia-500/15 px-3 py-1 text-xs font-bold text-fuchsia-300">
-              03 · AI CAROUSEL &amp; VISUAL STUDIO
-            </div>
-            <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-              Turn Any Prompt or YouTube Link into 1080px Viral Carousels
-            </h3>
-            <p className="text-sm leading-relaxed text-zinc-400">
-              Go from a rough idea or YouTube video URL to a publish-ready Instagram &amp; LinkedIn
-              carousel in under 60 seconds. Tweak slides in our sticky split-screen editor across 6
-              pro themes and dispatch straight to FlowCrisp Social in 1 click.
-            </p>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-300">
-              {[
-                "Prompt or YouTube URL → Complete Multi-Slide Deck",
-                "6 Curated Pro Themes + Sticky Split-Screen Live Editor",
-                "1080×1350 Crisp Canvas PNG Export",
-                "1-Click Send to FlowCrisp Social + 5 Carousel MCP Tools",
-              ].map((pt) => (
-                <li key={pt} className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-400" />
-                  <span>{pt}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <Link
-                href="/carousel"
-                className="inline-flex items-center gap-2 rounded-xl bg-fuchsia-600 px-5 py-3 text-sm font-semibold text-white hover:bg-fuchsia-500 transition"
-              >
-                Explore Carousel Studio <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href={isLoggedIn ? "/app?tab=carousel" : "/signup"}
-                className="text-xs font-semibold text-zinc-300 hover:text-white transition"
-              >
-                Design Free →
-              </Link>
-            </div>
-          </FadeInUp>
-
-          {/* Animated Fanned 1080px Carousel Cards */}
-          <FadeInUp delay={0.12} className="lg:col-span-7">
-            <div className="rounded-3xl border border-fuchsia-500/30 bg-gradient-to-br from-fuchsia-950/40 via-zinc-900/90 to-zinc-950 p-5 sm:p-6 shadow-2xl">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                {[
-                  {
-                    num: "01 / HOOK",
-                    title: "Turn 1 YouTube Link into 7 High-Retention Slides",
-                    bg: "from-fuchsia-600/35 via-purple-950 to-zinc-950 border-fuchsia-500/40",
-                  },
-                  {
-                    num: "02 / THEME",
-                    title: "Switch 6 Studio Themes Live in Split-Screen",
-                    bg: "from-indigo-600/35 via-slate-950 to-zinc-950 border-indigo-500/40",
-                  },
-                  {
-                    num: "03 / SHIP",
-                    title: "Export 1080px PNGs or 1-Click Publish",
-                    bg: "from-amber-500/30 via-rose-950 to-zinc-950 border-amber-500/40",
-                  },
-                ].map((slide, idx) => (
-                  <motion.div
-                    key={slide.num}
-                    whileHover={{ y: -8, scale: 1.02 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 22 }}
-                    className={`flex min-h-[220px] flex-col justify-between rounded-2xl border bg-gradient-to-br p-4 ${slide.bg}`}
-                  >
-                    <div className="flex items-center justify-between text-[10px] font-bold tracking-wider text-zinc-300">
-                      <span>{slide.num}</span>
-                      <span>1080px</span>
-                    </div>
-                    <h4 className="text-base font-extrabold leading-snug text-white">
-                      {slide.title}
-                    </h4>
-                    <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[10px] text-zinc-400">
-                      <span>@yourbrand</span>
-                      <span>0{idx + 1} →</span>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </FadeInUp>
-        </div>
-
-        {/* ROW 04: UNIFIED 28-TOOL MCP SERVER (ALTERNATING: TERMINAL LEFT, COPY RIGHT) */}
+        {/* ROW 03: UNIFIED 23-TOOL MCP SERVER */}
         <div id="ai-control" className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
           <FadeInUp delay={0.12} className="lg:col-span-7 order-2 lg:order-1 space-y-4">
             <div className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6 shadow-2xl">
@@ -654,11 +539,10 @@ export function HomeLandingClient({
               <pre className="overflow-x-auto rounded-2xl border border-zinc-800/80 bg-black/60 p-4 text-xs leading-relaxed text-zinc-200">
                 {mcpSnippet}
               </pre>
-              <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[11px]">
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px]">
                 {[
                   ["7 Tools", "IG & FB Social", "text-indigo-300"],
                   ["11 Tools", "WhatsApp API", "text-emerald-300"],
-                  ["5 Tools", "Carousel Studio", "text-fuchsia-300"],
                   ["5 Tools", "Suite & Support", "text-sky-300"],
                 ].map(([count, label, color]) => (
                   <div
@@ -675,21 +559,21 @@ export function HomeLandingClient({
 
           <FadeInUp className="lg:col-span-5 order-1 lg:order-2 space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/35 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300">
-              04 · AI-NATIVE MCP &amp; REST HUB
+              03 · AI-NATIVE MCP &amp; REST HUB
             </div>
             <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-              Run Instagram, Facebook, WhatsApp &amp; Carousels from Claude or Cursor
+              Run Instagram, Facebook &amp; WhatsApp from Claude or Cursor
             </h3>
             <p className="text-sm leading-relaxed text-zinc-400">
               Paste one JSON snippet into Claude, Cursor, Antigravity, or ChatGPT Actions to
-              automate Instagram &amp; Facebook publishing, WhatsApp Cloud API templates, carousels,
+              automate Instagram &amp; Facebook Page publishing, WhatsApp Cloud API messaging,
               and support tickets.{" "}
               <strong className="text-zinc-200">
-                Every YouTube upload requires explicit user approval in the FlowCrisp web dashboard
+                YouTube is 100% Web-Dashboard-Only:
               </strong>{" "}
-              — YouTube API data (analytics &amp; comments) is web-dashboard only, and any YouTube
-              draft prepared via MCP/API stays paused as <em>Pending Approval</em> until you
-              manually review and click Approve.
+              no external MCP tool, REST API endpoint, or third-party AI agent can access YouTube
+              API Services data or trigger YouTube actions — server-side guards strictly reject any
+              external request targeting YouTube.
             </p>
             <div className="flex flex-wrap gap-2 text-xs">
               <Link
@@ -705,7 +589,7 @@ export function HomeLandingClient({
                 /api/openapi.json
               </Link>
               <span className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-emerald-300">
-                28 Publicly Discoverable Tools
+                23 Publicly Discoverable Tools
               </span>
             </div>
           </FadeInUp>
@@ -717,7 +601,7 @@ export function HomeLandingClient({
         <div className="mx-auto max-w-6xl">
           <FadeInUp className="mb-12 text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              Replace 5 Disconnected Subscriptions
+              Replace 4 Disconnected Subscriptions
             </p>
             <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
               One Login. One Bill. Zero Message Markup.
@@ -729,15 +613,14 @@ export function HomeLandingClient({
               <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
                 <span className="text-sm font-bold text-zinc-300">Fragmented Legacy Stack</span>
                 <span className="rounded-full bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300">
-                  $145+ / month
+                  $115+ / month
                 </span>
               </div>
               <div className="mt-4 space-y-3 text-xs text-zinc-400">
                 {[
                   ["Social Media Scheduler", "$29/mo"],
-                  ["YouTube SEO & Outlier Tool", "$39/mo"],
+                  ["Social Inbox & Comments Tool", "$19/mo"],
                   ["WhatsApp BSP + 20% Message Markup", "$49+/mo"],
-                  ["Carousel / Visual Design Tool", "$15/mo"],
                   ["Webhook / Automation Glue", "$19/mo"],
                 ].map(([label, price]) => (
                   <div
@@ -759,15 +642,14 @@ export function HomeLandingClient({
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
                   <span className="text-sm font-bold text-white">FlowCrisp All-Access Suite</span>
                   <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-3 py-1 text-xs font-bold text-emerald-300">
-                    $24 / mo (₹799)
+                    $23 / mo (₹849)
                   </span>
                 </div>
                 <ul className="mt-5 space-y-3 text-xs sm:text-sm text-zinc-200">
                   {[
-                    "FlowCrisp Social (IG, FB & Web-Dashboard YouTube + Comments + Outliers)",
+                    "FlowCrisp Social (IG, FB & Web-Dashboard YouTube + Comments + Explorer)",
                     "FlowCrisp WhatsApp (Official Cloud API v22.0 + Coexistence + 0% Markup)",
-                    "AI Carousel Studio (6 Pro Themes + 1080px PNG + 1-Click Social)",
-                    "Unified 28-Tool Streamable MCP Server + /v2 REST API (IG, FB, WA & Carousels)",
+                    "Unified 23-Tool Streamable MCP Server + /v2 REST API (IG, FB & WhatsApp)",
                     "Direct Support, Feature Requests & Community-Driven Tool Demands",
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
@@ -786,7 +668,7 @@ export function HomeLandingClient({
                   {isLoggedIn ? "Upgrade to All-Access" : "Start Free Today"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <span className="text-xs text-zinc-400">Save over 80% every month</span>
+                <span className="text-xs text-zinc-400">Save over 75% every month</span>
               </div>
             </FadeInUp>
           </div>
@@ -829,7 +711,7 @@ export function HomeLandingClient({
               icon: Lightbulb,
               badge: "COMMUNITY BOARD",
               title: "Request a New Feature",
-              desc: "Want a new capability inside Social, WhatsApp, or Carousel Studio? Submit it and let the community upvote it.",
+              desc: "Want a new capability inside FlowCrisp Social or WhatsApp? Submit it and let the community upvote it.",
               cta: "Request a Feature",
               accent: "border-indigo-500/30 hover:border-indigo-500/60 text-indigo-300",
               iconBg: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
@@ -881,14 +763,14 @@ export function HomeLandingClient({
         <div className="mx-auto max-w-6xl">
           <FadeInUp className="mb-10 text-center">
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-              Modular Per-App &amp; Custom Bundle Pricing
+              Modular Per-App &amp; All-Access Pricing
             </p>
             <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
               Build Your Own Plan — Pay Only for What You Use
             </h2>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-zinc-400">
-              Pick any standalone app, bundle 2 apps for 15% OFF, or unlock all 3 live apps with 28% All-Access savings.
-              Up to 75% cheaper than Buffer + VidIQ + WATI + Canva — with 0% Meta WhatsApp markup.
+              Pick any standalone app or bundle both live apps with 15% All-Access savings.
+              Up to 75% cheaper than Buffer + Hootsuite + WATI — with 0% Meta WhatsApp markup.
             </p>
           </FadeInUp>
 
@@ -904,13 +786,13 @@ export function HomeLandingClient({
       {/* FINAL CTA */}
       <section className="px-5 py-20">
         <FadeInUp className="mx-auto max-w-6xl">
-          <div className="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-600/20 via-zinc-900 to-fuchsia-600/15 p-8 sm:p-14 text-center">
+          <div className="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-600/20 via-zinc-900 to-emerald-600/15 p-8 sm:p-14 text-center">
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               Ready to Run Your Growth Stack on FlowCrisp?
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-zinc-300">
-              Social Dashboard, Official WhatsApp Cloud API (0% markup), and AI Carousel Studio —
-              all live today under one login and 28 MCP tools.
+              FlowCrisp Social and Official WhatsApp Cloud API (0% markup) —
+              all live today under one login and 23 MCP tools.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link

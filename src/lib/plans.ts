@@ -1,4 +1,4 @@
-export type AppId = "social" | "whatsapp" | "carousel";
+export type AppId = "social" | "whatsapp";
 
 export interface AppDefinition {
   id: AppId;
@@ -19,15 +19,11 @@ export type PlanId =
   | "free"
   | "social_pro"
   | "whatsapp_pro"
-  | "carousel_pro"
-  | "bundle_social_whatsapp"
-  | "bundle_social_carousel"
-  | "bundle_whatsapp_carousel"
   | "all_access"
   | "agency";
 
 export type PaidPlanId = Exclude<PlanId, "free">;
-export type PlanScope = "sandbox" | "single_app" | "custom_bundle" | "all_access";
+export type PlanScope = "sandbox" | "single_app" | "all_access";
 
 export interface PlanDefinition {
   id: PlanId;
@@ -44,13 +40,12 @@ export interface PlanDefinition {
   dailyResearchLimit: number;
   maxWaNumbers: number; // 0 = not included, -1 = unlimited
   maxWaContacts: number; // 0 = not included, -1 = unlimited
-  maxCarouselsPerMonth: number; // -1 = unlimited
   allowApiAndMcp: boolean;
   features: string[];
   highlighted?: boolean;
 }
 
-export const ALL_APP_IDS: AppId[] = ["social", "whatsapp", "carousel"];
+export const ALL_APP_IDS: AppId[] = ["social", "whatsapp"];
 
 export const APPS: Record<AppId, AppDefinition> = {
   social: {
@@ -58,17 +53,17 @@ export const APPS: Record<AppId, AppDefinition> = {
     name: "FlowCrisp Social",
     shortName: "Social",
     tagline:
-      "Auto-post & schedule Reels, Shorts, Carousels, and Posts to Instagram, Facebook & YouTube + YouTube SEO & Outlier Research.",
+      "Auto-post & schedule Reels, Shorts, and Posts to Instagram, Facebook & YouTube (Web Dashboard) + Official YouTube Explorer & Comments.",
     status: "live",
     standalonePlanId: "social_pro",
     priceInr: 399,
     priceUsd: 12,
-    competitorLabel: "Buffer + VidIQ",
+    competitorLabel: "Buffer + Hootsuite",
     competitorPriceInr: 3500,
     competitorPriceUsd: 49,
     highlights: [
       "10 Social Accounts (IG, FB, YT) & 300 Posts/month",
-      "YouTube Keyword, SEO & Outlier Research (25 live scans/day)",
+      "YouTube Video & Channel Explorer (Official YouTube Data API v3)",
       "Unified Comments Reader + 7 IG/FB Social MCP Tools",
     ],
   },
@@ -91,35 +86,12 @@ export const APPS: Record<AppId, AppDefinition> = {
       "Auto-Reply Rules, STOP Opt-Out Guard, Sheets Forwarder & 11 MCP Tools",
     ],
   },
-  carousel: {
-    id: "carousel",
-    name: "AI Carousel & Visual Studio",
-    shortName: "Carousel Studio",
-    tagline:
-      "Turn any prompt or YouTube video into publish-ready 1080px Instagram & LinkedIn carousels with custom Brand Kits.",
-    status: "live",
-    standalonePlanId: "carousel_pro",
-    priceInr: 249,
-    priceUsd: 7,
-    competitorLabel: "Canva Pro + aiCarousels",
-    competitorPriceInr: 1200,
-    competitorPriceUsd: 15,
-    highlights: [
-      "Unlimited 1080px PNG Carousels (4:5 & 1:1) & 6 Pro Themes",
-      "Custom Brand Kit (Avatar, Handle, Colors) & YouTube-to-Carousel",
-      "1-Click Export to Social + 5 Carousel MCP Tools",
-    ],
-  },
 };
 
 export const ALL_PLAN_IDS: PlanId[] = [
   "free",
   "social_pro",
   "whatsapp_pro",
-  "carousel_pro",
-  "bundle_social_whatsapp",
-  "bundle_social_carousel",
-  "bundle_whatsapp_carousel",
   "all_access",
   "agency",
 ];
@@ -139,7 +111,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     name: "Starter Sandbox",
     badge: "FREE TRIAL TIER",
     scope: "sandbox",
-    includedApps: ["social", "carousel"],
+    includedApps: ["social"],
     includesFutureApps: false,
     tagline: "Test the dashboard & MCP workflow before upgrading",
     priceInr: 0,
@@ -149,13 +121,12 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     dailyResearchLimit: 3,
     maxWaNumbers: 0,
     maxWaContacts: 0,
-    maxCarouselsPerMonth: 2,
     allowApiAndMcp: true,
     features: [
       "1 Social Account & 5 Posts/month",
-      "2 AI Carousel Exports/month (1080px PNG)",
-      "YouTube Keyword & Outlier Research (3 live scans/day)",
-      "WhatsApp Cloud API requires WhatsApp Pro or Bundle",
+      "YouTube Video & Channel Explorer (3 live searches/day, Web Dashboard)",
+      "IG & FB REST API + MCP Sandbox Access",
+      "WhatsApp Cloud API requires WhatsApp Pro or All-Access",
     ],
   },
   social_pro: {
@@ -165,7 +136,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     scope: "single_app",
     includedApps: ["social"],
     includesFutureApps: false,
-    tagline: "FlowCrisp Social + YouTube SEO for daily creators",
+    tagline: "FlowCrisp Social for daily creators & social teams",
     priceInr: 399,
     priceUsd: 12,
     maxAccounts: 10,
@@ -173,13 +144,12 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     dailyResearchLimit: 25,
     maxWaNumbers: 0,
     maxWaContacts: 0,
-    maxCarouselsPerMonth: 2,
     allowApiAndMcp: true,
     features: [
-      "FlowCrisp Social App (IG, FB, YouTube)",
+      "FlowCrisp Social App (IG, FB & Web-Dashboard YouTube)",
       "Up to 10 Social Accounts & 300 Posts/month",
-      "YouTube Keyword, SEO & Outlier Research (25 live scans/day)",
-      "Unified Comments Reader + /v2 REST API & 11 Social MCP Tools",
+      "YouTube Video & Channel Explorer (25 live searches/day, Web Dashboard)",
+      "Unified Comments Reader + /v2 REST API & 7 IG/FB Social MCP Tools",
     ],
   },
   whatsapp_pro: {
@@ -197,134 +167,36 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     dailyResearchLimit: 3,
     maxWaNumbers: 1,
     maxWaContacts: 5000,
-    maxCarouselsPerMonth: 2,
     allowApiAndMcp: true,
     features: [
       "Official WhatsApp Cloud API v22.0 + Coexistence (0% Meta Markup)",
       "1 WhatsApp Business Number & 5,000 CSV CRM Contacts",
       "2-Way Team Chat Inbox + Bulk Broadcast Campaigns",
-      "Auto-Reply Rules, STOP Opt-Out Guard, Sheets CRM & 9 MCP Tools",
-    ],
-  },
-  carousel_pro: {
-    id: "carousel_pro",
-    name: "Carousel Pro",
-    badge: "SINGLE APP",
-    scope: "single_app",
-    includedApps: ["carousel"],
-    includesFutureApps: false,
-    tagline: "Unlimited 1080px AI Carousels & Custom Brand Kits",
-    priceInr: 249,
-    priceUsd: 7,
-    maxAccounts: 1,
-    maxPostsPerMonth: 5,
-    dailyResearchLimit: 3,
-    maxWaNumbers: 0,
-    maxWaContacts: 0,
-    maxCarouselsPerMonth: -1,
-    allowApiAndMcp: true,
-    features: [
-      "Unlimited 1080px PNG Carousels (4:5 & 1:1)",
-      "All 6 Pro Themes + Custom Brand Kit & Avatar",
-      "Prompt & YouTube-to-Carousel Generator",
-      "1-Click Export + 5 Carousel MCP Tools",
-    ],
-  },
-  bundle_social_whatsapp: {
-    id: "bundle_social_whatsapp",
-    name: "Social + WhatsApp Bundle",
-    badge: "CUSTOM BUNDLE • 15% OFF",
-    scope: "custom_bundle",
-    includedApps: ["social", "whatsapp"],
-    includesFutureApps: false,
-    tagline: "Social automation + Official WhatsApp Cloud API (0% markup)",
-    priceInr: 849,
-    priceUsd: 23,
-    maxAccounts: 15,
-    maxPostsPerMonth: 500,
-    dailyResearchLimit: 35,
-    maxWaNumbers: 1,
-    maxWaContacts: 10000,
-    maxCarouselsPerMonth: 2,
-    allowApiAndMcp: true,
-    features: [
-      "FlowCrisp Social (15 Accounts, 500 Posts/mo, 35 YT scans/day)",
-      "FlowCrisp WhatsApp (1 Number, 10,000 CRM Contacts, 0% Markup)",
-      "2-Way Team Chat, Bulk Broadcasts & Google Sheets Forwarder",
-      "Unified REST API & 20+ Social + WhatsApp MCP Tools",
-    ],
-  },
-  bundle_social_carousel: {
-    id: "bundle_social_carousel",
-    name: "Social + Carousel Bundle",
-    badge: "CUSTOM BUNDLE • 15% OFF",
-    scope: "custom_bundle",
-    includedApps: ["social", "carousel"],
-    includesFutureApps: false,
-    tagline: "Full creator stack: AI Carousels + Multi-platform auto-posting",
-    priceInr: 549,
-    priceUsd: 16,
-    maxAccounts: 15,
-    maxPostsPerMonth: 500,
-    dailyResearchLimit: 35,
-    maxWaNumbers: 0,
-    maxWaContacts: 0,
-    maxCarouselsPerMonth: -1,
-    allowApiAndMcp: true,
-    features: [
-      "FlowCrisp Social (15 Accounts, 500 Posts/mo, 35 YT scans/day)",
-      "AI Carousel Studio (Unlimited 1080px Carousels & Brand Kits)",
-      "1-Click Carousel-to-Instagram Publishing",
-      "Unified Comments Reader + 16 Social & Carousel MCP Tools",
-    ],
-  },
-  bundle_whatsapp_carousel: {
-    id: "bundle_whatsapp_carousel",
-    name: "WhatsApp + Carousel Bundle",
-    badge: "CUSTOM BUNDLE • 15% OFF",
-    scope: "custom_bundle",
-    includedApps: ["whatsapp", "carousel"],
-    includesFutureApps: false,
-    tagline: "Official WhatsApp Cloud API + Unlimited AI Carousel Studio",
-    priceInr: 719,
-    priceUsd: 19,
-    maxAccounts: 1,
-    maxPostsPerMonth: 5,
-    dailyResearchLimit: 3,
-    maxWaNumbers: 1,
-    maxWaContacts: 10000,
-    maxCarouselsPerMonth: -1,
-    allowApiAndMcp: true,
-    features: [
-      "FlowCrisp WhatsApp (1 Number, 10,000 CRM Contacts, 0% Markup)",
-      "AI Carousel Studio (Unlimited 1080px Carousels & Brand Kits)",
-      "2-Way Team Chat, Bulk Broadcasts & Auto-Replies",
-      "Unified REST API & 14 WhatsApp + Carousel MCP Tools",
+      "Auto-Reply Rules, STOP Opt-Out Guard, Sheets CRM & 11 MCP Tools",
     ],
   },
   all_access: {
     id: "all_access",
     name: "FlowCrisp All-Access",
-    badge: "ALL 3 APPS • SAVE 28%",
+    badge: "BOTH APPS • SAVE 15%",
     scope: "all_access",
     includedApps: ALL_APP_IDS,
     includesFutureApps: true,
-    tagline: "Every live FlowCrisp app under one profitable bundle",
-    priceInr: 899,
-    priceUsd: 25,
+    tagline: "FlowCrisp Social + WhatsApp Cloud API under one bundle",
+    priceInr: 849,
+    priceUsd: 23,
     maxAccounts: 25,
     maxPostsPerMonth: 1500,
     dailyResearchLimit: 60,
     maxWaNumbers: 2,
     maxWaContacts: 25000,
-    maxCarouselsPerMonth: -1,
     allowApiAndMcp: true,
     highlighted: true,
     features: [
-      "All 3 Live Apps (Social + WhatsApp Cloud API + AI Carousel Studio)",
-      "25 Social Accounts, 1,500 Posts/mo & 60 YT live scans/day",
+      "Both Live Apps (FlowCrisp Social + Official WhatsApp Cloud API)",
+      "25 Social Accounts, 1,500 Posts/mo & 60 YT Explorer searches/day",
       "2 WhatsApp Numbers, 25,000 CRM Contacts & 0% Meta Markup",
-      "Unlimited 1080px Carousels + All 28 Unified MCP Tools",
+      "All 23 Unified MCP Tools (IG, FB, WhatsApp & Suite)",
     ],
   },
   agency: {
@@ -342,20 +214,24 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     dailyResearchLimit: 150,
     maxWaNumbers: 5,
     maxWaContacts: -1,
-    maxCarouselsPerMonth: -1,
     allowApiAndMcp: true,
     features: [
-      "All 3 Live FlowCrisp Apps with Agency Scale Limits",
+      "Both Live FlowCrisp Apps with Agency Scale Limits",
       "Unlimited Social Accounts & 5,000 Posts/month",
       "5 WhatsApp Numbers, Unlimited CRM Contacts & Broadcasts (0% Markup)",
-      "150 YT live scans/day, Multi-Project API Keys & All 28 MCP Tools",
+      "150 YT Explorer searches/day, Multi-Project API Keys & All 23 MCP Tools",
     ],
   },
 };
 
 export function normalizePlanId(planId: string | null | undefined): PlanId {
   if (!planId) return "free";
-  if (planId === "pro" || planId === "social_pro") return "social_pro";
+  if (planId === "pro" || planId === "social_pro" || planId === "carousel_pro" || planId === "bundle_social_carousel") {
+    return "social_pro";
+  }
+  if (planId === "bundle_social_whatsapp" || planId === "bundle_whatsapp_carousel") {
+    return "all_access";
+  }
   if (ALL_PLAN_IDS.includes(planId as PlanId)) return planId as PlanId;
   return "free";
 }
@@ -401,15 +277,10 @@ export function resolveCustomBundlePlan(
   if (selectedApps.length === 0) return null;
 
   let planId: PaidPlanId;
-  if (selectedApps.length === 3) {
+  if (selectedApps.length >= 2) {
     planId = "all_access";
-  } else if (selectedApps.length === 1) {
-    planId = APPS[selectedApps[0]].standalonePlanId;
   } else {
-    const key = selectedApps.join("_");
-    if (key === "social_whatsapp") planId = "bundle_social_whatsapp";
-    else if (key === "social_carousel") planId = "bundle_social_carousel";
-    else planId = "bundle_whatsapp_carousel";
+    planId = APPS[selectedApps[0]].standalonePlanId;
   }
 
   const plan = PLANS[planId];

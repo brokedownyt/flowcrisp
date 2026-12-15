@@ -15,7 +15,7 @@ const createSchema = z.object({
   name: z.string().min(2, "Please enter your name").max(80),
   email: z.string().email("Please enter a valid email address").max(120),
   type: z.enum(["support", "feature_request", "new_tool"]),
-  appScope: z.enum(["suite", "social", "whatsapp", "carousel", "new_app"]).default("suite"),
+  appScope: z.enum(["suite", "social", "whatsapp", "new_app"]).default("suite"),
   subject: z.string().min(4, "Subject should be at least 4 characters").max(140),
   description: z.string().min(10, "Please share at least 10 characters of detail").max(2500),
   priority: z.enum(["normal", "high"]).optional().default("normal"),

@@ -135,15 +135,16 @@ export default function TermsOfServicePage() {
             >
               YouTube Terms of Service
             </a>
-            . YouTube API data (analytics, comments, and SEO research) is
-            exclusively available inside the FlowCrisp web dashboard, and every
-            YouTube upload requires explicit manual approval by the
-            authenticated channel owner inside the FlowCrisp web dashboard
-            before execution (no unattended MCP or external API uploads to
-            YouTube). You may not use FlowCrisp to publish spam, illegal content,
-            copyright-infringing material, or automated abuse. We reserve the
-            right to suspend accounts that violate platform policies or abuse
-            API limits.
+            . All YouTube features (connecting channels, uploading/publishing
+            videos, reading comments, and viewing unmodified YouTube Data API v3
+            statistics) operate exclusively inside the authenticated FlowCrisp
+            web dashboard (<code>https://flowcrisp.com/app</code>) and are
+            strictly excluded from FlowCrisp&apos;s MCP server (
+            <code>/api/mcp</code>), external REST API (<code>/v2/*</code>), and
+            any third-party AI agents. You may not use FlowCrisp to publish
+            spam, illegal content, copyright-infringing material, or automated
+            abuse. We reserve the right to suspend accounts that violate
+            platform policies or abuse API limits.
           </p>
         </section>
 

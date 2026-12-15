@@ -12,9 +12,9 @@ export async function GET() {
 
   const content = `# FlowCrisp (${baseUrl}) — Unified AI Agent & MCP Integration Guide
 
-FlowCrisp is an AI-native SaaS suite where supported platforms (Instagram, Facebook Pages, WhatsApp Cloud API, and AI Carousel & Visual Studio) are controllable by humans via the dashboard AND by AI agents (Claude, ChatGPT, Cursor, Antigravity, Windsurf, OpenAI Agents, n8n) via one unified MCP Server.
+FlowCrisp is an AI-native SaaS suite where supported platforms (Instagram, Facebook Pages, and WhatsApp Cloud API) are controllable by humans via the dashboard AND by AI agents (Claude, ChatGPT, Cursor, Antigravity, Windsurf, OpenAI Agents, n8n) via one unified MCP Server.
 
-Note: YouTube API data (comments, analytics, SEO research) is strictly web-dashboard only and excluded from MCP and /v2 REST API. Any YouTube video submitted via MCP or /v2/posts is saved strictly as a local 'pending_approval' draft inside FlowCrisp and NEVER uploaded to YouTube until the authenticated creator manually clicks Approve inside ${baseUrl}/app?tab=queue.
+Note (Google OAuth / YouTube API Policy Section III.I.15): YouTube features (channel connections, video uploads, comments, and YouTube Data API v3 Explorer) are strictly web-dashboard-only inside ${baseUrl}/app. No external MCP tool, /v2 REST API endpoint, or third-party AI agent can access YouTube API Services data or trigger YouTube actions — server-side guards reject any request targeting YouTube.
 
 ## 1. Unified Multi-App MCP Server (Recommended)
 - Endpoint: ${baseUrl}/api/mcp
@@ -30,14 +30,14 @@ ${toolLines}
 - Import OpenAPI URL: ${baseUrl}/api/openapi.json
 - Auth Type: API Key -> Bearer -> YOUR_API_KEY
 
-## 3. FlowCrisp v2 REST API (/v2 — Instagram, Facebook & WhatsApp)
+## 3. FlowCrisp v2 REST API (/v2 — Instagram, Facebook Pages & WhatsApp Only)
 - Base URL: ${baseUrl}/v2
 - Header: Authorization: Bearer YOUR_API_KEY
-- GET /v2/users/me/accounts
+- GET /v2/users/me/accounts (Instagram & Facebook Pages only)
 - POST /v2/media
-- POST /v2/posts
+- POST /v2/posts (Instagram & Facebook Pages only)
 - GET /v2/posts/:postSubmissionId
-- GET /v2/comments?action=posts|comments&accountId=...&postId=...
+- GET /v2/comments?action=posts|comments&accountId=...&postId=... (Instagram & Facebook Pages only)
 
 ## 4. FlowCrisp WhatsApp Cloud API v22.0 (/v2/whatsapp)
 - Webhook URL (Meta): ${baseUrl}/api/webhooks/whatsapp

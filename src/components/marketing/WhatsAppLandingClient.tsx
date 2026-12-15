@@ -523,7 +523,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             40%–75% Cheaper Than WATI &amp; AiSensy — With 0% Meta Markup
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-zinc-400">
-            Buy FlowCrisp WhatsApp standalone or bundle with Social &amp; Carousel Studio for 28% All-Access savings.
+            Buy FlowCrisp WhatsApp standalone or bundle with FlowCrisp Social for 15% All-Access savings.
             Pay Meta&apos;s direct conversation rates with zero FlowCrisp markup.
           </p>
         </FadeInUp>
@@ -543,22 +543,22 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 "0% Markup on Meta Conversation Rates",
                 "2-Way Team Chat Inbox + Interactive Buttons & Media",
                 "Bulk Broadcast Campaigns + 5,000 CSV CRM Contacts",
-                "Auto-Reply Rules, STOP Guard, Sheets CRM & 9 MCP Tools",
+                "Auto-Reply Rules, STOP Guard, Sheets CRM & 11 MCP Tools",
               ],
             },
             {
-              badge: "ALL 3 APPS • SAVE 28%",
+              badge: "BOTH APPS • SAVE 15%",
               name: "FlowCrisp All-Access",
-              priceInr: "₹899",
-              priceUsd: "$25",
-              compare: "WhatsApp + Social + AI Carousel Studio",
-              href: isLoggedIn ? "/app?tab=billing&apps=social,whatsapp,carousel" : "/signup?apps=social,whatsapp,carousel",
+              priceInr: "₹849",
+              priceUsd: "$23",
+              compare: "FlowCrisp WhatsApp + FlowCrisp Social",
+              href: isLoggedIn ? "/app?tab=billing&apps=social,whatsapp" : "/signup?apps=social,whatsapp",
               highlight: false,
               features: [
                 "2 WhatsApp Numbers & 25,000 CRM Contacts (0% Markup)",
-                "FlowCrisp Social (25 Accounts, 1,500 Posts/mo, YT SEO)",
-                "Unlimited 1080px AI Carousel Studio + Brand Kits",
-                "All 28 Unified MCP Tools & REST API",
+                "FlowCrisp Social (25 Accounts, 1,500 Posts/mo, YouTube Explorer)",
+                "Unified Comments Reader & Multi-Platform Queue",
+                "All 23 Unified MCP Tools & REST API",
               ],
             },
             {

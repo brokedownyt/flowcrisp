@@ -50,7 +50,7 @@ const APP_STYLES: Record<
     icon: Send,
     ring: "border-indigo-500 bg-indigo-500/10 shadow-lg shadow-indigo-500/10",
     bg: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
-    badge: "IG • FB • YT + SEO",
+    badge: "IG • FB • YT",
     iconColor: "text-indigo-400",
   },
   whatsapp: {
@@ -59,13 +59,6 @@ const APP_STYLES: Record<
     bg: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
     badge: "0% META MARKUP",
     iconColor: "text-emerald-400",
-  },
-  carousel: {
-    icon: Layers,
-    ring: "border-fuchsia-500 bg-fuchsia-500/10 shadow-lg shadow-fuchsia-500/10",
-    bg: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30",
-    badge: "1080PX STUDIO",
-    iconColor: "text-fuchsia-400",
   },
 };
 
@@ -82,7 +75,7 @@ export function PricingBundleBuilder({
 }: PricingBundleBuilderProps) {
   const defaultSelection = useMemo<AppId[]>(() => {
     const clean = normalizeAppSelection(initialApps);
-    return clean.length > 0 ? clean : ["social", "whatsapp", "carousel"];
+    return clean.length > 0 ? clean : ["social", "whatsapp"];
   }, [initialApps]);
 
   const [selectedApps, setSelectedApps] = useState<AppId[]>(defaultSelection);
@@ -128,9 +121,7 @@ export function PricingBundleBuilder({
             [
               ["Social Only", ["social"]],
               ["WhatsApp Only", ["whatsapp"]],
-              ["Carousel Only", ["carousel"]],
-              ["Social + WhatsApp", ["social", "whatsapp"]],
-              ["All 3 Apps (Best Value)", ["social", "whatsapp", "carousel"]],
+              ["All-Access (Both Apps • 15% OFF)", ["social", "whatsapp"]],
             ] as Array<[string, AppId[]]>
           ).map(([label, preset]) => {
             const active =
@@ -190,7 +181,7 @@ export function PricingBundleBuilder({
               1. Pick the Apps You Need (Mix & Match)
             </p>
             <span className="text-[11px] font-medium text-emerald-400">
-              2 apps = 15% OFF • 3 apps = 28% OFF
+              Both apps = 15% OFF
             </span>
           </div>
 

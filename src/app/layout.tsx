@@ -5,9 +5,9 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "FlowCrisp — AI-Native SaaS Suite for Social, WhatsApp & Visual Studio",
+  title: "FlowCrisp — AI-Native SaaS Suite for Social & WhatsApp",
   description:
-    "All-in-one AI SaaS platform for multi-platform Social Automation, Official WhatsApp Cloud API (0% markup), and AI Carousel Studio — controllable by humans or AI agents via MCP & REST API.",
+    "All-in-one AI SaaS platform for multi-platform Social Automation and Official WhatsApp Cloud API (0% markup) — controllable by humans via dashboard or AI agents via MCP & REST API.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Support, Feature Requests & New Tool Demands — FlowCrisp",
   description:
-    "Request technical support, suggest new features for FlowCrisp Social, WhatsApp or Carousel Studio, or demand a brand-new AI tool and upvote community ideas.",
+    "Request technical support, suggest new features for FlowCrisp Social or WhatsApp, or demand a brand-new AI tool and upvote community ideas.",
 };
 
 export default async function SupportPage({

@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 
 export type SupportRequestType = "support" | "feature_request" | "new_tool";
-export type SupportAppScope = "suite" | "social" | "whatsapp" | "carousel" | "new_app";
+export type SupportAppScope = "suite" | "social" | "whatsapp" | "new_app";
 export type SupportStatus = "open" | "in_review" | "planned" | "resolved";
 
 export interface SupportRequestItem {

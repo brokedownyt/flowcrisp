@@ -5,9 +5,9 @@ import { SocialLandingClient } from "@/components/marketing/SocialLandingClient"
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "FlowCrisp Social — Multi-Platform Publishing, Comments Reader & YouTube Outlier Engine",
+  title: "FlowCrisp Social — Multi-Platform Publishing, Comments Reader & YouTube Explorer",
   description:
-    "Schedule and publish to Instagram, Facebook & YouTube, export viewer comments across platforms, discover YouTube outliers with 8 precision filters, and automate via 11 MCP tools.",
+    "Schedule and publish to Instagram, Facebook & YouTube (Web Dashboard), export viewer comments across platforms, explore official YouTube Data API v3 statistics, and automate IG/FB via 7 MCP tools.",
 };
 
 export default async function SocialLandingPage() {

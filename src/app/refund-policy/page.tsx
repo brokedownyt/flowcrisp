@@ -51,7 +51,7 @@ export default function RefundPolicyPage() {
           <p>
             <strong>FlowCrisp</strong> (<strong>https://flowcrisp.com</strong>) is a cloud-based
             Software-as-a-Service (SaaS) platform providing authorized social media scheduling,
-            official Meta WhatsApp Cloud API management, AI Carousel creation, and unified MCP
+            official Meta WhatsApp Cloud API management, and unified MCP
             developer tools. Paid plans (Standalone Single-App Plans, Custom Bundles, FlowCrisp
             All-Access, and Agency Unlimited) are provisioned digitally and activated immediately upon
             successful payment confirmation. No physical goods are shipped.

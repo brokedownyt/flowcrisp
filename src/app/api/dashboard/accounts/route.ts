@@ -123,9 +123,63 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Missing account id" }, { status: 400 });
   }
   const db = await ensureDb();
+
+  const acctRes = await db.execute({
+    sql: "SELECT id, platform, access_token, refresh_token FROM social_accounts WHERE id = ? AND user_id = ? LIMIT 1",
+    args: [id, user.id],
+  });
+  const acct = acctRes.rows[0];
+  const platform = acct ? String(acct.platform) : null;
+
+  if (platform === "youtube") {
+    const tokenToRevoke = String(acct.refresh_token || acct.access_token || "").trim();
+    if (tokenToRevoke) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        await fetch(
+          `https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(tokenToRevoke)}`,
+          { method: "POST", signal: controller.signal }
+        );
+        clearTimeout(timer);
+      } catch {
+        // Non-fatal: token may already be revoked or expired
+      }
+    }
+  }
+
   await db.execute({
     sql: "DELETE FROM social_accounts WHERE id = ? AND user_id = ?",
     args: [id, user.id],
   });
-  return NextResponse.json({ ok: true });
+
+  if (platform === "youtube") {
+    // Per YouTube API Services Developer Policies (Sections III.D.2.c & III.E.4.g):
+    // Immediately purge all locally stored YouTube post records and cached research data
+    // associated with this disconnected channel/user (well within the 7-calendar-day limit).
+    await db.execute({
+      sql: "DELETE FROM posts WHERE account_id = ? AND user_id = ? AND platform = 'youtube'",
+      args: [id, user.id],
+    });
+
+    const remainingYt = await db.execute({
+      sql: "SELECT COUNT(*) as c FROM social_accounts WHERE user_id = ? AND platform = 'youtube'",
+      args: [user.id],
+    });
+    if (Number(remainingYt.rows[0]?.c || 0) === 0) {
+      await db.execute({
+        sql: "DELETE FROM youtube_research_history WHERE user_id = ?",
+        args: [user.id],
+      });
+      await db.execute({
+        sql: "DELETE FROM youtube_research_usage WHERE user_id = ?",
+        args: [user.id],
+      });
+    }
+  }
+
+  return NextResponse.json({
+    ok: true,
+    purgedYouTubeData: platform === "youtube",
+  });
 }

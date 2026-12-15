@@ -21,6 +21,15 @@ export async function GET(
   }
 
   const r = res.rows[0];
+  if (String(r.platform) === "youtube") {
+    return NextResponse.json(
+      {
+        error:
+          "YouTube posts are exclusively available inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from external REST API access.",
+      },
+      { status: 403 }
+    );
+  }
   return NextResponse.json({
     postSubmissionId: String(r.id),
     accountId: String(r.account_id),
@@ -47,8 +56,21 @@ export async function DELETE(
 
   const { postSubmissionId } = await context.params;
   const db = await ensureDb();
+  const check = await db.execute({
+    sql: "SELECT platform FROM posts WHERE id = ? AND user_id = ? LIMIT 1",
+    args: [postSubmissionId, auth.userId],
+  });
+  if (check.rows.length > 0 && String(check.rows[0].platform) === "youtube") {
+    return NextResponse.json(
+      {
+        error:
+          "YouTube posts can only be managed inside the FlowCrisp web dashboard (https://flowcrisp.com/app).",
+      },
+      { status: 403 }
+    );
+  }
   await db.execute({
-    sql: "DELETE FROM posts WHERE id = ? AND user_id = ?",
+    sql: "DELETE FROM posts WHERE id = ? AND user_id = ? AND platform != 'youtube'",
     args: [postSubmissionId, auth.userId],
   });
 

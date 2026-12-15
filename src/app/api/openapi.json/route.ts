@@ -8,10 +8,10 @@ export async function GET() {
   const spec = {
     openapi: "3.1.0",
     info: {
-      title: "FlowCrisp — FlowCrisp Social Automation API",
+      title: "FlowCrisp — Social & WhatsApp Automation API",
       version: "2.0.0",
       description:
-        "Publish and schedule posts, Reels, and Stories to Instagram and Facebook Pages, prepare YouTube Pending-Approval drafts, and manage WhatsApp Cloud API messaging. Note: YouTube API data (comments, analytics) is excluded from this API, and any YouTube post created via /v2/posts is saved strictly as a local 'pending_approval' draft requiring explicit user approval inside the FlowCrisp web dashboard before upload.",
+        "Publish and schedule posts, Reels, and Stories to Instagram and Facebook Pages, and manage WhatsApp Cloud API messaging. Note: YouTube features are strictly web-dashboard-only inside https://flowcrisp.com/app and are completely excluded from this REST API and from MCP access.",
     },
     servers: [{ url: baseUrl }],
     components: {
@@ -27,23 +27,23 @@ export async function GET() {
       "/v2/users/me/accounts": {
         get: {
           operationId: "listConnectedAccounts",
-          summary: "List connected Instagram, Facebook, and YouTube accounts (YouTube accounts require manual web approval for uploads)",
+          summary: "List connected Instagram and Facebook Page accounts",
           responses: {
-            "200": { description: "List of connected social accounts" },
+            "200": { description: "List of connected Instagram and Facebook accounts" },
           },
         },
       },
       "/v2/posts": {
         get: {
           operationId: "listPosts",
-          summary: "List pending_approval drafts, scheduled, published, and failed posts",
+          summary: "List scheduled, published, and failed Instagram and Facebook posts",
           responses: {
             "200": { description: "List of posts" },
           },
         },
         post: {
           operationId: "createPost",
-          summary: "Publish/schedule an Instagram or Facebook post, or create a YouTube pending_approval draft (requires manual user approval in web dashboard)",
+          summary: "Publish or schedule an Instagram or Facebook Page post",
           requestBody: {
             required: true,
             content: {
@@ -67,7 +67,7 @@ export async function GET() {
                             },
                             platform: {
                               type: "string",
-                              enum: ["instagram", "facebook", "youtube"],
+                              enum: ["instagram", "facebook"],
                             },
                           },
                         },
@@ -76,13 +76,9 @@ export async function GET() {
                           properties: {
                             targetType: {
                               type: "string",
-                              enum: ["instagram", "facebook", "youtube"],
+                              enum: ["instagram", "facebook"],
                             },
                             title: { type: "string" },
-                            privacyStatus: {
-                              type: "string",
-                              enum: ["public", "unlisted", "private"],
-                            },
                             mediaType: {
                               type: "string",
                               enum: ["post", "reel", "story"],
@@ -109,7 +105,7 @@ export async function GET() {
       "/v2/posts/{postSubmissionId}": {
         get: {
           operationId: "getPostStatus",
-          summary: "Get post submission status and live public URL",
+          summary: "Get Instagram or Facebook post submission status and live public URL",
           parameters: [
             {
               name: "postSubmissionId",
@@ -124,7 +120,7 @@ export async function GET() {
         },
         delete: {
           operationId: "deletePost",
-          summary: "Cancel or delete a scheduled post",
+          summary: "Cancel or delete a scheduled Instagram or Facebook post",
           parameters: [
             {
               name: "postSubmissionId",

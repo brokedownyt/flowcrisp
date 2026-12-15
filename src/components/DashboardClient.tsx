@@ -44,7 +44,6 @@ import {
   type PaidPlanId,
   type PlanId,
 } from "@/lib/plans";
-import CarouselStudio from "@/components/CarouselStudio";
 import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 import CommentsReader from "@/components/CommentsReader";
 import WhatsAppPanel from "@/components/WhatsAppPanel";
@@ -55,7 +54,6 @@ type TabId =
   | "overview"
   | "compose"
   | "whatsapp"
-  | "carousel"
   | "queue"
   | "comments"
   | "analytics"
@@ -470,7 +468,6 @@ export default function DashboardClient() {
       "overview",
       "compose",
       "whatsapp",
-      "carousel",
       "queue",
       "comments",
       "analytics",
@@ -1029,30 +1026,6 @@ export default function DashboardClient() {
     (a) => a.platform === "facebook"
   );
 
-  const handleSendCarouselToCompose = useCallback(
-    (uploadedUrls: string[], generatedCaption: string, projectTitle: string) => {
-      setMediaUrls(uploadedUrls);
-      setCaption(generatedCaption);
-      setIgCaption(generatedCaption);
-      setFbText(generatedCaption);
-      setIgMediaType("post");
-      if (selectedAccounts.length === 0) {
-        const igOrFb = accounts
-          .filter((a) => a.platform === "instagram" || a.platform === "facebook")
-          .map((a) => a.id);
-        if (igOrFb.length > 0) {
-          setSelectedAccounts(igOrFb);
-        }
-      }
-      selectTab("compose");
-      showToast(
-        "success",
-        `Loaded ${uploadedUrls.length} carousel slides from "${projectTitle}" into Compose!`
-      );
-    },
-    [accounts, selectedAccounts.length, selectTab, showToast]
-  );
-
   const socialSubTabs: Array<{
     id: TabId;
     label: string;
@@ -1061,7 +1034,7 @@ export default function DashboardClient() {
     { id: "compose", label: "Compose & Schedule", icon: <Send className="h-3.5 w-3.5" /> },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-3.5 w-3.5" /> },
     { id: "comments", label: "Comments Reader", icon: <MessageSquare className="h-3.5 w-3.5" /> },
-    { id: "analytics", label: "SEO & Outliers", icon: <BarChart3 className="h-3.5 w-3.5" /> },
+    { id: "analytics", label: "YouTube Explorer", icon: <BarChart3 className="h-3.5 w-3.5" /> },
     { id: "accounts", label: "Social Accounts", icon: <Users className="h-3.5 w-3.5" /> },
   ];
 
@@ -1077,13 +1050,7 @@ export default function DashboardClient() {
       id: "whatsapp",
       label: "WhatsApp",
       icon: <MessageCircle className="h-4 w-4" />,
-      badge: "NEW",
-    },
-    {
-      id: "carousel",
-      label: "Carousel Studio",
-      icon: <Layers className="h-4 w-4" />,
-      badge: "NEW",
+      badge: "LIVE",
     },
   ];
 
@@ -1183,7 +1150,7 @@ export default function DashboardClient() {
                   FlowCrisp
                 </h1>
                 <p className="text-[11px] text-zinc-400 truncate">
-                  Social • WhatsApp • Carousel
+                  Social • WhatsApp
                 </p>
               </div>
             </button>
@@ -1438,14 +1405,6 @@ export default function DashboardClient() {
           </div>
         )}
 
-        {/* CAROUSEL STUDIO (APP #2) */}
-        {activeTab === "carousel" && (
-          <CarouselStudio
-            onSendToCompose={handleSendCarouselToCompose}
-            showToast={showToast}
-          />
-        )}
-
         {/* OVERVIEW */}
         {activeTab === "overview" && (
           <div className="space-y-6">
@@ -1473,12 +1432,6 @@ export default function DashboardClient() {
                     className={`h-4 w-4 ${runningCron ? "animate-spin" : ""}`}
                   />
                   Run Scheduler
-                </button>
-                <button
-                  onClick={() => selectTab("carousel")}
-                  className="inline-flex items-center gap-2 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/15 px-3.5 py-2 text-sm font-medium text-fuchsia-200 hover:bg-fuchsia-500/25 transition"
-                >
-                  <Layers className="h-4 w-4" /> Carousel Studio
                 </button>
                 <button
                   onClick={() => selectTab("compose")}
@@ -1594,7 +1547,7 @@ export default function DashboardClient() {
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-zinc-400">
-                    Schedule &amp; auto-publish Reels, Shorts, Carousels &amp; Posts to Instagram, Facebook, and YouTube.
+                    Schedule &amp; publish Reels, Shorts &amp; Posts to Instagram, Facebook Pages, and YouTube (Web Dashboard).
                   </p>
                 </div>
                 <button
@@ -1605,25 +1558,25 @@ export default function DashboardClient() {
                 </button>
               </div>
 
-              <div className="rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/5 p-4 flex flex-col justify-between gap-3">
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 flex flex-col justify-between gap-3">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-fuchsia-300">
-                      <Layers className="h-3.5 w-3.5" /> AI Carousel Studio
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+                      <MessageCircle className="h-3.5 w-3.5" /> FlowCrisp WhatsApp
                     </span>
                     <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                      APP #2 LIVE
+                      LIVE
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-zinc-400">
-                    Turn prompts or YouTube URLs into 1080px carousels with 6 pro themes &amp; 1-click Send to Social.
+                    Official Meta WhatsApp Cloud API v22.0 + Coexistence with 0% Meta markup, 2-way chat, broadcasts &amp; AI bot.
                   </p>
                 </div>
                 <button
-                  onClick={() => selectTab("carousel")}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-fuchsia-300 hover:text-fuchsia-200"
+                  onClick={() => selectTab("whatsapp")}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200"
                 >
-                  Launch Carousel Studio <ChevronRight className="h-3.5 w-3.5" />
+                  Open WhatsApp Studio <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
 
@@ -1631,21 +1584,21 @@ export default function DashboardClient() {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
-                      <TrendingUp className="h-3.5 w-3.5" /> YouTube SEO &amp; Outliers
+                      <TrendingUp className="h-3.5 w-3.5" /> YouTube Explorer
                     </span>
                     <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                      NEW
+                      LIVE
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-zinc-400">
-                    Keyword Demand/Competition scores, 2×–10× Viral Outliers, and Competitor Channel Audits with 12-hr cache.
+                    Search videos, view official YouTube Data API v3 statistics (views, likes, comments, subscribers), and inspect channels.
                   </p>
                 </div>
                 <button
                   onClick={() => selectTab("analytics")}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200"
                 >
-                  Open SEO &amp; Outliers <ChevronRight className="h-3.5 w-3.5" />
+                  Open YouTube Explorer <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -3448,7 +3401,7 @@ export default function DashboardClient() {
               </h2>
               <p className="text-sm text-zinc-400">
                 Let Claude, Cursor, Antigravity, ChatGPT, or n8n manage your
-                Instagram, Facebook, WhatsApp, and Carousel Studio workflows
+                Instagram, Facebook, and WhatsApp Cloud API workflows
                 using your personal API keys. (YouTube uploads, analytics, and
                 comments are strictly web-dashboard only and excluded from MCP
                 and REST API access.)
@@ -3782,12 +3735,12 @@ export default function DashboardClient() {
                     {isFreePlan ? "Upgrade Your Plan" : "Change or Expand Your Plan"}
                   </h3>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    Pick a single app or bundle multiple apps to save up to 28%.
+                    Pick a single app or bundle both apps to save 15%.
                   </p>
                 </div>
 
                 <PricingBundleBuilder
-                  key={(billingInitialApps || ["social", "whatsapp", "carousel"]).join(",")}
+                  key={(billingInitialApps || ["social", "whatsapp"]).join(",")}
                   mode="billing"
                   currency={billingCurrency}
                   onCurrencyChange={setBillingCurrency}

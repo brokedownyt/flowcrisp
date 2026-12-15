@@ -40,7 +40,7 @@ const REQUEST_TYPES: Array<{
   {
     id: "feature_request",
     label: "Request a Feature",
-    desc: "Suggest an upgrade to Social, WhatsApp, or Carousel",
+    desc: "Suggest an upgrade to Social or WhatsApp",
     icon: Lightbulb,
     accent: "border-indigo-500/50 bg-indigo-500/15 text-indigo-200",
   },
@@ -305,7 +305,6 @@ export function SupportHubClient({
                       <option value="suite">FlowCrisp Suite / General</option>
                       <option value="social">FlowCrisp Social</option>
                       <option value="whatsapp">FlowCrisp WhatsApp</option>
-                      <option value="carousel">AI Carousel Studio</option>
                       <option value="new_app">Brand-New Tool / App</option>
                     </select>
                   </div>

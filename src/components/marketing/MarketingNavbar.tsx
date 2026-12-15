@@ -18,7 +18,7 @@ const PRODUCT_LINKS = [
   {
     href: "/social",
     name: "FlowCrisp Social",
-    desc: "Multi-platform auto-poster, Comments Reader & YT Outliers",
+    desc: "Multi-platform scheduler, Comments Reader & YouTube Explorer",
     icon: Send,
     color: "text-indigo-400 bg-indigo-500/15 border-indigo-500/30",
   },
@@ -28,13 +28,6 @@ const PRODUCT_LINKS = [
     desc: "Official Cloud API v22.0 + Coexistence, 0% message markup",
     icon: MessageCircle,
     color: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
-  },
-  {
-    href: "/carousel",
-    name: "AI Carousel Studio",
-    desc: "Prompt & YouTube to 1080px slides with 6 pro themes",
-    icon: Layers,
-    color: "text-fuchsia-400 bg-fuchsia-500/15 border-fuchsia-500/30",
   },
 ];
 
@@ -70,9 +63,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
               type="button"
               onClick={() => setProductsOpen((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 transition ${
-                pathname === "/social" ||
-                pathname === "/whatsapp" ||
-                pathname === "/carousel"
+                pathname === "/social" || pathname === "/whatsapp"
                   ? "text-white font-medium bg-zinc-900"
                   : "hover:text-white hover:bg-zinc-900/60"
               }`}

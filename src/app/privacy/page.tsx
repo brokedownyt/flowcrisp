@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — FlowCrisp",
@@ -34,11 +34,11 @@ export default function PrivacyPolicyPage() {
       <main className="mx-auto max-w-4xl px-5 py-12 space-y-8 text-sm leading-relaxed text-zinc-300">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-            Legal & Compliance
+            Legal &amp; Compliance
           </p>
           <h1 className="mt-1 text-3xl font-bold text-white">Privacy Policy</h1>
           <p className="mt-2 text-xs text-zinc-400">
-            Effective Date: December 11, 2026 • Domain: https://flowcrisp.com
+            Effective Date: December 15, 2026 • Domain: https://flowcrisp.com
           </p>
         </div>
 
@@ -49,12 +49,11 @@ export default function PrivacyPolicyPage() {
             &ldquo;us&rdquo;) operates the multi-app AI &amp; social platform at{" "}
             <strong>https://flowcrisp.com</strong>, including{" "}
             <strong>FlowCrisp Social</strong>,{" "}
-            <strong>FlowCrisp WhatsApp</strong>,{" "}
-            <strong>AI Carousel &amp; Visual Studio</strong>, our Model Context
-            Protocol (MCP) server, and our REST APIs (for Instagram, Facebook
-            Pages, WhatsApp Cloud API, and Carousel Studio). This Privacy Policy
-            explains what information we collect, how we use it, and how you can
-            delete your data at any time.
+            <strong>FlowCrisp WhatsApp</strong>, our Model Context Protocol
+            (MCP) server, and our REST APIs (for Instagram, Facebook Pages, and
+            WhatsApp Cloud API). This Privacy Policy explains what information
+            we collect, how we use it, and how you can delete your data at any
+            time.
           </p>
         </section>
 
@@ -72,15 +71,15 @@ export default function PrivacyPolicyPage() {
               <strong>Connected Social Accounts (OAuth 2.0):</strong> When you
               connect Instagram, Facebook Pages, or YouTube channels, we store
               your platform account identifiers, usernames, display names,
-              profile avatars, and OAuth access/refresh tokens solely to publish
-              and schedule content you explicitly request.
+              profile avatars, and OAuth access/refresh tokens solely to provide
+              the features you explicitly request.
             </li>
             <li>
               <strong>Content &amp; Scheduling Data:</strong> Captions, titles,
               media URLs, uploaded media assets, and scheduled timestamps
-              created through the FlowCrisp web dashboard (and, for supported
-              non-YouTube platforms such as Instagram, Facebook Pages, and
-              WhatsApp, via our REST API or MCP tools).
+              created through the FlowCrisp web dashboard (and, strictly for
+              supported non-YouTube platforms such as Instagram, Facebook Pages,
+              and WhatsApp, via our REST API or MCP tools).
             </li>
             <li>
               <strong>Billing Information:</strong> Subscriptions and payments
@@ -90,7 +89,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>API &amp; MCP Usage Logs:</strong> Timestamps of API key
-              usage and post publishing status for quota tracking and debugging.
+              usage and publishing status for quota tracking and debugging.
             </li>
           </ul>
         </section>
@@ -114,25 +113,29 @@ export default function PrivacyPolicyPage() {
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong>Mandatory User Approval &amp; No YouTube API Proxy (Section III.I.15 Compliance):</strong>{" "}
+              <strong>
+                Strict Web-Dashboard-Only Isolation &amp; No External API/MCP
+                Access (Section III.I.15 Compliance):
+              </strong>{" "}
               FlowCrisp&apos;s MCP server (<code>/api/mcp</code>) and external
-              REST API (<code>/v2/*</code>) do <strong>not</strong> expose
-              YouTube API data (such as YouTube comments, channel analytics, or
-              audits) and do <strong>not</strong> perform automatic or
-              unattended uploads, posts, or replies on YouTube. If an external
-              workflow or AI tool prepares a YouTube video submission via
-              FlowCrisp, it is stored strictly as a local{" "}
-              <strong>Pending Approval</strong> draft inside FlowCrisp&apos;s
-              database and <strong>never</strong> calls YouTube API Services
-              until the authenticated channel owner manually reviews the video
-              details and explicitly clicks <strong>Approve</strong> inside the
-              FlowCrisp web dashboard (<code>https://flowcrisp.com/app</code>).
+              REST API (<code>/v2/*</code>) do <strong>not</strong> support
+              YouTube in any capacity. Server-side guards strictly reject any
+              MCP tool call, external REST API request, or third-party AI agent
+              attempt targeting YouTube accounts, YouTube API data, or YouTube
+              uploads/actions. All YouTube features operate exclusively inside
+              the authenticated FlowCrisp web dashboard (
+              <code>https://flowcrisp.com/app</code>) initiated directly by the
+              signed-in channel owner.
             </li>
             <li>
-              We request YouTube Data API permissions strictly to list your
-              connected channel metadata and upload/publish videos or Shorts
-              that you explicitly create and trigger inside the FlowCrisp web
-              dashboard.
+              <strong>Authorized YouTube API Services Only:</strong> We request
+              YouTube Data API permissions strictly to display your connected
+              channel metadata, show unmodified native YouTube Data API v3
+              statistics and comments inside the FlowCrisp web dashboard, and
+              upload/publish videos or Shorts that you explicitly create and
+              confirm inside the web dashboard. We do not scrape YouTube, do not
+              download or import YouTube audiovisual content, and do not create
+              derived metrics from YouTube API Data.
             </li>
             <li>
               We never sell Google user data, never use it for advertising, and
@@ -169,14 +172,15 @@ export default function PrivacyPolicyPage() {
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold text-white">
-            4. Meta Platform Data (Instagram &amp; Facebook)
+            4. Meta Platform Data (Instagram, Facebook &amp; WhatsApp)
           </h2>
           <p>
-            When you connect an Instagram Business/Creator account or Facebook
-            Page via Meta OAuth, we access only the permissions you grant to
-            publish posts, Reels, Stories, and Carousels on your behalf. We do
-            not sell, rent, or transfer Meta platform data to third-party data
-            brokers.
+            When you connect an Instagram Business/Creator account, Facebook
+            Page, or WhatsApp Business Cloud API number via Meta OAuth, we
+            access only the permissions you grant to publish posts, Reels,
+            Stories, and Carousels or send/receive WhatsApp Business messages on
+            your behalf. We do not sell, rent, or transfer Meta platform data to
+            third-party data brokers.
           </p>
         </section>
 
@@ -186,13 +190,25 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p>
             You can disconnect any social account, revoke API keys, or delete
-            scheduled posts directly from your FlowCrisp dashboard at any time,
-            which immediately removes associated OAuth tokens from our database.
+            scheduled posts directly from your FlowCrisp dashboard at any time.
+            Disconnecting a YouTube channel inside FlowCrisp immediately revokes
+            and removes its Google OAuth tokens and immediately deletes all
+            associated stored and cached YouTube data (including locally stored
+            YouTube post records and YouTube Explorer search history) from our
+            database.
           </p>
           <p>
-            To request complete deletion of your FlowCrisp account and all
-            associated records (including Meta/Google OAuth tokens, media
-            uploads, and post history), email{" "}
+            When you revoke FlowCrisp&apos;s access via{" "}
+            <a
+              href="https://myaccount.google.com/permissions"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-400 underline hover:text-indigo-300"
+            >
+              Google Account Security Settings
+            </a>
+            , disconnect your channel, delete your account, or submit a data
+            deletion request by emailing{" "}
             <a
               href="mailto:support@flowcrisp.com"
               className="text-indigo-400 underline hover:text-indigo-300"
@@ -200,8 +216,29 @@ export default function PrivacyPolicyPage() {
               support@flowcrisp.com
             </a>{" "}
             from your registered email address with the subject{" "}
-            <strong>&ldquo;Data Deletion Request&rdquo;</strong>. All requests
-            are completed within 7 business days.
+            <strong>&ldquo;Data Deletion Request&rdquo;</strong>, FlowCrisp
+            deletes all stored Authorized Data and user data (including
+            Google/Meta OAuth tokens, cached/stored YouTube data, media uploads,
+            and post history) as soon as possible and strictly{" "}
+            <strong>within 7 calendar days</strong>.
+          </p>
+          <p className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-zinc-200">
+            <strong>Important Notice Regarding YouTube Data:</strong> Deleting
+            your FlowCrisp account, disconnecting your YouTube channel, or
+            deleting data stored by FlowCrisp does <strong>not</strong> delete
+            or affect any videos, comments, or other data stored on YouTube
+            itself. To delete videos, comments, or data stored on YouTube, you
+            must use YouTube directly (
+            <a
+              href="https://www.youtube.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-400 underline hover:text-indigo-300"
+            >
+              youtube.com
+            </a>{" "}
+            / YouTube Studio) or an authorized client that supports deletion on
+            YouTube.
           </p>
         </section>
 

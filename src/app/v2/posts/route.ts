@@ -12,21 +12,15 @@ const CreatePostSchema = z.object({
     content: z.object({
       text: z.string().default(""),
       mediaUrls: z.array(z.string()).default([]),
-      platform: z.enum(["instagram", "facebook", "youtube"]).optional(),
+      platform: z.enum(["instagram", "facebook"]).optional(),
     }),
     target: z
       .object({
-        targetType: z.enum(["instagram", "facebook", "youtube"]).optional(),
+        targetType: z.enum(["instagram", "facebook"]).optional(),
         pageId: z.string().optional(),
         title: z.string().optional(),
-        privacyStatus: z.enum(["public", "unlisted", "private"]).optional(),
-        shouldNotifySubscribers: z.boolean().optional(),
-        isMadeForKids: z.boolean().optional(),
         mediaType: z.enum(["post", "reel", "story"]).optional(),
         shareToFeed: z.boolean().optional(),
-        tags: z.array(z.string()).optional(),
-        categoryId: z.string().optional(),
-        thumbnailUrl: z.string().optional(),
         altText: z.string().optional(),
         link: z.string().optional(),
       })
@@ -41,13 +35,22 @@ export async function GET(req: NextRequest) {
 
   const status = req.nextUrl.searchParams.get("status");
   const platform = req.nextUrl.searchParams.get("platform")?.toLowerCase() || null;
+  if (platform === "youtube") {
+    return NextResponse.json(
+      {
+        error:
+          "YouTube posts and actions are strictly limited to the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from external REST API and MCP access.",
+      },
+      { status: 403 }
+    );
+  }
   const limit = Math.min(
     Number(req.nextUrl.searchParams.get("limit") || 50),
     200
   );
 
   const db = await ensureDb();
-  const clauses: string[] = ["user_id = ?"];
+  const clauses: string[] = ["user_id = ?", "platform != 'youtube'"];
   const args: (string | number)[] = [auth.userId];
 
   if (status) {
@@ -132,40 +135,14 @@ export async function POST(req: NextRequest) {
     const now = new Date().toISOString();
 
     // Per YouTube API Services Developer Policies Section III.I.15:
-    // External API requests NEVER upload or auto-schedule to YouTube directly.
-    // They are saved strictly as local 'pending_approval' drafts in FlowCrisp until
-    // the authenticated channel owner manually clicks Approve in the web dashboard.
+    // External REST API and MCP requests are strictly blocked from accessing or targeting YouTube.
     if (platform === "youtube") {
-      await db.execute({
-        sql: `INSERT INTO posts (
-                id, user_id, account_id, platform, status, text, media_urls, target_config,
-                scheduled_time, created_at, updated_at
-              ) VALUES (?, ?, ?, 'youtube', 'pending_approval', ?, ?, ?, ?, ?, ?)`,
-        args: [
-          postId,
-          auth.userId,
-          post.accountId,
-          post.content.text,
-          JSON.stringify(post.content.mediaUrls),
-          JSON.stringify(post.target || {}),
-          scheduledTime || null,
-          now,
-          now,
-        ],
-      });
-
       return NextResponse.json(
         {
-          postSubmissionId: postId,
-          platform: "youtube",
-          status: "pending_approval",
-          requiresUserApproval: true,
-          scheduledTime: scheduledTime || null,
-          approvalUrl: "https://flowcrisp.com/app?tab=queue",
-          message:
-            "Saved as a YouTube Draft (pending_approval) inside FlowCrisp. No upload to YouTube will occur until you manually review and click Approve in the FlowCrisp web dashboard.",
+          error:
+            "YouTube publishing and scheduling are exclusively available directly inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from external REST API and MCP access.",
         },
-        { status: 201 }
+        { status: 403 }
       );
     }
 

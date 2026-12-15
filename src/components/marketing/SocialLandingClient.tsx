@@ -94,8 +94,8 @@ const SOCIAL_FAQS = [
     a: "Inside the FlowCrisp web dashboard, connect your YouTube, Instagram, or Facebook accounts to search, sort, multi-select, and export viewer comments as JSON or plain text.",
   },
   {
-    q: "Does FlowCrisp Social protect my YouTube API quota during Outlier Research?",
-    a: "Yes! Every web-dashboard scan is backed by a 12-hour SQLite cache, a daily quota guard, and persistent research history so repeat lookups cost zero extra quota.",
+    q: "Does FlowCrisp Social protect my YouTube API quota during Explorer searches?",
+    a: "Yes! Every web-dashboard search is backed by a 12-hour SQLite cache, a daily quota guard, and persistent search history so repeat lookups cost zero extra quota.",
   },
   {
     q: "Can Claude, ChatGPT, or n8n publish posts automatically?",
@@ -135,7 +135,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-medium text-indigo-300"
           >
             <Send className="h-3.5 w-3.5" />
-            FlowCrisp Social • IG, FB, YouTube + Comments + Outlier Engine
+            FlowCrisp Social • IG, FB, YouTube + Comments + YouTube Explorer
           </motion.div>
 
           <motion.h1
@@ -146,7 +146,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           >
             Publish Everywhere.{" "}
             <span className="bg-gradient-to-r from-indigo-400 via-sky-300 to-violet-400 bg-clip-text text-transparent">
-              Spot Viral Outliers.
+              Explore Channels.
             </span>{" "}
             Read Every Comment.
           </motion.h1>
@@ -157,9 +157,9 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             transition={{ duration: 0.55, delay: 0.16 }}
             className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed"
           >
-            Replace separate social schedulers, YouTube SEO tools, and comment readers with one
+            Replace separate social schedulers and comment readers with one
             lightning-fast web dashboard — plus 7 MCP tools for Instagram &amp; Facebook Page
-            automation (YouTube is strictly web-dashboard only).
+            automation (YouTube is strictly web-dashboard-only).
           </motion.p>
 
           <motion.div
@@ -187,7 +187,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           <StaggerContainer className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
               { value: "3 Platforms", label: "Instagram, Facebook & YouTube (Web)" },
-              { value: "8 Filters", label: "Pro YouTube Outlier Engine" },
+              { value: "API v3", label: "Official YouTube Explorer" },
               { value: "1-Min", label: "Precision Auto-Publish Cron" },
               { value: "7 Tools", label: "IG & FB Social MCP Endpoints" },
             ].map((s) => (
@@ -354,19 +354,20 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           </FadeInUp>
         </div>
 
-        {/* 03: YOUTUBE PRO OUTLIER ENGINE */}
+        {/* 03: YOUTUBE VIDEO & CHANNEL EXPLORER */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
           <FadeInUp className="lg:col-span-5 space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/35 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300">
-              03 · YOUTUBE PRO OUTLIER ENGINE
+              03 · YOUTUBE VIDEO &amp; CHANNEL EXPLORER
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-              Discover Breakout Video Ideas Before Everyone Else
+              Search Videos &amp; Inspect Official YouTube API Statistics
             </h2>
             <p className="text-sm leading-relaxed text-zinc-400">
-              Scan any niche with 8 precision filters (duration, outlier score, channel size,
-              publish date, velocity). Backed by 12-hour SQLite caching, daily quota protection, and
-              persistent search history.
+              Search videos and channels inside your FlowCrisp web dashboard using official YouTube
+              Data API v3 filters (duration, publish date, region, native sort order). Displays
+              strictly unmodified YouTube API fields (views, likes, comments, subscribers, and tags)
+              with 12-hour caching and daily quota protection.
             </p>
             <div className="flex flex-wrap gap-2">
               {["All", "Long-Form", "Shorts", "Under 30d"].map((f) => (
@@ -396,13 +397,13 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="rounded-full bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
-                        {item.score} Outlier
+                        YouTube Data API v3
                       </span>
                       <span className="text-[11px] text-zinc-500">{item.tag}</span>
                     </div>
                     <h4 className="mt-2 text-sm font-bold text-white">{item.title}</h4>
                     <p className="mt-0.5 text-[11px] text-zinc-400">
-                      {item.channel} • {item.views} views • {item.subs} subs
+                      {item.channel} • {item.views} views • {item.subs} subscribers
                     </p>
                   </div>
                   <TrendingUp className="h-5 w-5 text-sky-400 shrink-0" />
@@ -433,14 +434,14 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                     <th className="px-5 py-4 font-semibold">Capability</th>
                     <th className="px-5 py-4 font-bold text-indigo-300">FlowCrisp Social</th>
                     <th className="px-5 py-4 font-semibold">Traditional Schedulers</th>
-                    <th className="px-5 py-4 font-semibold">Standalone YT SEO Tools</th>
+                    <th className="px-5 py-4 font-semibold">Standalone Comment Tools</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70">
                   {[
                     ["IG Reels + FB + YT Shorts Scheduling", true, true, false],
-                    ["Unified Comments Reader + JSON Export", true, false, false],
-                    ["YouTube Outlier Engine (8 Filters + Cache, Web Dashboard)", true, false, true],
+                    ["Unified Comments Reader + JSON Export", true, false, true],
+                    ["YouTube Video & Channel Explorer (Official API v3, Web Dashboard)", true, false, false],
                     ["Native Streamable MCP Server (7 IG/FB Social Tools)", true, false, false],
                     ["REST /v2 API Included on Free & Pro (IG/FB)", true, false, false],
                   ].map(([label, fc, sched, seo]) => (
