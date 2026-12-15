@@ -1,7 +1,16 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Film,
+  GripVertical,
+  Plus,
+  X,
+} from "lucide-react";
 
 export interface CalendarPost {
   id: string;
@@ -12,9 +21,11 @@ export interface CalendarPost {
   status: "pending_approval" | "scheduled" | "publishing" | "published" | "failed";
   text: string;
   mediaUrls: string[];
-  target?: { title?: string; [key: string]: unknown };
+  target?: { title?: string; thumbnailUrl?: string; [key: string]: unknown };
   scheduledTime: string | null;
   publishedAt: string | null;
+  publicUrl?: string | null;
+  errorMessage?: string | null;
   createdAt: string;
 }
 
@@ -22,21 +33,47 @@ interface CalAccount {
   id: string;
   projectId?: string | null;
 }
+
 interface CalProject {
   id: string;
   name: string;
   color: string;
 }
 
-const STATUS_STYLE: Record<string, { bar: string; label: string }> = {
-  scheduled: { bar: "border-amber-500/40 bg-amber-500/10 text-amber-200", label: "Scheduled" },
-  published: { bar: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200", label: "Published" },
-  pending_approval: { bar: "border-indigo-500/40 bg-indigo-500/10 text-indigo-200", label: "Pending" },
-  failed: { bar: "border-rose-500/40 bg-rose-500/10 text-rose-200", label: "Failed" },
-  publishing: { bar: "border-sky-500/40 bg-sky-500/10 text-sky-200", label: "Publishing" },
+const STATUS_STYLE: Record<string, { bar: string; badge: string; label: string }> = {
+  scheduled: {
+    bar: "border-amber-500/40 bg-amber-500/10 text-amber-100",
+    badge: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+    label: "Scheduled",
+  },
+  published: {
+    bar: "border-emerald-500/40 bg-emerald-500/10 text-emerald-100",
+    badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+    label: "Published",
+  },
+  pending_approval: {
+    bar: "border-indigo-500/40 bg-indigo-500/10 text-indigo-100",
+    badge: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
+    label: "Pending",
+  },
+  failed: {
+    bar: "border-rose-500/40 bg-rose-500/10 text-rose-100",
+    badge: "bg-rose-500/20 text-rose-300 border-rose-500/40",
+    label: "Failed",
+  },
+  publishing: {
+    bar: "border-sky-500/40 bg-sky-500/10 text-sky-100",
+    badge: "bg-sky-500/20 text-sky-300 border-sky-500/40",
+    label: "Publishing",
+  },
 };
 
-const PLATFORM_SHORT: Record<string, string> = { instagram: "IG", facebook: "FB", youtube: "YT" };
+const PLATFORM_PILL: Record<string, { short: string; cls: string }> = {
+  instagram: { short: "IG", cls: "bg-pink-500/20 text-pink-300 border-pink-500/30" },
+  facebook: { short: "FB", cls: "bg-blue-500/20 text-blue-300 border-blue-500/30" },
+  youtube: { short: "YT", cls: "bg-red-500/20 text-red-300 border-red-500/30" },
+};
+
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function startOfDay(d: Date) {
@@ -44,21 +81,30 @@ function startOfDay(d: Date) {
   x.setHours(0, 0, 0, 0);
   return x;
 }
+
 function addDays(d: Date, n: number) {
   const x = new Date(d);
   x.setDate(x.getDate() + n);
   return x;
 }
+
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 }
+
 function postDate(p: CalendarPost): Date | null {
   const t = p.scheduledTime || p.publishedAt || p.createdAt;
   const d = t ? new Date(t) : null;
   return d && !Number.isNaN(d.getTime()) ? d : null;
 }
+
 function fmtTime(d: Date) {
   return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function isVideoUrl(url?: string | null) {
+  if (!url) return false;
+  return /\.(mp4|mov|webm|m4v|mkv)(\?|$)/i.test(url);
 }
 
 interface Group {
@@ -94,6 +140,7 @@ export default function ContentCalendar({
   const [statusFilter, setStatusFilter] = useState("all");
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overDay, setOverDay] = useState<string | null>(null);
+  const [previewGroup, setPreviewGroup] = useState<Group | null>(null);
 
   const range = useMemo(() => {
     if (view === "week") {
@@ -133,13 +180,19 @@ export default function ContentCalendar({
     for (const a of accounts) m.set(a.id, a.projectId || null);
     return m;
   }, [accounts]);
-  const projectById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
+
+  const projectById = useMemo(
+    () => new Map(projects.map((p) => [p.id, p])),
+    [projects]
+  );
 
   const groups = useMemo(() => {
     const filtered = posts.filter((p) => {
       const pid = accountProject.get(p.accountId) || null;
       if (activeProject === "none" && pid) return false;
-      if (activeProject !== "all" && activeProject !== "none" && pid !== activeProject) return false;
+      if (activeProject !== "all" && activeProject !== "none" && pid !== activeProject) {
+        return false;
+      }
       if (platformFilter !== "all" && p.platform !== platformFilter) return false;
       if (statusFilter !== "all" && p.status !== statusFilter) return false;
       return true;
@@ -149,7 +202,13 @@ export default function ContentCalendar({
       const d = postDate(p);
       if (!d) continue;
       const media = (p.mediaUrls?.[0] || "").trim();
-      const key = media ? `m::${media}::${d.toISOString()}` : `s::${p.id}`;
+      const titleKey = (p.target?.title ? String(p.target.title) : "").trim();
+      const iso = d.toISOString();
+      const key = media
+        ? `m::${media}::${iso}`
+        : titleKey
+        ? `t::${titleKey}::${iso}`
+        : `s::${p.id}`;
       const g = map.get(key);
       if (g) g.items.push(p);
       else map.set(key, { key, date: d, items: [p] });
@@ -169,7 +228,10 @@ export default function ContentCalendar({
   }, [groups]);
 
   const summary = useMemo(() => {
-    const s = { scheduled: 0, published: 0, pending_approval: 0, failed: 0 } as Record<string, number>;
+    const s = { scheduled: 0, published: 0, pending_approval: 0, failed: 0 } as Record<
+      string,
+      number
+    >;
     for (const g of groups) {
       const d = g.date;
       if (d < range.start || d >= range.end) continue;
@@ -195,7 +257,10 @@ export default function ContentCalendar({
 
   const title =
     view === "week"
-      ? `${range.start.toLocaleDateString([], { month: "short", day: "numeric" })} – ${addDays(range.end, -1).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}`
+      ? `${range.start.toLocaleDateString([], { month: "short", day: "numeric" })} – ${addDays(
+          range.end,
+          -1
+        ).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}`
       : cursor.toLocaleDateString([], { month: "long", year: "numeric" });
 
   const handleDrop = async (target: Date) => {
@@ -206,14 +271,18 @@ export default function ContentCalendar({
     const g = groups.find((x) => x.key === key);
     if (!g) return;
     if (dayKey(g.date) === dayKey(target)) return;
-    const movable = g.items.filter((p) => p.status === "scheduled" || p.status === "pending_approval");
+    const movable = g.items.filter(
+      (p) => p.status === "scheduled" || p.status === "pending_approval"
+    );
     if (movable.length === 0) return;
+
     const next = new Date(target);
     next.setHours(g.date.getHours(), g.date.getMinutes(), 0, 0);
     if (next.getTime() < Date.now()) {
-      onNotify("error", "Past date par reschedule nahi ho sakta. Future date choose karo.");
+      onNotify("error", "Cannot reschedule to a past date/time. Please drop on a future date.");
       return;
     }
+
     try {
       const res = await fetch("/api/dashboard/posts", {
         method: "PATCH",
@@ -225,7 +294,13 @@ export default function ContentCalendar({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Reschedule failed");
-      onNotify("success", `Moved to ${next.toLocaleDateString([], { month: "short", day: "numeric" })} at ${fmtTime(next)}`);
+      onNotify(
+        "success",
+        `Rescheduled ${movable.length > 1 ? `${movable.length} linked posts` : "post"} to ${next.toLocaleDateString(
+          [],
+          { month: "short", day: "numeric" }
+        )} at ${fmtTime(next)}`
+      );
       await load();
       await onChanged();
     } catch (err) {
@@ -233,15 +308,39 @@ export default function ContentCalendar({
     }
   };
 
+  const handleCardClick = (g: Group) => {
+    const hasEditable = g.items.some(
+      (p) => p.status !== "published" && p.status !== "publishing"
+    );
+    if (hasEditable) {
+      const firstEditable =
+        g.items.find((p) => p.status !== "published" && p.status !== "publishing") ||
+        g.items[0];
+      onOpenPost(g.items, firstEditable.id);
+    } else {
+      setPreviewGroup(g);
+    }
+  };
+
   const renderCard = (g: Group, withThumb: boolean) => {
     const first = g.items[0];
     const st = STATUS_STYLE[first.status] || STATUS_STYLE.scheduled;
-    const draggable = first.status === "scheduled" || first.status === "pending_approval";
+    const draggable = g.items.some(
+      (p) => p.status === "scheduled" || p.status === "pending_approval"
+    );
     const pid = accountProject.get(first.accountId) || null;
     const proj = pid ? projectById.get(pid) : null;
-    const label = (first.target?.title ? String(first.target.title) : first.text || "(no caption)").slice(0, 60);
-    const thumb = first.mediaUrls?.[0];
-    const isVideo = thumb ? /\.(mp4|mov|webm|m4v)(\?|$)/i.test(thumb) : false;
+    const label = (
+      first.target?.title ? String(first.target.title) : first.text || "(no caption)"
+    ).slice(0, 64);
+
+    const customThumb = first.target?.thumbnailUrl
+      ? String(first.target.thumbnailUrl)
+      : null;
+    const media = first.mediaUrls?.[0] || null;
+    const video = isVideoUrl(media);
+    const isDragging = dragKey === g.key;
+
     return (
       <div
         key={g.key}
@@ -254,23 +353,68 @@ export default function ContentCalendar({
           setDragKey(null);
           setOverDay(null);
         }}
-        onClick={() => onOpenPost(g.items, first.id)}
-        title={`${label}\n${g.items.map((i) => `${PLATFORM_SHORT[i.platform]} @${i.accountUsername}`).join(", ")}`}
-        className={`cursor-pointer rounded-md border px-1.5 py-1 text-[11px] leading-tight transition hover:brightness-125 ${st.bar} ${draggable ? "active:cursor-grabbing" : ""}`}
+        onClick={() => handleCardClick(g)}
+        title={`${label}\n${g.items
+          .map((i) => `${PLATFORM_PILL[i.platform]?.short || i.platform} @${i.accountUsername}`)
+          .join(", ")}`}
+        className={`cursor-pointer rounded-md border px-1.5 py-1 text-[11px] leading-tight transition hover:brightness-125 ${
+          st.bar
+        } ${draggable ? "active:cursor-grabbing" : ""} ${isDragging ? "opacity-40" : ""}`}
       >
-        {withThumb && thumb && !isVideo && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" className="mb-1 h-16 w-full rounded object-cover" />
+        {withThumb && (customThumb || media) && (
+          <div className="relative mb-1.5 overflow-hidden rounded bg-zinc-950">
+            {customThumb || !video ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={customThumb || media || ""}
+                alt=""
+                className="h-20 w-full object-cover"
+              />
+            ) : (
+              <video
+                src={`${media}#t=0.5`}
+                muted
+                preload="metadata"
+                className="h-20 w-full object-cover"
+              />
+            )}
+            {video && (
+              <span className="absolute right-1 top-1 inline-flex items-center gap-0.5 rounded bg-black/75 px-1 py-0.5 text-[9px] font-semibold text-white">
+                <Film className="h-2.5 w-2.5" /> Video
+              </span>
+            )}
+          </div>
         )}
         <div className="flex items-center gap-1">
-          {proj && <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: proj.color }} />}
+          {draggable && <GripVertical className="h-2.5 w-2.5 shrink-0 opacity-50" />}
+          {proj && (
+            <span
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ background: proj.color }}
+              title={proj.name}
+            />
+          )}
           <span className="shrink-0 font-semibold">{fmtTime(g.date)}</span>
           <span className="truncate">{label}</span>
         </div>
-        <div className="mt-0.5 flex gap-1 text-[9px] font-bold opacity-80">
-          {g.items.map((i) => (
-            <span key={i.id}>{PLATFORM_SHORT[i.platform]}</span>
-          ))}
+        <div className="mt-1 flex flex-wrap items-center gap-1">
+          {g.items.map((i) => {
+            const p = PLATFORM_PILL[i.platform] || {
+              short: i.platform.slice(0, 2).toUpperCase(),
+              cls: "bg-zinc-800 text-zinc-300 border-zinc-700",
+            };
+            return (
+              <span
+                key={i.id}
+                className={`rounded border px-1 py-0 text-[9px] font-bold ${p.cls}`}
+              >
+                {p.short}
+              </span>
+            );
+          })}
+          {!withThumb && video && (
+            <Film className="ml-auto h-2.5 w-2.5 shrink-0 opacity-70" />
+          )}
         </div>
       </div>
     );
@@ -280,16 +424,19 @@ export default function ContentCalendar({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-white">Content Calendar</h2>
+          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+            <CalendarDays className="h-6 w-6 text-indigo-400" />
+            Content Calendar
+          </h2>
           <p className="text-sm text-zinc-400">
-            Drag &amp; drop scheduled posts to reschedule. Time of day stays the same.
+            Drag &amp; drop scheduled posts onto another day to reschedule. Time of day and linked platforms stay synced.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={platformFilter}
             onChange={(e) => setPlatformFilter(e.target.value)}
-            className="rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-200"
+            className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200"
           >
             <option value="all">All platforms</option>
             <option value="instagram">Instagram</option>
@@ -299,7 +446,7 @@ export default function ContentCalendar({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-200"
+            className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200"
           >
             <option value="all">All statuses</option>
             <option value="scheduled">Scheduled</option>
@@ -313,7 +460,11 @@ export default function ContentCalendar({
                 key={v}
                 type="button"
                 onClick={() => setView(v)}
-                className={`px-3 py-1.5 text-xs font-medium capitalize ${view === v ? "bg-indigo-500/20 text-indigo-200" : "bg-zinc-900 text-zinc-400 hover:text-white"}`}
+                className={`px-3 py-1.5 text-xs font-medium capitalize transition ${
+                  view === v
+                    ? "bg-indigo-500/20 text-indigo-200"
+                    : "bg-zinc-900 text-zinc-400 hover:text-white"
+                }`}
               >
                 {v}
               </button>
@@ -324,10 +475,20 @@ export default function ContentCalendar({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => move(-1)} className="rounded-lg border border-zinc-800 p-1.5 text-zinc-300 hover:bg-zinc-800">
+          <button
+            type="button"
+            onClick={() => move(-1)}
+            className="rounded-lg border border-zinc-800 p-1.5 text-zinc-300 hover:bg-zinc-800"
+            aria-label="Previous"
+          >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => move(1)} className="rounded-lg border border-zinc-800 p-1.5 text-zinc-300 hover:bg-zinc-800">
+          <button
+            type="button"
+            onClick={() => move(1)}
+            className="rounded-lg border border-zinc-800 p-1.5 text-zinc-300 hover:bg-zinc-800"
+            aria-label="Next"
+          >
             <ChevronRight className="h-4 w-4" />
           </button>
           <button
@@ -348,75 +509,197 @@ export default function ContentCalendar({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
-        <div className="grid grid-cols-7 border-b border-zinc-800 bg-zinc-900/80">
-          {DAY_NAMES.map((d) => (
-            <div key={d} className="px-2 py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
-              {d}
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-7">
-          {days.map((d) => {
-            const k = dayKey(d);
-            const list = byDay.get(k) || [];
-            const inMonth = view === "week" || d.getMonth() === cursor.getMonth();
-            const isToday = k === todayKey;
-            const maxShow = view === "week" ? 50 : 3;
-            const isPast = startOfDay(d).getTime() < startOfDay(new Date()).getTime();
-            return (
+      <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/40">
+        <div className="min-w-[720px]">
+          <div className="grid grid-cols-7 border-b border-zinc-800 bg-zinc-900/80">
+            {DAY_NAMES.map((d) => (
               <div
-                key={k}
-                onDragOver={(e) => {
-                  if (dragKey) {
-                    e.preventDefault();
-                    setOverDay(k);
-                  }
-                }}
-                onDragLeave={() => setOverDay((cur) => (cur === k ? null : cur))}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  handleDrop(d);
-                }}
-                className={`group relative border-b border-r border-zinc-800/70 p-1.5 ${view === "week" ? "min-h-[320px]" : "min-h-[112px]"} ${inMonth ? "" : "bg-zinc-950/50 opacity-60"} ${overDay === k ? "bg-indigo-500/10 ring-1 ring-inset ring-indigo-500/50" : ""}`}
+                key={d}
+                className="px-2 py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-zinc-400"
               >
-                <div className="mb-1 flex items-center justify-between">
-                  <span
-                    className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-semibold ${isToday ? "bg-indigo-600 text-white" : "text-zinc-400"}`}
-                  >
-                    {d.getDate()}
-                  </span>
-                  {!isPast && (
-                    <button
-                      type="button"
-                      onClick={() => onCreateOnDate(d)}
-                      className="rounded p-0.5 text-zinc-500 opacity-0 transition hover:bg-zinc-800 hover:text-white group-hover:opacity-100"
-                      title="Create post on this day"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-                <div className="space-y-1">
-                  {list.slice(0, maxShow).map((g) => renderCard(g, view === "week"))}
-                  {list.length > maxShow && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCursor(d);
-                        setView("week");
-                      }}
-                      className="w-full text-left text-[10px] font-medium text-indigo-300 hover:underline"
-                    >
-                      +{list.length - maxShow} more
-                    </button>
-                  )}
-                </div>
+                {d}
               </div>
-            );
-          })}
+            ))}
+          </div>
+          <div className="grid grid-cols-7">
+            {days.map((d) => {
+              const k = dayKey(d);
+              const list = byDay.get(k) || [];
+              const inMonth = view === "week" || d.getMonth() === cursor.getMonth();
+              const isToday = k === todayKey;
+              const maxShow = view === "week" ? 50 : 3;
+              const isPast = startOfDay(d).getTime() < startOfDay(new Date()).getTime();
+              return (
+                <div
+                  key={k}
+                  onDragOver={(e) => {
+                    if (dragKey) {
+                      e.preventDefault();
+                      setOverDay(k);
+                    }
+                  }}
+                  onDragLeave={() => setOverDay((cur) => (cur === k ? null : cur))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleDrop(d);
+                  }}
+                  className={`group relative border-b border-r border-zinc-800/70 p-1.5 transition ${
+                    view === "week" ? "min-h-[340px]" : "min-h-[118px]"
+                  } ${inMonth ? "" : "bg-zinc-950/50 opacity-60"} ${
+                    overDay === k ? "bg-indigo-500/10 ring-1 ring-inset ring-indigo-500/50" : ""
+                  }`}
+                >
+                  <div className="mb-1 flex items-center justify-between">
+                    <span
+                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-semibold ${
+                        isToday ? "bg-indigo-600 text-white" : "text-zinc-400"
+                      }`}
+                    >
+                      {d.getDate()}
+                    </span>
+                    {!isPast && (
+                      <button
+                        type="button"
+                        onClick={() => onCreateOnDate(d)}
+                        className="rounded p-0.5 text-zinc-500 opacity-0 transition hover:bg-zinc-800 hover:text-white group-hover:opacity-100"
+                        title="Create post on this day"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    {list.slice(0, maxShow).map((g) => renderCard(g, view === "week"))}
+                    {list.length > maxShow && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCursor(d);
+                          setView("week");
+                        }}
+                        className="w-full text-left text-[10px] font-medium text-indigo-300 hover:underline"
+                      >
+                        +{list.length - maxShow} more
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
+
+      {/* READ-ONLY PREVIEW MODAL FOR PUBLISHED / PUBLISHING POSTS */}
+      {previewGroup && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setPreviewGroup(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-950 p-5 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-white">Published Post Details</h3>
+                <p className="text-xs text-zinc-400">
+                  {previewGroup.date.toLocaleString()}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewGroup(null)}
+                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {previewGroup.items[0]?.mediaUrls?.[0] && (
+              <div className="overflow-hidden rounded-xl border border-zinc-800 bg-black">
+                {isVideoUrl(previewGroup.items[0].mediaUrls[0]) ? (
+                  <video
+                    src={previewGroup.items[0].mediaUrls[0]}
+                    controls
+                    className="max-h-64 w-full object-contain"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={previewGroup.items[0].mediaUrls[0]}
+                    alt=""
+                    className="max-h-64 w-full object-contain"
+                  />
+                )}
+              </div>
+            )}
+
+            {previewGroup.items[0]?.target?.title && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                  Title
+                </p>
+                <p className="text-sm font-semibold text-white">
+                  {String(previewGroup.items[0].target.title)}
+                </p>
+              </div>
+            )}
+
+            {previewGroup.items[0]?.text && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                  Caption / Description
+                </p>
+                <p className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded-lg border border-zinc-800 bg-zinc-900/60 p-2.5 text-xs text-zinc-200">
+                  {previewGroup.items[0].text}
+                </p>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                Platforms ({previewGroup.items.length})
+              </p>
+              {previewGroup.items.map((item) => {
+                const p = PLATFORM_PILL[item.platform] || {
+                  short: item.platform,
+                  cls: "bg-zinc-800 text-zinc-300 border-zinc-700",
+                };
+                const st = STATUS_STYLE[item.status] || STATUS_STYLE.published;
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-xs"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${p.cls}`}>
+                        {p.short}
+                      </span>
+                      <span className="truncate font-medium text-white">
+                        {item.accountFullname}
+                      </span>
+                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${st.badge}`}>
+                        {st.label}
+                      </span>
+                    </div>
+                    {item.publicUrl && (
+                      <a
+                        href={item.publicUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 font-medium text-indigo-300 hover:text-indigo-200"
+                      >
+                        Live <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -6,6 +6,8 @@ import {
   LayoutDashboard,
   Send,
   CalendarClock,
+  CalendarDays,
+  Pencil,
   Users,
   Bot,
   CreditCard,
@@ -235,8 +237,14 @@ export default function DashboardClient() {
   const [activeProject, setActiveProject] = useState<string>("all");
   const [calendarKey, setCalendarKey] = useState(0);
   const [newProjectName, setNewProjectName] = useState("");
+  const [newProjectDesc, setNewProjectDesc] = useState("");
   const [newProjectColor, setNewProjectColor] = useState<string>(PROJECT_COLORS[0]);
   const [creatingProject, setCreatingProject] = useState(false);
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
+  const [editProjectName, setEditProjectName] = useState("");
+  const [editProjectDesc, setEditProjectDesc] = useState("");
+  const [editProjectColor, setEditProjectColor] = useState<string>(PROJECT_COLORS[0]);
+  const [savingProject, setSavingProject] = useState(false);
 
   const loadProjects = useCallback(async () => {
     try {
@@ -254,12 +262,37 @@ export default function DashboardClient() {
     loadProjects();
   }, [loadProjects]);
 
+  const projectRestoredRef = React.useRef(false);
+
+  // Restore project selection once from URL (?project=slug|id) first, then localStorage
   useEffect(() => {
+    if (projectRestoredRef.current) return;
+    const urlProj =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("project")
+        : searchParams.get("project");
+    if (urlProj) {
+      if (urlProj === "all" || urlProj === "none") {
+        setActiveProject(urlProj);
+        projectRestoredRef.current = true;
+        return;
+      }
+      if (projects.length > 0) {
+        const match = projects.find(
+          (pr) => pr.id === urlProj || pr.slug.toLowerCase() === urlProj.toLowerCase()
+        );
+        if (match) setActiveProject(match.id);
+        projectRestoredRef.current = true;
+        return;
+      }
+      return; // wait for projects to load before resolving slug
+    }
     try {
       const saved = window.localStorage.getItem("fc_active_project");
       if (saved) setActiveProject(saved);
     } catch {}
-  }, []);
+    projectRestoredRef.current = true;
+  }, [searchParams, projects]);
 
   useEffect(() => {
     try {
@@ -271,12 +304,24 @@ export default function DashboardClient() {
     } else {
       document.cookie = "fc_oauth_project_id=; path=/; max-age=0; SameSite=Lax";
     }
-  }, [activeProject]);
+    // Sync ?project= in URL without triggering navigation
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (activeProject === "all") {
+        url.searchParams.delete("project");
+      } else if (activeProject === "none") {
+        url.searchParams.set("project", "none");
+      } else {
+        const pr = projects.find((p) => p.id === activeProject);
+        url.searchParams.set("project", pr ? pr.slug : activeProject);
+      }
+      window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+    }
+  }, [activeProject, projects]);
 
   // If the selected project was deleted, fall back to All
   useEffect(() => {
     if (
-      projects.length >= 0 &&
       activeProject !== "all" &&
       activeProject !== "none" &&
       projects.length > 0 &&
@@ -293,11 +338,16 @@ export default function DashboardClient() {
       const res = await fetch("/api/dashboard/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newProjectName, color: newProjectColor }),
+        body: JSON.stringify({
+          name: newProjectName,
+          color: newProjectColor,
+          description: newProjectDesc,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create project");
       setNewProjectName("");
+      setNewProjectDesc("");
       await loadProjects();
       setActiveProject(data.id);
       showToast("success", "Project created.");
@@ -308,18 +358,28 @@ export default function DashboardClient() {
     }
   };
 
-  const handleUpdateProject = async (id: string, patch: { name?: string; color?: string }) => {
-    const res = await fetch("/api/dashboard/projects", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, ...patch }),
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      showToast("error", data.error || "Failed to update project");
-      return;
+  const handleUpdateProject = async (
+    id: string,
+    patch: { name?: string; color?: string; description?: string }
+  ) => {
+    setSavingProject(true);
+    try {
+      const res = await fetch("/api/dashboard/projects", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, ...patch }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showToast("error", data.error || "Failed to update project");
+        return false;
+      }
+      await loadProjects();
+      showToast("success", "Project updated.");
+      return true;
+    } finally {
+      setSavingProject(false);
     }
-    await loadProjects();
   };
 
   const handleDeleteProject = async (id: string, name: string) => {
@@ -400,6 +460,22 @@ export default function DashboardClient() {
 
   // Compose state
   const [selectedAccounts, setSelectedAccounts] = useState<string[]>([]);
+
+  // Prevent accidentally publishing to hidden accounts from another project after switching projects
+  useEffect(() => {
+    if (activeProject === "all") return;
+    const allowedIds = new Set(
+      accounts
+        .filter((a) =>
+          activeProject === "none" ? !a.projectId : a.projectId === activeProject
+        )
+        .map((a) => a.id)
+    );
+    setSelectedAccounts((prev) => {
+      const next = prev.filter((id) => allowedIds.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [activeProject, accounts]);
   const [caption, setCaption] = useState("");
   const [useSameText, setUseSameText] = useState(true);
   const [ytDescription, setYtDescription] = useState("");
@@ -568,8 +644,12 @@ export default function DashboardClient() {
     }
     setMobileMenuOpen(false);
     if (typeof window !== "undefined") {
-      const nextUrl = nextTab === "overview" ? "/app" : `/app?tab=${nextTab}`;
-      window.history.replaceState(null, "", nextUrl);
+      const curProj = new URLSearchParams(window.location.search).get("project");
+      const qs = new URLSearchParams();
+      if (nextTab !== "overview") qs.set("tab", nextTab);
+      if (curProj) qs.set("project", curProj);
+      const qStr = qs.toString();
+      window.history.replaceState(null, "", qStr ? `/app?${qStr}` : "/app");
     }
   }, []);
 
@@ -787,6 +867,7 @@ export default function DashboardClient() {
         setFbLink("");
       }
       await loadAll();
+      setCalendarKey((k) => k + 1);
       selectTab("queue");
     } catch (err) {
       showToast("error", err instanceof Error ? err.message : "Post error");
@@ -1172,7 +1253,7 @@ export default function DashboardClient() {
     icon: React.ReactNode;
   }> = [
     { id: "compose", label: "Compose & Schedule", icon: <Send className="h-3.5 w-3.5" /> },
-    { id: "calendar", label: "Calendar", icon: <CalendarClock className="h-3.5 w-3.5" /> },
+    { id: "calendar", label: "Calendar", icon: <CalendarDays className="h-3.5 w-3.5" /> },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-3.5 w-3.5" /> },
     { id: "comments", label: "Comments Reader", icon: <MessageSquare className="h-3.5 w-3.5" /> },
     { id: "analytics", label: "YouTube Explorer", icon: <BarChart3 className="h-3.5 w-3.5" /> },
@@ -3491,89 +3572,161 @@ export default function DashboardClient() {
                   Group accounts by brand or channel (e.g. Clues &amp; Lies → Instagram + Facebook + YouTube). Deleting a project never deletes accounts or posts.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  value={newProjectName}
-                  onChange={(e) => setNewProjectName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleCreateProject();
-                  }}
-                  placeholder="New project name (e.g. Clues & Lies)"
-                  maxLength={60}
-                  className="min-w-[220px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500"
-                />
-                <div className="flex gap-1">
-                  {PROJECT_COLORS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setNewProjectColor(c)}
-                      className={`h-6 w-6 rounded-full border-2 ${newProjectColor === c ? "border-white" : "border-transparent"}`}
-                      style={{ background: c }}
-                      aria-label={`Color ${c}`}
-                    />
-                  ))}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    value={newProjectName}
+                    onChange={(e) => setNewProjectName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleCreateProject();
+                    }}
+                    placeholder="New project name (e.g. Clues & Lies)"
+                    maxLength={60}
+                    className="min-w-[200px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500"
+                  />
+                  <input
+                    value={newProjectDesc}
+                    onChange={(e) => setNewProjectDesc(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleCreateProject();
+                    }}
+                    placeholder="Optional description (e.g. Riddle shorts brand)"
+                    maxLength={200}
+                    className="min-w-[200px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500"
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCreateProject}
-                  disabled={creatingProject || !newProjectName.trim()}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-                >
-                  {creatingProject ? "Creating..." : "Create Project"}
-                </button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] text-zinc-500 mr-1">Color:</span>
+                    {PROJECT_COLORS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setNewProjectColor(c)}
+                        className={`h-6 w-6 rounded-full border-2 transition ${newProjectColor === c ? "border-white scale-110" : "border-transparent opacity-80 hover:opacity-100"}`}
+                        style={{ background: c }}
+                        aria-label={`Color ${c}`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCreateProject}
+                    disabled={creatingProject || !newProjectName.trim()}
+                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                  >
+                    {creatingProject ? "Creating..." : "Create Project"}
+                  </button>
+                </div>
               </div>
               {projects.length > 0 && (
-                <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                  {projects.map((pr) => (
-                    <div key={pr.id} className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: pr.color }} />
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-white">{pr.name}</p>
-                          <p className="text-[11px] text-zinc-500">
-                            {pr.accountCount || 0} accounts
-                            {(pr.platforms || []).length > 0 &&
-                              " • " +
-                                (pr.platforms || [])
-                                  .map((pl) => (pl === "instagram" ? "IG" : pl === "facebook" ? "FB" : "YT") + "✓")
-                                  .join(" ")}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <div className="hidden gap-0.5 sm:flex">
-                          {PROJECT_COLORS.slice(0, 4).map((c) => (
-                            <button
-                              key={c}
-                              type="button"
-                              onClick={() => handleUpdateProject(pr.id, { color: c })}
-                              className="h-3.5 w-3.5 rounded-full"
-                              style={{ background: c }}
-                              aria-label="Change color"
+                <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                  {projects.map((pr) => {
+                    const isEditing = editingProjectId === pr.id;
+                    if (isEditing) {
+                      return (
+                        <div key={pr.id} className="space-y-2.5 rounded-lg border border-indigo-500/50 bg-zinc-950 p-3">
+                          <div className="space-y-2">
+                            <input
+                              value={editProjectName}
+                              onChange={(e) => setEditProjectName(e.target.value)}
+                              placeholder="Project name"
+                              maxLength={60}
+                              className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-sm text-white"
                             />
-                          ))}
+                            <input
+                              value={editProjectDesc}
+                              onChange={(e) => setEditProjectDesc(e.target.value)}
+                              placeholder="Optional description"
+                              maxLength={200}
+                              className="w-full rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 placeholder:text-zinc-500"
+                            />
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap gap-1.5">
+                              {PROJECT_COLORS.map((c) => (
+                                <button
+                                  key={c}
+                                  type="button"
+                                  onClick={() => setEditProjectColor(c)}
+                                  className={`h-5 w-5 rounded-full border-2 ${editProjectColor === c ? "border-white scale-110" : "border-transparent opacity-75"}`}
+                                  style={{ background: c }}
+                                  aria-label={`Color ${c}`}
+                                />
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setEditingProjectId(null)}
+                                className="rounded-md border border-zinc-800 px-2.5 py-1 text-xs text-zinc-400 hover:text-white"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                disabled={savingProject || !editProjectName.trim()}
+                                onClick={async () => {
+                                  const ok = await handleUpdateProject(pr.id, {
+                                    name: editProjectName.trim(),
+                                    description: editProjectDesc.trim(),
+                                    color: editProjectColor,
+                                  });
+                                  if (ok) setEditingProjectId(null);
+                                }}
+                                className="rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                              >
+                                {savingProject ? "Saving..." : "Save"}
+                              </button>
+                            </div>
+                          </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const n = window.prompt("Rename project", pr.name);
-                            if (n && n.trim()) handleUpdateProject(pr.id, { name: n.trim() });
-                          }}
-                          className="rounded-md border border-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:text-white"
-                        >
-                          Rename
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteProject(pr.id, pr.name)}
-                          className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                      );
+                    }
+                    return (
+                      <div key={pr.id} className="flex items-start justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
+                        <div className="flex min-w-0 items-start gap-2.5">
+                          <span className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ background: pr.color }} />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-white">{pr.name}</p>
+                            {pr.description && (
+                              <p className="truncate text-xs text-zinc-400">{pr.description}</p>
+                            )}
+                            <p className="text-[11px] text-zinc-500 mt-0.5">
+                              {pr.accountCount || 0} accounts
+                              {(pr.platforms || []).length > 0 &&
+                                " • " +
+                                  (pr.platforms || [])
+                                    .map((pl) => (pl === "instagram" ? "IG" : pl === "facebook" ? "FB" : "YT") + "✓")
+                                    .join(" ")}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingProjectId(pr.id);
+                              setEditProjectName(pr.name);
+                              setEditProjectDesc(pr.description || "");
+                              setEditProjectColor(pr.color || PROJECT_COLORS[0]);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:border-zinc-700 hover:text-white"
+                          >
+                            <Pencil className="h-3 w-3" /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProject(pr.id, pr.name)}
+                            className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
+                            title="Delete project"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -4471,18 +4624,20 @@ export default function DashboardClient() {
           onSaved={async (msg) => {
             showToast("success", msg);
             await loadAll();
+            setCalendarKey((k) => k + 1);
           }}
         />
       )}
 
       {showBulkReschedule && (
         <BulkRescheduleModal
-          posts={posts}
-          accounts={accounts}
+          posts={posts.filter(postInProject)}
+          accounts={visibleAccounts}
           onClose={() => setShowBulkReschedule(false)}
           onSaved={async (msg) => {
             showToast("success", msg);
             await loadAll();
+            setCalendarKey((k) => k + 1);
           }}
         />
       )}

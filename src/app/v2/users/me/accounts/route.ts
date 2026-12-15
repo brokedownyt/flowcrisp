@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureDb } from "@/lib/db";
 import { requireApiKey } from "@/lib/auth";
+import { resolveUserProjectId } from "@/lib/projects";
 
 export async function GET(req: NextRequest) {
   const auth = await requireApiKey(req);
@@ -17,23 +18,37 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const db = await ensureDb();
+  const projectRef = req.nextUrl.searchParams.get("project")?.trim() || null;
+  const clauses: string[] = ["a.user_id = ?", "a.platform != 'youtube'"];
+  const args: (string | number)[] = [auth.userId];
 
-  const res = platform
-    ? await db.execute({
-        sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, created_at
-              FROM social_accounts
-              WHERE user_id = ? AND platform = ? AND platform != 'youtube'
-              ORDER BY created_at DESC`,
-        args: [auth.userId, platform],
-      })
-    : await db.execute({
-        sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, created_at
-              FROM social_accounts
-              WHERE user_id = ? AND platform != 'youtube'
-              ORDER BY created_at DESC`,
-        args: [auth.userId],
-      });
+  if (platform) {
+    clauses.push("a.platform = ?");
+    args.push(platform);
+  }
+
+  if (projectRef) {
+    const projectId = await resolveUserProjectId(auth.userId, projectRef);
+    if (!projectId) {
+      return NextResponse.json(
+        { error: `Project '${projectRef}' not found.` },
+        { status: 404 }
+      );
+    }
+    clauses.push("a.project_id = ?");
+    args.push(projectId);
+  }
+
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: `SELECT a.id, a.platform, a.external_id, a.parent_account_id, a.username, a.fullname, a.avatar_url, a.created_at,
+                 a.project_id, p.name AS project_name
+          FROM social_accounts a
+          LEFT JOIN social_projects p ON p.id = a.project_id
+          WHERE ${clauses.join(" AND ")}
+          ORDER BY a.created_at DESC`,
+    args,
+  });
 
   const items = res.rows.map((r) => {
     const plat = String(r.platform);
@@ -45,6 +60,8 @@ export async function GET(req: NextRequest) {
       username: String(r.username),
       fullname: String(r.fullname),
       avatarUrl: r.avatar_url ? String(r.avatar_url) : null,
+      projectId: r.project_id ? String(r.project_id) : null,
+      projectName: r.project_name ? String(r.project_name) : null,
       createdAt: String(r.created_at),
     };
   });

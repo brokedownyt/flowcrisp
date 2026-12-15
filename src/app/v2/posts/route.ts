@@ -5,6 +5,7 @@ import { ensureDb } from "@/lib/db";
 import { requireApiKey } from "@/lib/auth";
 import { checkUserUsageLimits } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
+import { resolveUserProjectId } from "@/lib/projects";
 
 const CreatePostSchema = z.object({
   post: z.object({
@@ -44,6 +45,7 @@ export async function GET(req: NextRequest) {
       { status: 403 }
     );
   }
+  const projectRef = req.nextUrl.searchParams.get("project")?.trim() || null;
   const limit = Math.min(
     Number(req.nextUrl.searchParams.get("limit") || 50),
     200
@@ -60,6 +62,19 @@ export async function GET(req: NextRequest) {
   if (platform) {
     clauses.push("platform = ?");
     args.push(platform);
+  }
+  if (projectRef) {
+    const projectId = await resolveUserProjectId(auth.userId, projectRef);
+    if (!projectId) {
+      return NextResponse.json(
+        { error: `Project '${projectRef}' not found.` },
+        { status: 404 }
+      );
+    }
+    clauses.push(
+      "account_id IN (SELECT id FROM social_accounts WHERE user_id = ? AND project_id = ?)"
+    );
+    args.push(auth.userId, projectId);
   }
 
   args.push(limit);

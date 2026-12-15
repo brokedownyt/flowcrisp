@@ -28,6 +28,21 @@ export async function GET() {
         get: {
           operationId: "listConnectedAccounts",
           summary: "List connected Instagram and Facebook Page accounts",
+          parameters: [
+            {
+              name: "platform",
+              in: "query",
+              required: false,
+              schema: { type: "string", enum: ["instagram", "facebook"] },
+            },
+            {
+              name: "project",
+              in: "query",
+              required: false,
+              description: "Optional project (brand) id or slug",
+              schema: { type: "string" },
+            },
+          ],
           responses: {
             "200": { description: "List of connected Instagram and Facebook accounts" },
           },
@@ -37,6 +52,27 @@ export async function GET() {
         get: {
           operationId: "listPosts",
           summary: "List scheduled, published, and failed Instagram and Facebook posts",
+          parameters: [
+            {
+              name: "status",
+              in: "query",
+              required: false,
+              schema: { type: "string", enum: ["scheduled", "publishing", "published", "failed"] },
+            },
+            {
+              name: "platform",
+              in: "query",
+              required: false,
+              schema: { type: "string", enum: ["instagram", "facebook"] },
+            },
+            {
+              name: "project",
+              in: "query",
+              required: false,
+              description: "Optional project (brand) id or slug",
+              schema: { type: "string" },
+            },
+          ],
           responses: {
             "200": { description: "List of posts" },
           },
