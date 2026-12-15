@@ -1,5 +1,10 @@
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
+import {
+  generateUniqueProjectSlug,
+  resolveUserProjectId,
+  sanitizeProjectColor,
+} from "@/lib/projects";
 import { checkUserUsageLimits } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
 import {
@@ -189,7 +194,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_list_accounts",
     description:
-      "[FlowCrisp Social] List connected Instagram and Facebook Page accounts for the authenticated user. (YouTube channels are strictly web-dashboard-only and excluded from MCP/API access.)",
+      "[FlowCrisp Social] List connected Instagram and Facebook Page accounts for the authenticated user, optionally filtered by project (brand). (YouTube channels are strictly web-dashboard-only and excluded from MCP/API access.)",
     inputSchema: {
       type: "object",
       properties: {
@@ -197,6 +202,10 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           type: "string",
           enum: ["instagram", "facebook"],
           description: "Optional filter by platform (instagram or facebook)",
+        },
+        project: {
+          type: "string",
+          description: "Optional project (brand) id or slug from flowcrisp_list_projects",
         },
       },
     },
@@ -208,17 +217,24 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           "YouTube accounts and actions are exclusively available inside the FlowCrisp web dashboard (https://flowcrisp.com/app) and are excluded from MCP and external REST API access."
         );
       }
-      const res = platform
-        ? await db.execute({
-            sql: `SELECT id, platform, external_id, username, fullname FROM social_accounts
-                  WHERE user_id = ? AND platform = ? AND platform != 'youtube' ORDER BY created_at DESC`,
-            args: [userId, platform],
-          })
-        : await db.execute({
-            sql: `SELECT id, platform, external_id, username, fullname FROM social_accounts
-                  WHERE user_id = ? AND platform != 'youtube' ORDER BY created_at DESC`,
-            args: [userId],
-          });
+      const conds = ["a.user_id = ?", "a.platform != 'youtube'"];
+      const sqlArgs: (string | number)[] = [userId];
+      if (platform) {
+        conds.push("a.platform = ?");
+        sqlArgs.push(platform);
+      }
+      if (args.project) {
+        const pid = await resolveUserProjectId(userId, String(args.project));
+        if (!pid) throw new Error(`Project '${String(args.project)}' not found. Call flowcrisp_list_projects first.`);
+        conds.push("a.project_id = ?");
+        sqlArgs.push(pid);
+      }
+      const res = await db.execute({
+        sql: `SELECT a.id, a.platform, a.external_id, a.username, a.fullname, a.project_id, p.name AS project_name
+              FROM social_accounts a LEFT JOIN social_projects p ON p.id = a.project_id
+              WHERE ${conds.join(" AND ")} ORDER BY a.created_at DESC`,
+        args: sqlArgs,
+      });
 
       return {
         accounts: res.rows.map((r) => ({
@@ -226,8 +242,112 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           platform: String(r.platform),
           username: String(r.username),
           fullname: String(r.fullname),
+          projectId: r.project_id ? String(r.project_id) : null,
+          projectName: r.project_name ? String(r.project_name) : null,
         })),
       };
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_list_projects",
+    description:
+      "[FlowCrisp Social] List your projects (brands) with their connected Instagram/Facebook accounts count. Use a project id or slug to filter accounts and posts.",
+    inputSchema: { type: "object", properties: {} },
+    handler: async (userId) => {
+      const db = await ensureDb();
+      const res = await db.execute({
+        sql: `SELECT p.id, p.name, p.slug, p.color, p.description,
+                (SELECT COUNT(*) FROM social_accounts a WHERE a.project_id = p.id AND a.platform != 'youtube') AS account_count
+              FROM social_projects p WHERE p.user_id = ? ORDER BY p.created_at ASC`,
+        args: [userId],
+      });
+      return {
+        projects: res.rows.map((r) => ({
+          projectId: String(r.id),
+          name: String(r.name),
+          slug: String(r.slug),
+          color: String(r.color),
+          description: String(r.description || ""),
+          accountCount: Number(r.account_count || 0),
+        })),
+      };
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_create_project",
+    description:
+      "[FlowCrisp Social] Create a new project (brand/channel group), e.g. 'Clues & Lies', to organize connected accounts.",
+    inputSchema: {
+      type: "object",
+      required: ["name"],
+      properties: {
+        name: { type: "string", description: "Project / brand name" },
+        color: { type: "string", description: "Optional hex color like #6366f1" },
+        description: { type: "string" },
+      },
+    },
+    handler: async (userId, args) => {
+      const name = String(args.name || "").trim().slice(0, 60);
+      if (!name) throw new Error("Project name is required.");
+      const db = await ensureDb();
+      const id = crypto.randomUUID();
+      const now = new Date().toISOString();
+      const slug = await generateUniqueProjectSlug(userId, name);
+      await db.execute({
+        sql: `INSERT INTO social_projects (id, user_id, name, slug, color, description, created_at, updated_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [
+          id,
+          userId,
+          name,
+          slug,
+          sanitizeProjectColor(args.color ? String(args.color) : null),
+          String(args.description || "").trim().slice(0, 300),
+          now,
+          now,
+        ],
+      });
+      return { projectId: id, slug, name };
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_assign_account_project",
+    description:
+      "[FlowCrisp Social] Move a connected Instagram or Facebook account into a project (or pass an empty project to unassign). YouTube accounts are web-dashboard-only.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId"],
+      properties: {
+        accountId: { type: "string", description: "accountId from flowcrisp_list_accounts" },
+        project: { type: "string", description: "Project id or slug. Empty/omitted = unassign." },
+      },
+    },
+    handler: async (userId, args) => {
+      const db = await ensureDb();
+      const accountId = String(args.accountId || "").trim();
+      const acc = await db.execute({
+        sql: "SELECT id, platform FROM social_accounts WHERE id = ? AND user_id = ? LIMIT 1",
+        args: [accountId, userId],
+      });
+      if (!acc.rows[0]) throw new Error(`Account '${accountId}' not found. Call flowcrisp_list_accounts first.`);
+      if (String(acc.rows[0].platform) === "youtube") {
+        throw new Error(
+          "YouTube accounts are exclusively managed inside the FlowCrisp web dashboard and are excluded from MCP and external REST API access."
+        );
+      }
+      let projectId: string | null = null;
+      if (args.project) {
+        projectId = await resolveUserProjectId(userId, String(args.project));
+        if (!projectId) throw new Error(`Project '${String(args.project)}' not found. Call flowcrisp_list_projects first.`);
+      }
+      await db.execute({
+        sql: "UPDATE social_accounts SET project_id = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+        args: [projectId, new Date().toISOString(), accountId, userId],
+      });
+      return { ok: true, accountId, projectId };
     },
   },
   {
@@ -367,6 +487,10 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           type: "string",
           enum: ["scheduled", "publishing", "published", "failed"],
         },
+        project: {
+          type: "string",
+          description: "Optional project (brand) id or slug from flowcrisp_list_projects",
+        },
         limit: {
           type: "number",
           description: "Max posts to return (default 20, max 100)",
@@ -377,17 +501,24 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       const db = await ensureDb();
       const status = args.status ? String(args.status) : null;
       const limit = Math.min(Number(args.limit || 20), 100);
-      const res = status
-        ? await db.execute({
-            sql: `SELECT id, account_id, platform, status, text, scheduled_time, published_at, public_url, error_message
-                  FROM posts WHERE user_id = ? AND platform != 'youtube' AND status = ? ORDER BY created_at DESC LIMIT ?`,
-            args: [userId, status, limit],
-          })
-        : await db.execute({
-            sql: `SELECT id, account_id, platform, status, text, scheduled_time, published_at, public_url, error_message
-                  FROM posts WHERE user_id = ? AND platform != 'youtube' ORDER BY created_at DESC LIMIT ?`,
-            args: [userId, limit],
-          });
+      const conds = ["user_id = ?", "platform != 'youtube'"];
+      const sqlArgs: (string | number)[] = [userId];
+      if (status) {
+        conds.push("status = ?");
+        sqlArgs.push(status);
+      }
+      if (args.project) {
+        const pid = await resolveUserProjectId(userId, String(args.project));
+        if (!pid) throw new Error(`Project '${String(args.project)}' not found. Call flowcrisp_list_projects first.`);
+        conds.push("account_id IN (SELECT id FROM social_accounts WHERE user_id = ? AND project_id = ?)");
+        sqlArgs.push(userId, pid);
+      }
+      sqlArgs.push(limit);
+      const res = await db.execute({
+        sql: `SELECT id, account_id, platform, status, text, scheduled_time, published_at, public_url, error_message
+              FROM posts WHERE ${conds.join(" AND ")} ORDER BY created_at DESC LIMIT ?`,
+        args: sqlArgs,
+      });
 
       return {
         posts: res.rows.map((r) => ({

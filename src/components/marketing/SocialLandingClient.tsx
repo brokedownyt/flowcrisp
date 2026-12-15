@@ -99,7 +99,7 @@ const SOCIAL_FAQS = [
   },
   {
     q: "Can Claude, ChatGPT, or n8n publish posts automatically?",
-    a: "Yes for Instagram and Facebook Pages — all 7 Social MCP tools are live on https://flowcrisp.com/api/mcp and mirrored on our /v2 REST API. YouTube uploads, scheduling, analytics, and comments are strictly first-party web-dashboard features initiated directly by the authenticated creator and are excluded from MCP and external REST API access.",
+    a: "Yes for Instagram and Facebook Pages — all 10 Social MCP tools are live on https://flowcrisp.com/api/mcp, with core publishing also available on our /v2 REST API. YouTube uploads, scheduling, analytics, and comments are strictly first-party web-dashboard features initiated directly by the authenticated creator and are excluded from MCP and external REST API access.",
   },
 ];
 
@@ -158,7 +158,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed"
           >
             Replace separate social schedulers and comment readers with one
-            lightning-fast web dashboard — plus 7 MCP tools for Instagram &amp; Facebook Page
+            lightning-fast web dashboard — plus 10 MCP tools for Instagram &amp; Facebook Page
             automation (YouTube is strictly web-dashboard-only).
           </motion.p>
 
@@ -189,7 +189,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
               { value: "3 Platforms", label: "Instagram, Facebook & YouTube (Web)" },
               { value: "API v3", label: "Official YouTube Explorer" },
               { value: "1-Min", label: "Precision Auto-Publish Cron" },
-              { value: "7 Tools", label: "IG & FB Social MCP Endpoints" },
+              { value: "10 Tools", label: "IG & FB Social MCP Endpoints" },
             ].map((s) => (
               <StaggerItem key={s.label}>
                 <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
@@ -442,7 +442,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                     ["IG Reels + FB + YT Shorts Scheduling", true, true, false],
                     ["Unified Comments Reader + JSON Export", true, false, true],
                     ["YouTube Video & Channel Explorer (Official API v3, Web Dashboard)", true, false, false],
-                    ["Native Streamable MCP Server (7 IG/FB Social Tools)", true, false, false],
+                    ["Native Streamable MCP Server (10 IG/FB Social Tools)", true, false, false],
                     ["REST /v2 API Included on Free & Pro (IG/FB)", true, false, false],
                   ].map(([label, fc, sched, seo]) => (
                     <tr key={String(label)} className="hover:bg-zinc-900/40">
@@ -488,7 +488,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <Bot className="h-4 w-4" /> Built for Instagram &amp; Facebook Automation
               </p>
               <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-white">
-                7 Live IG &amp; FB Social MCP Tools Ready Out of the Box
+                10 Live IG &amp; FB Social MCP Tools Ready Out of the Box
               </h2>
               <p className="mt-2 text-xs text-zinc-400">
                 Note: YouTube uploads, scheduling, analytics, and comments are strictly first-party

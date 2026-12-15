@@ -353,9 +353,21 @@ export async function ensureDb(): Promise<Client> {
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       )`,
+      `CREATE TABLE IF NOT EXISTS social_projects (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        slug TEXT NOT NULL,
+        color TEXT NOT NULL DEFAULT '#6366f1',
+        description TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(user_id, slug)
+      )`,
       `CREATE INDEX IF NOT EXISTS idx_posts_status_scheduled ON posts(status, scheduled_time)`,
       `CREATE INDEX IF NOT EXISTS idx_posts_user_created ON posts(user_id, created_at DESC)`,
       `CREATE INDEX IF NOT EXISTS idx_accounts_user ON social_accounts(user_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_social_projects_user ON social_projects(user_id, created_at ASC)`,
       `CREATE INDEX IF NOT EXISTS idx_keys_user ON api_keys(user_id)`,
       `CREATE INDEX IF NOT EXISTS idx_entitlements_user ON user_entitlements(user_id)`,
       `CREATE INDEX IF NOT EXISTS idx_carousel_projects_user ON carousel_projects(user_id, updated_at DESC)`,
@@ -378,8 +390,16 @@ export async function ensureDb(): Promise<Client> {
   // Backwards-compatible migrations if upgrading an earlier single-tenant DB
   await safeAddColumn(db, "api_keys", "user_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "social_accounts", "user_id TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "social_accounts", "project_id TEXT");
   await safeAddColumn(db, "media_assets", "user_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "posts", "user_id TEXT NOT NULL DEFAULT ''");
+  try {
+    await db.execute(
+      "CREATE INDEX IF NOT EXISTS idx_social_accounts_project ON social_accounts(user_id, project_id)"
+    );
+  } catch {
+    // ignore
+  }
 
   // WhatsApp Phase 2B: AI Smart Chatbot + Human Handoff columns
   await safeAddColumn(db, "wa_accounts", "ai_bot_enabled INTEGER NOT NULL DEFAULT 0");
@@ -420,9 +440,21 @@ export interface UserRow {
   created_at: string;
 }
 
+export interface SocialProjectRow {
+  id: string;
+  user_id: string;
+  name: string;
+  slug: string;
+  color: string;
+  description: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SocialAccountRow {
   id: string;
   user_id: string;
+  project_id?: string | null;
   platform: Platform;
   external_id: string;
   parent_account_id: string | null;

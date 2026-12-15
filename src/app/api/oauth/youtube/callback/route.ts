@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
+import { assignOAuthAccountsToProject } from "@/lib/projects";
 import { canConnectSocialAccount, getCurrentUser } from "@/lib/session";
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const settings = await getAllSettings();
   const user = await getCurrentUser();
   if (!user) {
@@ -125,4 +126,16 @@ export async function GET(req: NextRequest) {
       )}`
     );
   }
+}
+
+export async function GET(req: NextRequest) {
+  const startedAt = new Date(Date.now() - 2000).toISOString();
+  const res = await handleGET(req);
+  try {
+    await assignOAuthAccountsToProject(req, startedAt);
+    res.cookies.delete("fc_oauth_project_id");
+  } catch {
+    // non-fatal: account stays Unassigned
+  }
+  return res;
 }

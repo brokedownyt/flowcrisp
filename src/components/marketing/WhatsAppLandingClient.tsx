@@ -558,7 +558,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 "2 WhatsApp Numbers & 25,000 CRM Contacts (0% Markup)",
                 "FlowCrisp Social (25 Accounts, 1,500 Posts/mo, YouTube Explorer)",
                 "Unified Comments Reader & Multi-Platform Queue",
-                "All 23 Unified MCP Tools & REST API",
+                "All 26 Unified MCP Tools & REST API",
               ],
             },
             {

@@ -51,12 +51,15 @@ import { PricingBundleBuilder } from "@/components/marketing/PricingBundleBuilde
 import EditPostModal from "@/components/EditPostModal";
 import BulkRescheduleModal from "@/components/BulkRescheduleModal";
 import { uploadMediaFile } from "@/lib/clientUpload";
+import ContentCalendar from "@/components/ContentCalendar";
+import { PROJECT_COLORS, type SocialProjectItem } from "@/lib/projects.shared";
 
 type TabId =
   | "overview"
   | "compose"
   | "whatsapp"
   | "queue"
+  | "calendar"
   | "comments"
   | "analytics"
   | "accounts"
@@ -96,6 +99,7 @@ interface AccountItem {
   username: string;
   fullname: string;
   createdAt: string;
+  projectId?: string | null;
 }
 
 interface PostItem {
@@ -226,6 +230,123 @@ export default function DashboardClient() {
     initialPostId: string;
   } | null>(null);
   const [socialMenuOpen, setSocialMenuOpen] = useState(false);
+  const [projects, setProjects] = useState<SocialProjectItem[]>([]);
+  const [unassignedCount, setUnassignedCount] = useState(0);
+  const [activeProject, setActiveProject] = useState<string>("all");
+  const [calendarKey, setCalendarKey] = useState(0);
+  const [newProjectName, setNewProjectName] = useState("");
+  const [newProjectColor, setNewProjectColor] = useState<string>(PROJECT_COLORS[0]);
+  const [creatingProject, setCreatingProject] = useState(false);
+
+  const loadProjects = useCallback(async () => {
+    try {
+      const res = await fetch("/api/dashboard/projects");
+      if (!res.ok) return;
+      const data = await res.json();
+      setProjects(data.items || []);
+      setUnassignedCount(data.unassignedCount || 0);
+    } catch {
+      // non-fatal
+    }
+  }, []);
+
+  useEffect(() => {
+    loadProjects();
+  }, [loadProjects]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("fc_active_project");
+      if (saved) setActiveProject(saved);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("fc_active_project", activeProject);
+    } catch {}
+    // Auto-assign newly connected accounts to the selected project (read by OAuth callbacks)
+    if (activeProject !== "all" && activeProject !== "none") {
+      document.cookie = `fc_oauth_project_id=${encodeURIComponent(activeProject)}; path=/; max-age=3600; SameSite=Lax`;
+    } else {
+      document.cookie = "fc_oauth_project_id=; path=/; max-age=0; SameSite=Lax";
+    }
+  }, [activeProject]);
+
+  // If the selected project was deleted, fall back to All
+  useEffect(() => {
+    if (
+      projects.length >= 0 &&
+      activeProject !== "all" &&
+      activeProject !== "none" &&
+      projects.length > 0 &&
+      !projects.some((pr) => pr.id === activeProject)
+    ) {
+      setActiveProject("all");
+    }
+  }, [projects, activeProject]);
+
+  const handleCreateProject = async () => {
+    if (!newProjectName.trim()) return;
+    setCreatingProject(true);
+    try {
+      const res = await fetch("/api/dashboard/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newProjectName, color: newProjectColor }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to create project");
+      setNewProjectName("");
+      await loadProjects();
+      setActiveProject(data.id);
+      showToast("success", "Project created.");
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Failed to create project");
+    } finally {
+      setCreatingProject(false);
+    }
+  };
+
+  const handleUpdateProject = async (id: string, patch: { name?: string; color?: string }) => {
+    const res = await fetch("/api/dashboard/projects", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...patch }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      showToast("error", data.error || "Failed to update project");
+      return;
+    }
+    await loadProjects();
+  };
+
+  const handleDeleteProject = async (id: string, name: string) => {
+    if (!window.confirm(`Delete project "${name}"? Accounts and posts are NOT deleted — accounts just become Unassigned.`)) return;
+    const res = await fetch(`/api/dashboard/projects?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (!res.ok) {
+      showToast("error", "Failed to delete project");
+      return;
+    }
+    if (activeProject === id) setActiveProject("all");
+    await Promise.all([loadProjects(), loadAll()]);
+    showToast("success", "Project deleted. Accounts moved to Unassigned.");
+  };
+
+  const handleMoveAccount = async (accountId: string, projectId: string) => {
+    const res = await fetch("/api/dashboard/accounts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: accountId, projectId: projectId || null }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      showToast("error", data.error || "Failed to move account");
+      return;
+    }
+    await Promise.all([loadProjects(), loadAll()]);
+  };
   const [billingCurrency, setBillingCurrency] = useState<"INR" | "USD">("INR");
   const [billingInitialApps, setBillingInitialApps] = useState<AppId[] | undefined>(() => {
     const raw = searchParams.get("apps");
@@ -237,6 +358,15 @@ export default function DashboardClient() {
   const [usage, setUsage] = useState<UsageInfo | null>(null);
   const [accounts, setAccounts] = useState<AccountItem[]>([]);
   const [posts, setPosts] = useState<PostItem[]>([]);
+  const projectById = new Map(projects.map((pr) => [pr.id, pr]));
+  const accountMatchesProject = (a: AccountItem) =>
+    activeProject === "all"
+      ? true
+      : activeProject === "none"
+      ? !a.projectId
+      : a.projectId === activeProject;
+  const visibleAccounts = accounts.filter(accountMatchesProject);
+
   const [apiKeys, setApiKeys] = useState<ApiKeyItem[]>([]);
   const [adminUsers, setAdminUsers] = useState<AdminUserRow[]>([]);
   const [adminStats, setAdminStats] = useState<AdminStats | null>(null);
@@ -417,6 +547,7 @@ export default function DashboardClient() {
 
   const socialTabIds: TabId[] = [
     "compose",
+    "calendar",
     "queue",
     "comments",
     "analytics",
@@ -427,6 +558,7 @@ export default function DashboardClient() {
     setActiveTab(nextTab);
     if (
       nextTab === "compose" ||
+      nextTab === "calendar" ||
       nextTab === "queue" ||
       nextTab === "comments" ||
       nextTab === "analytics" ||
@@ -473,6 +605,7 @@ export default function DashboardClient() {
       "compose",
       "whatsapp",
       "queue",
+      "calendar",
       "comments",
       "analytics",
       "accounts",
@@ -485,6 +618,7 @@ export default function DashboardClient() {
       setActiveTab(resolvedTab);
       if (
         resolvedTab === "compose" ||
+        resolvedTab === "calendar" ||
         resolvedTab === "queue" ||
         resolvedTab === "comments" ||
         resolvedTab === "analytics" ||
@@ -977,10 +1111,16 @@ export default function DashboardClient() {
   const primaryKey = apiKeys[0]?.keyValue || "YOUR_API_KEY";
   const baseUrl = settings.appUrl || "https://flowcrisp.com";
 
+  const accountProjectMap = new Map(accounts.map((a) => [a.id, a.projectId || null]));
+  const postInProject = (p: PostItem) => {
+    if (activeProject === "all") return true;
+    const pid = accountProjectMap.get(p.accountId) || null;
+    return activeProject === "none" ? !pid : pid === activeProject;
+  };
   const filteredPosts = (
     queueFilter === "all"
-      ? [...posts]
-      : posts.filter((p) => p.status === queueFilter)
+      ? posts.filter(postInProject)
+      : posts.filter((p) => p.status === queueFilter && postInProject(p))
   ).sort((a, b) => {
     if (queueFilter === "scheduled" || queueFilter === "pending_approval") {
       const aTime = a.scheduledTime
@@ -1032,6 +1172,7 @@ export default function DashboardClient() {
     icon: React.ReactNode;
   }> = [
     { id: "compose", label: "Compose & Schedule", icon: <Send className="h-3.5 w-3.5" /> },
+    { id: "calendar", label: "Calendar", icon: <CalendarClock className="h-3.5 w-3.5" /> },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-3.5 w-3.5" /> },
     { id: "comments", label: "Comments Reader", icon: <MessageSquare className="h-3.5 w-3.5" /> },
     { id: "analytics", label: "YouTube Explorer", icon: <BarChart3 className="h-3.5 w-3.5" /> },
@@ -1402,6 +1543,45 @@ export default function DashboardClient() {
                 </button>
               ))}
             </div>
+            {/* PROJECT SWITCHER */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Project</span>
+              <button
+                type="button"
+                onClick={() => setActiveProject("all")}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === "all" ? "border-indigo-500/60 bg-indigo-500/20 text-indigo-100" : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-white"}`}
+              >
+                All Projects ({accounts.length})
+              </button>
+              {projects.map((pr) => (
+                <button
+                  key={pr.id}
+                  type="button"
+                  onClick={() => setActiveProject(pr.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === pr.id ? "bg-zinc-800 text-white" : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-white"}`}
+                  style={activeProject === pr.id ? { borderColor: pr.color } : undefined}
+                >
+                  <span className="h-2 w-2 rounded-full" style={{ background: pr.color }} />
+                  {pr.name} ({pr.accountCount || 0})
+                </button>
+              ))}
+              {unassignedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveProject("none")}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === "none" ? "border-zinc-500 bg-zinc-800 text-white" : "border-dashed border-zinc-700 text-zinc-500 hover:text-white"}`}
+                >
+                  Unassigned ({unassignedCount})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => selectTab("accounts")}
+                className="rounded-full border border-dashed border-indigo-500/40 px-3 py-1 text-xs font-medium text-indigo-300 hover:bg-indigo-500/10"
+              >
+                + New Project
+              </button>
+            </div>
           </div>
         )}
 
@@ -1671,6 +1851,32 @@ export default function DashboardClient() {
         )}
 
         {/* COMPOSE */}
+        {activeTab === "calendar" && (
+          <ContentCalendar
+            accounts={accounts}
+            projects={projects}
+            activeProject={activeProject}
+            refreshKey={calendarKey}
+            onNotify={showToast}
+            onChanged={loadAll}
+            onOpenPost={(items, initialId) =>
+              setEditModalState({
+                posts: items as unknown as PostItem[],
+                initialPostId: initialId,
+              })
+            }
+            onCreateOnDate={(d) => {
+              const pad = (n: number) => String(n).padStart(2, "0");
+              setScheduleMode("later");
+              setScheduledAt(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T10:00`);
+              if (activeProject !== "all") {
+                setSelectedAccounts(visibleAccounts.map((a) => a.id));
+              }
+              selectTab("compose");
+            }}
+          />
+        )}
+
         {activeTab === "compose" && (
           <div className="space-y-6">
             <div>
@@ -1684,9 +1890,37 @@ export default function DashboardClient() {
               className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6"
             >
               <div>
-                <label className="block text-sm font-medium text-zinc-200 mb-2">
-                  Target Accounts
-                </label>
+                <div className="mb-2 flex items-center justify-between">
+                  <label className="block text-sm font-medium text-zinc-200">
+                    Target Accounts
+                    {activeProject !== "all" && (
+                      <span className="ml-2 text-xs font-normal text-zinc-500">
+                        (filtered by project)
+                      </span>
+                    )}
+                  </label>
+                  {visibleAccounts.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const ids = visibleAccounts.map((a) => a.id);
+                        const allOn = ids.every((id) => selectedAccounts.includes(id));
+                        setSelectedAccounts((prev) =>
+                          allOn
+                            ? prev.filter((id) => !ids.includes(id))
+                            : Array.from(new Set([...prev, ...ids]))
+                        );
+                      }}
+                      className="text-xs font-medium text-indigo-300 hover:text-indigo-200"
+                    >
+                      {visibleAccounts.every((a) => selectedAccounts.includes(a.id))
+                        ? "Deselect all"
+                        : activeProject === "all"
+                        ? "Select all"
+                        : "Select all in project"}
+                    </button>
+                  )}
+                </div>
                 {accounts.length === 0 ? (
                   <div className="rounded-lg border border-dashed border-zinc-700 p-4 text-sm text-zinc-400">
                     No social accounts connected.{" "}
@@ -1700,7 +1934,7 @@ export default function DashboardClient() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                    {accounts.map((acc) => {
+                    {visibleAccounts.map((acc) => {
                       const checked = selectedAccounts.includes(acc.id);
                       return (
                         <button
@@ -2525,6 +2759,18 @@ export default function DashboardClient() {
                             <span className="text-sm font-semibold text-white">
                               {uniqueAccountNames.join(" • ")}
                             </span>
+                            {activeProject === "all" && (() => {
+                              const pr = projectById.get(accountProjectMap.get(primary.accountId) || "");
+                              return pr ? (
+                                <span
+                                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold text-zinc-200"
+                                  style={{ borderColor: pr.color }}
+                                >
+                                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: pr.color }} />
+                                  {pr.name}
+                                </span>
+                              ) : null;
+                            })()}
                             {isMulti && (
                               <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
                                 {group.items.length} platforms
@@ -2798,7 +3044,7 @@ export default function DashboardClient() {
         {/* COMMENTS READER */}
         {activeTab === "comments" && (
           <CommentsReader
-            accounts={accounts}
+            accounts={visibleAccounts}
             onOpenConnect={() => setShowConnectModal(true)}
           />
         )}
@@ -3237,6 +3483,101 @@ export default function DashboardClient() {
               </div>
             </div>
 
+            {/* PROJECTS MANAGER */}
+            <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
+              <div>
+                <h3 className="text-sm font-semibold text-white">Projects (Brands)</h3>
+                <p className="text-xs text-zinc-400">
+                  Group accounts by brand or channel (e.g. Clues &amp; Lies → Instagram + Facebook + YouTube). Deleting a project never deletes accounts or posts.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={newProjectName}
+                  onChange={(e) => setNewProjectName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleCreateProject();
+                  }}
+                  placeholder="New project name (e.g. Clues & Lies)"
+                  maxLength={60}
+                  className="min-w-[220px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500"
+                />
+                <div className="flex gap-1">
+                  {PROJECT_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setNewProjectColor(c)}
+                      className={`h-6 w-6 rounded-full border-2 ${newProjectColor === c ? "border-white" : "border-transparent"}`}
+                      style={{ background: c }}
+                      aria-label={`Color ${c}`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCreateProject}
+                  disabled={creatingProject || !newProjectName.trim()}
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                >
+                  {creatingProject ? "Creating..." : "Create Project"}
+                </button>
+              </div>
+              {projects.length > 0 && (
+                <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                  {projects.map((pr) => (
+                    <div key={pr.id} className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: pr.color }} />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-white">{pr.name}</p>
+                          <p className="text-[11px] text-zinc-500">
+                            {pr.accountCount || 0} accounts
+                            {(pr.platforms || []).length > 0 &&
+                              " • " +
+                                (pr.platforms || [])
+                                  .map((pl) => (pl === "instagram" ? "IG" : pl === "facebook" ? "FB" : "YT") + "✓")
+                                  .join(" ")}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <div className="hidden gap-0.5 sm:flex">
+                          {PROJECT_COLORS.slice(0, 4).map((c) => (
+                            <button
+                              key={c}
+                              type="button"
+                              onClick={() => handleUpdateProject(pr.id, { color: c })}
+                              className="h-3.5 w-3.5 rounded-full"
+                              style={{ background: c }}
+                              aria-label="Change color"
+                            />
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const n = window.prompt("Rename project", pr.name);
+                            if (n && n.trim()) handleUpdateProject(pr.id, { name: n.trim() });
+                          }}
+                          className="rounded-md border border-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:text-white"
+                        >
+                          Rename
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteProject(pr.id, pr.name)}
+                          className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {usage &&
               usage.plan.maxAccounts !== -1 &&
               usage.accountsUsed >= usage.plan.maxAccounts && (
@@ -3363,7 +3704,7 @@ export default function DashboardClient() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {accounts.map((acc) => (
+                {visibleAccounts.map((acc) => (
                   <div
                     key={acc.id}
                     className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex items-start justify-between gap-3"
@@ -3376,6 +3717,19 @@ export default function DashboardClient() {
                         </span>
                       </div>
                       <p className="text-xs text-zinc-400">@{acc.username.replace(/^@+/, "")}</p>
+                      <select
+                        value={acc.projectId || ""}
+                        onChange={(e) => handleMoveAccount(acc.id, e.target.value)}
+                        className="mt-1 max-w-full rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-300"
+                        title="Move to project"
+                      >
+                        <option value="">Unassigned</option>
+                        {projects.map((pr) => (
+                          <option key={pr.id} value={pr.id}>
+                            {pr.name}
+                          </option>
+                        ))}
+                      </select>
                       <div className="flex items-center gap-2 pt-1">
                         <code className="rounded bg-zinc-950 border border-zinc-800 px-2 py-0.5 text-[11px] text-indigo-300">
                           {acc.id}

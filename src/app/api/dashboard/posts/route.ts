@@ -13,8 +13,23 @@ export async function GET(req: NextRequest) {
   const status = req.nextUrl.searchParams.get("status");
   const db = await ensureDb();
 
+  const from = req.nextUrl.searchParams.get("from");
+  const to = req.nextUrl.searchParams.get("to");
+
   const res =
-    status && status !== "all"
+    from && to
+      ? await db.execute({
+          sql: `SELECT p.*, a.username as account_username, a.fullname as account_fullname
+                FROM posts p
+                LEFT JOIN social_accounts a ON a.id = p.account_id
+                WHERE p.user_id = ?
+                  AND COALESCE(p.scheduled_time, p.published_at, p.created_at) >= ?
+                  AND COALESCE(p.scheduled_time, p.published_at, p.created_at) <= ?
+                 ORDER BY COALESCE(p.scheduled_time, p.published_at, p.created_at) ASC
+                LIMIT 1500`,
+          args: [user.id, from, to],
+        })
+      : status && status !== "all"
       ? await db.execute({
           sql: `SELECT p.*, a.username as account_username, a.fullname as account_fullname
                 FROM posts p

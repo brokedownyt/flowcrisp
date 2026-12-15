@@ -38,7 +38,7 @@ const MARQUEE_ITEMS = [
   "Meta WhatsApp Cloud API v22.0",
   "WhatsApp Coexistence Mode",
   "0% Per-Message Markup",
-  "23 Unified MCP Tools",
+  "26 Unified MCP Tools",
   "Claude & Cursor Native",
   "ChatGPT OpenAPI Actions",
   "Unified Comments Reader",
@@ -98,7 +98,7 @@ export function HomeLandingClient({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
-              2 Live AI Apps • 23 Unified MCP Tools • 0% WhatsApp Markup
+              2 Live AI Apps • 26 Unified MCP Tools • 0% WhatsApp Markup
             </motion.div>
 
             <motion.h1
@@ -190,7 +190,7 @@ export function HomeLandingClient({
                 </span>
               </div>
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                23 MCP TOOLS ONLINE
+                26 MCP TOOLS ONLINE
               </span>
             </div>
 
@@ -210,7 +210,7 @@ export function HomeLandingClient({
                 </p>
                 <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
                   <span className="text-zinc-300">YT: Web Dashboard Only</span>
-                  <span className="font-semibold text-indigo-300">7 IG/FB MCP Tools</span>
+                  <span className="font-semibold text-indigo-300">10 IG/FB MCP Tools</span>
                 </div>
               </Link>
 
@@ -288,7 +288,7 @@ export function HomeLandingClient({
           </h2>
           <p className="mt-3 text-sm sm:text-base text-zinc-400">
             Keep scrolling to see how FlowCrisp Social, WhatsApp Cloud API, and
-            our 23-tool MCP Server work together seamlessly.
+            our 26-tool MCP Server work together seamlessly.
           </p>
         </FadeInUp>
 
@@ -313,7 +313,7 @@ export function HomeLandingClient({
                 "1-Minute Precision Scheduler + Grouped Multi-Platform Queue",
                 "Unified Comments Reader (YT + IG + FB in Web Dashboard)",
                 "YouTube Video & Channel Explorer (Official YouTube Data API v3)",
-                "7 Instagram & Facebook MCP Tools + Clean /v2 REST API",
+                "10 Instagram & Facebook MCP Tools + Clean /v2 REST API",
               ].map((pt) => (
                 <li key={pt} className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
@@ -511,7 +511,7 @@ export function HomeLandingClient({
           </FadeInUp>
         </div>
 
-        {/* ROW 03: UNIFIED 23-TOOL MCP SERVER */}
+        {/* ROW 03: UNIFIED 26-TOOL MCP SERVER */}
         <div id="ai-control" className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
           <FadeInUp delay={0.12} className="lg:col-span-7 order-2 lg:order-1 space-y-4">
             <div className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6 shadow-2xl">
@@ -541,7 +541,7 @@ export function HomeLandingClient({
               </pre>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px]">
                 {[
-                  ["7 Tools", "IG & FB Social", "text-indigo-300"],
+                  ["10 Tools", "IG & FB Social", "text-indigo-300"],
                   ["11 Tools", "WhatsApp API", "text-emerald-300"],
                   ["5 Tools", "Suite & Support", "text-sky-300"],
                 ].map(([count, label, color]) => (
@@ -589,7 +589,7 @@ export function HomeLandingClient({
                 /api/openapi.json
               </Link>
               <span className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-emerald-300">
-                23 Publicly Discoverable Tools
+                26 Publicly Discoverable Tools
               </span>
             </div>
           </FadeInUp>
@@ -649,7 +649,7 @@ export function HomeLandingClient({
                   {[
                     "FlowCrisp Social (IG, FB & Web-Dashboard YouTube + Comments + Explorer)",
                     "FlowCrisp WhatsApp (Official Cloud API v22.0 + Coexistence + 0% Markup)",
-                    "Unified 23-Tool Streamable MCP Server + /v2 REST API (IG, FB & WhatsApp)",
+                    "Unified 26-Tool Streamable MCP Server + /v2 REST API (IG, FB & WhatsApp)",
                     "Direct Support, Feature Requests & Community-Driven Tool Demands",
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
@@ -792,7 +792,7 @@ export function HomeLandingClient({
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-zinc-300">
               FlowCrisp Social and Official WhatsApp Cloud API (0% markup) —
-              all live today under one login and 23 MCP tools.
+              all live today under one login and 26 MCP tools.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link

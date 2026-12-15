@@ -52,7 +52,7 @@ export function MarketingFooter() {
             <ul className="mt-3 space-y-2 text-xs text-zinc-400">
               <li>
                 <Link href="/#ai-control" className="hover:text-white transition">
-                  Unified MCP Server (23 Tools)
+                  Unified MCP Server (26 Tools)
                 </Link>
               </li>
               <li>
@@ -111,7 +111,7 @@ export function MarketingFooter() {
           <span>
             © {new Date().getFullYear()} FlowCrisp (flowcrisp.com). All rights reserved.
           </span>
-          <span>23 Live MCP Tools (IG, FB &amp; WhatsApp) • Official Meta &amp; YouTube APIs</span>
+          <span>26 Live MCP Tools (IG, FB &amp; WhatsApp) • Official Meta &amp; YouTube APIs</span>
         </div>
       </div>
     </footer>

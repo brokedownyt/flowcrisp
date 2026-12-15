@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
+import { resolveUserProjectId } from "@/lib/projects";
 import { checkUserUsageLimits, getCurrentUser } from "@/lib/session";
 
 export async function GET() {
@@ -11,7 +12,7 @@ export async function GET() {
 
   const db = await ensureDb();
   const res = await db.execute({
-    sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, token_expires_at, created_at
+    sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, token_expires_at, created_at, project_id
           FROM social_accounts
           WHERE user_id = ?
           ORDER BY created_at DESC`,
@@ -28,6 +29,7 @@ export async function GET() {
     avatarUrl: r.avatar_url ? String(r.avatar_url) : null,
     tokenExpiresAt: r.token_expires_at ? String(r.token_expires_at) : null,
     createdAt: String(r.created_at),
+    projectId: r.project_id ? String(r.project_id) : null,
   }));
 
   return NextResponse.json({ items });
@@ -57,6 +59,7 @@ export async function POST(req: NextRequest) {
       fullname?: string;
       accessToken?: string;
       refreshToken?: string;
+      projectId?: string | null;
     };
 
     if (
@@ -77,18 +80,20 @@ export async function POST(req: NextRequest) {
     }
 
     const db = await ensureDb();
+    const projectId = await resolveUserProjectId(user.id, body.projectId);
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
     await db.execute({
       sql: `INSERT INTO social_accounts (
-              id, user_id, platform, external_id, username, fullname, access_token, refresh_token, metadata, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '{}', ?, ?)
+              id, user_id, platform, external_id, username, fullname, access_token, refresh_token, metadata, created_at, updated_at, project_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '{}', ?, ?, ?)
             ON CONFLICT(user_id, platform, external_id) DO UPDATE SET
               username = excluded.username,
               fullname = excluded.fullname,
               access_token = excluded.access_token,
               refresh_token = COALESCE(excluded.refresh_token, social_accounts.refresh_token),
+              project_id = COALESCE(social_accounts.project_id, excluded.project_id),
               updated_at = excluded.updated_at`,
       args: [
         id,
@@ -101,6 +106,7 @@ export async function POST(req: NextRequest) {
         body.refreshToken?.trim() || null,
         now,
         now,
+        projectId,
       ],
     });
 
@@ -182,4 +188,31 @@ export async function DELETE(req: NextRequest) {
     ok: true,
     purgedYouTubeData: platform === "youtube",
   });
+}
+
+export async function PATCH(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const body = (await req.json().catch(() => ({}))) as {
+    id?: string;
+    projectId?: string | null;
+  };
+  if (!body.id) {
+    return NextResponse.json({ error: "Missing account id" }, { status: 400 });
+  }
+  let projectId: string | null = null;
+  if (body.projectId) {
+    projectId = await resolveUserProjectId(user.id, body.projectId);
+    if (!projectId) {
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
+  }
+  const db = await ensureDb();
+  await db.execute({
+    sql: "UPDATE social_accounts SET project_id = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+    args: [projectId, new Date().toISOString(), body.id, user.id],
+  });
+  return NextResponse.json({ ok: true });
 }
