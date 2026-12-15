@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
 
-export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024; // 100 MB
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB
+export const MAX_CHUNK_BYTES = 20 * 1024 * 1024; // 20 MB per chunk request
 
 export const ALLOWED_MEDIA_EXTS = new Set([
   ".jpg",
@@ -87,6 +88,52 @@ export function getUploadsDir(): string {
 export function getPublicUploadUrl(appUrl: string, safeFilename: string): string {
   const cleanBase = appUrl.replace(/\/+$/, "");
   return `${cleanBase}/api/media/file/${encodeURIComponent(safeFilename)}`;
+}
+
+/**
+ * Resolves a FlowCrisp-hosted media URL (/api/media/file/<name> or legacy /uploads/<name>)
+ * directly to its on-disk file path so publishers can stream multi-GB files without HTTP loopback or RAM buffering.
+ */
+export function resolveLocalUploadPath(
+  mediaUrl: string
+): { filePath: string; contentType: string; sizeBytes: number } | null {
+  try {
+    const parsed = new URL(mediaUrl);
+    if (parsed.pathname.startsWith("/api/media/file/")) {
+      const rawName = decodeURIComponent(
+        parsed.pathname.slice("/api/media/file/".length)
+      );
+      const safeName = path.basename(rawName);
+      const localPath = path.join(getUploadsDir(), safeName);
+      if (fs.existsSync(localPath)) {
+        const stat = fs.statSync(localPath);
+        if (stat.isFile()) {
+          return {
+            filePath: localPath,
+            contentType: mimeFromExt(path.extname(safeName)),
+            sizeBytes: stat.size,
+          };
+        }
+      }
+    }
+    if (parsed.pathname.startsWith("/uploads/")) {
+      const safeName = path.basename(decodeURIComponent(parsed.pathname));
+      const localPath = path.join(process.cwd(), "public", "uploads", safeName);
+      if (fs.existsSync(localPath)) {
+        const stat = fs.statSync(localPath);
+        if (stat.isFile()) {
+          return {
+            filePath: localPath,
+            contentType: mimeFromExt(path.extname(safeName)),
+            sizeBytes: stat.size,
+          };
+        }
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 export function isBlockedInternalUrl(rawUrl: string): boolean {

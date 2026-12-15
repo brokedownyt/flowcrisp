@@ -1,7 +1,7 @@
 import fs from "fs";
-import path from "path";
 import { ensureDb, type SocialAccountRow } from "../db";
 import { getAllSettings } from "../settings";
+import { resolveLocalUploadPath } from "../uploads";
 import type { PublishResult } from "./instagram";
 
 export interface YouTubeTargetConfig {
@@ -13,6 +13,8 @@ export interface YouTubeTargetConfig {
   categoryId?: string;
   thumbnailUrl?: string;
 }
+
+const YT_UPLOAD_CHUNK_BYTES = 16 * 1024 * 1024; // 16 MB (multiple of 256 KB required by YouTube Resumable API)
 
 export async function getValidYouTubeAccessToken(
   account: SocialAccountRow
@@ -75,33 +77,98 @@ export async function getValidYouTubeAccessToken(
   return data.access_token;
 }
 
-async function fetchVideoBinary(
+async function fetchSmallBinary(
   mediaUrl: string
 ): Promise<{ buffer: Buffer; contentType: string }> {
-  // Fast path: if URL points to our own /uploads/ file, read directly from disk
-  try {
-    const parsed = new URL(mediaUrl);
-    if (parsed.pathname.startsWith("/uploads/")) {
-      const safeName = path.basename(parsed.pathname);
-      const localPath = path.join(process.cwd(), "public", "uploads", safeName);
-      if (fs.existsSync(localPath)) {
-        const buffer = fs.readFileSync(localPath);
-        return { buffer, contentType: "video/mp4" };
-      }
-    }
-  } catch {
-    // Fall back to remote fetch
+  const local = resolveLocalUploadPath(mediaUrl);
+  if (local) {
+    const buffer = fs.readFileSync(local.filePath);
+    return { buffer, contentType: local.contentType };
   }
 
   const res = await fetch(mediaUrl);
   if (!res.ok) {
     throw new Error(
-      `Could not download video from mediaUrls[0] (${res.status} ${res.statusText})`
+      `Could not download media from URL (${res.status} ${res.statusText})`
     );
   }
   const arrayBuf = await res.arrayBuffer();
-  const contentType = res.headers.get("content-type") || "video/mp4";
+  const contentType = res.headers.get("content-type") || "application/octet-stream";
   return { buffer: Buffer.from(arrayBuf), contentType };
+}
+
+/**
+ * Streams a local file from disk to YouTube's Resumable Upload URL in 16 MB chunks
+ * so multi-GB (3-5 GB) 4K videos upload cleanly using ~16 MB RAM without OOM.
+ */
+async function uploadLocalFileInChunks(
+  uploadUrl: string,
+  filePath: string,
+  totalSize: number,
+  contentType: string
+): Promise<{ id?: string; error?: { message?: string } }> {
+  const fd = fs.openSync(filePath, "r");
+  try {
+    let offset = 0;
+    while (offset < totalSize) {
+      const remaining = totalSize - offset;
+      const chunkLen = Math.min(YT_UPLOAD_CHUNK_BYTES, remaining);
+      const chunkBuf = Buffer.allocUnsafe(chunkLen);
+      const bytesRead = fs.readSync(fd, chunkBuf, 0, chunkLen, offset);
+      if (bytesRead <= 0) break;
+
+      const slice = bytesRead === chunkLen ? chunkBuf : chunkBuf.subarray(0, bytesRead);
+      const end = offset + bytesRead - 1;
+      const isFinal = offset + bytesRead >= totalSize;
+
+      let res: Response | null = null;
+      let lastErr: unknown = null;
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          res = await fetch(uploadUrl, {
+            method: "PUT",
+            headers: {
+              "Content-Type": contentType,
+              "Content-Length": String(bytesRead),
+              "Content-Range": `bytes ${offset}-${end}/${totalSize}`,
+            },
+            body: new Uint8Array(slice.buffer, slice.byteOffset, slice.byteLength),
+          });
+          if (res.status < 500) break;
+        } catch (e) {
+          lastErr = e;
+        }
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+      }
+
+      if (!res) {
+        throw new Error(
+          `YouTube chunk upload failed at byte ${offset}: ${
+            lastErr instanceof Error ? lastErr.message : "Network error"
+          }`
+        );
+      }
+
+      if (res.status === 308 && !isFinal) {
+        offset += bytesRead;
+        continue;
+      }
+
+      if (res.ok) {
+        return (await res.json()) as { id?: string; error?: { message?: string } };
+      }
+
+      const errText = await res.text();
+      throw new Error(
+        `YouTube video upload failed at byte ${offset} (HTTP ${res.status}): ${errText}`
+      );
+    }
+
+    throw new Error("YouTube resumable upload completed without returning a video ID.");
+  } finally {
+    fs.closeSync(fd);
+  }
 }
 
 export async function publishToYouTube(
@@ -115,7 +182,26 @@ export async function publishToYouTube(
   }
 
   const accessToken = await getValidYouTubeAccessToken(account);
-  const { buffer, contentType } = await fetchVideoBinary(mediaUrls[0]);
+  const mediaUrl = mediaUrls[0];
+  const local = resolveLocalUploadPath(mediaUrl);
+
+  let totalSize = 0;
+  let contentType = "video/mp4";
+  let remoteBuffer: Buffer | null = null;
+
+  if (local) {
+    totalSize = local.sizeBytes;
+    contentType = local.contentType.startsWith("video/")
+      ? local.contentType
+      : "video/mp4";
+  } else {
+    const fetched = await fetchSmallBinary(mediaUrl);
+    remoteBuffer = fetched.buffer;
+    totalSize = remoteBuffer.byteLength;
+    contentType = fetched.contentType.startsWith("video/")
+      ? fetched.contentType
+      : "video/mp4";
+  }
 
   const rawTitle =
     target.title?.trim() ||
@@ -147,7 +233,7 @@ export async function publishToYouTube(
       headers: {
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json; charset=UTF-8",
-        "X-Upload-Content-Length": String(buffer.byteLength),
+        "X-Upload-Content-Length": String(totalSize),
         "X-Upload-Content-Type": contentType,
       },
       body: JSON.stringify(metadata),
@@ -164,22 +250,36 @@ export async function publishToYouTube(
     throw new Error("YouTube did not return a resumable upload Location header.");
   }
 
-  // Step 2: Upload video bytes
-  const uploadRes = await fetch(uploadUrl, {
-    method: "PUT",
-    headers: {
-      "Content-Type": contentType,
-      "Content-Length": String(buffer.byteLength),
-    },
-    body: new Uint8Array(buffer),
-  });
+  // Step 2: Upload video bytes (16 MB disk streaming for local files -> handles 3-5 GB effortlessly)
+  let data: { id?: string; error?: { message?: string } };
+  if (local) {
+    data = await uploadLocalFileInChunks(
+      uploadUrl,
+      local.filePath,
+      totalSize,
+      contentType
+    );
+  } else {
+    const uploadRes = await fetch(uploadUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": contentType,
+        "Content-Length": String(remoteBuffer!.byteLength),
+      },
+      body: new Uint8Array(remoteBuffer!),
+    });
+    data = (await uploadRes.json()) as {
+      id?: string;
+      error?: { message?: string };
+    };
+    if (!uploadRes.ok || !data.id) {
+      throw new Error(
+        `YouTube video upload failed: ${data.error?.message || JSON.stringify(data)}`
+      );
+    }
+  }
 
-  const data = (await uploadRes.json()) as {
-    id?: string;
-    error?: { message?: string };
-  };
-
-  if (!uploadRes.ok || !data.id) {
+  if (!data.id) {
     throw new Error(
       `YouTube video upload failed: ${data.error?.message || JSON.stringify(data)}`
     );
@@ -188,7 +288,7 @@ export async function publishToYouTube(
   // Step 3: Optional custom thumbnail upload (uses the same youtube.upload scope)
   if (target.thumbnailUrl?.trim()) {
     try {
-      const thumb = await fetchVideoBinary(target.thumbnailUrl.trim());
+      const thumb = await fetchSmallBinary(target.thumbnailUrl.trim());
       const thumbContentType = thumb.contentType.startsWith("image/")
         ? thumb.contentType
         : target.thumbnailUrl.toLowerCase().endsWith(".png")

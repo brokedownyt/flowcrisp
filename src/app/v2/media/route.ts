@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
 
     if (buffer.byteLength <= 0 || buffer.byteLength > MAX_UPLOAD_BYTES) {
       return NextResponse.json(
-        { error: "Media file size must be between 1 byte and 100 MB." },
+        { error: "Media file size must be between 1 byte and 5 GB." },
         { status: 413 }
       );
     }

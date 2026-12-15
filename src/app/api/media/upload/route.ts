@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
 
     if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
       return NextResponse.json(
-        { error: "File size must be between 1 byte and 100 MB." },
+        { error: "File size must be between 1 byte and 5 GB." },
         { status: 413 }
       );
     }
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer());
     if (buffer.byteLength > MAX_UPLOAD_BYTES) {
       return NextResponse.json(
-        { error: "File exceeds maximum allowed size of 100 MB." },
+        { error: "File exceeds maximum allowed size of 5 GB." },
         { status: 413 }
       );
     }

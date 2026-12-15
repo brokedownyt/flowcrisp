@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { CalendarClock, Check, RefreshCw, Trash2, Upload, X } from "lucide-react";
+import { uploadMediaFile } from "@/lib/clientUpload";
 
 export interface EditablePost {
   id: string;
@@ -111,6 +112,7 @@ export default function EditPostModal({
   const [link, setLink] = useState("");
 
   const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [uploadProgressLabel, setUploadProgressLabel] = useState("");
   const [uploadingThumb, setUploadingThumb] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -151,20 +153,20 @@ export default function EditPostModal({
     file: File,
     kind: "media" | "thumbnail"
   ) => {
-    if (kind === "media") setUploadingMedia(true);
-    else setUploadingThumb(true);
+    if (kind === "media") {
+      setUploadingMedia(true);
+      setUploadProgressLabel("Starting upload...");
+    } else {
+      setUploadingThumb(true);
+    }
     setError(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/media/upload", {
-        method: "POST",
-        body: fd,
-      });
-      const data = await res.json();
-      if (!res.ok || !data.url) {
-        throw new Error(data.error || "Upload failed");
-      }
+      const data = await uploadMediaFile(
+        file,
+        kind === "media"
+          ? (_pct, label) => setUploadProgressLabel(`Uploading ${label}`)
+          : undefined
+      );
       if (kind === "media") {
         setMediaUrls((prev) =>
           activePost.platform === "youtube" ? [data.url] : [...prev, data.url]
@@ -175,8 +177,12 @@ export default function EditPostModal({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
-      if (kind === "media") setUploadingMedia(false);
-      else setUploadingThumb(false);
+      if (kind === "media") {
+        setUploadingMedia(false);
+        setUploadProgressLabel("");
+      } else {
+        setUploadingThumb(false);
+      }
     }
   };
 
@@ -405,9 +411,9 @@ export default function EditPostModal({
                   <Upload className="h-3.5 w-3.5" />
                 )}
                 {uploadingMedia
-                  ? "Uploading..."
+                  ? uploadProgressLabel || "Uploading..."
                   : activePost.platform === "youtube"
-                  ? "Replace Video"
+                  ? "Replace Video (up to 5 GB)"
                   : "Upload Media"}
                 <input
                   type="file"

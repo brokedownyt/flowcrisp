@@ -47,7 +47,7 @@ export async function PUT(
     const buffer = Buffer.from(arrayBuf);
     if (buffer.byteLength <= 0 || buffer.byteLength > MAX_UPLOAD_BYTES) {
       return NextResponse.json(
-        { error: "File size must be between 1 byte and 100 MB." },
+        { error: "File size must be between 1 byte and 5 GB." },
         { status: 413 }
       );
     }

@@ -49,6 +49,7 @@ import CommentsReader from "@/components/CommentsReader";
 import WhatsAppPanel from "@/components/WhatsAppPanel";
 import { PricingBundleBuilder } from "@/components/marketing/PricingBundleBuilder";
 import EditPostModal from "@/components/EditPostModal";
+import { uploadMediaFile } from "@/lib/clientUpload";
 
 type TabId =
   | "overview"
@@ -298,6 +299,7 @@ export default function DashboardClient() {
   const [fbLink, setFbLink] = useState("");
   const [submittingPost, setSubmittingPost] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadProgressLabel, setUploadProgressLabel] = useState("");
   const [uploadingThumb, setUploadingThumb] = useState(false);
   const [previewMediaUrl, setPreviewMediaUrl] = useState<string | null>(null);
 
@@ -531,18 +533,18 @@ export default function DashboardClient() {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingFile(true);
+    setUploadProgressLabel("Starting upload...");
     try {
-      const form = new FormData();
-      form.append("file", file);
-      const res = await fetch("/api/media/upload", { method: "POST", body: form });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
+      const data = await uploadMediaFile(file, (_pct, label) => {
+        setUploadProgressLabel(`Uploading ${label}`);
+      });
       setMediaUrls((prev) => [...prev, data.url]);
       showToast("success", `Uploaded ${file.name}`);
     } catch (err) {
       showToast("error", err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploadingFile(false);
+      setUploadProgressLabel("");
       e.target.value = "";
     }
   };
@@ -554,11 +556,7 @@ export default function DashboardClient() {
     if (!file) return;
     setUploadingThumb(true);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/media/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Thumbnail upload failed");
+      const data = await uploadMediaFile(file);
       setYtThumbnailUrl(data.url);
       showToast("success", "Custom thumbnail uploaded!");
     } catch (err) {
@@ -1827,7 +1825,9 @@ export default function DashboardClient() {
                   </button>
                   <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 text-sm font-medium text-indigo-200 hover:bg-indigo-500/25">
                     <Upload className="h-4 w-4" />
-                    {uploadingFile ? "Uploading..." : "Upload File"}
+                    {uploadingFile
+                      ? uploadProgressLabel || "Uploading..."
+                      : "Upload File (up to 5 GB)"}
                     <input
                       type="file"
                       accept="image/*,video/*"
