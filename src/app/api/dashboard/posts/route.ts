@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
                 LEFT JOIN social_accounts a ON a.id = p.account_id
                 WHERE p.user_id = ? AND p.status = ?
                 ORDER BY p.created_at DESC
-                LIMIT 100`,
+                LIMIT 300`,
           args: [user.id, status],
         })
       : await db.execute({
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
                 LEFT JOIN social_accounts a ON a.id = p.account_id
                 WHERE p.user_id = ?
                 ORDER BY p.created_at DESC
-                LIMIT 100`,
+                LIMIT 300`,
           args: [user.id],
         });
 
@@ -193,7 +193,63 @@ export async function PATCH(req: NextRequest) {
     target?: Record<string, unknown>;
     scheduledTime?: string | null;
     syncScheduleIds?: string[];
+    updates?: Array<{ id?: string; scheduledTime?: string }>;
   };
+
+  if (body.action === "bulk_reschedule") {
+    const rawUpdates = Array.isArray(body.updates) ? body.updates : [];
+    if (rawUpdates.length === 0) {
+      return NextResponse.json(
+        { error: "No posts selected for rescheduling." },
+        { status: 400 }
+      );
+    }
+    if (rawUpdates.length > 200) {
+      return NextResponse.json(
+        { error: "Maximum 200 posts can be rescheduled at once." },
+        { status: 400 }
+      );
+    }
+
+    const normalized: Array<{ id: string; iso: string }> = [];
+    for (const item of rawUpdates) {
+      const id = String(item?.id || "").trim();
+      const rawTime = String(item?.scheduledTime || "").trim();
+      if (!id || !rawTime) {
+        return NextResponse.json(
+          { error: "Each update requires id and scheduledTime." },
+          { status: 400 }
+        );
+      }
+      const parsed = new Date(rawTime);
+      if (Number.isNaN(parsed.getTime())) {
+        return NextResponse.json(
+          { error: `Invalid scheduledTime for post ${id}.` },
+          { status: 400 }
+        );
+      }
+      normalized.push({ id, iso: parsed.toISOString() });
+    }
+
+    const db = await ensureDb();
+    const now = new Date().toISOString();
+    let updatedCount = 0;
+
+    for (const item of normalized) {
+      const res = await db.execute({
+        sql: `UPDATE posts
+              SET scheduled_time = ?, updated_at = ?
+              WHERE id = ? AND user_id = ? AND status IN ('scheduled', 'pending_approval')`,
+        args: [item.iso, now, item.id, user.id],
+      });
+      if (Number(res.rowsAffected || 0) > 0) {
+        updatedCount += 1;
+      }
+    }
+
+    return NextResponse.json({ ok: true, updatedCount });
+  }
+
   if (!body.id) {
     return NextResponse.json({ error: "Missing post id" }, { status: 400 });
   }

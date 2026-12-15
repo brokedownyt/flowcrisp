@@ -49,6 +49,7 @@ import CommentsReader from "@/components/CommentsReader";
 import WhatsAppPanel from "@/components/WhatsAppPanel";
 import { PricingBundleBuilder } from "@/components/marketing/PricingBundleBuilder";
 import EditPostModal from "@/components/EditPostModal";
+import BulkRescheduleModal from "@/components/BulkRescheduleModal";
 import { uploadMediaFile } from "@/lib/clientUpload";
 
 type TabId =
@@ -335,6 +336,7 @@ export default function DashboardClient() {
   const [seoInput, setSeoInput] = useState("");
 
   const [queueFilter, setQueueFilter] = useState<string>("all");
+  const [showBulkReschedule, setShowBulkReschedule] = useState(false);
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
@@ -2389,7 +2391,18 @@ export default function DashboardClient() {
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-2xl font-bold text-white">Posts Queue</h2>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {posts.some(
+                    (p) => p.status === "scheduled" || p.status === "pending_approval"
+                  ) && (
+                    <button
+                      onClick={() => setShowBulkReschedule(true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition"
+                    >
+                      <CalendarClock className="h-3.5 w-3.5" />
+                      Space Queue
+                    </button>
+                  )}
                   {[
                     ["all", "All"],
                     ["pending_approval", `Pending Approval${pendingApprovalCount > 0 ? ` (${pendingApprovalCount})` : ""}`],
@@ -4101,6 +4114,18 @@ export default function DashboardClient() {
           accounts={accounts}
           initialPostId={editModalState.initialPostId}
           onClose={() => setEditModalState(null)}
+          onSaved={async (msg) => {
+            showToast("success", msg);
+            await loadAll();
+          }}
+        />
+      )}
+
+      {showBulkReschedule && (
+        <BulkRescheduleModal
+          posts={posts}
+          accounts={accounts}
+          onClose={() => setShowBulkReschedule(false)}
           onSaved={async (msg) => {
             showToast("success", msg);
             await loadAll();
