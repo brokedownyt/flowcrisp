@@ -40,7 +40,7 @@ export default function TermsOfServicePage() {
             Terms of Service
           </h1>
           <p className="mt-2 text-xs text-zinc-400">
-            Effective Date: December 9, 2026 • Domain: https://flowcrisp.com
+            Last Updated: December 17, 2026 • Domain: https://flowcrisp.com
           </p>
         </div>
 
@@ -51,11 +51,30 @@ export default function TermsOfServicePage() {
           <p>
             By accessing or using <strong>FlowCrisp</strong> (
             <strong>https://flowcrisp.com</strong>), including FlowCrisp Social,
-            our web dashboard, MCP server, and REST APIs, you agree to be bound
-            by these Terms of Service and our{" "}
+            FlowCrisp WhatsApp, our web dashboard, MCP server, and REST APIs,
+            you agree to be bound by these Terms of Service and our{" "}
             <Link href="/privacy" className="text-indigo-400 underline">
               Privacy Policy
             </Link>
+            . In addition, by using FlowCrisp&apos;s YouTube features inside our
+            web dashboard, you explicitly agree to be bound by the{" "}
+            <a
+              href="https://www.youtube.com/t/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-400 underline hover:text-indigo-300"
+            >
+              YouTube Terms of Service
+            </a>{" "}
+            and{" "}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-400 underline hover:text-indigo-300"
+            >
+              Google Privacy Policy
+            </a>
             .
           </p>
         </section>

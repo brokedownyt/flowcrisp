@@ -143,16 +143,6 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
             WhatsApp
           </Link>
           <Link
-            href="/carousel"
-            className={`rounded-lg px-3 py-2 transition ${
-              pathname === "/carousel"
-                ? "text-fuchsia-300 font-medium bg-fuchsia-500/10"
-                : "hover:text-white hover:bg-zinc-900/60"
-            }`}
-          >
-            Carousel
-          </Link>
-          <Link
             href="/#ai-control"
             className="rounded-lg px-3 py-2 hover:text-white hover:bg-zinc-900/60 transition"
           >

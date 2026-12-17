@@ -259,10 +259,10 @@ export function HomeLandingClient({
         <div className="mx-auto max-w-6xl">
           <StaggerContainer className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {[
-              { value: "3 Live", label: "Flagship AI SaaS Apps", color: "text-indigo-400" },
+              { value: "2 Live", label: "Flagship AI SaaS Apps", color: "text-indigo-400" },
               { value: "0%", label: "WhatsApp Per-Message Markup", color: "text-emerald-400" },
-              { value: "28 Tools", label: "Unified MCP Server (/api/mcp)", color: "text-fuchsia-400" },
-              { value: "80%+", label: "Saved vs 5 Separate Tools", color: "text-sky-400" },
+              { value: "26 Tools", label: "Unified MCP Server (/api/mcp)", color: "text-fuchsia-400" },
+              { value: "80%+", label: "Saved vs Separate Tools", color: "text-sky-400" },
             ].map((stat) => (
               <StaggerItem key={stat.label}>
                 <div className="rounded-2xl border border-zinc-800/90 bg-zinc-900/40 p-5 text-center">
@@ -486,7 +486,7 @@ export function HomeLandingClient({
                 "1-Click Meta Embedded Signup + Coexistence Mode",
                 "Live Template Sync, Quick-Create & B2B Starter Pack",
                 "Auto STOP Opt-Out Guard + 24h Keyword Auto-Replies",
-                "HTTP 302-Safe CRM Forwarder (Google Sheets Ready) + 5 MCP Tools",
+                "HTTP 302-Safe CRM Forwarder (Google Sheets Ready) + 11 MCP Tools",
               ].map((pt) => (
                 <li key={pt} className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
