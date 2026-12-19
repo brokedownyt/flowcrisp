@@ -203,18 +203,62 @@ export async function publishToYouTube(
       : "video/mp4";
   }
 
+/**
+ * Sanitizes YouTube video tags to strictly comply with YouTube Data API v3 rules:
+ * - Removes forbidden angle brackets (<, >), quotes, newlines/control chars, and leading #
+ * - Deduplicates case-insensitively and caps individual tags at 100 chars
+ * - Enforces YouTube's 500-character combined budget (multi-word tags count as +2 for quotes,
+ *   plus +1 comma between tags), capped safely at 480 chars.
+ */
+function sanitizeYouTubeTags(rawTags?: string[]): string[] {
+  if (!Array.isArray(rawTags) || rawTags.length === 0) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  let totalChars = 0;
+  const MAX_TOTAL = 480;
+
+  for (const raw of rawTags) {
+    if (typeof raw !== "string") continue;
+    const cleaned = raw
+      .replace(/[<>"]/g, "")
+      .replace(/[\r\n\t\x00-\x1f]/g, " ")
+      .replace(/^#+/, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 100)
+      .trim();
+
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+
+    // YouTube counts quotes around multi-word tags plus comma separators
+    const tagCost = cleaned.includes(" ") ? cleaned.length + 2 : cleaned.length;
+    const separatorCost = result.length > 0 ? 1 : 0;
+    if (totalChars + separatorCost + tagCost > MAX_TOTAL) break;
+
+    seen.add(key);
+    result.push(cleaned);
+    totalChars += separatorCost + tagCost;
+  }
+
+  return result;
+}
+
   const rawTitle =
     target.title?.trim() ||
     text.split("\n")[0]?.trim() ||
     "New Video Upload";
-  const title = rawTitle.slice(0, 100);
+  const title = rawTitle.replace(/[<>]/g, "").slice(0, 100).trim() || "New Video Upload";
+  const safeDescription = (text || "").replace(/[<>]/g, "").slice(0, 5000);
+  const safeTags = sanitizeYouTubeTags(target.tags);
 
   const metadata = {
     snippet: {
       title,
-      description: text,
+      description: safeDescription,
       categoryId: target.categoryId || "22",
-      ...(target.tags && target.tags.length > 0 ? { tags: target.tags } : {}),
+      ...(safeTags.length > 0 ? { tags: safeTags } : {}),
     },
     status: {
       privacyStatus: target.privacyStatus || "public",
