@@ -4,7 +4,7 @@
 
 ---
 
-## Standing Production Rules (Baked Into `engine.py v1.6.0`)
+## Standing Production Rules (Baked Into `engine.py v1.7.0`)
 
 ### 1. Natural Human Voiceover (Zero "AI-Sounding" Cadence)
 - **Model & Voice:** Always use `eleven_multilingual_v2` at **1.0x natural speed** (NEVER use `atempo` speed-up, which distorts consonants) with a warm conversational voice (`Eric` `cjVigY5qzO86Huf0OWal`, `stability: 0.48`, `similarity_boost: 0.78`, `style: 0.22`).
@@ -30,8 +30,13 @@
 - **Quoted Heredocs:** In shell wrappers, ALWAYS use `<< 'PY'` (quoted) so `$49`, `$39`, `$10`, `$1,788` are never eaten by bash variable expansion.
 
 ### 6. Sharp 1080p Output & Mandatory Visual QA Gate
-- Pipe raw RGB24 `1920×1080` 30fps frames directly into `ffmpeg` (`-c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart`). Clean vector graphics compress efficiently (~4–8 MB for 50s) while preserving razor-sharp 1080p text.
+- Pipe raw RGB24 `1920×1080` (16:9) or `1080×1920` (9:16) 30fps frames directly into `ffmpeg` (`-c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart`). Clean vector graphics compress efficiently (~4–8 MB for 50s) while preserving razor-sharp 1080p text.
 - **Always run `verify_frames.py`** and inspect the QA contact sheet before delivering or publishing any video.
+
+### 7. Native 9:16 Vertical Reels/Shorts Layouts (Never Cheap-Crop 16:9!)
+- **Dedicated Vertical Compositions:** Every template has a native `1080×1920` vertical layout (`--aspect 9:16`) — stacked VS showdown cards, 2×2 margin-drain grids, top-to-bottom data-flow pipelines, and full-width footage + stacked KPI/digest cards.
+- **Mobile Safe Zones:** Keep all critical text, numbers, and CTAs strictly within `y = 165..1640` so Instagram Reels / YouTube Shorts top headers and bottom caption/CTA overlays never cover key hooks or discount codes.
+- **Shared VO Cache:** 16:9 and 9:16 renders from the same campaign share `vo_cache_slug`, eliminating duplicate ElevenLabs API spend while guaranteeing identical audio timing.
 
 ---
 
@@ -41,11 +46,12 @@
 - **v1.3:** Replaced static image slides with 100% moving footage + procedural Motion Graphics (`render_saas_mg_ad.py`).
 - **v1.4:** Split monolithic VO into per-scene ElevenLabs clips with frame-exact SFX synthesis (`whoosh`, `pop`, `thud`, `chime`).
 - **v1.5:** Fixed 6 visual/sync bugs (Purple Lane 2 Ads clip match, white Margin Bar contrast, `-2.9% + $0.30` auto-fit font, SKU/Simulator scroll match, Scene 4 universal webhook VO, Scene 6 `Succeeded` log cut).
-- **v1.6 (Current):** Switched to natural `Eric` voiceover (`eleven_multilingual_v2`, 1.0x, zero hyphen hacks), refactored into reusable JSON-driven `tools/ad-studio/engine.py` with proportional timings so every future FlowCrisp ad inherits all fixes automatically.
+- **v1.6:** Switched to natural `Eric` voiceover (`eleven_multilingual_v2`, 1.0x, zero hyphen hacks), refactored into reusable JSON-driven `tools/ad-studio/engine.py` with proportional timings so every future FlowCrisp ad inherits all fixes automatically.
+- **v1.7 (Current):** Added native `9:16` vertical Reels/Shorts engine (`--aspect 9:16`, `1080×1920` 30fps) for all 7 templates with mobile safe-zone discipline, wrapped mobile headlines, shared VO cache, and orientation-aware `verify_frames.py` QA contact sheets.
 
 ---
 
 ## Planned Next Upgrades (Backlog)
-- **v1.7:** Add `9:16` vertical layout mode (`1080×1920`) for YouTube Shorts, Instagram Reels & TikTok from the same campaign JSON.
 - **v1.8:** Optional real founder talking-head circular webcam overlay (`ugc_overlay_mp4`) for hybrid UGC ads.
 - **v1.9:** Subtle animated gradient glow & spring-eased scene crossfades between procedural scenes.
+- **v2.0:** Auto-generated word-by-word kinetic Reels captions synced to per-scene timestamps.
