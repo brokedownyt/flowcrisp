@@ -43,3 +43,8 @@ next-env.d.ts
 # PostFlow Hub local database and uploaded media
 /data
 /public/uploads
+
+# FlowCrisp Ad Studio generated artifacts
+/tools/ad-studio/output/
+/tools/ad-studio/.cache/
+

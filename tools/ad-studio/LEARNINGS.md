@@ -1,0 +1,51 @@
+# Ad Studio Living Learnings & Quality Rules (Self-Improving Log)
+
+> **Rule for Humans & AI Agents:** Read this file BEFORE designing or rendering any ad. After every ad iteration or user feedback, append the root cause + permanent fix here and bump `ENGINE_VERSION` in `engine.py`.
+
+---
+
+## Standing Production Rules (Baked Into `engine.py v1.6.0`)
+
+### 1. Natural Human Voiceover (Zero "AI-Sounding" Cadence)
+- **Model & Voice:** Always use `eleven_multilingual_v2` at **1.0x natural speed** (NEVER use `atempo` speed-up, which distorts consonants) with a warm conversational voice (`Eric` `cjVigY5qzO86Huf0OWal`, `stability: 0.48`, `similarity_boost: 0.78`, `style: 0.22`).
+- **No Hyphen Hacks:** Never write `D-to-C`, `C-S-V`, `n-eight-n`, `O-S`, or `A-M` in TTS scripts — hyphens cause unnatural robotic pauses. Write smooth natural English (`Profit OS`, `manual exports`, `automation engine`, `six in the morning`).
+- **No Robotic URL Spelling:** Never spell out `dot gum road dot com` in voiceover. Say `"on FlowCrisp's Gumroad"` while showing the exact URL large and crisp on screen.
+
+### 2. Per-Scene Audio-Visual Sync (Zero Drift)
+- **Never generate 1 monolithic audio file** and guess scene cut timestamps.
+- Always generate **1 separate VO clip per scene** (`vo_01.wav` … `vo_NN.wav`), trim silence, measure exact millisecond duration via `ffprobe`, and place each VO at its exact scene start.
+- **Proportional Animation Timings:** Define pop/cut/SFX triggers as fractions (`0.0–1.0`) of each scene's `vo_dur` (not brittle hardcoded seconds), so changing the voice or phrasing NEVER causes late/early animations!
+
+### 3. Zero Static Photos (Never Look "Frozen")
+- Never hold static images for 5–10 seconds (even with tiny slow zoom, viewers think the video froze).
+- Every second must have visible kinetic motion: animated counting numbers, shrinking margin bars, spring-physics card entries (`ease_back`), traveling glowing data-flow pulses, animated red strikethroughs, or real moving product footage.
+
+### 4. Footage-to-Script Verification (Contact Sheet First!)
+- Before setting any `-ss` timestamp on a raw screen recording, **always generate a timestamped contact sheet (`ffmpeg tile`)** and visually verify what is on screen.
+- Example bug caught in v1.5: Voiceover said *"6 AM Meta, Google, TikTok & Amazon ads"* while footage showed Blue Lane 1 (Shopify) instead of Purple Lane 2 (Meta/Google/TikTok/Amazon PPC). Always verify exact clip match!
+
+### 5. Contrast, Auto-Fit Text & Safe Quoting
+- **High-Contrast Bar Labels:** Always draw text over shrinking/colored bars in crisp white `(255, 255, 255)` so it stays 100% readable even when the bar shrinks to 20%.
+- **Auto-Fit Card Typography:** Automatically downscale font size when a metric string (e.g., `-2.9% + $0.30`) exceeds card width so text NEVER touches borders.
+- **Quoted Heredocs:** In shell wrappers, ALWAYS use `<< 'PY'` (quoted) so `$49`, `$39`, `$10`, `$1,788` are never eaten by bash variable expansion.
+
+### 6. Sharp 1080p Output & Mandatory Visual QA Gate
+- Pipe raw RGB24 `1920×1080` 30fps frames directly into `ffmpeg` (`-c:v libx264 -crf 17 -pix_fmt yuv420p -movflags +faststart`). Clean vector graphics compress efficiently (~4–8 MB for 50s) while preserving razor-sharp 1080p text.
+- **Always run `verify_frames.py`** and inspect the QA contact sheet before delivering or publishing any video.
+
+---
+
+## Upgrade Changelog
+
+- **v1.0 → v1.2:** Replaced raw FFmpeg cuts & downscaled 720p crops with native 1080p `crf 17` rendering.
+- **v1.3:** Replaced static image slides with 100% moving footage + procedural Motion Graphics (`render_saas_mg_ad.py`).
+- **v1.4:** Split monolithic VO into per-scene ElevenLabs clips with frame-exact SFX synthesis (`whoosh`, `pop`, `thud`, `chime`).
+- **v1.5:** Fixed 6 visual/sync bugs (Purple Lane 2 Ads clip match, white Margin Bar contrast, `-2.9% + $0.30` auto-fit font, SKU/Simulator scroll match, Scene 4 universal webhook VO, Scene 6 `Succeeded` log cut).
+- **v1.6 (Current):** Switched to natural `Eric` voiceover (`eleven_multilingual_v2`, 1.0x, zero hyphen hacks), refactored into reusable JSON-driven `tools/ad-studio/engine.py` with proportional timings so every future FlowCrisp ad inherits all fixes automatically.
+
+---
+
+## Planned Next Upgrades (Backlog)
+- **v1.7:** Add `9:16` vertical layout mode (`1080×1920`) for YouTube Shorts, Instagram Reels & TikTok from the same campaign JSON.
+- **v1.8:** Optional real founder talking-head circular webcam overlay (`ugc_overlay_mp4`) for hybrid UGC ads.
+- **v1.9:** Subtle animated gradient glow & spring-eased scene crossfades between procedural scenes.

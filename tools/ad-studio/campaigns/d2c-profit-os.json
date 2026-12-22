@@ -1,0 +1,131 @@
+{
+  "slug": "d2c-profit-roas-os-16x9",
+  "voiceover": {
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "voice_name": "Eric - Smooth, Trustworthy",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.48,
+    "similarity_boost": 0.78,
+    "style": 0.22
+  },
+  "scenes": [
+    {
+      "id": "01",
+      "type": "hook_vs_card",
+      "pad_after": 0.35,
+      "vo_text": "Meta Ads says three point eight return on ad spend, so why is your bank account still flat?",
+      "badge": "THE #1 D2C PROFIT TRAP",
+      "left_label": "META ADS MANAGER",
+      "left_target": 3.8,
+      "left_fmt": "{val:.1f}x ROAS",
+      "left_pill": "LOOKS PROFITABLE",
+      "right_label": "YOUR BANK ACCOUNT",
+      "right_target": 1420,
+      "right_fmt": "-${val:,.0f}",
+      "right_pill": "REAL PROFIT: FLAT",
+      "bottom_headline": "Why is your bank account still flat?"
+    },
+    {
+      "id": "02",
+      "type": "margin_drain",
+      "pad_after": 0.35,
+      "vo_text": "Because ad dashboards hide product costs, shipping, payment fees, and returns.",
+      "headline": "Ad Dashboards Hide Your Real Costs",
+      "deductions": [
+        { "label": "Product Costs (COGS)", "value": "-28%", "color": [239, 68, 68] },
+        { "label": "Shipping & Fulfillment", "value": "-14%", "color": [249, 115, 22] },
+        { "label": "Payment Gateway Fees", "value": "-2.9% + $0.30", "color": [234, 179, 8] },
+        { "label": "Returns & RTO Losses", "value": "-12%", "color": [239, 68, 68] }
+      ]
+    },
+    {
+      "id": "03",
+      "type": "footage_with_badges",
+      "pad_after": 0.35,
+      "vo_text": "Meet Profit OS. True net profit, break-even targets, and a live scale simulator, all inside Google Sheets.",
+      "headline": "Meet D2C Profit & ROAS OS  —  Inside Google Sheets",
+      "window_title": "D2C Profit & ROAS OS (v1.0) — Live Command Center",
+      "clips": [
+        { "path": "REPLACE_WITH_DASHBOARD_RECORDING.mp4", "ss": 31.5, "crop": "crop=1420:760:45:230" }
+      ],
+      "badges": [
+        { "title": "TRUE NET PROFIT", "sub": "After COGS, Fees & RTO", "color": [34, 197, 94] },
+        { "title": "BREAK-EVEN ROAS", "sub": "Auto-Calculated Per SKU", "color": [59, 130, 246] },
+        { "title": "SCALE SIMULATOR", "sub": "Forecast Monthly Profit", "color": [168, 85, 247] }
+      ]
+    },
+    {
+      "id": "04",
+      "type": "data_flow_hub",
+      "pad_after": 0.35,
+      "vo_text": "No manual exports, ever. One click imports a thirty-five node automation engine that syncs Shopify, WooCommerce, Amazon, Flipkart, and any other store in real time.",
+      "badge": "ZERO CSV EXPORTS  •  1-CLICK MASTER IMPORT",
+      "headline": "35-Node Omni-Channel n8n Engine",
+      "hub_title": "n8n ENGINE",
+      "hub_sub": "35 Nodes • 1 JSON",
+      "sources": [
+        { "name": "Shopify", "color": [34, 197, 94] },
+        { "name": "WooCommerce", "color": [168, 85, 247] },
+        { "name": "Amazon", "color": [245, 158, 11] },
+        { "name": "Flipkart + Any Store", "color": [59, 130, 246] }
+      ],
+      "outputs": [
+        { "title": "Google Sheets", "sub": "Orders_Raw Upsert", "color": [34, 197, 94] },
+        { "title": "Instant Alert", "sub": "Refund & RTO Ping", "color": [239, 68, 68] }
+      ]
+    },
+    {
+      "id": "05",
+      "type": "pills_over_footage",
+      "pad_after": 0.35,
+      "vo_text": "Every day at six in the morning, it pulls Meta, Google, TikTok, and Amazon ads automatically.",
+      "headline": "Daily 6:00 AM Parallel Ad Spend Sync",
+      "pills": [
+        { "name": "Meta Ads", "color": [59, 130, 246] },
+        { "name": "Google Ads", "color": [34, 197, 94] },
+        { "name": "TikTok Ads", "color": [168, 85, 247] },
+        { "name": "Amazon PPC", "color": [245, 158, 11] }
+      ],
+      "clips": [
+        { "path": "REPLACE_WITH_N8N_LANE2_RECORDING.mp4", "ss": 76, "crop": "crop=1800:860:60:140" }
+      ]
+    },
+    {
+      "id": "06",
+      "type": "split_proof_digest",
+      "pad_after": 0.35,
+      "vo_text": "And alerts you on Slack or Telegram the moment your margins drop, verified live in just two seconds.",
+      "headline": "Smart 8:30 AM ROAS Guardrail  •  Verified in 2.3s",
+      "clips": [
+        { "path": "REPLACE_WITH_EXECUTION_RECORDING.mp4", "ss": 287, "duration": 3.3, "crop": "crop=1340:840:550:140" },
+        { "path": "REPLACE_WITH_EXECUTION_RECORDING.mp4", "ss": 301, "duration": 3.0, "crop": "crop=1340:840:550:140" }
+      ],
+      "digest_badge": "SLACK & TELEGRAM ALERT",
+      "digest_title": "D2C Morning Profit Digest",
+      "digest_rows": [
+        { "k": "Net Revenue", "v": "$26,878.40", "color": [255, 255, 255] },
+        { "k": "Total Ad Spend", "v": "$11,470.00", "color": [148, 163, 184] },
+        { "k": "True Net Profit", "v": "+$5,338.43", "color": [74, 222, 128] },
+        { "k": "Blended MER", "v": "3.45x (Healthy)", "color": [74, 222, 128] },
+        { "k": "Sync Speed", "v": "2.33 Seconds", "color": [96, 165, 250] }
+      ]
+    },
+    {
+      "id": "07",
+      "type": "price_anchor_cta",
+      "pad_after": 1.3,
+      "vo_text": "Stop paying seventeen hundred dollars a year for software. Own it forever for forty-nine dollars one-time on FlowCrisp's Gumroad, and use code Launch 10 for ten dollars off.",
+      "headline": "Stop Paying Monthly SaaS Fees Forever",
+      "legacy_label": "LEGACY SAAS TRACKERS",
+      "legacy_price": "$1,788 / yr",
+      "legacy_sub": "$149/mo recurring forever",
+      "offer_badge": "OWN FOREVER • LIFETIME UPDATES",
+      "offer_price": "$49 Once",
+      "offer_sub1": "Google Sheet + 35-Node n8n + Guide",
+      "offer_sub2": "Zero CSVs  •  Zero Subscriptions",
+      "promo_pill": "USE CODE: LAUNCH10  →  $39 (SAVE $10)",
+      "url_pill": "flowcrisp.gumroad.com/l/d2c-profit-roas-os",
+      "footer": "Built by FlowCrisp.com  •  Instant Download"
+    }
+  ]
+}
