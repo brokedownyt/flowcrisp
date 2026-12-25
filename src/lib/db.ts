@@ -383,6 +383,13 @@ export async function ensureDb(): Promise<Client> {
       `CREATE INDEX IF NOT EXISTS idx_wa_campaign_recipients_camp_status ON wa_campaign_recipients(campaign_id, status)`,
       `CREATE INDEX IF NOT EXISTS idx_support_requests_type_created ON support_requests(type, created_at DESC)`,
       `CREATE INDEX IF NOT EXISTS idx_support_requests_user ON support_requests(user_id, created_at DESC)`,
+      `CREATE TABLE IF NOT EXISTS password_reset_tokens (
+        token_hash TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        used_at TEXT,
+        created_at TEXT NOT NULL
+      )`,
     ],
     "write"
   );

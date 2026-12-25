@@ -25,6 +25,7 @@ import type { PlanDefinition } from "@/lib/plans";
 import { MarketingNavbar } from "./MarketingNavbar";
 import { MarketingFooter } from "./MarketingFooter";
 import { PricingBundleBuilder } from "./PricingBundleBuilder";
+import { InteractivePlayground } from "./InteractivePlayground";
 import {
   AmbientOrbs,
   FadeInUp,
@@ -276,6 +277,9 @@ export function HomeLandingClient({
           </StaggerContainer>
         </div>
       </section>
+
+      {/* INTERACTIVE LIVE PREVIEW & 1-CLICK MCP INSTALLER */}
+      <InteractivePlayground isLoggedIn={isLoggedIn} />
 
       {/* SCROLL-REVEALED ALTERNATING FEATURE SHOWCASES (NO CLICK TABS NEEDED!) */}
       <section id="apps" className="mx-auto max-w-6xl px-5 py-20 md:py-28 space-y-24 md:space-y-32">
@@ -756,6 +760,91 @@ export function HomeLandingClient({
             );
           })}
         </StaggerContainer>
+      </section>
+
+      {/* FACTUAL COMPARISON TABLE */}
+      <section className="border-t border-zinc-800/80 bg-zinc-950 py-20 px-5">
+        <div className="mx-auto max-w-6xl space-y-8">
+          <FadeInUp className="text-center space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              Honest Stack Comparison
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+              Replace 3 Separate Subscriptions With One AI-Native Suite
+            </h2>
+            <p className="mx-auto max-w-2xl text-sm text-zinc-400">
+              See how FlowCrisp stacks up against separate social schedulers and WhatsApp BSPs.
+            </p>
+          </FadeInUp>
+
+          <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/40">
+            <table className="w-full min-w-[680px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-zinc-800 bg-zinc-900/90 text-zinc-400">
+                  <th className="px-5 py-4 font-semibold">Capability</th>
+                  <th className="px-4 py-4 font-bold text-indigo-300 bg-indigo-500/10">
+                    FlowCrisp (Public Beta)
+                  </th>
+                  <th className="px-4 py-4 font-semibold">Buffer</th>
+                  <th className="px-4 py-4 font-semibold">Blotato</th>
+                  <th className="px-4 py-4 font-semibold">WATI</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/70 text-zinc-300">
+                {[
+                  [
+                    "Instagram, Facebook & YouTube Publishing",
+                    "✓ Included (Web Dashboard YT)",
+                    "✓ Social only",
+                    "✓ Social only",
+                    "— No",
+                  ],
+                  [
+                    "Brand Projects + Visual Drag Calendar + Space Queue",
+                    "✓ Included",
+                    "Partial (paid tiers)",
+                    "✓ Basic",
+                    "— No",
+                  ],
+                  [
+                    "Official WhatsApp Cloud API (0% Meta Markup)",
+                    "✓ 0% Markup + Coexistence",
+                    "— No",
+                    "— No",
+                    "Paid BSP + Markup",
+                  ],
+                  [
+                    "Native Streamable MCP Server (Claude / Cursor / n8n)",
+                    "✓ 26 Live Tools (IG/FB + WA)",
+                    "— No",
+                    "REST / API",
+                    "— No",
+                  ],
+                  [
+                    "Monthly Cost (10 Social Accounts + WhatsApp)",
+                    "$0 in Public Beta (Then $23/mo All-Access)",
+                    "$60+/mo (per channel)",
+                    "$29+/mo (no WhatsApp)",
+                    "$49+/mo + markup (no Social)",
+                  ],
+                ].map(([cap, fc, buf, blo, wati]) => (
+                  <tr key={cap} className="hover:bg-zinc-900/60">
+                    <td className="px-5 py-3.5 font-medium text-white">{cap}</td>
+                    <td className="px-4 py-3.5 font-semibold text-emerald-300 bg-indigo-500/5">
+                      {fc}
+                    </td>
+                    <td className="px-4 py-3.5 text-zinc-400">{buf}</td>
+                    <td className="px-4 py-3.5 text-zinc-400">{blo}</td>
+                    <td className="px-4 py-3.5 text-zinc-400">{wati}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-center text-[11px] text-zinc-500">
+            Based on publicly listed pricing and feature pages as of December 2026. All product names and trademarks belong to their respective owners.
+          </p>
+        </div>
       </section>
 
       {/* PRICING SECTION */}

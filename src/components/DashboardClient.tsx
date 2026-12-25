@@ -102,6 +102,7 @@ interface AccountItem {
   username: string;
   fullname: string;
   createdAt: string;
+  tokenExpiresAt?: string | null;
   projectId?: string | null;
 }
 
@@ -1681,6 +1682,36 @@ export default function DashboardClient() {
                 + New Project
               </button>
             </div>
+            {(() => {
+              const soonCutoff = Date.now() + 7 * 24 * 60 * 60 * 1000;
+              const expiring = accounts.filter(
+                (a) =>
+                  a.platform !== "youtube" &&
+                  a.tokenExpiresAt &&
+                  !Number.isNaN(new Date(a.tokenExpiresAt).getTime()) &&
+                  new Date(a.tokenExpiresAt).getTime() <= soonCutoff
+              );
+              if (expiring.length === 0) return null;
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
+                    <span>
+                      <strong>{expiring.length}</strong> connected account token
+                      {expiring.length > 1 ? "s are" : " is"} expired or expiring within 7 days (
+                      {expiring.map((a) => a.fullname).slice(0, 3).join(", ")}). Reconnect to prevent missed scheduled posts.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowConnectModal(true)}
+                    className="shrink-0 rounded-lg border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-100 hover:bg-amber-500/30"
+                  >
+                    Reconnect →
+                  </button>
+                </div>
+              );
+            })()}
           </div>
         )}
 
