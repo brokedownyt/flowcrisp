@@ -162,12 +162,13 @@ export async function getCurrentUser(): Promise<UserRow | null> {
 
   const db = await ensureDb();
   const res = await db.execute({
-    sql: "SELECT id, name, email, role, plan, plan_expires_at, created_at FROM users WHERE id = ? LIMIT 1",
+    sql: "SELECT id, name, email, role, plan, plan_expires_at, is_suspended, created_at FROM users WHERE id = ? LIMIT 1",
     args: [parsed.uid],
   });
   if (res.rows.length === 0) return null;
 
   const r = res.rows[0];
+  if (Number(r.is_suspended || 0) === 1) return null;
   let plan = normalizePlanId(String(r.plan));
   const expiresAt = r.plan_expires_at ? String(r.plan_expires_at) : null;
   const role = String(r.role) as "user" | "admin";

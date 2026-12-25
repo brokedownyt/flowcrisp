@@ -762,15 +762,18 @@ export function HomeLandingClient({
       <section id="pricing" className="border-t border-zinc-800/80 bg-zinc-900/20 py-20 md:py-24 px-5">
         <div className="mx-auto max-w-6xl">
           <FadeInUp className="mb-10 text-center">
+            <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-300">
+              🎉 Public Beta Live — Both Apps &amp; 26 MCP Tools FREE ($0/mo, No Card Required)
+            </div>
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-              Modular Per-App &amp; All-Access Pricing
+              Transparent Post-Beta Pricing • Early Creators Lock 50% Off Forever
             </p>
             <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
-              Build Your Own Plan — Pay Only for What You Use
+              Start Free in Public Beta — Pay Only When You Scale
             </h2>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-zinc-400">
-              Pick any standalone app or bundle both live apps with 15% All-Access savings.
-              Up to 75% cheaper than Buffer + Hootsuite + WATI — with 0% Meta WhatsApp markup.
+              Get full access to FlowCrisp Social (10 accounts, 300 posts/mo) and FlowCrisp WhatsApp
+              (2 numbers, 0% Meta markup) free during Public Beta. Our Starter tier stays free forever.
             </p>
           </FadeInUp>
 

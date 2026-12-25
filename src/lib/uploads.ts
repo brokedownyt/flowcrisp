@@ -1,8 +1,43 @@
 import fs from "fs";
 import path from "path";
+import { ensureDb } from "./db";
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB (Admin / Agency / Pro)
+export const FREE_BETA_MAX_UPLOAD_BYTES = 500 * 1024 * 1024; // 500 MB per file for Free Beta users
+export const FREE_BETA_MAX_STORAGE_BYTES = 2 * 1024 * 1024 * 1024; // 2 GB active storage for Free Beta users
+export const PRO_MAX_STORAGE_BYTES = 50 * 1024 * 1024 * 1024; // 50 GB for Admin / Paid
 export const MAX_CHUNK_BYTES = 20 * 1024 * 1024; // 20 MB per chunk request
+
+export async function getUserUploadLimits(userId: string): Promise<{
+  maxFileBytes: number;
+  maxActiveStorageBytes: number;
+  currentStorageBytes: number;
+  isFreeTier: boolean;
+}> {
+  const db = await ensureDb();
+  const [userRes, storageRes] = await Promise.all([
+    db.execute({
+      sql: "SELECT role, plan FROM users WHERE id = ? LIMIT 1",
+      args: [userId],
+    }),
+    db.execute({
+      sql: "SELECT COALESCE(SUM(size_bytes), 0) AS total FROM media_assets WHERE user_id = ?",
+      args: [userId],
+    }),
+  ]);
+  const role = String(userRes.rows[0]?.role || "user");
+  const plan = String(userRes.rows[0]?.plan || "free");
+  const isFreeTier = role !== "admin" && plan === "free";
+
+  return {
+    maxFileBytes: isFreeTier ? FREE_BETA_MAX_UPLOAD_BYTES : MAX_UPLOAD_BYTES,
+    maxActiveStorageBytes: isFreeTier
+      ? FREE_BETA_MAX_STORAGE_BYTES
+      : PRO_MAX_STORAGE_BYTES,
+    currentStorageBytes: Number(storageRes.rows[0]?.total || 0),
+    isFreeTier,
+  };
+}
 
 export const ALLOWED_MEDIA_EXTS = new Set([
   ".jpg",

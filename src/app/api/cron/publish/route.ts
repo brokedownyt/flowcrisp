@@ -14,55 +14,101 @@ function safeSecretEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+import path from "path";
+import { getUploadsDir } from "@/lib/uploads";
+
 let lastCleanupMs = 0;
 
 /**
- * Automatically delete uploaded files older than 7 days that are no longer
- * referenced by any pending/scheduled post. Runs at most once per hour.
+ * Automatically delete:
+ * 1) Orphan `.chunks/*.part` incomplete uploads older than 6 hours
+ * 2) Published media files older than 24 hours (when no scheduled/publishing/pending post still needs them)
+ * 3) Any unreferenced media files older than 7 days
+ * Runs at most once per hour.
  */
 async function cleanupExpiredUploads(): Promise<number> {
   const now = Date.now();
   if (now - lastCleanupMs < 60 * 60 * 1000) return 0;
   lastCleanupMs = now;
 
+  let cleaned = 0;
+
+  // 1) Clean abandoned partial chunk uploads older than 6 hours
+  try {
+    const chunksDir = path.join(getUploadsDir(), ".chunks");
+    if (fs.existsSync(chunksDir)) {
+      const cutoffChunkMs = now - 6 * 60 * 60 * 1000;
+      for (const name of fs.readdirSync(chunksDir)) {
+        const full = path.join(chunksDir, name);
+        try {
+          const st = fs.statSync(full);
+          if (st.isFile() && st.mtimeMs < cutoffChunkMs) {
+            fs.unlinkSync(full);
+            cleaned++;
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  // 2) Clean published (>24h) or unreferenced (>7d) media assets
   try {
     const db = await ensureDb();
-    const cutoffIso = new Date(now - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const cutoff24h = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+    const cutoff7d = new Date(now - 7 * 24 * 60 * 60 * 1000).toISOString();
 
-    const [oldAssets, pendingPosts] = await Promise.all([
+    const [candidateAssets, activePosts, publishedPosts] = await Promise.all([
       db.execute({
-        sql: `SELECT id, storage_path, public_url FROM media_assets WHERE created_at < ? LIMIT 100`,
-        args: [cutoffIso],
+        sql: `SELECT id, storage_path, public_url, created_at FROM media_assets WHERE created_at < ? LIMIT 200`,
+        args: [cutoff24h],
       }),
       db.execute({
-        sql: `SELECT media_urls, target_config FROM posts WHERE status IN ('scheduled', 'publishing')`,
+        sql: `SELECT media_urls, target_config FROM posts WHERE status IN ('scheduled', 'publishing', 'pending_approval')`,
+      }),
+      db.execute({
+        sql: `SELECT media_urls, target_config FROM posts WHERE status = 'published' AND COALESCE(published_at, updated_at) < ?`,
+        args: [cutoff24h],
       }),
     ]);
 
-    if (oldAssets.rows.length === 0) return 0;
+    if (candidateAssets.rows.length === 0) return cleaned;
 
-    const activeUrls = new Set<string>();
-    for (const p of pendingPosts.rows) {
-      try {
-        const urls = JSON.parse(String(p.media_urls || "[]"));
-        if (Array.isArray(urls)) {
-          for (const u of urls) activeUrls.add(String(u));
+    const extractUrls = (rows: typeof activePosts.rows) => {
+      const set = new Set<string>();
+      for (const p of rows) {
+        try {
+          const urls = JSON.parse(String(p.media_urls || "[]"));
+          if (Array.isArray(urls)) {
+            for (const u of urls) set.add(String(u));
+          }
+        } catch {
+          // ignore
         }
-      } catch {
-        // ignore
+        try {
+          const cfg = JSON.parse(String(p.target_config || "{}"));
+          if (cfg?.thumbnailUrl) set.add(String(cfg.thumbnailUrl));
+        } catch {
+          // ignore
+        }
       }
-      try {
-        const cfg = JSON.parse(String(p.target_config || "{}"));
-        if (cfg?.thumbnailUrl) activeUrls.add(String(cfg.thumbnailUrl));
-      } catch {
-        // ignore
-      }
-    }
+      return set;
+    };
 
-    let cleaned = 0;
-    for (const asset of oldAssets.rows) {
+    const activeUrls = extractUrls(activePosts.rows);
+    const oldPublishedUrls = extractUrls(publishedPosts.rows);
+
+    for (const asset of candidateAssets.rows) {
       const publicUrl = String(asset.public_url || "");
+      const createdAt = String(asset.created_at || "");
       if (activeUrls.has(publicUrl)) continue;
+
+      const isOlderThan7d = createdAt < cutoff7d;
+      const isPublished24hAgo = oldPublishedUrls.has(publicUrl);
+      if (!isOlderThan7d && !isPublished24hAgo) continue;
 
       const storagePath = String(asset.storage_path || "");
       if (storagePath && fs.existsSync(storagePath)) {
@@ -81,7 +127,7 @@ async function cleanupExpiredUploads(): Promise<number> {
     }
     return cleaned;
   } catch {
-    return 0;
+    return cleaned;
   }
 }
 

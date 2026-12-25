@@ -11,6 +11,7 @@ import {
   MAX_UPLOAD_BYTES,
   getPublicUploadUrl,
   getUploadsDir,
+  getUserUploadLimits,
   mimeFromExt,
 } from "@/lib/uploads";
 
@@ -26,8 +27,8 @@ function getChunksDir(): string {
 
 /**
  * POST /api/media/upload/chunk
- * Streams large media files (up to 5 GB) in small chunks (e.g. 4 MB each) directly to disk
- * without exceeding proxy body-size limits or Node.js RAM.
+ * Streams large media files (up to 5 GB for Admin/Pro, 500 MB for Free Beta) in small chunks
+ * directly to disk without exceeding proxy body-size limits or Node.js RAM.
  */
 export async function POST(req: NextRequest) {
   const auth = await requireUserOrApiKey(req);
@@ -59,6 +60,27 @@ export async function POST(req: NextRequest) {
         { error: "File size must be between 1 byte and 5 GB." },
         { status: 413 }
       );
+    }
+    if (chunkIndex === 0) {
+      const limits = await getUserUploadLimits(auth.userId);
+      if (totalSize > limits.maxFileBytes) {
+        const mb = Math.round(limits.maxFileBytes / (1024 * 1024));
+        return NextResponse.json(
+          {
+            error: `File exceeds your tier limit (${mb} MB max per file during Public Beta). Compress the video or upgrade for 5 GB uploads.`,
+          },
+          { status: 413 }
+        );
+      }
+      if (limits.currentStorageBytes + totalSize > limits.maxActiveStorageBytes) {
+        const gb = (limits.maxActiveStorageBytes / (1024 * 1024 * 1024)).toFixed(1);
+        return NextResponse.json(
+          {
+            error: `Active storage limit reached (${gb} GB max during Public Beta). Published videos auto-clear after 24h to free up space.`,
+          },
+          { status: 413 }
+        );
+      }
     }
     if (!Number.isFinite(chunkOffset) || chunkOffset < 0 || chunkOffset >= MAX_UPLOAD_BYTES) {
       return NextResponse.json({ error: "Invalid chunk offset" }, { status: 400 });

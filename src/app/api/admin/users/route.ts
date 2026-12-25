@@ -12,7 +12,7 @@ export async function GET() {
   const db = await ensureDb();
   const [usersRes, paymentsRes, statsRes] = await Promise.all([
     db.execute(
-      `SELECT u.id, u.name, u.email, u.role, u.plan, u.plan_expires_at, u.created_at,
+      `SELECT u.id, u.name, u.email, u.role, u.plan, u.plan_expires_at, COALESCE(u.is_suspended, 0) as is_suspended, u.created_at,
               (SELECT COUNT(*) FROM social_accounts sa WHERE sa.user_id = u.id) as accounts_count,
               (SELECT COUNT(*) FROM posts p WHERE p.user_id = u.id) as posts_count
        FROM users u
@@ -43,6 +43,7 @@ export async function GET() {
       role: String(r.role),
       plan: normalizePlanId(String(r.plan)),
       planExpiresAt: r.plan_expires_at ? String(r.plan_expires_at) : null,
+      isSuspended: Number(r.is_suspended ?? 0) === 1,
       accountsCount: Number(r.accounts_count ?? 0),
       postsCount: Number(r.posts_count ?? 0),
       createdAt: String(r.created_at),
@@ -76,10 +77,28 @@ export async function PATCH(req: NextRequest) {
     userId?: string;
     plan?: string;
     days?: number;
+    suspend?: boolean;
   };
 
+  if (!body.userId) {
+    return NextResponse.json({ error: "Missing userId" }, { status: 400 });
+  }
+
+  const db = await ensureDb();
+
+  if (typeof body.suspend === "boolean") {
+    if (body.userId === admin.id) {
+      return NextResponse.json({ error: "You cannot suspend your own admin account." }, { status: 400 });
+    }
+    await db.execute({
+      sql: "UPDATE users SET is_suspended = ?, updated_at = ? WHERE id = ? AND role != 'admin'",
+      args: [body.suspend ? 1 : 0, new Date().toISOString(), body.userId],
+    });
+    return NextResponse.json({ ok: true, isSuspended: body.suspend });
+  }
+
   const normalized = body.plan ? normalizePlanId(body.plan) : null;
-  if (!body.userId || !normalized || !ALL_PLAN_IDS.includes(normalized as PlanId)) {
+  if (!normalized || !ALL_PLAN_IDS.includes(normalized as PlanId)) {
     return NextResponse.json({ error: "Invalid userId or plan" }, { status: 400 });
   }
 
@@ -88,7 +107,6 @@ export async function PATCH(req: NextRequest) {
       ? null
       : new Date(Date.now() + (body.days || 30) * 86400_000).toISOString();
 
-  const db = await ensureDb();
   await db.execute({
     sql: "UPDATE users SET plan = ?, plan_expires_at = ?, updated_at = ? WHERE id = ?",
     args: [normalized, expiresAt, new Date().toISOString(), body.userId],

@@ -105,30 +105,58 @@ export const PLAN_ORDER: PlanId[] = [
   "agency",
 ];
 
+export const PUBLIC_BETA_FREE_MODE = true;
+
 export const PLANS: Record<PlanId, PlanDefinition> = {
-  free: {
-    id: "free",
-    name: "Starter Sandbox",
-    badge: "FREE TRIAL TIER",
-    scope: "sandbox",
-    includedApps: ["social"],
-    includesFutureApps: false,
-    tagline: "Test the dashboard & MCP workflow before upgrading",
-    priceInr: 0,
-    priceUsd: 0,
-    maxAccounts: 1,
-    maxPostsPerMonth: 5,
-    dailyResearchLimit: 3,
-    maxWaNumbers: 0,
-    maxWaContacts: 0,
-    allowApiAndMcp: true,
-    features: [
-      "1 Social Account & 5 Posts/month",
-      "YouTube Video & Channel Explorer (3 live searches/day, Web Dashboard)",
-      "IG & FB REST API + MCP Sandbox Access",
-      "WhatsApp Cloud API requires WhatsApp Pro or All-Access",
-    ],
-  },
+  free: PUBLIC_BETA_FREE_MODE
+    ? {
+        id: "free",
+        name: "Public Beta (Free)",
+        badge: "FOUNDING CREATOR BETA • $0",
+        scope: "all_access",
+        includedApps: ["social", "whatsapp"],
+        includesFutureApps: false,
+        tagline:
+          "All live apps unlocked free during Public Beta — no credit card required. Early creators lock 50% off forever.",
+        priceInr: 0,
+        priceUsd: 0,
+        maxAccounts: 10,
+        maxPostsPerMonth: 300,
+        dailyResearchLimit: 3,
+        maxWaNumbers: 2,
+        maxWaContacts: 2000,
+        allowApiAndMcp: true,
+        highlighted: true,
+        features: [
+          "FlowCrisp Social + WhatsApp Cloud API Unlocked ($0 during Beta)",
+          "Up to 10 Social Accounts, 300 Posts/month & 2 WhatsApp Numbers",
+          "Projects, Content Calendar, Space Queue & 26 Unified MCP Tools",
+          "500 MB/file & 2 GB active media storage • 3 YT Explorer searches/day",
+        ],
+      }
+    : {
+        id: "free",
+        name: "Starter Sandbox",
+        badge: "FREE TRIAL TIER",
+        scope: "sandbox",
+        includedApps: ["social"],
+        includesFutureApps: false,
+        tagline: "Test the dashboard & MCP workflow before upgrading",
+        priceInr: 0,
+        priceUsd: 0,
+        maxAccounts: 1,
+        maxPostsPerMonth: 5,
+        dailyResearchLimit: 3,
+        maxWaNumbers: 0,
+        maxWaContacts: 0,
+        allowApiAndMcp: true,
+        features: [
+          "1 Social Account & 5 Posts/month",
+          "YouTube Video & Channel Explorer (3 live searches/day, Web Dashboard)",
+          "IG & FB REST API + MCP Sandbox Access",
+          "WhatsApp Cloud API requires WhatsApp Pro or All-Access",
+        ],
+      },
   social_pro: {
     id: "social_pro",
     name: "Social Pro",

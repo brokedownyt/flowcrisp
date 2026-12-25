@@ -387,7 +387,17 @@ export async function ensureDb(): Promise<Client> {
     "write"
   );
 
+  // Concurrency hardening: WAL mode + 5s busy timeout prevents SQLITE_BUSY under multi-user traffic
+  try {
+    await db.execute("PRAGMA journal_mode = WAL");
+    await db.execute("PRAGMA busy_timeout = 5000");
+  } catch {
+    // Non-fatal on remote libSQL URLs
+  }
+
   // Backwards-compatible migrations if upgrading an earlier single-tenant DB
+  await safeAddColumn(db, "users", "is_suspended INTEGER NOT NULL DEFAULT 0");
+  await safeAddColumn(db, "users", "signup_ip TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "api_keys", "user_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "social_accounts", "user_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "social_accounts", "project_id TEXT");
@@ -435,6 +445,7 @@ export interface UserRow {
   role: "user" | "admin";
   plan: PlanId;
   plan_expires_at: string | null;
+  is_suspended?: number;
   entitled_apps?: string[];
   has_all_access?: boolean;
   created_at: string;

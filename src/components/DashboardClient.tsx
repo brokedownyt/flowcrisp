@@ -41,6 +41,7 @@ import {
   ALL_PLAN_IDS,
   APPS,
   PLANS,
+  PUBLIC_BETA_FREE_MODE,
   normalizeAppSelection,
   type AppId,
   type PaidPlanId,
@@ -134,6 +135,7 @@ interface AdminUserRow {
   email: string;
   role: string;
   plan: PlanId;
+  isSuspended?: boolean;
   accountsCount: number;
   postsCount: number;
   createdAt: string;
@@ -1166,6 +1168,22 @@ export default function DashboardClient() {
     }
   };
 
+  const handleAdminToggleSuspend = async (userId: string, suspend: boolean, email: string) => {
+    if (!window.confirm(`${suspend ? "Suspend" : "Unsuspend"} account ${email}?`)) return;
+    const res = await fetch("/api/admin/users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, suspend }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showToast("error", data.error || "Failed to update account status");
+      return;
+    }
+    showToast("success", suspend ? `Suspended ${email}` : `Restored ${email}`);
+    await loadAll();
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingSettings(true);
@@ -1702,6 +1720,120 @@ export default function DashboardClient() {
                 </button>
               </div>
             </div>
+
+            {PUBLIC_BETA_FREE_MODE && user?.plan === "free" && (
+              <div className="rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-indigo-500/10 to-sky-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-semibold text-emerald-200">
+                    🎉 Founding Creator Public Beta — All Apps Unlocked Free ($0/mo)
+                  </p>
+                  <p className="text-xs text-zinc-300">
+                    You have full access to FlowCrisp Social (10 accounts, 300 posts/mo), WhatsApp Cloud API (2 numbers, 0% markup), and all 26 MCP tools. Early creators lock 50% off forever when paid tiers launch.
+                  </p>
+                </div>
+                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
+                  FOUNDING BETA
+                </span>
+              </div>
+            )}
+
+            {(() => {
+              const steps = [
+                {
+                  done: projects.length > 0,
+                  title: "Create a Brand Project",
+                  desc: "Organize IG, FB & YouTube accounts by brand (e.g. Clues & Lies).",
+                  actionLabel: "Create Project",
+                  onClick: () => selectTab("accounts"),
+                },
+                {
+                  done: accounts.length > 0,
+                  title: "Connect Your First Social Account",
+                  desc: "Link Instagram, Facebook Page, or YouTube channel in 1 click.",
+                  actionLabel: "Connect Account",
+                  onClick: () => setShowConnectModal(true),
+                },
+                {
+                  done: posts.length > 0,
+                  title: "Schedule or Publish a Post",
+                  desc: "Upload video/image, pick accounts & schedule on your Calendar.",
+                  actionLabel: "Open Compose",
+                  onClick: () => selectTab("compose"),
+                },
+                {
+                  done: apiKeys.length > 0 && posts.length > 0,
+                  title: "Connect Claude / ChatGPT / n8n via MCP",
+                  desc: "Copy your personal API key & paste https://flowcrisp.com/api/mcp.",
+                  actionLabel: "MCP Setup",
+                  onClick: () => selectTab("ai"),
+                },
+              ];
+              const completed = steps.filter((s) => s.done).length;
+              if (completed === steps.length) return null;
+              return (
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">
+                        Quick Start Checklist ({completed}/{steps.length} complete)
+                      </h3>
+                      <p className="text-xs text-zinc-400">
+                        Get your workspace live in under 3 minutes.
+                      </p>
+                    </div>
+                    <div className="h-2 w-36 overflow-hidden rounded-full bg-zinc-800">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all"
+                        style={{ width: `${(completed / steps.length) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {steps.map((st, idx) => (
+                      <div
+                        key={st.title}
+                        className={`flex items-start justify-between gap-3 rounded-lg border p-3 ${
+                          st.done
+                            ? "border-emerald-500/30 bg-emerald-500/5"
+                            : "border-zinc-800 bg-zinc-950/60"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <span
+                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                              st.done
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-zinc-800 text-zinc-400"
+                            }`}
+                          >
+                            {st.done ? "✓" : idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <p
+                              className={`text-xs font-semibold ${
+                                st.done ? "text-emerald-300 line-through opacity-80" : "text-white"
+                              }`}
+                            >
+                              {st.title}
+                            </p>
+                            <p className="text-[11px] text-zinc-400 mt-0.5">{st.desc}</p>
+                          </div>
+                        </div>
+                        {!st.done && (
+                          <button
+                            type="button"
+                            onClick={st.onClick}
+                            className="shrink-0 rounded-md border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                          >
+                            {st.actionLabel}
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             {(() => {
               const pendingApprovalCount = posts.filter(
@@ -4330,13 +4462,21 @@ export default function DashboardClient() {
                     <th className="px-4 py-2.5">Accounts / Posts</th>
                     <th className="px-4 py-2.5">Plan</th>
                     <th className="px-4 py-2.5">Change Plan</th>
+                    <th className="px-4 py-2.5">Moderation</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/80">
                   {adminUsers.map((u) => (
-                    <tr key={u.id}>
+                    <tr key={u.id} className={u.isSuspended ? "bg-rose-500/5" : ""}>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-white">{u.name}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold text-white">{u.name}</p>
+                          {u.isSuspended && (
+                            <span className="rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                              SUSPENDED
+                            </span>
+                          )}
+                        </div>
                         <p className="text-zinc-400">{u.email}</p>
                       </td>
                       <td className="px-4 py-3 text-zinc-300">
@@ -4359,6 +4499,25 @@ export default function DashboardClient() {
                             </option>
                           ))}
                         </select>
+                      </td>
+                      <td className="px-4 py-3">
+                        {u.role !== "admin" ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAdminToggleSuspend(u.id, !u.isSuspended, u.email)
+                            }
+                            className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
+                              u.isSuspended
+                                ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                                : "border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
+                            }`}
+                          >
+                            {u.isSuspended ? "Unsuspend" : "Suspend"}
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-zinc-500">Admin</span>
+                        )}
                       </td>
                     </tr>
                   ))}

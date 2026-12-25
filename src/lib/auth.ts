@@ -44,7 +44,11 @@ export async function requireApiKey(
 
   const db = await ensureDb();
   const res = await db.execute({
-    sql: "SELECT id, user_id FROM api_keys WHERE key_value = ? AND is_active = 1 LIMIT 1",
+    sql: `SELECT k.id, k.user_id, COALESCE(u.is_suspended, 0) AS is_suspended
+          FROM api_keys k
+          LEFT JOIN users u ON u.id = k.user_id
+          WHERE k.key_value = ? AND k.is_active = 1
+          LIMIT 1`,
     args: [provided],
   });
 
@@ -54,6 +58,16 @@ export async function requireApiKey(
       response: NextResponse.json(
         { error: "Invalid or revoked API key" },
         { status: 401 }
+      ),
+    };
+  }
+
+  if (Number(res.rows[0].is_suspended || 0) === 1) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Account suspended due to policy violation. Contact support@flowcrisp.com." },
+        { status: 403 }
       ),
     };
   }

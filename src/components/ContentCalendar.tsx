@@ -141,6 +141,11 @@ export default function ContentCalendar({
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overDay, setOverDay] = useState<string | null>(null);
   const [previewGroup, setPreviewGroup] = useState<Group | null>(null);
+  const [previewMediaBroken, setPreviewMediaBroken] = useState(false);
+
+  useEffect(() => {
+    setPreviewMediaBroken(false);
+  }, [previewGroup]);
 
   const range = useMemo(() => {
     if (view === "week") {
@@ -617,22 +622,30 @@ export default function ContentCalendar({
             </div>
 
             {previewGroup.items[0]?.mediaUrls?.[0] && (
-              <div className="overflow-hidden rounded-xl border border-zinc-800 bg-black">
-                {isVideoUrl(previewGroup.items[0].mediaUrls[0]) ? (
-                  <video
-                    src={previewGroup.items[0].mediaUrls[0]}
-                    controls
-                    className="max-h-64 w-full object-contain"
-                  />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={previewGroup.items[0].mediaUrls[0]}
-                    alt=""
-                    className="max-h-64 w-full object-contain"
-                  />
-                )}
-              </div>
+              previewMediaBroken ? (
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 text-center text-xs text-zinc-400">
+                  Local media was auto-archived after publishing. Use the <span className="text-indigo-300 font-medium">Live ↗</span> link below to view the published post.
+                </div>
+              ) : (
+                <div className="overflow-hidden rounded-xl border border-zinc-800 bg-black">
+                  {isVideoUrl(previewGroup.items[0].mediaUrls[0]) ? (
+                    <video
+                      src={previewGroup.items[0].mediaUrls[0]}
+                      controls
+                      onError={() => setPreviewMediaBroken(true)}
+                      className="max-h-64 w-full object-contain"
+                    />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={previewGroup.items[0].mediaUrls[0]}
+                      alt=""
+                      onError={() => setPreviewMediaBroken(true)}
+                      className="max-h-64 w-full object-contain"
+                    />
+                  )}
+                </div>
+              )
             )}
 
             {previewGroup.items[0]?.target?.title && (
