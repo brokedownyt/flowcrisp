@@ -22,7 +22,7 @@ import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-ENGINE_VERSION = "1.7.0"
+ENGINE_VERSION = "1.7.1"
 FPS = 30
 
 FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -285,12 +285,36 @@ def mix_master_audio(scene_starts, total_dur, vo_dir, sfx_events, out_wav):
         wf.writeframes(b"".join(struct.pack("<h", max(-32767, min(32767, int(s * 32767)))) for s in buf))
 
 
+def _vs_palette(theme: str):
+    if theme == "red":
+        return {
+            "bg": (42, 16, 24),
+            "border": (239, 68, 68),
+            "label": (252, 165, 165),
+            "val": (248, 113, 113),
+            "pill_bg": (90, 20, 28),
+            "pill_border": (239, 68, 68),
+            "pill_txt": (254, 202, 202),
+        }
+    return {
+        "bg": (15, 29, 46),
+        "border": (34, 197, 94),
+        "label": (148, 163, 184),
+        "val": (74, 222, 128),
+        "pill_bg": (16, 65, 48),
+        "pill_border": (34, 197, 94),
+        "pill_txt": (74, 222, 128),
+    }
+
+
 def render_scene_16x9(sc, vd, sd, t0, n_frames, base_bg, enc, sfx_events):
     W, H = 1920, 1080
     stype = sc["type"]
 
     if stype == "hook_vs_card":
         t_slam = vd * 0.46
+        pal_l = _vs_palette(sc.get("left_theme", "green"))
+        pal_r = _vs_palette(sc.get("right_theme", "red"))
         sfx_events.extend([("pop", t0 + 0.15), ("thud", t0 + t_slam)])
         for f in range(n_frames):
             t = f / FPS
@@ -300,23 +324,24 @@ def render_scene_16x9(sc, vd, sd, t0, n_frames, base_bg, enc, sfx_events):
             cx_l = int(lerp(W // 2, 530, ease_out((t - (t_slam - 0.15)) / 0.45)))
             cy_c = int(lerp(720, 490, ease_back(t / 0.55)))
             val_l = lerp(0.0, sc["left_target"], ease_out(t / 1.3))
-            draw_card(d, cx_l - 340, cy_c - 210, cx_l + 340, cy_c + 210, 28, (15, 29, 46), (34, 197, 94), 4)
-            draw_centered(d, cx_l, cy_c - 155, sc["left_label"], F(28), (148, 163, 184))
-            draw_centered(d, cx_l, cy_c - 70, sc["left_fmt"].format(val=val_l), F(100), (74, 222, 128))
-            draw_pill(d, cx_l, cy_c + 90, sc["left_pill"], F(24), 28, 10, 24, (16, 65, 48), (34, 197, 94), (74, 222, 128), 2)
+            draw_card(d, cx_l - 340, cy_c - 210, cx_l + 340, cy_c + 210, 28, pal_l["bg"], pal_l["border"], 4)
+            draw_centered(d, cx_l, cy_c - 155, sc["left_label"], F(28), pal_l["label"])
+            draw_centered(d, cx_l, cy_c - 70, sc["left_fmt"].format(val=val_l), F(100), pal_l["val"])
+            draw_pill(d, cx_l, cy_c + 90, sc["left_pill"], F(24), 28, 10, 24, pal_l["pill_bg"], pal_l["pill_border"], pal_l["pill_txt"], 2)
             if t >= t_slam:
                 cx_r = int(lerp(1850, 1390, ease_back((t - t_slam) / 0.42)))
                 val_r = lerp(0.0, sc["right_target"], ease_out((t - t_slam) / 0.85))
-                draw_card(d, cx_r - 340, 280, cx_r + 340, 700, 28, (42, 16, 24), (239, 68, 68), 4)
-                draw_centered(d, cx_r, 335, sc["right_label"], F(28), (252, 165, 165))
-                draw_centered(d, cx_r, 420, sc["right_fmt"].format(val=val_r), F(100), (248, 113, 113))
-                draw_pill(d, cx_r, 580, sc["right_pill"], F(24), 28, 10, 24, (90, 20, 28), (239, 68, 68), (254, 202, 202), 2)
+                draw_card(d, cx_r - 340, 280, cx_r + 340, 700, 28, pal_r["bg"], pal_r["border"], 4)
+                draw_centered(d, cx_r, 335, sc["right_label"], F(28), pal_r["label"])
+                draw_centered(d, cx_r, 420, sc["right_fmt"].format(val=val_r), F(100), pal_r["val"])
+                draw_pill(d, cx_r, 580, sc["right_pill"], F(24), 28, 10, 24, pal_r["pill_bg"], pal_r["pill_border"], pal_r["pill_txt"], 2)
             if t >= t_slam + 0.2:
                 draw_centered(d, W // 2, int(lerp(950, 840, ease_out((t - t_slam - 0.2) / 0.35))), sc["bottom_headline"], F(50), (255, 255, 255))
             enc.stdin.write(im.tobytes())
 
     elif stype == "margin_drain":
         items = sc["deductions"]
+        bar_label = sc.get("bar_label", "REMAINING MARGIN")
         times = [vd * (0.16 + i * 0.16) for i in range(len(items))]
         for ts in times:
             sfx_events.append(("pop", t0 + ts))
@@ -334,7 +359,7 @@ def render_scene_16x9(sc, vd, sd, t0, n_frames, base_bg, enc, sfx_events):
             cw = max(180, int(bw * shrink))
             bcol = (34, 197, 94) if shrink > 0.5 else (239, 68, 68)
             d.rounded_rectangle([bx0 + 4, by0 + 4, bx0 + cw - 4, by0 + bh - 4], radius=16, fill=bcol)
-            d.text((bx0 + 28, by0 + 36), f"REMAINING MARGIN: {int(round(shrink * 100))}%", font=F(36), fill=(255, 255, 255))
+            d.text((bx0 + 28, by0 + 36), f"{bar_label}: {int(round(shrink * 100))}%", font=F(36), fill=(255, 255, 255))
             for i, item in enumerate(items):
                 ts = times[i]
                 if t >= ts:
@@ -507,6 +532,8 @@ def render_scene_9x16(sc, vd, sd, t0, n_frames, base_bg, enc, sfx_events):
     # --- 9:16 TEMPLATE 1: STACKED HOOK VS CARD ---
     if stype == "hook_vs_card":
         t_slam = vd * 0.46
+        pal_l = _vs_palette(sc.get("left_theme", "green"))
+        pal_r = _vs_palette(sc.get("right_theme", "red"))
         sfx_events.extend([("pop", t0 + 0.15), ("thud", t0 + t_slam)])
         for f in range(n_frames):
             t = f / FPS
@@ -514,21 +541,21 @@ def render_scene_9x16(sc, vd, sd, t0, n_frames, base_bg, enc, sfx_events):
             d = ImageDraw.Draw(im)
             draw_pill(d, CX, int(lerp(80, 185, ease_out(t / 0.4))), sc["badge"], F(28), 36, 12, 30, (30, 41, 59), (71, 85, 105), (203, 213, 225), 2)
 
-            # Top card starts centered vertically then slides up to make room for bottom red slam
+            # Top card starts centered vertically then slides up to make room for bottom slam
             cy_top = int(lerp(840, 515, ease_out((t - (t_slam - 0.15)) / 0.42))) if t >= (t_slam - 0.15) else int(lerp(1100, 840, ease_back(t / 0.55)))
             val_l = lerp(0.0, sc["left_target"], ease_out(t / 1.3))
-            draw_card(d, 90, cy_top - 205, 990, cy_top + 205, 32, (15, 29, 46), (34, 197, 94), 5)
-            draw_centered(d, CX, cy_top - 155, sc["left_label"], F(30), (148, 163, 184))
-            draw_centered(d, CX, cy_top - 68, sc["left_fmt"].format(val=val_l), F(116), (74, 222, 128))
-            draw_pill(d, CX, cy_top + 96, sc["left_pill"], F(26), 30, 10, 26, (16, 65, 48), (34, 197, 94), (74, 222, 128), 2)
+            draw_card(d, 90, cy_top - 205, 990, cy_top + 205, 32, pal_l["bg"], pal_l["border"], 5)
+            draw_centered(d, CX, cy_top - 155, sc["left_label"], F(30), pal_l["label"])
+            draw_centered(d, CX, cy_top - 68, sc["left_fmt"].format(val=val_l), F(116), pal_l["val"])
+            draw_pill(d, CX, cy_top + 96, sc["left_pill"], F(26), 30, 10, 26, pal_l["pill_bg"], pal_l["pill_border"], pal_l["pill_txt"], 2)
 
             if t >= t_slam:
                 cy_bot = int(lerp(1780, 1065, ease_back((t - t_slam) / 0.42)))
                 val_r = lerp(0.0, sc["right_target"], ease_out((t - t_slam) / 0.85))
-                draw_card(d, 90, cy_bot - 205, 990, cy_bot + 205, 32, (42, 16, 24), (239, 68, 68), 5)
-                draw_centered(d, CX, cy_bot - 155, sc["right_label"], F(30), (252, 165, 165))
-                draw_centered(d, CX, cy_bot - 68, sc["right_fmt"].format(val=val_r), F(116), (248, 113, 113))
-                draw_pill(d, CX, cy_bot + 96, sc["right_pill"], F(26), 30, 10, 26, (90, 20, 28), (239, 68, 68), (254, 202, 202), 2)
+                draw_card(d, 90, cy_bot - 205, 990, cy_bot + 205, 32, pal_r["bg"], pal_r["border"], 5)
+                draw_centered(d, CX, cy_bot - 155, sc["right_label"], F(30), pal_r["label"])
+                draw_centered(d, CX, cy_bot - 68, sc["right_fmt"].format(val=val_r), F(116), pal_r["val"])
+                draw_pill(d, CX, cy_bot + 96, sc["right_pill"], F(26), 30, 10, 26, pal_r["pill_bg"], pal_r["pill_border"], pal_r["pill_txt"], 2)
                 draw_pill(d, CX, 770, "VS", F(30), 28, 8, 24, (15, 23, 42), (100, 116, 139), (255, 255, 255), 3)
 
             if t >= t_slam + 0.2:
@@ -539,6 +566,7 @@ def render_scene_9x16(sc, vd, sd, t0, n_frames, base_bg, enc, sfx_events):
     # --- 9:16 TEMPLATE 2: MARGIN DRAIN (2x2 GRID) ---
     elif stype == "margin_drain":
         items = sc["deductions"]
+        bar_label = sc.get("bar_label", "REMAINING MARGIN")
         times = [vd * (0.16 + i * 0.16) for i in range(len(items))]
         for ts in times:
             sfx_events.append(("pop", t0 + ts))
@@ -556,7 +584,7 @@ def render_scene_9x16(sc, vd, sd, t0, n_frames, base_bg, enc, sfx_events):
             cw = max(160, int(bw * shrink))
             bcol = (34, 197, 94) if shrink > 0.5 else (239, 68, 68)
             d.rounded_rectangle([bx0 + 4, by0 + 4, bx0 + cw - 4, by0 + bh - 4], radius=18, fill=bcol)
-            d.text((bx0 + 28, by0 + 36), f"REMAINING MARGIN: {int(round(shrink * 100))}%", font=F(36), fill=(255, 255, 255))
+            d.text((bx0 + 28, by0 + 36), f"{bar_label}: {int(round(shrink * 100))}%", font=F(36), fill=(255, 255, 255))
 
             for i, item in enumerate(items):
                 ts = times[i]

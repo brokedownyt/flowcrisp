@@ -47,7 +47,8 @@
 - **v1.4:** Split monolithic VO into per-scene ElevenLabs clips with frame-exact SFX synthesis (`whoosh`, `pop`, `thud`, `chime`).
 - **v1.5:** Fixed 6 visual/sync bugs (Purple Lane 2 Ads clip match, white Margin Bar contrast, `-2.9% + $0.30` auto-fit font, SKU/Simulator scroll match, Scene 4 universal webhook VO, Scene 6 `Succeeded` log cut).
 - **v1.6:** Switched to natural `Eric` voiceover (`eleven_multilingual_v2`, 1.0x, zero hyphen hacks), refactored into reusable JSON-driven `tools/ad-studio/engine.py` with proportional timings so every future FlowCrisp ad inherits all fixes automatically.
-- **v1.7 (Current):** Added native `9:16` vertical Reels/Shorts engine (`--aspect 9:16`, `1080×1920` 30fps) for all 7 templates with mobile safe-zone discipline, wrapped mobile headlines, shared VO cache, and orientation-aware `verify_frames.py` QA contact sheets.
+- **v1.7:** Added native `9:16` vertical Reels/Shorts engine (`--aspect 9:16`, `1080×1920` 30fps) for all 7 templates with mobile safe-zone discipline, wrapped mobile headlines, shared VO cache, and orientation-aware `verify_frames.py` QA contact sheets.
+- **v1.7.1 (Current):** Made `hook_vs_card` card themes configurable (`left_theme`/`right_theme`: `"green"` | `"red"`) and `margin_drain` bar label configurable (`bar_label`) so SaaS cost-vs-free comparisons never show inverted red/green semantics or hardcoded D2C margin labels.
 
 ---
 

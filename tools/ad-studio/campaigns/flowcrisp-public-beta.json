@@ -1,0 +1,83 @@
+{
+  "slug": "flowcrisp-public-beta",
+  "vo_cache_slug": "flowcrisp-public-beta",
+  "voiceover": {
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "voice_name": "Eric - Smooth, Trustworthy",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.48,
+    "similarity_boost": 0.78,
+    "style": 0.22
+  },
+  "scenes": [
+    {
+      "id": "01",
+      "type": "hook_vs_card",
+      "pad_after": 0.35,
+      "vo_text": "Creators and agencies pay over one hundred fifty dollars every month for separate social schedulers and WhatsApp tools. What if one workspace replaced them all for free?",
+      "badge": "THE MULTI-TOOL SAAS TRAP",
+      "left_theme": "red",
+      "left_label": "LEGACY SAAS STACK",
+      "left_target": 159,
+      "left_fmt": "${val:,.0f}/mo",
+      "left_pill": "3 SEPARATE TOOLS",
+      "right_theme": "green",
+      "right_label": "FLOWCRISP PUBLIC BETA",
+      "right_target": 0,
+      "right_fmt": "${val:,.0f}/mo",
+      "right_pill": "100% FREE BETA",
+      "bottom_headline": "Why pay $150+/mo across 3 tools?"
+    },
+    {
+      "id": "02",
+      "type": "margin_drain",
+      "pad_after": 0.35,
+      "vo_text": "Every month, your budget leaks into social schedulers, WhatsApp providers, extra brand seats, and brittle automation scripts.",
+      "headline": "Where Your Monthly SaaS Budget Leaks",
+      "bar_label": "REMAINING BUDGET",
+      "deductions": [
+        { "label": "Social Media Schedulers", "value": "-$49/mo", "color": [239, 68, 68] },
+        { "label": "WhatsApp Cloud BSPs", "value": "-$69/mo", "color": [249, 115, 22] },
+        { "label": "Extra Brand & Seat Fees", "value": "-$39/mo", "color": [234, 179, 8] },
+        { "label": "Brittle Automation Glue", "value": "-$29/mo", "color": [239, 68, 68] }
+      ]
+    },
+    {
+      "id": "03",
+      "type": "data_flow_hub",
+      "pad_after": 0.35,
+      "vo_text": "Meet FlowCrisp. Organize YouTube, Instagram, and Facebook brands on one visual calendar, automate official WhatsApp Business campaigns, and connect Claude, Cursor, or ChatGPT with twenty-six unified tools.",
+      "badge": "2 LIVE AI APPS  •  26 UNIFIED MCP TOOLS",
+      "headline": "One MCP-First Workspace for Brands & AI",
+      "hub_title": "FLOWCRISP",
+      "hub_sub": "26 MCP Tools • Live",
+      "sources": [
+        { "name": "YouTube", "color": [239, 68, 68] },
+        { "name": "Instagram", "color": [217, 70, 239] },
+        { "name": "Facebook", "color": [59, 130, 246] },
+        { "name": "WhatsApp Cloud API", "color": [34, 197, 94] }
+      ],
+      "outputs": [
+        { "title": "Brand Calendar", "sub": "Projects & 1-Click Approve", "color": [34, 197, 94] },
+        { "title": "AI Agents Ready", "sub": "Claude • Cursor • n8n", "color": [168, 85, 247] }
+      ]
+    },
+    {
+      "id": "04",
+      "type": "price_anchor_cta",
+      "pad_after": 1.3,
+      "vo_text": "Stop overpaying for disconnected software. Join the FlowCrisp Public Beta completely free today, with no credit card required.",
+      "headline": "Join FlowCrisp Public Beta Free Today",
+      "legacy_label": "DISCONNECTED SAAS STACK",
+      "legacy_price": "$1,900 / yr",
+      "legacy_sub": "Social + WhatsApp + Glue",
+      "offer_badge": "PUBLIC BETA • NO CREDIT CARD",
+      "offer_price": "$0 Free",
+      "offer_sub1": "10 Accounts • 300 Posts/mo • 2 WA Numbers",
+      "offer_sub2": "2,000 CRM Contacts • All 26 MCP Tools",
+      "promo_pill": "START FREE IN 60 SECONDS  →  NO CARD NEEDED",
+      "url_pill": "flowcrisp.com",
+      "footer": "Google OAuth Verified  •  Meta Tech Provider (v27.0)"
+    }
+  ]
+}
