@@ -5,7 +5,7 @@ import { getAllSettings } from "@/lib/settings";
 import { assignOAuthAccountsToProject } from "@/lib/projects";
 import { canConnectSocialAccount, getCurrentUser } from "@/lib/session";
 
-const GRAPH_BASE = "https://graph.facebook.com/v21.0";
+const GRAPH_BASE = "https://graph.facebook.com/v27.0";
 const PAGE_FIELDS =
   "id,name,access_token,picture{url},instagram_business_account{id,username,name,profile_picture_url},connected_instagram_account{id,username,name,profile_picture_url}";
 

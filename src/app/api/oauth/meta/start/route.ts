@@ -56,6 +56,6 @@ export async function GET(req: NextRequest) {
   });
 
   return NextResponse.redirect(
-    `https://www.facebook.com/v21.0/dialog/oauth?${params.toString()}`
+    `https://www.facebook.com/v27.0/dialog/oauth?${params.toString()}`
   );
 }

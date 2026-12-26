@@ -1993,7 +1993,7 @@ export default function DashboardClient() {
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-zinc-400">
-                    Official Meta WhatsApp Cloud API v22.0 + Coexistence with 0% Meta markup, 2-way chat, broadcasts &amp; AI bot.
+                    Official Meta WhatsApp Cloud API v27.0 + Coexistence with 0% Meta markup, 2-way chat, broadcasts &amp; AI bot.
                   </p>
                 </div>
                 <button
@@ -3260,7 +3260,7 @@ export default function DashboardClient() {
                       Upgrade to Activate Live WhatsApp Cloud API, Broadcasts &amp; Team Chat
                     </h3>
                     <p className="mt-1 text-xs text-zinc-300">
-                      Starter Sandbox does not include live WhatsApp sending. Unlock Official Meta Cloud API v22.0 + Coexistence at 0% markup — 40%–75% cheaper than WATI &amp; AiSensy.
+                      Starter Sandbox does not include live WhatsApp sending. Unlock Official Meta Cloud API v27.0 + Coexistence at 0% markup — 40%–75% cheaper than WATI &amp; AiSensy.
                     </p>
                   </div>
                   <button

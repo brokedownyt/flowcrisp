@@ -386,7 +386,7 @@ export function WhatsAppTeamChatView({
         setMediaFilename("");
         setMediaCaption("");
       }
-      onNotice({ type: "success", text: "Message sent via Cloud API v22.0!" });
+      onNotice({ type: "success", text: "Message sent via Cloud API v27.0!" });
       await loadThread();
       await loadContacts();
     } catch (err) {

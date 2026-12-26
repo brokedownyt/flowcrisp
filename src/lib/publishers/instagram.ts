@@ -1,7 +1,7 @@
 import type { SocialAccountRow } from "../db";
 
-const FB_GRAPH_BASE = "https://graph.facebook.com/v21.0";
-const IG_GRAPH_BASE = "https://graph.instagram.com/v21.0";
+const FB_GRAPH_BASE = "https://graph.facebook.com/v27.0";
+const IG_GRAPH_BASE = "https://graph.instagram.com/v27.0";
 
 function resolveInstagramGraphBase(account: SocialAccountRow): string {
   try {

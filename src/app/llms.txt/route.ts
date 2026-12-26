@@ -39,7 +39,7 @@ ${toolLines}
 - GET /v2/posts/:postSubmissionId
 - GET /v2/comments?action=posts|comments&accountId=...&postId=... (Instagram & Facebook Pages only)
 
-## 4. FlowCrisp WhatsApp Cloud API v22.0 (/v2/whatsapp)
+## 4. FlowCrisp WhatsApp Cloud API v27.0 (/v2/whatsapp)
 - Webhook URL (Meta): ${baseUrl}/api/webhooks/whatsapp
 - GET/POST /v2/whatsapp/accounts
 - PATCH/DELETE /v2/whatsapp/accounts/:id (POST to test CRM webhook forwarder)

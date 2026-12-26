@@ -36,7 +36,7 @@ import {
 const MARQUEE_ITEMS = [
   "Instagram Graph API",
   "YouTube Data API v3",
-  "Meta WhatsApp Cloud API v22.0",
+  "Meta WhatsApp Cloud API v27.0",
   "WhatsApp Coexistence Mode",
   "0% Per-Message Markup",
   "26 Unified MCP Tools",
@@ -226,7 +226,7 @@ export function HomeLandingClient({
                   <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition" />
                 </div>
                 <p className="mt-2 text-[11px] text-zinc-400">
-                  Cloud API v22.0 + Coexistence • 24h Auto-Replies • CRM Forwarder
+                  Cloud API v27.0 + Coexistence • 24h Auto-Replies • CRM Forwarder
                 </p>
                 <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
                   <span className="text-emerald-300 font-semibold">0% Message Markup</span>
@@ -420,7 +420,7 @@ export function HomeLandingClient({
                   </div>
                   <div>
                     <div className="text-xs font-bold text-white">
-                      Official Meta Cloud API v22.0 + Coexistence
+                      Official Meta Cloud API v27.0 + Coexistence
                     </div>
                     <div className="text-[11px] text-zinc-400">
                       WhatsApp Business App + API on Same Number
@@ -652,7 +652,7 @@ export function HomeLandingClient({
                 <ul className="mt-5 space-y-3 text-xs sm:text-sm text-zinc-200">
                   {[
                     "FlowCrisp Social (IG, FB & Web-Dashboard YouTube + Comments + Explorer)",
-                    "FlowCrisp WhatsApp (Official Cloud API v22.0 + Coexistence + 0% Markup)",
+                    "FlowCrisp WhatsApp (Official Cloud API v27.0 + Coexistence + 0% Markup)",
                     "Unified 26-Tool Streamable MCP Server + /v2 REST API (IG, FB & WhatsApp)",
                     "Direct Support, Feature Requests & Community-Driven Tool Demands",
                   ].map((item) => (

@@ -1,7 +1,7 @@
 import type { SocialAccountRow } from "../db";
 import type { PublishResult } from "./instagram";
 
-const GRAPH_BASE = "https://graph.facebook.com/v21.0";
+const GRAPH_BASE = "https://graph.facebook.com/v27.0";
 
 export interface FacebookTargetConfig {
   pageId?: string;

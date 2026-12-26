@@ -25,7 +25,7 @@ const PRODUCT_LINKS = [
   {
     href: "/whatsapp",
     name: "FlowCrisp WhatsApp",
-    desc: "Official Cloud API v22.0 + Coexistence, 0% message markup",
+    desc: "Official Cloud API v27.0 + Coexistence, 0% message markup",
     icon: MessageCircle,
     color: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
   },

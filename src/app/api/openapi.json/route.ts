@@ -227,7 +227,7 @@ export async function GET() {
       "/v2/whatsapp/templates": {
         get: {
           operationId: "listWhatsAppTemplates",
-          summary: "Sync message templates from Meta Graph API v22.0",
+          summary: "Sync message templates from Meta Graph API v27.0",
           parameters: [
             {
               name: "accountId",

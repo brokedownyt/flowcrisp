@@ -1,8 +1,8 @@
 import { ensureDb, type SocialAccountRow } from "@/lib/db";
 import { getValidYouTubeAccessToken } from "@/lib/publishers/youtube";
 
-const FB_GRAPH_BASE = "https://graph.facebook.com/v21.0";
-const IG_GRAPH_BASE = "https://graph.instagram.com/v21.0";
+const FB_GRAPH_BASE = "https://graph.facebook.com/v27.0";
+const IG_GRAPH_BASE = "https://graph.instagram.com/v27.0";
 const YT_API_BASE = "https://www.googleapis.com/youtube/v3";
 
 export type CommentPlatform = "youtube" | "instagram" | "facebook";

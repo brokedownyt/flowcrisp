@@ -72,7 +72,7 @@ export const APPS: Record<AppId, AppDefinition> = {
     name: "FlowCrisp WhatsApp",
     shortName: "WhatsApp",
     tagline:
-      "Official Meta WhatsApp Cloud API v22.0 + Coexistence (0% Meta Markup) with 2-Way Team Chat, Bulk Broadcasts, CSV CRM & Auto-Replies.",
+      "Official Meta WhatsApp Cloud API v27.0 + Coexistence (0% Meta Markup) with 2-Way Team Chat, Bulk Broadcasts, CSV CRM & Auto-Replies.",
     status: "live",
     standalonePlanId: "whatsapp_pro",
     priceInr: 599,
@@ -187,7 +187,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     scope: "single_app",
     includedApps: ["whatsapp"],
     includesFutureApps: false,
-    tagline: "Official Meta Cloud API v22.0 + Coexistence at 0% markup",
+    tagline: "Official Meta Cloud API v27.0 + Coexistence at 0% markup",
     priceInr: 599,
     priceUsd: 15,
     maxAccounts: 1,
@@ -197,7 +197,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     maxWaContacts: 5000,
     allowApiAndMcp: true,
     features: [
-      "Official WhatsApp Cloud API v22.0 + Coexistence (0% Meta Markup)",
+      "Official WhatsApp Cloud API v27.0 + Coexistence (0% Meta Markup)",
       "1 WhatsApp Business Number & 5,000 CSV CRM Contacts",
       "2-Way Team Chat Inbox + Bulk Broadcast Campaigns",
       "Auto-Reply Rules, STOP Opt-Out Guard, Sheets CRM & 11 MCP Tools",

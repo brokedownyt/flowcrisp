@@ -724,7 +724,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
   },
 
   // =========================================================================
-  // FLOWCRISP WHATSAPP (OFFICIAL META CLOUD API v22.0 + COEXISTENCE)
+  // FLOWCRISP WHATSAPP (OFFICIAL META CLOUD API v27.0 + COEXISTENCE)
   // =========================================================================
   {
     app: "whatsapp",
@@ -747,7 +747,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "whatsapp",
     name: "flowcrisp_wa_list_templates",
     description:
-      "[FlowCrisp WhatsApp] Sync and list WhatsApp message templates (APPROVED, PENDING, REJECTED) live from Meta Graph API v22.0 for a connected WhatsApp account.",
+      "[FlowCrisp WhatsApp] Sync and list WhatsApp message templates (APPROVED, PENDING, REJECTED) live from Meta Graph API v27.0 for a connected WhatsApp account.",
     inputSchema: {
       type: "object",
       required: ["accountId"],
@@ -777,7 +777,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "whatsapp",
     name: "flowcrisp_wa_send_template",
     description:
-      "[FlowCrisp WhatsApp] Send an approved Meta WhatsApp message template (with optional headerParams and bodyParams) via Cloud API v22.0. Automatically blocks MARKETING sends to opted-out contacts.",
+      "[FlowCrisp WhatsApp] Send an approved Meta WhatsApp message template (with optional headerParams and bodyParams) via Cloud API v27.0. Automatically blocks MARKETING sends to opted-out contacts.",
     inputSchema: {
       type: "object",
       required: ["accountId", "to", "templateName"],
@@ -846,7 +846,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "whatsapp",
     name: "flowcrisp_wa_send_text",
     description:
-      "[FlowCrisp WhatsApp] Send a free-form WhatsApp text message (within the 24-hour customer service window) via Cloud API v22.0. Respects contact opt-out status.",
+      "[FlowCrisp WhatsApp] Send a free-form WhatsApp text message (within the 24-hour customer service window) via Cloud API v27.0. Respects contact opt-out status.",
     inputSchema: {
       type: "object",
       required: ["accountId", "to", "text"],

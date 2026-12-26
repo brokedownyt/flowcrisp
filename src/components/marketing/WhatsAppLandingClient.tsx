@@ -57,7 +57,7 @@ const WA_MCP_TOOLS = [
 const WA_FAQS = [
   {
     q: "Does FlowCrisp charge any per-message markup on WhatsApp API?",
-    a: "Zero! FlowCrisp charges 0% per-message markup. You connect directly to Meta's Official WhatsApp Cloud API v22.0 and pay Meta's direct rates only — saving 15%–25% compared to legacy BSPs.",
+    a: "Zero! FlowCrisp charges 0% per-message markup. You connect directly to Meta's Official WhatsApp Cloud API v27.0 and pay Meta's direct rates only — saving 15%–25% compared to legacy BSPs.",
   },
   {
     q: "Can I keep using the WhatsApp Business mobile app on the same phone number?",
@@ -78,7 +78,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [optedOut, setOptedOut] = useState(false);
   const [webhookEvents, setWebhookEvents] = useState<string[]>([
     "GET /api/webhooks/whatsapp → timingSafeEqual verified ✓",
-    "Meta Cloud API v22.0 + Coexistence connected ✓",
+    "Meta Cloud API v27.0 + Coexistence connected ✓",
   ]);
 
   const triggerCustomerMessage = (trigger: "CATALOG" | "PRICE" | "STOP") => {
@@ -141,7 +141,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-300"
           >
             <MessageCircle className="h-3.5 w-3.5" />
-            Official Meta WhatsApp Cloud API v22.0 + Coexistence
+            Official Meta WhatsApp Cloud API v27.0 + Coexistence
           </motion.div>
 
           <motion.h1
@@ -196,7 +196,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
               { value: "98%", label: "WhatsApp Message Open Rate" },
               { value: "0%", label: "FlowCrisp Per-Message Markup" },
               { value: "24h Free", label: "Customer Service Auto-Replies" },
-              { value: "v22.0", label: "Official Meta Cloud API + Coexistence" },
+              { value: "v27.0", label: "Official Meta Cloud API + Coexistence" },
             ].map((s) => (
               <StaggerItem key={s.label}>
                 <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
@@ -254,7 +254,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
               </div>
               <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5">
                 <Bot className="h-6 w-6 text-emerald-300" />
-                <h3 className="mt-3 text-sm font-bold text-white">FlowCrisp Cloud API v22.0</h3>
+                <h3 className="mt-3 text-sm font-bold text-white">FlowCrisp Cloud API v27.0</h3>
                 <p className="mt-1.5 text-xs text-zinc-300">
                   Simultaneously fire approved templates, 24h auto-replies, CRM webhooks &amp; MCP
                   agent actions on the exact same number.

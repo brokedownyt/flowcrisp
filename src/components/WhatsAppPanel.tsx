@@ -474,7 +474,7 @@ export default function WhatsAppPanel({
         appId: metaAppId,
         autoLogAppEvents: true,
         xfbml: false,
-        version: "v22.0",
+        version: "v27.0",
       });
 
       window.FB.login(
@@ -787,7 +787,7 @@ export default function WhatsAppPanel({
             <MessageCircle className="h-5 w-5 text-emerald-400" />
             FlowCrisp WhatsApp
             <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-              Cloud API v22.0 + Coexistence
+              Cloud API v27.0 + Coexistence
             </span>
           </h1>
           <p className="text-xs text-zinc-400 mt-0.5">
@@ -886,7 +886,7 @@ export default function WhatsAppPanel({
                   </h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
                     Keep using your WhatsApp Business mobile app alongside FlowCrisp
-                    Cloud API v22.0 simultaneously.
+                    Cloud API v27.0 simultaneously.
                   </p>
                 </div>
                 <span className="shrink-0 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
@@ -1554,7 +1554,7 @@ export default function WhatsAppPanel({
               ) : (
                 <Send className="h-3.5 w-3.5" />
               )}
-              Send via Cloud API v22.0
+              Send via Cloud API v27.0
             </button>
           </form>
 

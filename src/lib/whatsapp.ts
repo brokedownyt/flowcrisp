@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
 
-export const WA_GRAPH_BASE = "https://graph.facebook.com/v22.0";
+export const WA_GRAPH_BASE = "https://graph.facebook.com/v27.0";
 
 export interface WaAccountRow {
   id: string;
@@ -487,7 +487,7 @@ export async function exchangeWhatsAppEmbeddedSignupCode(input: {
 }
 
 // ============================================================================
-// TEMPLATES (META GRAPH API v22.0)
+// TEMPLATES (META GRAPH API v27.0)
 // ============================================================================
 export async function listMetaTemplates(
   account: WaAccountRow
@@ -625,7 +625,7 @@ export async function createMetaTemplate(
 }
 
 // ============================================================================
-// SEND WHATSAPP MESSAGE (CLOUD API v22.0)
+// SEND WHATSAPP MESSAGE (CLOUD API v27.0)
 // ============================================================================
 export interface WaSendInput {
   userId: string;
@@ -680,7 +680,7 @@ export async function sendWhatsAppMessage(input: WaSendInput): Promise<{
     );
   }
 
-  // Build Meta Cloud API v22.0 payload
+  // Build Meta Cloud API v27.0 payload
   const payload: Record<string, unknown> = {
     messaging_product: "whatsapp",
     recipient_type: "individual",
