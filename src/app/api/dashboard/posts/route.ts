@@ -419,6 +419,19 @@ export async function PATCH(req: NextRequest) {
   }
 
   if (body.action === "approve") {
+    if (String(row.status) === "pending_approval") {
+      const usage = await checkUserUsageLimits(user.id);
+      if (!usage.canCreatePost) {
+        return NextResponse.json(
+          {
+            error: `Monthly post limit reached (${usage.postsThisMonth}/${usage.plan.maxPostsPerMonth} on ${usage.plan.name}). Upgrade your plan to continue.`,
+          },
+          { status: 402 }
+        );
+      }
+      await recordMonthlyPostUsage(user.id, 1);
+    }
+
     const scheduledTime = row.scheduled_time ? String(row.scheduled_time) : null;
     const isFuture =
       Boolean(scheduledTime) &&
@@ -446,6 +459,16 @@ export async function PATCH(req: NextRequest) {
 
   if (body.action === "approve_publish_now" || body.action === "publish_now" || body.action === "retry") {
     if (String(row.status) === "pending_approval") {
+      const usage = await checkUserUsageLimits(user.id);
+      if (!usage.canCreatePost) {
+        return NextResponse.json(
+          {
+            error: `Monthly post limit reached (${usage.postsThisMonth}/${usage.plan.maxPostsPerMonth} on ${usage.plan.name}). Upgrade your plan to continue.`,
+          },
+          { status: 402 }
+        );
+      }
+      await recordMonthlyPostUsage(user.id, 1);
       await db.execute({
         sql: "UPDATE posts SET status = 'scheduled', updated_at = ? WHERE id = ? AND user_id = ?",
         args: [now, body.id, user.id],
