@@ -48,3 +48,6 @@ next-env.d.ts
 /tools/ad-studio/output/
 /tools/ad-studio/.cache/
 
+
+# Ad Studio 3D renderer deps
+tools/ad-studio/studio3d/node_modules/

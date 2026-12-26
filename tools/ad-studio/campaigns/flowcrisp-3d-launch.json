@@ -1,0 +1,71 @@
+{
+  "slug": "flowcrisp-3d-launch",
+  "voiceover": {
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "voice_name": "Eric - Smooth, Trustworthy",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.45,
+    "similarity_boost": 0.78,
+    "style": 0.25
+  },
+  "scenes": [
+    {
+      "id": "01",
+      "type": "hook_explode",
+      "pad_before": 0.12,
+      "pad_after": 0.30,
+      "vo_text": "Stop paying one hundred fifty dollars a month for three separate tools. Meet FlowCrisp, your all in one workspace, completely free in Public Beta.",
+      "captions": [
+        { "p": 0.00, "t": "Stop paying $150+/mo for 3 separate tools." },
+        { "p": 0.46, "t": "Meet FlowCrisp — 100% Free in Public Beta." }
+      ]
+    },
+    {
+      "id": "02",
+      "type": "demo_social",
+      "pad_before": 0.10,
+      "pad_after": 0.30,
+      "vo_text": "Organize every YouTube, Instagram, and Facebook brand into clean Projects. Drag posts onto your visual calendar, and approve YouTube drafts in one click.",
+      "captions": [
+        { "p": 0.00, "t": "Organize YouTube, IG & FB into Brand Projects" },
+        { "p": 0.44, "t": "Drag & drop posts onto your Content Calendar" },
+        { "p": 0.74, "t": "Approve & schedule YouTube drafts in 1 click" }
+      ]
+    },
+    {
+      "id": "03",
+      "type": "demo_whatsapp",
+      "pad_before": 0.10,
+      "pad_after": 0.30,
+      "vo_text": "Launch official WhatsApp Business broadcasts at scale, track real time delivery, and let your AI bot reply to customers in under a second.",
+      "captions": [
+        { "p": 0.00, "t": "Official WhatsApp Business Cloud API (v27.0)" },
+        { "p": 0.40, "t": "Real-time delivery & read analytics" },
+        { "p": 0.68, "t": "Instant AI auto-replies in under 1 second" }
+      ]
+    },
+    {
+      "id": "04",
+      "type": "demo_mcp",
+      "pad_before": 0.10,
+      "pad_after": 0.30,
+      "vo_text": "Best of all, connect Claude, Cursor, or ChatGPT with twenty-six unified tools, so your AI agents can schedule posts and run campaigns automatically.",
+      "captions": [
+        { "p": 0.00, "t": "Connect Claude, Cursor, ChatGPT & n8n" },
+        { "p": 0.42, "t": "26 Unified MCP Tools • 1-Click Setup" },
+        { "p": 0.72, "t": "AI agents execute campaigns automatically" }
+      ]
+    },
+    {
+      "id": "05",
+      "type": "cta_finale",
+      "pad_before": 0.10,
+      "pad_after": 1.15,
+      "vo_text": "Start free today on FlowCrisp, with ten accounts, three hundred monthly posts, and zero credit card required.",
+      "captions": [
+        { "p": 0.00, "t": "Start 100% Free today at flowcrisp.com" },
+        { "p": 0.50, "t": "10 Accounts • 300 Posts/mo • No Credit Card" }
+      ]
+    }
+  ]
+}

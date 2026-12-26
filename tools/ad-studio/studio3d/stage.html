@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FlowCrisp 3D Studio Stage</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #05070f;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "DejaVu Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #gl {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0;
+  }
+  .aura {
+    position: fixed; border-radius: 50%; filter: blur(130px); pointer-events: none; z-index: 1;
+    transition: none;
+  }
+  #aura1 { width: 760px; height: 760px; left: -120px; top: -120px; background: rgba(99,102,241,0.28); }
+  #aura2 { width: 720px; height: 720px; right: -120px; bottom: -120px; background: rgba(16,185,129,0.22); }
+  #stage {
+    position: fixed; inset: 0; z-index: 2;
+    perspective: 1900px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scene {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transform-style: preserve-3d;
+    padding: 48px 72px 116px;
+  }
+  body.portrait .scene {
+    padding: 150px 44px 230px;
+  }
+
+  /* Glass Window Chrome */
+  .window {
+    background: linear-gradient(155deg, rgba(13,20,38,0.94), rgba(8,12,24,0.97));
+    border: 1px solid rgba(148,163,184,0.24);
+    border-radius: 22px;
+    box-shadow:
+      0 35px 90px rgba(0,0,0,0.65),
+      0 0 0 1px rgba(255,255,255,0.07) inset,
+      0 0 70px rgba(99,102,241,0.20);
+    overflow: hidden;
+    position: relative;
+  }
+  .win-bar {
+    height: 44px; padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(15,23,42,0.92);
+    border-bottom: 1px solid rgba(148,163,184,0.14);
+  }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #22c55e; }
+  .url-bar {
+    background: rgba(30,41,59,0.85);
+    border: 1px solid rgba(148,163,184,0.16);
+    border-radius: 999px; padding: 5px 18px;
+    font-size: 13px; color: #94a3b8; font-weight: 600; letter-spacing: 0.2px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 18px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+    background: rgba(99,102,241,0.16); border: 1px solid rgba(129,140,248,0.4); color: #c7d2fe;
+  }
+  .badge.green {
+    background: rgba(16,185,129,0.15); border-color: rgba(52,211,153,0.45); color: #6ee7b7;
+  }
+  .badge.red {
+    background: rgba(239,68,68,0.15); border-color: rgba(248,113,113,0.45); color: #fca5a5;
+  }
+  .top-title {
+    font-size: 46px; font-weight: 800; letter-spacing: -1.1px; text-align: center;
+    background: linear-gradient(180deg, #ffffff 10%, #cbd5e1 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin: 12px 0 24px;
+  }
+  body.portrait .top-title { font-size: 50px; line-height: 1.12; margin: 14px 0 26px; }
+
+  /* Animated Cursor */
+  .cursor {
+    position: absolute; width: 28px; height: 28px; z-index: 40; pointer-events: none;
+    transform: translate(-4px, -4px);
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65));
+  }
+  .click-ring {
+    position: absolute; width: 44px; height: 44px; border-radius: 50%;
+    border: 3px solid #34d399; transform: translate(-50%,-50%) scale(0);
+    opacity: 0; pointer-events: none; z-index: 39;
+  }
+
+  /* SCENE 1: HOOK EXPLODE */
+  .bills-row {
+    display: flex; gap: 28px; align-items: center; justify-content: center;
+    transform-style: preserve-3d;
+  }
+  body.portrait .bills-row { flex-direction: column; gap: 20px; width: 100%; }
+  .bill-card {
+    width: 340px; padding: 28px 26px; border-radius: 22px;
+    background: linear-gradient(150deg, rgba(45,16,28,0.92), rgba(20,10,18,0.96));
+    border: 1.5px solid rgba(239,68,68,0.55);
+    box-shadow: 0 24px 60px rgba(239,68,68,0.18);
+    text-align: center;
+  }
+  body.portrait .bill-card { width: 82%; padding: 26px; }
+  .bill-name { font-size: 16px; font-weight: 700; color: #fca5a5; letter-spacing: 0.6px; text-transform: uppercase; }
+  .bill-price { font-size: 56px; font-weight: 900; color: #f87171; margin: 10px 0 6px; letter-spacing: -1.5px; }
+  .bill-sub { font-size: 15px; color: #cbd5e1; opacity: 0.8; }
+
+  .core-reveal {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 40px;
+  }
+  .logo-orb {
+    width: 132px; height: 132px; border-radius: 34px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6 50%, #10b981);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 68px; font-weight: 900; color: #fff;
+    box-shadow: 0 0 90px rgba(99,102,241,0.7), 0 0 40px rgba(16,185,129,0.5);
+    border: 2px solid rgba(255,255,255,0.35);
+    margin-bottom: 26px;
+  }
+  .hero-big {
+    font-size: 76px; font-weight: 900; letter-spacing: -2.2px; line-height: 1.04;
+    background: linear-gradient(135deg, #ffffff 20%, #a5b4fc 60%, #6ee7b7 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  body.portrait .hero-big { font-size: 72px; }
+  .hero-sub {
+    margin-top: 18px; font-size: 28px; color: #cbd5e1; font-weight: 600;
+  }
+  .free-pill {
+    margin-top: 26px; display: inline-flex; align-items: center; gap: 12px;
+    padding: 14px 32px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(16,185,129,0.22), rgba(99,102,241,0.22));
+    border: 1.5px solid rgba(52,211,153,0.65);
+    font-size: 22px; font-weight: 800; color: #6ee7b7;
+    box-shadow: 0 0 40px rgba(16,185,129,0.28);
+  }
+
+  /* SCENE 2: SOCIAL DEMO */
+  .social-win { width: 1520px; height: 720px; }
+  body.portrait .social-win { width: 990px; height: 1180px; }
+  .social-body {
+    display: grid; grid-template-columns: 280px 1fr 330px; height: calc(100% - 44px);
+  }
+  body.portrait .social-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+  .sidebar {
+    background: rgba(9,13,26,0.72); border-right: 1px solid rgba(148,163,184,0.14);
+    padding: 20px 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  body.portrait .sidebar {
+    border-right: none; border-bottom: 1px solid rgba(148,163,184,0.14);
+    flex-direction: row; padding: 14px; overflow: hidden;
+  }
+  .sb-head { font-size: 12px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  body.portrait .sb-head { display: none; }
+  .proj-item {
+    padding: 14px; border-radius: 14px;
+    background: rgba(30,41,59,0.45); border: 1px solid rgba(148,163,184,0.14);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  body.portrait .proj-item { flex: 1; padding: 12px; }
+  .proj-item.active {
+    background: rgba(16,185,129,0.16); border-color: rgba(52,211,153,0.65);
+    box-shadow: 0 0 28px rgba(16,185,129,0.22);
+  }
+  .proj-top { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+  .pdot { width: 11px; height: 11px; border-radius: 50%; }
+  .proj-chips { font-size: 12px; color: #94a3b8; font-weight: 600; }
+
+  .cal-area { padding: 20px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+  .cal-hdr { display: flex; justify-content: space-between; align-items: center; }
+  .cal-title { font-size: 20px; font-weight: 800; }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1;
+  }
+  body.portrait .cal-grid { grid-template-columns: repeat(2, 1fr); }
+  .cal-day {
+    background: rgba(15,23,42,0.62); border: 1px solid rgba(148,163,184,0.14);
+    border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    position: relative;
+  }
+  .cal-day.highlight {
+    border-color: rgba(52,211,153,0.85);
+    background: rgba(16,185,129,0.12);
+    box-shadow: 0 0 32px rgba(16,185,129,0.25) inset;
+  }
+  .day-num { font-size: 13px; font-weight: 700; color: #94a3b8; }
+  .mini-post {
+    padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    background: linear-gradient(135deg, rgba(99,102,241,0.24), rgba(168,85,247,0.2));
+    border: 1px solid rgba(167,139,250,0.45); color: #ede9fe;
+  }
+  .mini-post.fb {
+    background: linear-gradient(135deg, rgba(59,130,246,0.24), rgba(37,99,235,0.2));
+    border-color: rgba(96,165,250,0.45); color: #dbeafe;
+  }
+  .mini-post.green {
+    background: linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.2));
+    border-color: rgba(52,211,153,0.65); color: #d1fae5;
+  }
+  .drag-card {
+    position: absolute; width: 195px; padding: 12px 14px; border-radius: 12px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    border: 1.5px solid #c4b5fd; color: #fff; font-weight: 800; font-size: 14px;
+    box-shadow: 0 22px 45px rgba(99,102,241,0.55);
+    z-index: 25; pointer-events: none;
+  }
+  .toast {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(6,78,59,0.95); border: 1.5px solid #34d399; color: #a7f3d0;
+    padding: 10px 22px; border-radius: 999px; font-size: 14px; font-weight: 800;
+    box-shadow: 0 12px 32px rgba(16,185,129,0.35); opacity: 0;
+  }
+
+  .approval-col {
+    background: rgba(9,13,26,0.72); border-left: 1px solid rgba(148,163,184,0.14);
+    padding: 20px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  body.portrait .approval-col {
+    border-left: none; border-top: 1px solid rgba(148,163,184,0.14);
+    flex-direction: row; align-items: center; justify-content: space-between;
+  }
+  .draft-box {
+    background: rgba(30,41,59,0.65); border: 1.5px solid rgba(129,140,248,0.45);
+    border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  body.portrait .draft-box { flex: 1; }
+  .draft-box.approved {
+    border-color: rgba(52,211,153,0.8);
+    background: rgba(6,78,59,0.35);
+    box-shadow: 0 0 36px rgba(16,185,129,0.28);
+  }
+  .btn-approve {
+    margin-top: 6px; padding: 12px 16px; border-radius: 12px; text-align: center;
+    font-weight: 800; font-size: 14px; color: #fff;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    box-shadow: 0 8px 24px rgba(99,102,241,0.4);
+  }
+  .btn-approve.done {
+    background: linear-gradient(90deg, #059669, #10b981);
+    box-shadow: 0 8px 28px rgba(16,185,129,0.45);
+  }
+
+  /* SCENE 3: WHATSAPP DEMO */
+  .wa-grid {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px;
+    width: 1480px; align-items: stretch;
+  }
+  body.portrait .wa-grid { grid-template-columns: 1fr; width: 990px; gap: 22px; }
+  .wa-panel { padding: 26px; display: flex; flex-direction: column; gap: 18px; }
+  .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric-card {
+    background: rgba(30,41,59,0.65); border: 1px solid rgba(148,163,184,0.16);
+    border-radius: 16px; padding: 18px;
+  }
+  .m-lbl { font-size: 13px; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+  .m-val { font-size: 38px; font-weight: 900; margin-top: 6px; color: #fff; }
+  .m-val.g { color: #34d399; } .m-val.b { color: #60a5fa; }
+  .prog-track {
+    height: 16px; border-radius: 999px; background: rgba(30,41,59,0.9);
+    border: 1px solid rgba(148,163,184,0.2); overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #10b981, #34d399, #60a5fa);
+    box-shadow: 0 0 24px rgba(52,211,153,0.6);
+  }
+  .wa-phone {
+    background: linear-gradient(160deg, #0b141a, #111b21);
+    border: 2px solid rgba(52,211,153,0.38); border-radius: 30px;
+    padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.65), 0 0 50px rgba(16,185,129,0.18);
+  }
+  .wa-hdr {
+    display: flex; align-items: center; gap: 12px;
+    padding-bottom: 12px; border-bottom: 1px solid rgba(148,163,184,0.15);
+  }
+  .wa-av {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px;
+  }
+  .bubble {
+    max-width: 86%; padding: 14px 16px; border-radius: 16px;
+    font-size: 16px; line-height: 1.42; font-weight: 500;
+  }
+  .bubble.in {
+    align-self: flex-start; background: #202c33; color: #e2e8f0; border-top-left-radius: 4px;
+  }
+  .bubble.out {
+    align-self: flex-end; background: #005c4b; color: #ecfdf5; border-top-right-radius: 4px;
+    border: 1px solid rgba(52,211,153,0.35);
+  }
+  .wa-cta-btn {
+    margin-top: 10px; padding: 10px; border-radius: 10px; text-align: center;
+    background: rgba(16,185,129,0.22); border: 1px solid rgba(52,211,153,0.6);
+    color: #6ee7b7; font-weight: 800; font-size: 15px;
+  }
+
+  /* SCENE 4: MCP DEMO */
+  .mcp-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 30px; width: 1500px; align-items: stretch;
+  }
+  body.portrait .mcp-grid { grid-template-columns: 1fr; width: 990px; gap: 22px; }
+  .term-body { padding: 24px; font-family: "DejaVu Sans Mono", monospace; display: flex; flex-direction: column; gap: 16px; }
+  .prompt-box {
+    background: rgba(30,41,59,0.75); border: 1px solid rgba(129,140,248,0.45);
+    border-radius: 14px; padding: 18px; font-size: 18px; line-height: 1.48; color: #e0e7ff;
+    min-height: 112px;
+  }
+  .tool-card {
+    background: rgba(15,23,42,0.85); border: 1.5px solid rgba(148,163,184,0.2);
+    border-radius: 14px; padding: 16px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    opacity: 0; transform: translateX(30px);
+  }
+  .tool-card.done {
+    border-color: rgba(52,211,153,0.65); background: rgba(6,78,59,0.28);
+    box-shadow: 0 0 28px rgba(16,185,129,0.18);
+  }
+  .tool-name { font-size: 17px; font-weight: 800; color: #c4b5fd; font-family: "DejaVu Sans Mono", monospace; }
+  .tool-meta { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+  .tool-pill {
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800;
+    background: rgba(16,185,129,0.2); border: 1px solid rgba(52,211,153,0.6); color: #6ee7b7;
+  }
+
+  /* SCENE 5: CTA FINALE */
+  .cta-card {
+    width: 1180px; padding: 54px 56px; border-radius: 32px; text-align: center;
+    background: linear-gradient(155deg, rgba(15,23,42,0.88), rgba(6,24,22,0.92));
+    border: 2px solid rgba(52,211,153,0.55);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 0 90px rgba(16,185,129,0.25);
+    position: relative; overflow: hidden;
+  }
+  body.portrait .cta-card { width: 980px; padding: 54px 36px; }
+  .cta-pills {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 28px 0 34px;
+  }
+  .c-pill {
+    padding: 12px 22px; border-radius: 14px;
+    background: rgba(30,41,59,0.72); border: 1px solid rgba(148,163,184,0.26);
+    font-size: 19px; font-weight: 800; color: #e2e8f0;
+  }
+  .cta-url {
+    display: inline-block; padding: 20px 64px; border-radius: 999px;
+    background: linear-gradient(90deg, #4f46e5, #7c3aed, #10b981);
+    font-size: 36px; font-weight: 900; color: #fff; letter-spacing: -0.5px;
+    box-shadow: 0 18px 50px rgba(99,102,241,0.55);
+    position: relative; overflow: hidden;
+  }
+  .cta-trust { margin-top: 24px; font-size: 17px; color: #94a3b8; font-weight: 700; }
+
+  /* KINETIC CAPTION BAR */
+  #caption-wrap {
+    position: fixed; left: 0; right: 0; bottom: 34px; z-index: 30;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  body.portrait #caption-wrap { bottom: 135px; }
+  #caption {
+    background: rgba(5,7,15,0.78);
+    border: 1px solid rgba(148,163,184,0.28);
+    backdrop-filter: blur(14px);
+    padding: 12px 28px; border-radius: 999px;
+    font-size: 24px; font-weight: 800; color: #f8fafc;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+    letter-spacing: -0.2px; text-align: center; max-width: 90%;
+  }
+  body.portrait #caption { font-size: 28px; padding: 14px 30px; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="aura1" class="aura"></div>
+<div id="aura2" class="aura"></div>
+
+<div id="stage">
+  <!-- SCENE 1: 3D SAAS STACK SHATTER -> FLOWCRISP CORE -->
+  <section id="sc-01" class="scene">
+    <div id="s1-bills-wrap" style="display:flex;flex-direction:column;align-items:center;gap:24px;">
+      <div class="badge red">THE $150+/MO DISCONNECTED SAAS STACK</div>
+      <div class="bills-row">
+        <div class="bill-card" id="b1">
+          <div class="bill-name">Social Scheduler</div>
+          <div class="bill-price">$49/mo</div>
+          <div class="bill-sub">Per-channel fees & limits</div>
+        </div>
+        <div class="bill-card" id="b2">
+          <div class="bill-name">WhatsApp Cloud BSP</div>
+          <div class="bill-price">$69/mo</div>
+          <div class="bill-sub">20% message markups</div>
+        </div>
+        <div class="bill-card" id="b3">
+          <div class="bill-name">Zapier & Glue Scripts</div>
+          <div class="bill-price">$39/mo</div>
+          <div class="bill-sub">Breaks every week</div>
+        </div>
+      </div>
+    </div>
+    <div id="s1-core" class="core-reveal" style="opacity:0;transform:scale(0.6);">
+      <div class="logo-orb">F</div>
+      <div class="hero-big">Meet FlowCrisp</div>
+      <div class="hero-sub">Social Suite • WhatsApp Cloud API • 26 MCP Tools</div>
+      <div class="free-pill">✦ 100% FREE IN PUBLIC BETA — NO CREDIT CARD</div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: WORKING DEMO — SOCIAL PROJECTS + CALENDAR + 1-CLICK APPROVE -->
+  <section id="sc-02" class="scene">
+    <div class="badge green">WORKING DEMO 1 • MULTI-BRAND PROJECTS & CALENDAR</div>
+    <div class="top-title">Manage Every Brand From One Visual Calendar</div>
+    <div class="window social-win" id="s2-win">
+      <div class="win-bar">
+        <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+        <div class="url-bar">🔒 flowcrisp.com/app — Social Workspace</div>
+        <div class="badge green" style="padding:4px 12px;font-size:11px;">PUBLIC BETA FREE</div>
+      </div>
+      <div class="social-body">
+        <div class="sidebar">
+          <div class="sb-head">Brand Projects</div>
+          <div class="proj-item" id="p-clues">
+            <div class="proj-top"><span class="pdot" style="background:#10b981"></span>Clues & Lies</div>
+            <div class="proj-chips">3 accounts • YT✓ IG✓ FB✓</div>
+          </div>
+          <div class="proj-item" id="p-broke">
+            <div class="proj-top"><span class="pdot" style="background:#3b82f6"></span>Broke Down</div>
+            <div class="proj-chips">3 accounts • YT✓ IG✓ FB✓</div>
+          </div>
+          <div class="proj-item" id="p-soch">
+            <div class="proj-top"><span class="pdot" style="background:#ec4899"></span>Soch Ke Kharido</div>
+            <div class="proj-chips">3 accounts • YT✓ IG✓ FB✓</div>
+          </div>
+        </div>
+
+        <div class="cal-area" id="s2-cal">
+          <div class="cal-hdr">
+            <div class="cal-title" id="s2-cal-title">Content Calendar — All Projects</div>
+            <div class="badge" style="padding:5px 12px;font-size:12px;">Dec 2026</div>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-day">
+              <div class="day-num">Dec 25</div>
+              <div class="mini-post">IG Reel • Live ✓</div>
+              <div class="mini-post fb">FB Video • Live ✓</div>
+            </div>
+            <div class="cal-day">
+              <div class="day-num">Dec 26</div>
+              <div class="mini-post">IG Carousel • 7:00 PM</div>
+            </div>
+            <div class="cal-day" id="day-27">
+              <div class="day-num">Dec 27</div>
+              <div class="mini-post green" id="dropped-card" style="opacity:0;transform:scale(0.8);">Reel #42 • IG + FB ✓</div>
+            </div>
+            <div class="cal-day">
+              <div class="day-num">Dec 28</div>
+              <div class="mini-post fb">FB Reel • 7:15 PM</div>
+            </div>
+          </div>
+          <div class="drag-card" id="s2-drag" style="left:40px;top:360px;opacity:0;">🎬 Reel #42 • 1080p</div>
+          <div class="toast" id="s2-toast">✓ Scheduled to Instagram & Facebook (Dec 27, 7:00 PM)</div>
+        </div>
+
+        <div class="approval-col">
+          <div class="sb-head">YouTube Staging Queue</div>
+          <div class="draft-box" id="s2-draft">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge" id="s2-draft-badge" style="padding:4px 10px;font-size:11px;">PENDING APPROVAL</span>
+              <span style="font-size:12px;color:#94a3b8;font-weight:700;">YouTube</span>
+            </div>
+            <div style="font-size:16px;font-weight:800;color:#fff;">Short #42: The 3-Second Riddle</div>
+            <div style="font-size:13px;color:#94a3b8;">Staged via API • Dec 27, 7:00 PM</div>
+            <div class="btn-approve" id="s2-approve-btn">✓ Approve & Schedule</div>
+          </div>
+        </div>
+      </div>
+      <!-- Animated Cursor -->
+      <svg class="cursor" id="s2-cursor" viewBox="0 0 28 28" fill="none">
+        <path d="M4 3L23 13.5L14.5 16L11.5 24.5L4 3Z" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+      </svg>
+      <div class="click-ring" id="s2-ring"></div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: WORKING DEMO — WHATSAPP CLOUD API v27.0 + AI BOT -->
+  <section id="sc-03" class="scene">
+    <div class="badge green">WORKING DEMO 2 • OFFICIAL META TECH PROVIDER (v27.0)</div>
+    <div class="top-title">WhatsApp Broadcasts & Instant AI Replies</div>
+    <div class="wa-grid" id="s3-grid">
+      <div class="window wa-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#34d399;letter-spacing:0.8px;">CAMPAIGN BROADCAST</div>
+            <div style="font-size:26px;font-weight:900;margin-top:4px;">Public Beta Launch Blast</div>
+          </div>
+          <div class="btn-approve" id="s3-launch-btn" style="padding:12px 22px;margin:0;">🚀 Launch Broadcast</div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-card"><div class="m-lbl">Sent</div><div class="m-val" id="wa-sent">0</div></div>
+          <div class="metric-card"><div class="m-lbl">Delivered ✓✓</div><div class="m-val g" id="wa-del">0</div></div>
+          <div class="metric-card"><div class="m-lbl">Read ✓✓</div><div class="m-val b" id="wa-read">0</div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#cbd5e1;margin-bottom:8px;">
+            <span>Official Meta Cloud API Throughput</span>
+            <span id="wa-pct" style="color:#34d399;">0%</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="wa-bar"></div></div>
+        </div>
+        <div style="font-size:14px;color:#94a3b8;font-weight:600;">
+          ✓ Zero BSP Markup • Opt-Out Compliance • Template Variables • Scheduled Batches
+        </div>
+      </div>
+
+      <div class="wa-phone">
+        <div class="wa-hdr">
+          <div class="wa-av">F</div>
+          <div>
+            <div style="font-weight:800;font-size:17px;">FlowCrisp AI Support</div>
+            <div style="font-size:12px;color:#34d399;font-weight:700;">● Official Business Account • AI Bot Active</div>
+          </div>
+        </div>
+        <div class="bubble in" id="wa-msg-in" style="opacity:0;transform:translateY(18px);">
+          Hey! Is FlowCrisp really free for agencies & multiple channels?
+        </div>
+        <div class="bubble out" id="wa-typing" style="opacity:0;font-style:italic;color:#a7f3d0;">
+          AI Bot replying (0.7s)...
+        </div>
+        <div class="bubble out" id="wa-msg-out" style="opacity:0;transform:translateY(18px);">
+          Yes! 100% Free in Public Beta — 10 social accounts, 2 WhatsApp numbers & all 26 MCP tools. No credit card needed! 🚀
+          <div class="wa-cta-btn">Claim Free Beta →</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: WORKING DEMO — 26 UNIFIED MCP TOOLS -->
+  <section id="sc-04" class="scene">
+    <div class="badge">WORKING DEMO 3 • MCP-FIRST ARCHITECTURE (/api/mcp)</div>
+    <div class="top-title">26 Unified MCP Tools for Claude, Cursor & n8n</div>
+    <div class="mcp-grid" id="s4-grid">
+      <div class="window">
+        <div class="win-bar">
+          <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+          <div class="url-bar">Claude Desktop / Cursor • MCP Connected</div>
+          <div class="badge green" style="padding:4px 10px;font-size:11px;">● LIVE</div>
+        </div>
+        <div class="term-body">
+          <div style="font-size:13px;color:#94a3b8;font-weight:700;">USER PROMPT</div>
+          <div class="prompt-box" id="mcp-prompt"></div>
+          <div style="font-size:13px;color:#6ee7b7;font-weight:700;margin-top:8px;">
+            ENDPOINT: https://flowcrisp.com/api/mcp
+          </div>
+          <div style="font-size:13px;color:#94a3b8;">
+            Zero-auth discovery • Streamable HTTP JSON-RPC 2.0 • 1-Click Installer
+          </div>
+        </div>
+      </div>
+
+      <div class="window" style="padding:22px;display:flex;flex-direction:column;gap:14px;">
+        <div style="font-size:14px;font-weight:800;color:#c7d2fe;letter-spacing:0.6px;">LIVE MCP TOOL EXECUTION</div>
+        <div class="tool-card" id="t1">
+          <div>
+            <div class="tool-name">flowcrisp_list_projects</div>
+            <div class="tool-meta">Resolved 3 Brand Projects • 42ms</div>
+          </div>
+          <div class="tool-pill">200 OK ✓</div>
+        </div>
+        <div class="tool-card" id="t2">
+          <div>
+            <div class="tool-name">flowcrisp_publish_post</div>
+            <div class="tool-meta">Scheduled Reel to IG + FB • 118ms</div>
+          </div>
+          <div class="tool-pill">SCHEDULED ✓</div>
+        </div>
+        <div class="tool-card" id="t3">
+          <div>
+            <div class="tool-name">flowcrisp_wa_create_campaign</div>
+            <div class="tool-meta">Queued 1,240 WhatsApp contacts • 94ms</div>
+          </div>
+          <div class="tool-pill">QUEUED ✓</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: 3D HERO CTA FINALE -->
+  <section id="sc-05" class="scene">
+    <div class="cta-card" id="s5-card">
+      <div class="logo-orb" style="width:96px;height:96px;font-size:50px;margin:0 auto 20px;border-radius:26px;">F</div>
+      <div class="badge green" style="margin-bottom:14px;">PUBLIC BETA OPEN • ZERO CREDIT CARD</div>
+      <div class="hero-big" style="font-size:70px;">Start Free on FlowCrisp</div>
+      <div class="cta-pills">
+        <div class="c-pill">10 Social Accounts</div>
+        <div class="c-pill">300 Posts / mo</div>
+        <div class="c-pill">2 WhatsApp Numbers</div>
+        <div class="c-pill">2,000 CRM Contacts</div>
+        <div class="c-pill">All 26 MCP Tools</div>
+      </div>
+      <div class="cta-url" id="s5-btn">flowcrisp.com</div>
+      <div class="cta-trust">Google OAuth Verified  •  Official Meta Tech Provider (Graph API v27.0)</div>
+    </div>
+  </section>
+</div>
+
+<div id="caption-wrap"><div id="caption"></div></div>
+
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+
+// --- THREE.JS 3D BACKGROUND STAGE ---
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+renderer.setClearColor(0x05070f, 1);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x05070f, 0.018);
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(0, 0, 26);
+
+// 900 glowing 3D particles
+const P_COUNT = 900;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(P_COUNT * 3);
+const pCol = new Float32Array(P_COUNT * 3);
+const pSeed = new Float32Array(P_COUNT);
+const palette = [
+  new THREE.Color(0x6366f1),
+  new THREE.Color(0x8b5cf6),
+  new THREE.Color(0x10b981),
+  new THREE.Color(0x38bdf8),
+];
+for (let i = 0; i < P_COUNT; i++) {
+  const r = 8 + Math.random() * 44;
+  const th = Math.random() * Math.PI * 2;
+  const ph = Math.acos(2 * Math.random() - 1);
+  pPos[i * 3]     = r * Math.sin(ph) * Math.cos(th);
+  pPos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th) * 0.72;
+  pPos[i * 3 + 2] = (Math.random() - 0.5) * 55;
+  const c = palette[i % palette.length];
+  pCol[i * 3] = c.r; pCol[i * 3 + 1] = c.g; pCol[i * 3 + 2] = c.b;
+  pSeed[i] = Math.random() * Math.PI * 2;
+}
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const pMat = new THREE.PointsMaterial({
+  size: 0.28, vertexColors: true, transparent: true, opacity: 0.88,
+  blending: THREE.AdditiveBlending, depthWrite: false
+});
+const particles = new THREE.Points(pGeo, pMat);
+scene.add(particles);
+
+// Floating 3D Torus Knot wireframe + Orbital Rings
+const knotGeo = new THREE.TorusKnotGeometry(7.2, 1.5, 64, 12);
+const knotMat = new THREE.MeshBasicMaterial({
+  color: 0x6366f1, wireframe: true, transparent: true, opacity: 0.16
+});
+const knot = new THREE.Mesh(knotGeo, knotMat);
+knot.position.set(0, 0, -10);
+scene.add(knot);
+
+const ringGeo = new THREE.RingGeometry(10.5, 10.75, 64);
+const ringMat = new THREE.MeshBasicMaterial({
+  color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.24
+});
+const ring1 = new THREE.Mesh(ringGeo, ringMat);
+ring1.position.set(0, 0, -12);
+scene.add(ring1);
+
+const ring2 = new THREE.Mesh(
+  new THREE.RingGeometry(13.5, 13.7, 64),
+  new THREE.MeshBasicMaterial({ color: 0x8b5cf6, side: THREE.DoubleSide, transparent: true, opacity: 0.18 })
+);
+ring2.position.set(0, 0, -14);
+scene.add(ring2);
+
+// Helpers
+const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * clamp(t);
+const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeBack = t => { const c = clamp(t), s = 1.45; return 1 + (s + 1) * Math.pow(c - 1, 3) + s * Math.pow(c - 1, 2); };
+
+let TIMELINE = [];
+let IS_PORTRAIT = false;
+
+window.__initStage = ({ width, height, timeline }) => {
+  TIMELINE = timeline;
+  IS_PORTRAIT = height > width;
+  if (IS_PORTRAIT) document.body.classList.add('portrait');
+  renderer.setSize(Math.round(width / 3), Math.round(height / 3), false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+};
+
+const promptFull = "Schedule my launch reel to Instagram & Facebook, and trigger the WhatsApp Public Beta broadcast.";
+
+window.__renderFrame = (t) => {
+  // Find active scene
+  let active = TIMELINE[TIMELINE.length - 1];
+  for (const s of TIMELINE) {
+    if (t >= s.start && t < s.start + s.duration) { active = s; break; }
+  }
+  const lt = Math.max(0, t - active.start);
+  const p = clamp(lt / active.duration);
+
+  // Update Three.js 3D camera & geometry smoothly
+  particles.rotation.y = t * 0.085;
+  particles.rotation.x = Math.sin(t * 0.18) * 0.14;
+  knot.rotation.x = t * 0.24;
+  knot.rotation.y = t * 0.34;
+  ring1.rotation.x = 1.05 + Math.sin(t * 0.4) * 0.22;
+  ring1.rotation.y = t * 0.28;
+  ring2.rotation.x = -0.8 + Math.cos(t * 0.35) * 0.22;
+  ring2.rotation.y = -t * 0.22;
+
+  const sceneColors = {
+    hook_explode: p < 0.45 ? 0xef4444 : 0x6366f1,
+    demo_social: 0x6366f1,
+    demo_whatsapp: 0x10b981,
+    demo_mcp: 0x8b5cf6,
+    cta_finale: 0x10b981,
+  };
+  knotMat.color.setHex(sceneColors[active.type] || 0x6366f1);
+  camera.position.x = Math.sin(t * 0.35) * 2.2;
+  camera.position.y = Math.cos(t * 0.28) * 1.2;
+  camera.position.z = 26 - Math.sin(p * Math.PI) * 3.5;
+  camera.lookAt(0, 0, 0);
+  renderer.render(scene, camera);
+
+  // Hide all scenes, show active with smooth entry/exit
+  const fadeIn = easeOut(lt / 0.32);
+  const fadeOut = active === TIMELINE[TIMELINE.length - 1] ? 1 : clamp((active.duration - lt) / 0.26);
+  const vis = Math.min(fadeIn, fadeOut);
+
+  for (const s of TIMELINE) {
+    const el = document.getElementById(`sc-${s.id}`);
+    if (!el) continue;
+    el.style.opacity = s.id === active.id ? String(vis) : '0';
+  }
+
+  // Update kinetic caption
+  const capEl = document.getElementById('caption');
+  let capText = '';
+  for (const c of (active.captions || [])) {
+    if (p >= c.p) capText = c.t;
+  }
+  capEl.textContent = capText;
+  capEl.style.opacity = capText ? String(vis) : '0';
+
+  // --- SCENE-SPECIFIC 3D ANIMATIONS ---
+  if (active.type === 'hook_explode') {
+    const billsWrap = document.getElementById('s1-bills-wrap');
+    const core = document.getElementById('s1-core');
+    if (p < 0.46) {
+      const k = easeOut(p / 0.16);
+      const collapse = p > 0.36 ? easeOut((p - 0.36) / 0.10) : 0;
+      billsWrap.style.opacity = String(1 - collapse);
+      billsWrap.style.transform = `scale(${lerp(0.85, 1.0, k) * (1 - collapse * 0.6)}) rotateX(${lerp(18, 4, k)}deg)`;
+      ['b1','b2','b3'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        const rot = (idx - 1) * (12 - collapse * 30);
+        const ty = Math.sin(t * 3 + idx) * 8;
+        el.style.transform = `translateY(${ty}px) rotateY(${rot}deg)`;
+      });
+      core.style.opacity = '0';
+    } else {
+      billsWrap.style.opacity = '0';
+      const cIn = easeBack((p - 0.46) / 0.20);
+      core.style.opacity = String(clamp((p - 0.46) / 0.10));
+      core.style.transform = `scale(${lerp(0.55, 1.0, cIn)})`;
+    }
+  }
+
+  else if (active.type === 'demo_social') {
+    const win = document.getElementById('s2-win');
+    const rotY = lerp(-11, 7, p);
+    const rotX = lerp(9, 2, easeOut(p * 1.4));
+    win.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg) scale(${lerp(0.92, 1.0, easeOut(p / 0.18))})`;
+
+    const pClues = document.getElementById('p-clues');
+    const calTitle = document.getElementById('s2-cal-title');
+    const drag = document.getElementById('s2-drag');
+    const day27 = document.getElementById('day-27');
+    const dropped = document.getElementById('dropped-card');
+    const toast = document.getElementById('s2-toast');
+    const draft = document.getElementById('s2-draft');
+    const draftBadge = document.getElementById('s2-draft-badge');
+    const approveBtn = document.getElementById('s2-approve-btn');
+    const cur = document.getElementById('s2-cursor');
+    const ring = document.getElementById('s2-ring');
+
+    // Cursor waypoints (% of window)
+    const wp = IS_PORTRAIT
+      ? [[18, 12], [18, 12], [25, 62], [65, 52], [50, 91]]
+      : [[10, 22], [10, 22], [26, 68], [58, 46], [89, 54]];
+    let cx = wp[0][0], cy = wp[0][1];
+    if (p < 0.22) { cx = lerp(45, wp[0][0], easeOut(p/0.20)); cy = lerp(80, wp[0][1], easeOut(p/0.20)); }
+    else if (p < 0.34) { cx = wp[1][0]; cy = wp[1][1]; }
+    else if (p < 0.56) { const u = easeOut((p-0.34)/0.22); cx = lerp(wp[2][0], wp[3][0], u); cy = lerp(wp[2][1], wp[3][1], u); }
+    else if (p < 0.80) { const u = easeOut((p-0.58)/0.20); cx = lerp(wp[3][0], wp[4][0], u); cy = lerp(wp[3][1], wp[4][1], u); }
+    else { cx = wp[4][0]; cy = wp[4][1]; }
+    cur.style.left = cx + '%'; cur.style.top = cy + '%';
+
+    // Click ripple pulses at p=0.22, p=0.56, p=0.80
+    let ringScale = 0, ringOp = 0;
+    for (const ct of [0.22, 0.56, 0.80]) {
+      if (p >= ct && p < ct + 0.08) {
+        const u = (p - ct) / 0.08;
+        ringScale = lerp(0.2, 1.5, u);
+        ringOp = 1 - u;
+      }
+    }
+    ring.style.left = cx + '%'; ring.style.top = cy + '%';
+    ring.style.transform = `translate(-50%,-50%) scale(${ringScale})`;
+    ring.style.opacity = String(ringOp);
+
+    // Step 1: Project selected
+    const projSelected = p >= 0.22;
+    pClues.classList.toggle('active', projSelected);
+    calTitle.textContent = projSelected ? 'Content Calendar — Clues & Lies' : 'Content Calendar — All Projects';
+
+    // Step 2: Drag & drop reel onto Dec 27
+    if (p >= 0.34 && p < 0.56) {
+      const u = easeOut((p - 0.34) / 0.22);
+      drag.style.opacity = '1';
+      drag.style.left = lerp(8, 54, u) + '%';
+      drag.style.top = lerp(74, 34, u) + '%';
+      drag.style.transform = `rotate(${lerp(-6, 3, u)}deg) scale(1.06)`;
+      day27.classList.toggle('highlight', u > 0.65);
+      dropped.style.opacity = '0';
+      toast.style.opacity = '0';
+    } else if (p >= 0.56) {
+      drag.style.opacity = '0';
+      day27.classList.add('highlight');
+      const dIn = easeBack((p - 0.56) / 0.10);
+      dropped.style.opacity = '1';
+      dropped.style.transform = `scale(${lerp(0.7, 1.0, dIn)})`;
+      toast.style.opacity = String(clamp((p - 0.57) / 0.06));
+    } else {
+      drag.style.opacity = '0';
+      day27.classList.remove('highlight');
+      dropped.style.opacity = '0';
+      toast.style.opacity = '0';
+    }
+
+    // Step 3: 1-Click Approve YouTube Draft
+    const approved = p >= 0.80;
+    draft.classList.toggle('approved', approved);
+    draftBadge.textContent = approved ? 'SCHEDULED ✓' : 'PENDING APPROVAL';
+    draftBadge.className = approved ? 'badge green' : 'badge';
+    approveBtn.textContent = approved ? '✓ Approved & Scheduled' : '✓ Approve & Schedule';
+    approveBtn.classList.toggle('done', approved);
+  }
+
+  else if (active.type === 'demo_whatsapp') {
+    const grid = document.getElementById('s3-grid');
+    grid.style.transform = `rotateY(${lerp(9, -6, p)}deg) rotateX(${lerp(7, 1, easeOut(p*1.3))}deg)`;
+
+    const prog = p >= 0.24 ? easeOut((p - 0.24) / 0.42) : 0;
+    document.getElementById('wa-sent').textContent = Math.round(1240 * prog).toLocaleString();
+    document.getElementById('wa-del').textContent = Math.round(1218 * prog).toLocaleString();
+    document.getElementById('wa-read').textContent = Math.round(984 * prog).toLocaleString();
+    document.getElementById('wa-pct').textContent = Math.round(98 * prog) + '%';
+    document.getElementById('wa-bar').style.width = (98 * prog) + '%';
+    const lbtn = document.getElementById('s3-launch-btn');
+    lbtn.textContent = p >= 0.24 ? '✓ Campaign Running' : '🚀 Launch Broadcast';
+    lbtn.classList.toggle('done', p >= 0.24);
+
+    // Phone AI chat
+    const mIn = document.getElementById('wa-msg-in');
+    const typ = document.getElementById('wa-typing');
+    const mOut = document.getElementById('wa-msg-out');
+    const inP = easeOut((p - 0.34) / 0.10);
+    mIn.style.opacity = String(inP);
+    mIn.style.transform = `translateY(${lerp(18, 0, inP)}px)`;
+    typ.style.opacity = (p >= 0.48 && p < 0.66) ? '1' : '0';
+    const outP = easeOut((p - 0.66) / 0.12);
+    mOut.style.opacity = String(outP);
+    mOut.style.transform = `translateY(${lerp(18, 0, outP)}px)`;
+  }
+
+  else if (active.type === 'demo_mcp') {
+    const grid = document.getElementById('s4-grid');
+    grid.style.transform = `rotateY(${lerp(-8, 6, p)}deg) rotateX(${lerp(6, 1, easeOut(p*1.3))}deg)`;
+
+    const chars = Math.floor(promptFull.length * clamp(p / 0.34));
+    document.getElementById('mcp-prompt').textContent = '> ' + promptFull.slice(0, chars) + (p < 0.36 ? '▍' : '');
+
+    [['t1', 0.34], ['t2', 0.54], ['t3', 0.72]].forEach(([id, startP]) => {
+      const el = document.getElementById(id);
+      const u = easeBack((p - startP) / 0.14);
+      el.style.opacity = String(clamp((p - startP) / 0.08));
+      el.style.transform = `translateX(${lerp(36, 0, u)}px)`;
+      el.classList.toggle('done', p >= startP + 0.08);
+    });
+  }
+
+  else if (active.type === 'cta_finale') {
+    const card = document.getElementById('s5-card');
+    const s = easeBack(p / 0.26);
+    card.style.transform = `scale(${lerp(0.84, 1.0, s)}) rotateX(${lerp(10, 0, easeOut(p/0.35))}deg)`;
+    const btn = document.getElementById('s5-btn');
+    const pulse = 1 + Math.sin(t * 5.0) * 0.028;
+    btn.style.transform = `scale(${pulse})`;
+  }
+};
+</script>
+</body>
+</html>
