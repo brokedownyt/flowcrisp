@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { z } from "zod";
 import { ensureDb } from "@/lib/db";
 import { requireApiKey } from "@/lib/auth";
-import { checkUserUsageLimits } from "@/lib/session";
+import { checkUserUsageLimits, recordMonthlyPostUsage } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
 import { resolveUserProjectId } from "@/lib/projects";
 
@@ -183,6 +183,7 @@ export async function POST(req: NextRequest) {
         now,
       ],
     });
+    await recordMonthlyPostUsage(auth.userId, 1);
 
     if (isFutureSchedule) {
       return NextResponse.json(

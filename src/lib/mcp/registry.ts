@@ -5,7 +5,7 @@ import {
   resolveUserProjectId,
   sanitizeProjectColor,
 } from "@/lib/projects";
-import { checkUserUsageLimits } from "@/lib/session";
+import { checkUserUsageLimits, recordMonthlyPostUsage } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
 import {
   ALL_PLAN_IDS,
@@ -462,6 +462,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           now,
         ],
       });
+      await recordMonthlyPostUsage(userId, 1);
 
       if (isFuture) {
         return {

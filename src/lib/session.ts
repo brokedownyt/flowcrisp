@@ -202,6 +202,54 @@ export async function getCurrentUser(): Promise<UserRow | null> {
   };
 }
 
+/**
+ * Increments a user's persistent monthly post usage counter (non-PII billing counter).
+ * Stored independently of `posts` rows so deleting posts or disconnecting/reconnecting
+ * social accounts (including YouTube data purges) can never reset monthly quotas.
+ */
+export async function recordMonthlyPostUsage(
+  userId: string,
+  increment = 1
+): Promise<void> {
+  if (!userId || increment <= 0) return;
+  const db = await ensureDb();
+  const now = new Date();
+  const monthKey = now.toISOString().slice(0, 7);
+  const monthStart = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0)
+  ).toISOString();
+
+  // Seed from existing live posts if no counter row exists yet this month
+  const existing = await db.execute({
+    sql: "SELECT posts_created FROM monthly_post_usage WHERE user_id = ? AND month_key = ? LIMIT 1",
+    args: [userId, monthKey],
+  });
+
+  if (existing.rows.length === 0) {
+    const liveRes = await db.execute({
+      sql: "SELECT COUNT(*) as c FROM posts WHERE user_id = ? AND created_at >= ?",
+      args: [userId, monthStart],
+    });
+    const seedCount = Math.max(Number(liveRes.rows[0]?.c ?? 0), increment);
+    await db.execute({
+      sql: `INSERT INTO monthly_post_usage (user_id, month_key, posts_created, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(user_id, month_key) DO UPDATE SET
+              posts_created = MAX(monthly_post_usage.posts_created + ?, excluded.posts_created),
+              updated_at = excluded.updated_at`,
+      args: [userId, monthKey, seedCount, now.toISOString(), increment],
+    });
+    return;
+  }
+
+  await db.execute({
+    sql: `UPDATE monthly_post_usage
+          SET posts_created = posts_created + ?, updated_at = ?
+          WHERE user_id = ? AND month_key = ?`,
+    args: [increment, now.toISOString(), userId, monthKey],
+  });
+}
+
 export async function checkUserUsageLimits(userId: string): Promise<{
   plan: ReturnType<typeof getPlan>;
   entitledApps: AppId[];
@@ -246,34 +294,50 @@ export async function checkUserUsageLimits(userId: string): Promise<{
   const monthStart = new Date();
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);
+  const monthKey = new Date().toISOString().slice(0, 7);
   const dayKey = new Date().toISOString().slice(0, 10);
 
-  const [accCountRes, postCountRes, researchCountRes, waCountRes, waContactCountRes] =
-    await Promise.all([
-      db.execute({
-        sql: "SELECT COUNT(*) as c FROM social_accounts WHERE user_id = ?",
-        args: [userId],
-      }),
-      db.execute({
-        sql: "SELECT COUNT(*) as c FROM posts WHERE user_id = ? AND created_at >= ?",
-        args: [userId, monthStart.toISOString()],
-      }),
-      db.execute({
-        sql: "SELECT COUNT(*) as c FROM youtube_research_usage WHERE user_id = ? AND day_key = ? AND cached = 0",
-        args: [userId, dayKey],
-      }),
-      db.execute({
-        sql: "SELECT COUNT(*) as c FROM wa_accounts WHERE user_id = ?",
-        args: [userId],
-      }),
-      db.execute({
-        sql: "SELECT COUNT(*) as c FROM wa_contacts WHERE user_id = ?",
-        args: [userId],
-      }),
-    ]);
+  const [
+    accCountRes,
+    postCountRes,
+    persistedUsageRes,
+    researchCountRes,
+    waCountRes,
+    waContactCountRes,
+  ] = await Promise.all([
+    db.execute({
+      sql: "SELECT COUNT(*) as c FROM social_accounts WHERE user_id = ?",
+      args: [userId],
+    }),
+    db.execute({
+      sql: "SELECT COUNT(*) as c FROM posts WHERE user_id = ? AND created_at >= ?",
+      args: [userId, monthStart.toISOString()],
+    }),
+    db.execute({
+      sql: "SELECT posts_created FROM monthly_post_usage WHERE user_id = ? AND month_key = ? LIMIT 1",
+      args: [userId, monthKey],
+    }),
+    db.execute({
+      sql: "SELECT COUNT(*) as c FROM youtube_research_usage WHERE user_id = ? AND day_key = ? AND cached = 0",
+      args: [userId, dayKey],
+    }),
+    db.execute({
+      sql: "SELECT COUNT(*) as c FROM wa_accounts WHERE user_id = ?",
+      args: [userId],
+    }),
+    db.execute({
+      sql: "SELECT COUNT(*) as c FROM wa_contacts WHERE user_id = ?",
+      args: [userId],
+    }),
+  ]);
 
   const accountsUsed = Number(accCountRes.rows[0]?.c ?? 0);
-  const postsThisMonth = Number(postCountRes.rows[0]?.c ?? 0);
+  const livePostsThisMonth = Number(postCountRes.rows[0]?.c ?? 0);
+  const persistedPostsThisMonth = Number(
+    persistedUsageRes.rows[0]?.posts_created ?? 0
+  );
+  // Never allow deleting posts or disconnecting/reconnecting accounts to reset monthly quota
+  const postsThisMonth = Math.max(livePostsThisMonth, persistedPostsThisMonth);
   const researchToday = Number(researchCountRes.rows[0]?.c ?? 0);
   const waNumbersUsed = Number(waCountRes.rows[0]?.c ?? 0);
   const waContactsUsed = Number(waContactCountRes.rows[0]?.c ?? 0);

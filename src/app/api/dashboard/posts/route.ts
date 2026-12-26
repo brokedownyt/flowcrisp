@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
-import { checkUserUsageLimits, getCurrentUser } from "@/lib/session";
+import {
+  checkUserUsageLimits,
+  getCurrentUser,
+  recordMonthlyPostUsage,
+} from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
 
 export async function GET(req: NextRequest) {
@@ -167,6 +171,7 @@ export async function POST(req: NextRequest) {
           now,
         ],
       });
+      await recordMonthlyPostUsage(user.id, 1);
 
       if (isFuture) {
         created.push({ id: postId, accountId, platform, status: "scheduled" });

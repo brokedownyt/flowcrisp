@@ -390,6 +390,13 @@ export async function ensureDb(): Promise<Client> {
         used_at TEXT,
         created_at TEXT NOT NULL
       )`,
+      `CREATE TABLE IF NOT EXISTS monthly_post_usage (
+        user_id TEXT NOT NULL,
+        month_key TEXT NOT NULL,
+        posts_created INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, month_key)
+      )`,
     ],
     "write"
   );
