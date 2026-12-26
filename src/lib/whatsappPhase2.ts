@@ -276,6 +276,37 @@ export async function createWaCampaign(
     );
   }
 
+  // Free Beta anti-spam cap: max 100 broadcast campaign recipients per 24 hours (Admin & Paid plans uncapped)
+  const userRowRes = await db.execute({
+    sql: "SELECT role, plan FROM users WHERE id = ? LIMIT 1",
+    args: [userId],
+  });
+  const userRole = String(userRowRes.rows[0]?.role || "user");
+  const userPlan = String(userRowRes.rows[0]?.plan || "free");
+  if (userRole !== "admin" && userPlan === "free") {
+    const FREE_BETA_DAILY_WA_CAMPAIGN_LIMIT = 100;
+    const cutoff24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const [recipRes, tplMsgRes] = await Promise.all([
+      db.execute({
+        sql: "SELECT COUNT(*) AS cnt FROM wa_campaign_recipients WHERE user_id = ? AND created_at >= ?",
+        args: [userId, cutoff24h],
+      }),
+      db.execute({
+        sql: "SELECT COUNT(*) AS cnt FROM wa_messages WHERE user_id = ? AND direction = 'outbound' AND type = 'template' AND created_at >= ?",
+        args: [userId, cutoff24h],
+      }),
+    ]);
+    const usedToday = Math.max(
+      Number(recipRes.rows[0]?.cnt || 0),
+      Number(tplMsgRes.rows[0]?.cnt || 0)
+    );
+    if (usedToday + rawRecipients.length > FREE_BETA_DAILY_WA_CAMPAIGN_LIMIT) {
+      throw new Error(
+        `Free Beta daily broadcast limit reached (${usedToday}/${FREE_BETA_DAILY_WA_CAMPAIGN_LIMIT} campaign recipients in the last 24h; trying to add ${rawRecipients.length}). Upgrade to WhatsApp Pro for higher daily broadcast volume.`
+      );
+    }
+  }
+
   // Check opt-out registry for this account
   const optOutRes = await db.execute({
     sql: "SELECT phone FROM wa_contacts WHERE wa_account_id = ? AND opt_out = 1",

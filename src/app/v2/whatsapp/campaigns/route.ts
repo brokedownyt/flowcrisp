@@ -82,10 +82,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, campaign }, { status: 201 });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to create broadcast campaign" },
-      { status: 400 }
-    );
+    const msg =
+      err instanceof Error ? err.message : "Failed to create broadcast campaign";
+    const status = msg.toLowerCase().includes("daily broadcast limit") ? 429 : 400;
+    return NextResponse.json({ error: msg }, { status });
   }
 }
 

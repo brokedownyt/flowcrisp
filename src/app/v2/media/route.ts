@@ -7,10 +7,10 @@ import { requireApiKey } from "@/lib/auth";
 import { getAllSettings } from "@/lib/settings";
 import {
   ALLOWED_MEDIA_EXTS,
-  MAX_UPLOAD_BYTES,
   extFromMime,
   getPublicUploadUrl,
   getUploadsDir,
+  getUserUploadLimits,
   isBlockedInternalUrl,
 } from "@/lib/uploads";
 
@@ -27,6 +27,10 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const limits = await getUserUploadLimits(auth.userId);
+    const maxFileLabel = limits.isFreeTier ? "500 MB (Free Beta)" : "5 GB";
+    const maxStorageLabel = limits.isFreeTier ? "2 GB (Free Beta)" : "50 GB";
 
     const uploadsDir = getUploadsDir();
     let buffer: Buffer;
@@ -58,6 +62,24 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+      const contentLength = Number(remoteRes.headers.get("content-length") || 0);
+      if (contentLength > 0 && contentLength > limits.maxFileBytes) {
+        return NextResponse.json(
+          { error: `Remote file exceeds the ${maxFileLabel} per-file upload limit.` },
+          { status: 413 }
+        );
+      }
+      if (
+        contentLength > 0 &&
+        limits.currentStorageBytes + contentLength > limits.maxActiveStorageBytes
+      ) {
+        return NextResponse.json(
+          {
+            error: `Active media storage limit reached (${maxStorageLabel}). Published media is auto-cleaned after 24h, or delete unused files first.`,
+          },
+          { status: 413 }
+        );
+      }
       mimeType =
         remoteRes.headers.get("content-type")?.split(";")[0] ||
         "application/octet-stream";
@@ -77,9 +99,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (buffer.byteLength <= 0 || buffer.byteLength > MAX_UPLOAD_BYTES) {
+    if (buffer.byteLength <= 0 || buffer.byteLength > limits.maxFileBytes) {
       return NextResponse.json(
-        { error: "Media file size must be between 1 byte and 5 GB." },
+        { error: `Media file size must be between 1 byte and ${maxFileLabel}.` },
+        { status: 413 }
+      );
+    }
+
+    if (limits.currentStorageBytes + buffer.byteLength > limits.maxActiveStorageBytes) {
+      return NextResponse.json(
+        {
+          error: `Active media storage limit reached (${maxStorageLabel}). Published media is auto-cleaned after 24h, or delete unused files first.`,
+        },
         { status: 413 }
       );
     }

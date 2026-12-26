@@ -177,10 +177,8 @@ export async function DELETE(req: NextRequest) {
         sql: "DELETE FROM youtube_research_history WHERE user_id = ?",
         args: [user.id],
       });
-      await db.execute({
-        sql: "DELETE FROM youtube_research_usage WHERE user_id = ?",
-        args: [user.id],
-      });
+      // Note: youtube_research_usage is a non-PII daily billing counter (no YouTube API data)
+      // and is intentionally retained so disconnecting/reconnecting cannot reset daily limits.
     }
   }
 

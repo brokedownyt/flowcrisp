@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
 
     const db = await ensureDb();
     const res = await db.execute({
-      sql: "SELECT id, name, email, password_hash, role, plan FROM users WHERE email = ? LIMIT 1",
+      sql: "SELECT id, name, email, password_hash, role, plan, COALESCE(is_suspended, 0) AS is_suspended FROM users WHERE email = ? LIMIT 1",
       args: [email],
     });
 
@@ -33,6 +33,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "Invalid email or password." },
         { status: 401 }
+      );
+    }
+
+    if (Number(row.is_suspended || 0) === 1) {
+      return NextResponse.json(
+        {
+          error:
+            "This account has been suspended due to a policy violation. Contact support@flowcrisp.com.",
+        },
+        { status: 403 }
       );
     }
 

@@ -25,6 +25,19 @@ export async function POST(req: NextRequest) {
     if (res.rows.length > 0) {
       const userId = String(res.rows[0].id);
       const userName = String(res.rows[0].name || "Creator");
+
+      const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const recentCountRes = await db.execute({
+        sql: "SELECT COUNT(*) as c FROM password_reset_tokens WHERE user_id = ? AND created_at >= ?",
+        args: [userId, oneHourAgo],
+      });
+      if (Number(recentCountRes.rows[0]?.c ?? 0) >= 3) {
+        return NextResponse.json(
+          { error: "Too many password reset requests. Please try again in an hour." },
+          { status: 429 }
+        );
+      }
+
       const rawToken = crypto.randomBytes(32).toString("hex");
       const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
       const now = new Date();
