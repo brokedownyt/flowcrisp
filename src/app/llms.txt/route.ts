@@ -37,6 +37,8 @@ ${toolLines}
 - POST /v2/media
 - POST /v2/posts (Instagram & Facebook Pages only)
 - GET /v2/posts/:postSubmissionId
+- GET /v2/drafts?project=... (List local FlowCrisp workspace drafts & queued items for duplicate checks — zero external API calls or OAuth data)
+- POST /v2/drafts (Stage a local workspace draft as pending_approval for manual human review & 1-click approval inside ${baseUrl}/app?tab=queue; accepts project, title, text, mediaUrls, tags, categoryId, privacyStatus, thumbnailUrl, scheduledTime; auto-blocks duplicates with 409; never calls YouTube API or publishes automatically)
 - GET /v2/comments?action=posts|comments&accountId=...&postId=... (Instagram & Facebook Pages only)
 
 ## 4. FlowCrisp WhatsApp Cloud API v27.0 (/v2/whatsapp)
