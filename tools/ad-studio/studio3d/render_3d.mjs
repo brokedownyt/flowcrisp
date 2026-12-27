@@ -26,16 +26,18 @@ function parseArgs() {
   let part = 1;
   let parts = 1;
   let concatOnly = false;
+  let stageFile = "stage.html";
   for (let i = 1; i < args.length; i++) {
     if (args[i] === "--aspect" && args[i + 1]) aspect = args[i + 1];
     if (args[i] === "--part" && args[i + 1]) part = Math.max(1, Number(args[i + 1]));
     if (args[i] === "--parts" && args[i + 1]) parts = Math.max(1, Number(args[i + 1]));
+    if (args[i] === "--stage" && args[i + 1]) stageFile = args[i + 1];
     if (args[i] === "--concat-only") concatOnly = true;
   }
-  return { campaign, aspect, part, parts, concatOnly };
+  return { campaign, aspect, part, parts, concatOnly, stageFile };
 }
 
-function startStaticServer(rootDir) {
+function startStaticServer(rootDir, stageFile = "stage.html") {
   const mime = {
     ".html": "text/html; charset=utf-8",
     ".js": "application/javascript; charset=utf-8",
@@ -49,7 +51,7 @@ function startStaticServer(rootDir) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const cleanPath = decodeURIComponent((req.url || "/").split("?")[0]);
-      const filePath = path.join(rootDir, cleanPath === "/" ? "stage.html" : cleanPath);
+      const filePath = path.join(rootDir, cleanPath === "/" ? stageFile : cleanPath);
       if (!filePath.startsWith(rootDir) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
         res.writeHead(404);
         res.end("Not found");
@@ -61,7 +63,7 @@ function startStaticServer(rootDir) {
     });
     server.listen(0, "127.0.0.1", () => {
       const addr = server.address();
-      resolve({ server, url: `http://127.0.0.1:${addr.port}/stage.html` });
+      resolve({ server, url: `http://127.0.0.1:${addr.port}/${stageFile}` });
     });
   });
 }
@@ -138,7 +140,7 @@ async function renderRange({ url, width, height, timeline, startFrame, endFrame,
 }
 
 async function main() {
-  const { campaign, aspect, part, parts, concatOnly } = parseArgs();
+  const { campaign, aspect, part, parts, concatOnly, stageFile } = parseArgs();
   const cfg = JSON.parse(fs.readFileSync(campaign, "utf8"));
   const width = aspect === "9:16" ? 1080 : 1920;
   const height = aspect === "9:16" ? 1920 : 1080;
@@ -168,8 +170,8 @@ async function main() {
     const startFrame = (part - 1) * partSize;
     const endFrame = Math.min(totalFrames, startFrame + partSize);
     const outChunk = path.join(chunkDir, `part_${part}.mp4`);
-    console.log(`=== FlowCrisp Ad Studio v2.1 | ${cfg.slug}-${suffix} Part ${part}/${parts} (frames ${startFrame}..${endFrame - 1} of ${totalFrames}) ===`);
-    const { server, url } = await startStaticServer(__dirname);
+    console.log(`=== FlowCrisp Ad Studio v3.0 | ${cfg.slug}-${suffix} Part ${part}/${parts} (frames ${startFrame}..${endFrame - 1} of ${totalFrames}) ===`);
+    const { server, url } = await startStaticServer(__dirname, stageFile);
     await renderRange({
       url,
       width,

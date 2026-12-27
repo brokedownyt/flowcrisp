@@ -83,6 +83,7 @@ def generate_vos(cfg: dict, vo_dir: Path) -> list[dict]:
             "vo_dur": round(vo_dur, 4),
             "wav": str(wav),
             "captions": sc.get("captions", []),
+            "caption_text": sc.get("caption_text", ""),
         })
         cur_t += scene_dur
         print(f"  [VO {sid}] {vo_dur:.2f}s (scene {scene_dur:.2f}s @ {timeline[-1]['start']:.2f}s)")
@@ -90,13 +91,12 @@ def generate_vos(cfg: dict, vo_dir: Path) -> list[dict]:
     return timeline
 
 
-def synth_bgm_and_sfx(total_dur: float, timeline: list[dict], out_wav: Path):
-    """Synthesize upbeat modern 116 BPM Linear/Apple-style SaaS synth bed + UI SFX."""
+def synth_bgm_and_sfx(total_dur: float, timeline: list[dict], out_wav: Path, bpm: float = 116.0):
+    """Synthesize upbeat modern Linear/Apple-style SaaS synth bed + UI SFX."""
     n_samples = int((total_dur + 0.5) * SR)
     bgm_l = [0.0] * n_samples
     bgm_r = [0.0] * n_samples
 
-    bpm = 116.0
     beat = 60.0 / bpm
     step = beat / 4.0  # 16th note
 
@@ -252,8 +252,37 @@ def synth_bgm_and_sfx(total_dur: float, timeline: list[dict], out_wav: Path):
             add_click(t0 + dur * 0.36)
             add_click(t0 + dur * 0.56)
             add_chime(t0 + dur * 0.76, 0.12)
+        elif sc["type"] == "kinetic_hook":
+            add_click(t0 + dur * 0.04, 0.22)
+            add_click(t0 + dur * 0.30, 0.22)
+            add_click(t0 + dur * 0.58, 0.22)
+            add_whoosh(t0 + dur * 0.84, 0.22)
+        elif sc["type"] == "core_launch":
+            add_chime(t0 + dur * 0.10, 0.16)
+            add_click(t0 + dur * 0.45, 0.14)
+            add_click(t0 + dur * 0.62, 0.14)
+            add_click(t0 + dur * 0.78, 0.14)
+        elif sc["type"] == "macro_projects":
+            add_click(t0 + dur * 0.32, 0.20)
+            add_chime(t0 + dur * 0.38, 0.14)
+        elif sc["type"] == "macro_calendar":
+            add_click(t0 + dur * 0.36, 0.20)
+            add_chime(t0 + dur * 0.40, 0.14)
+            add_whoosh(t0 + dur * 0.54, 0.16)
+            add_click(t0 + dur * 0.76, 0.20)
+            add_chime(t0 + dur * 0.80, 0.15)
+        elif sc["type"] == "macro_whatsapp_blast":
+            add_click(t0 + dur * 0.24, 0.20)
+            add_chime(t0 + dur * 0.62, 0.14)
+        elif sc["type"] == "macro_whatsapp_ai":
+            add_click(t0 + dur * 0.18, 0.16)
+            add_chime(t0 + dur * 0.58, 0.16)
+        elif sc["type"] == "mcp_energy":
+            add_click(t0 + dur * 0.32, 0.18)
+            add_click(t0 + dur * 0.52, 0.18)
+            add_chime(t0 + dur * 0.72, 0.16)
         elif sc["type"] == "cta_finale":
-            add_chime(t0 + dur * 0.25, 0.14)
+            add_chime(t0 + dur * 0.20, 0.16)
 
     # Write stereo 16-bit WAV
     with wave.open(str(out_wav), "w") as wf:
@@ -270,7 +299,7 @@ def synth_bgm_and_sfx(total_dur: float, timeline: list[dict], out_wav: Path):
 
 def mix_master(timeline: list[dict], bgm_wav: Path, out_master: Path):
     inputs = ["-i", str(bgm_wav)]
-    f_parts = ["[0:a]volume=0.34[bgm]"]
+    f_parts = ["[0:a]volume=0.38[bgm]"]
     vo_labels = []
     for idx, sc in enumerate(timeline):
         inputs.extend(["-i", sc["wav"]])
@@ -282,7 +311,7 @@ def mix_master(timeline: list[dict], bgm_wav: Path, out_master: Path):
     f_parts.append(f"{''.join(vo_labels)}amix=inputs={len(vo_labels)}:normalize=0,aformat=channel_layouts=stereo[vo_sum]")
     f_parts.append("[vo_sum]asplit=2[vo_main][vo_sc]")
     # Smooth sidechain ducking: lower BGM under VO automatically
-    f_parts.append("[bgm][vo_sc]sidechaincompress=threshold=0.02:ratio=4.5:attack=40:release=260[bgm_ducked]")
+    f_parts.append("[bgm][vo_sc]sidechaincompress=threshold=0.02:ratio=4.5:attack=35:release=220[bgm_ducked]")
     f_parts.append("[bgm_ducked][vo_main]amix=inputs=2:normalize=0,alimiter=limit=0.95[mix]")
 
     subprocess.run([
@@ -302,8 +331,9 @@ def main():
     total_dur = sum(s["duration"] for s in timeline)
     bgm_wav = out_dir / "bgm_sfx.wav"
     master_wav = out_dir / "master_audio.wav"
-    print(f"Synthesizing 116 BPM modern tech BGM + UI SFX ({total_dur:.2f}s)...")
-    synth_bgm_and_sfx(total_dur, timeline, bgm_wav)
+    bpm = float(cfg.get("bpm", 116.0))
+    print(f"Synthesizing {bpm:.0f} BPM modern tech BGM + UI SFX ({total_dur:.2f}s)...")
+    synth_bgm_and_sfx(total_dur, timeline, bgm_wav, bpm=bpm)
     print("Mixing mastered stereo track with VO sidechain ducking...")
     mix_master(timeline, bgm_wav, master_wav)
     meta = {

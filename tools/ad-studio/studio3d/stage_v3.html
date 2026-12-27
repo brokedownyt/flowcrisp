@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FlowCrisp 3D Kinetic Engine v3.0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #03050c;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "DejaVu Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 42%, rgba(3,5,12,0.82) 100%);
+  }
+  #stage {
+    position: fixed; inset: 0; z-index: 2;
+    perspective: 1600px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scene {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transform-style: preserve-3d;
+    padding: 36px 60px 116px;
+  }
+  body.portrait .scene { padding: 140px 36px 235px; }
+
+  /* Modern Neon Conic Border Wrapper (Linear / Vercel style) */
+  .neon-wrap {
+    position: relative; border-radius: 26px; padding: 2px;
+    background: conic-gradient(from var(--ang, 0deg), #6366f1, #10b981, #a855f7, #38bdf8, #6366f1);
+    box-shadow: 0 35px 100px rgba(0,0,0,0.72), 0 0 85px rgba(99,102,241,0.28);
+  }
+  .neon-wrap.green {
+    background: conic-gradient(from var(--ang, 0deg), #10b981, #38bdf8, #34d399, #6366f1, #10b981);
+    box-shadow: 0 35px 100px rgba(0,0,0,0.72), 0 0 85px rgba(16,185,129,0.28);
+  }
+  .neon-inner {
+    background: linear-gradient(155deg, rgba(11,16,32,0.97), rgba(6,9,19,0.99));
+    border-radius: 24px; overflow: hidden; position: relative;
+  }
+  /* Diagonal glass sheen */
+  .sheen {
+    position: absolute; top: -40%; left: var(--sheen, -60%); width: 38%; height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.09), transparent);
+    transform: rotate(22deg); pointer-events: none; z-index: 15;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 20px; border-radius: 999px;
+    font-size: 15px; font-weight: 900; letter-spacing: 0.9px; text-transform: uppercase;
+    background: rgba(99,102,241,0.20); border: 1.5px solid rgba(129,140,248,0.55); color: #e0e7ff;
+  }
+  .badge.green { background: rgba(16,185,129,0.20); border-color: rgba(52,211,153,0.65); color: #a7f3d0; }
+  .badge.red { background: rgba(239,68,68,0.20); border-color: rgba(248,113,113,0.65); color: #fecaca; }
+
+  /* BEAT 1: APPLE-STYLE KINETIC TYPOGRAPHY SLAM */
+  .slam-word {
+    position: absolute; font-size: 148px; font-weight: 950; letter-spacing: -5px;
+    text-align: center; line-height: 0.96; text-transform: uppercase;
+    background: linear-gradient(180deg, #ffffff 15%, #f87171 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 20px 60px rgba(239,68,68,0.45));
+    opacity: 0;
+  }
+  body.portrait .slam-word { font-size: 112px; letter-spacing: -3px; padding: 0 30px; }
+  .slam-sub {
+    position: absolute; bottom: 26%; font-size: 32px; font-weight: 800; color: #cbd5e1;
+    letter-spacing: -0.5px; opacity: 0;
+  }
+
+  /* BEAT 2: CORE LAUNCH */
+  .logo-orb {
+    width: 146px; height: 146px; border-radius: 38px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6 50%, #10b981);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 76px; font-weight: 950; color: #fff;
+    box-shadow: 0 0 110px rgba(99,102,241,0.85), 0 0 55px rgba(16,185,129,0.6);
+    border: 2.5px solid rgba(255,255,255,0.48);
+  }
+  .hero-xl {
+    font-size: 96px; font-weight: 950; letter-spacing: -3px; line-height: 1.02; text-align: center;
+    background: linear-gradient(135deg, #ffffff 15%, #c7d2fe 55%, #6ee7b7 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 22px;
+  }
+  body.portrait .hero-xl { font-size: 78px; }
+  .chip-row { display: flex; gap: 18px; margin-top: 32px; flex-wrap: wrap; justify-content: center; }
+  .chip {
+    padding: 15px 28px; border-radius: 16px; font-size: 22px; font-weight: 800;
+    background: rgba(15,23,42,0.92); border: 1.5px solid rgba(129,140,248,0.5); color: #f8fafc;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5); opacity: 0;
+  }
+
+  /* BEAT 3: MACRO PROJECTS */
+  .proj-stage { width: 1180px; padding: 38px; display: flex; flex-direction: column; gap: 24px; }
+  body.portrait .proj-stage { width: 960px; padding: 30px; }
+  .proj-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  body.portrait .proj-cards { grid-template-columns: 1fr; }
+  .pcard {
+    padding: 26px; border-radius: 20px;
+    background: rgba(24,33,56,0.85); border: 1.5px solid rgba(148,163,184,0.22);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .pcard.active {
+    background: linear-gradient(150deg, rgba(6,78,59,0.55), rgba(15,23,42,0.92));
+    border: 2px solid #34d399;
+    box-shadow: 0 0 48px rgba(16,185,129,0.4);
+  }
+  .plat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .plat-box {
+    padding: 22px; border-radius: 18px; text-align: center;
+    background: rgba(15,23,42,0.92); border: 1.5px solid rgba(52,211,153,0.45);
+    opacity: 0;
+  }
+
+  /* BEAT 4: MACRO CALENDAR + APPROVE */
+  .cal-stage { width: 1420px; padding: 30px; display: grid; grid-template-columns: 1.45fr 0.85fr; gap: 26px; position: relative; }
+  body.portrait .cal-stage { width: 960px; grid-template-columns: 1fr; }
+  .cal-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .cday {
+    background: rgba(15,23,42,0.85); border: 1.5px solid rgba(148,163,184,0.2);
+    border-radius: 18px; padding: 18px; min-height: 280px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .cday.glow { border-color: #34d399; background: rgba(6,78,59,0.28); box-shadow: 0 0 42px rgba(16,185,129,0.32) inset; }
+  .post-pill {
+    padding: 14px; border-radius: 14px; font-size: 17px; font-weight: 800;
+    background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(168,85,247,0.28));
+    border: 1.5px solid rgba(167,139,250,0.6); color: #fff;
+  }
+  .post-pill.green {
+    background: linear-gradient(135deg, rgba(16,185,129,0.38), rgba(5,150,105,0.3));
+    border-color: #34d399;
+  }
+  .drag-chip {
+    position: absolute; padding: 16px 22px; border-radius: 16px;
+    background: linear-gradient(135deg, #4f46e5, #8b5cf6); border: 2px solid #e0e7ff;
+    font-size: 19px; font-weight: 900; color: #fff;
+    box-shadow: 0 28px 65px rgba(99,102,241,0.72); z-index: 20; pointer-events: none;
+  }
+  .yt-panel {
+    background: rgba(20,28,50,0.88); border: 1.5px solid rgba(129,140,248,0.5);
+    border-radius: 20px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  }
+  .yt-panel.approved { border-color: #34d399; background: rgba(6,78,59,0.42); box-shadow: 0 0 50px rgba(16,185,129,0.38); }
+  .cta-btn {
+    padding: 18px 24px; border-radius: 14px; text-align: center; font-size: 20px; font-weight: 900; color: #fff;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6); box-shadow: 0 12px 32px rgba(99,102,241,0.5);
+  }
+  .cta-btn.done { background: linear-gradient(90deg, #059669, #10b981); box-shadow: 0 12px 36px rgba(16,185,129,0.6); }
+
+  /* BEAT 5: WHATSAPP BLAST */
+  .wa-blast { width: 1220px; padding: 40px; display: flex; flex-direction: column; gap: 26px; }
+  body.portrait .wa-blast { width: 960px; padding: 30px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .stat-box {
+    background: rgba(24,33,56,0.85); border: 1.5px solid rgba(148,163,184,0.22);
+    border-radius: 20px; padding: 26px;
+  }
+  .stat-num { font-size: 62px; font-weight: 950; letter-spacing: -2px; margin-top: 8px; }
+  .bar-bg { height: 24px; border-radius: 999px; background: rgba(30,41,59,0.95); overflow: hidden; border: 1px solid rgba(52,211,153,0.35); }
+  .bar-fg { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #34d399, #38bdf8); box-shadow: 0 0 36px rgba(52,211,153,0.8); }
+
+  /* BEAT 6: FLOATING 3D WHATSAPP AI PHONE */
+  .phone-big {
+    width: 760px; padding: 34px; border-radius: 36px;
+    background: linear-gradient(160deg, #0b141a, #111b21);
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .chat-b { max-width: 86%; padding: 20px 24px; border-radius: 22px; font-size: 24px; line-height: 1.4; font-weight: 700; }
+  .chat-b.in { align-self: flex-start; background: #202c33; color: #f8fafc; border-top-left-radius: 6px; }
+  .chat-b.out { align-self: flex-end; background: #005c4b; color: #ecfdf5; border-top-right-radius: 6px; border: 2px solid #34d399; box-shadow: 0 18px 45px rgba(16,185,129,0.35); }
+
+  /* BEAT 7: MCP ENERGY BEAMS */
+  .mcp-stage { width: 1520px; display: grid; grid-template-columns: 0.95fr 180px 1.05fr; align-items: center; }
+  body.portrait .mcp-stage { width: 960px; grid-template-columns: 1fr; gap: 20px; }
+  .tool-row {
+    padding: 20px 24px; border-radius: 18px; background: rgba(15,23,42,0.94);
+    border: 1.5px solid rgba(148,163,184,0.22); display: flex; justify-content: space-between; align-items: center;
+    opacity: 0;
+  }
+  .tool-row.lit { border-color: #34d399; background: rgba(6,78,59,0.38); box-shadow: 0 0 38px rgba(16,185,129,0.3); }
+
+  /* CURSOR + SPARK BURST */
+  .cursor { position: absolute; width: 36px; height: 36px; z-index: 40; pointer-events: none; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.85)); }
+  .spark { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #34d399; box-shadow: 0 0 16px #34d399; pointer-events: none; z-index: 39; opacity: 0; }
+
+  /* WORD-BY-WORD KINETIC CAPTIONS */
+  #cap-wrap {
+    position: fixed; left: 0; right: 0; bottom: 30px; z-index: 50;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  body.portrait #cap-wrap { bottom: 130px; }
+  #cap-box {
+    background: rgba(3,5,12,0.86); border: 1.5px solid rgba(148,163,184,0.32);
+    padding: 14px 32px; border-radius: 999px;
+    font-size: 27px; font-weight: 900; letter-spacing: -0.3px;
+    box-shadow: 0 16px 42px rgba(0,0,0,0.65); max-width: 92%; text-align: center;
+  }
+  .w-dim { color: rgba(203,213,225,0.45); }
+  .w-done { color: #f8fafc; }
+  .w-now { color: #34d399; text-shadow: 0 0 22px rgba(52,211,153,0.75); }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="vignette"></div>
+
+<div id="stage">
+  <!-- BEAT 1: APPLE-STYLE KINETIC SLAM -->
+  <section id="sc-01" class="scene">
+    <div id="sw1" class="slam-word">10 TABS.</div>
+    <div id="sw2" class="slam-word">3 UPLOADS.</div>
+    <div id="sw3" class="slam-word">MISSED LEADS.</div>
+    <div id="sw4" class="slam-word" style="background:linear-gradient(135deg,#fff,#34d399);-webkit-background-clip:text;">STOP THE CHAOS.</div>
+    <div id="sw-sub" class="slam-sub"></div>
+  </section>
+
+  <!-- BEAT 2: CORE LAUNCH -->
+  <section id="sc-02" class="scene">
+    <div id="b2-orb" class="logo-orb">F</div>
+    <div id="b2-h" class="hero-xl">Meet FlowCrisp</div>
+    <div class="chip-row">
+      <div id="b2-c1" class="chip">✦ Brand Projects & Calendar</div>
+      <div id="b2-c2" class="chip" style="border-color:#34d399;color:#a7f3d0;">✦ Official WhatsApp Cloud API</div>
+      <div id="b2-c3" class="chip" style="border-color:#c084fc;color:#f3e8ff;">✦ 26 Built-In MCP Tools</div>
+    </div>
+  </section>
+
+  <!-- BEAT 3: MACRO PROJECTS -->
+  <section id="sc-03" class="scene">
+    <div class="badge green" style="margin-bottom:18px;">01 • MULTI-BRAND PROJECTS</div>
+    <div class="neon-wrap green" id="b3-wrap">
+      <div class="neon-inner proj-stage">
+        <div class="sheen" id="sh3"></div>
+        <div style="font-size:32px;font-weight:950;">Select a Brand Project</div>
+        <div class="proj-cards">
+          <div class="pcard" id="b3-p1">
+            <div style="font-size:24px;font-weight:900;display:flex;align-items:center;gap:10px;"><span style="width:14px;height:14px;border-radius:50%;background:#10b981;display:inline-block;"></span>Clues & Lies</div>
+            <div style="font-size:16px;color:#cbd5e1;font-weight:700;">3 Connected Channels</div>
+          </div>
+          <div class="pcard">
+            <div style="font-size:24px;font-weight:900;display:flex;align-items:center;gap:10px;"><span style="width:14px;height:14px;border-radius:50%;background:#3b82f6;display:inline-block;"></span>Broke Down</div>
+            <div style="font-size:16px;color:#cbd5e1;font-weight:700;">3 Connected Channels</div>
+          </div>
+          <div class="pcard">
+            <div style="font-size:24px;font-weight:900;display:flex;align-items:center;gap:10px;"><span style="width:14px;height:14px;border-radius:50%;background:#ec4899;display:inline-block;"></span>Soch Ke Kharido</div>
+            <div style="font-size:16px;color:#cbd5e1;font-weight:700;">3 Connected Channels</div>
+          </div>
+        </div>
+        <div class="plat-row">
+          <div class="plat-box" id="b3-ch1"><div style="font-size:24px;font-weight:900;color:#f87171;">YouTube ✓</div><div style="font-size:15px;color:#cbd5e1;margin-top:4px;">OAuth Verified</div></div>
+          <div class="plat-box" id="b3-ch2"><div style="font-size:24px;font-weight:900;color:#e879f9;">Instagram ✓</div><div style="font-size:15px;color:#cbd5e1;margin-top:4px;">Reels & Carousels</div></div>
+          <div class="plat-box" id="b3-ch3"><div style="font-size:24px;font-weight:900;color:#60a5fa;">Facebook ✓</div><div style="font-size:15px;color:#cbd5e1;margin-top:4px;">Pages & Video</div></div>
+        </div>
+        <svg class="cursor" id="b3-cur" viewBox="0 0 28 28" fill="none"><path d="M4 3L23 13.5L14.5 16L11.5 24.5L4 3Z" fill="#fff" stroke="#0f172a" stroke-width="2"/></svg>
+        <div id="b3-sparks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 4: MACRO CALENDAR + 1-CLICK APPROVE -->
+  <section id="sc-04" class="scene">
+    <div class="badge" style="margin-bottom:16px;">02 • VISUAL CALENDAR & 1-CLICK YOUTUBE APPROVAL</div>
+    <div class="neon-wrap" id="b4-wrap">
+      <div class="neon-inner cal-stage">
+        <div class="sheen" id="sh4"></div>
+        <div class="cal-days">
+          <div class="cday"><div style="font-size:16px;font-weight:800;color:#94a3b8;">DEC 26</div><div class="post-pill">IG Carousel • Live ✓</div></div>
+          <div class="cday" id="b4-d27"><div style="font-size:16px;font-weight:800;color:#94a3b8;">DEC 27</div><div class="post-pill green" id="b4-dropped" style="opacity:0;transform:scale(0.7);">🎬 Reel #42 • IG + FB ✓</div></div>
+          <div class="cday"><div style="font-size:16px;font-weight:800;color:#94a3b8;">DEC 28</div><div class="post-pill">FB Video • 7:15 PM</div></div>
+        </div>
+        <div class="yt-panel" id="b4-yt">
+          <div>
+            <div class="badge" id="b4-ybadge" style="font-size:13px;padding:6px 14px;">PENDING APPROVAL</div>
+            <div style="font-size:26px;font-weight:950;margin-top:14px;">Short #42 — YouTube</div>
+            <div style="font-size:16px;color:#cbd5e1;margin-top:6px;">Staged draft • Dec 27, 7:00 PM</div>
+          </div>
+          <div class="cta-btn" id="b4-ybtn">✓ Approve & Schedule</div>
+        </div>
+        <div class="drag-chip" id="b4-drag" style="left:60px;top:240px;opacity:0;">🎬 Reel #42 • 1080p</div>
+        <svg class="cursor" id="b4-cur" viewBox="0 0 28 28" fill="none"><path d="M4 3L23 13.5L14.5 16L11.5 24.5L4 3Z" fill="#fff" stroke="#0f172a" stroke-width="2"/></svg>
+        <div id="b4-sparks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 5: MACRO WHATSAPP BROADCAST -->
+  <section id="sc-05" class="scene">
+    <div class="badge green" style="margin-bottom:18px;">03 • OFFICIAL WHATSAPP CLOUD API (META v27.0)</div>
+    <div class="neon-wrap green" id="b5-wrap">
+      <div class="neon-inner wa-blast">
+        <div class="sheen" id="sh5"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:15px;font-weight:900;color:#34d399;letter-spacing:1px;">META TECH PROVIDER</div>
+            <div style="font-size:38px;font-weight:950;margin-top:4px;">CRM Broadcast Campaign</div>
+          </div>
+          <div class="cta-btn" id="b5-btn" style="padding:18px 34px;">🚀 Launch Broadcast</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div style="font-size:15px;font-weight:800;color:#94a3b8;">SENT</div><div class="stat-num" id="b5-s">0</div></div>
+          <div class="stat-box"><div style="font-size:15px;font-weight:800;color:#94a3b8;">DELIVERED ✓✓</div><div class="stat-num" style="color:#34d399;" id="b5-d">0</div></div>
+          <div class="stat-box"><div style="font-size:15px;font-weight:800;color:#94a3b8;">READ ✓✓</div><div class="stat-num" style="color:#38bdf8;" id="b5-r">0</div></div>
+        </div>
+        <div class="bar-bg"><div class="bar-fg" id="b5-bar"></div></div>
+        <svg class="cursor" id="b5-cur" viewBox="0 0 28 28" fill="none"><path d="M4 3L23 13.5L14.5 16L11.5 24.5L4 3Z" fill="#fff" stroke="#0f172a" stroke-width="2"/></svg>
+        <div id="b5-sparks"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 6: FLOATING 3D WHATSAPP AI PHONE -->
+  <section id="sc-06" class="scene">
+    <div class="badge green" style="margin-bottom:18px;">04 • 24/7 AI WHATSAPP ASSISTANT</div>
+    <div class="neon-wrap green" id="b6-wrap" style="border-radius:38px;">
+      <div class="neon-inner phone-big" style="border-radius:36px;">
+        <div class="sheen" id="sh6"></div>
+        <div style="display:flex;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid rgba(148,163,184,0.2);">
+          <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:950;">F</div>
+          <div>
+            <div style="font-size:24px;font-weight:950;">FlowCrisp AI Bot</div>
+            <div style="font-size:15px;color:#34d399;font-weight:800;">● Replying automatically in 0.7s</div>
+          </div>
+        </div>
+        <div class="chat-b in" id="b6-in" style="opacity:0;">Hi! How do I get started with FlowCrisp?</div>
+        <div class="chat-b out" id="b6-typ" style="opacity:0;font-style:italic;color:#a7f3d0;">AI Assistant thinking...</div>
+        <div class="chat-b out" id="b6-out" style="opacity:0;">
+          Start free in 60 seconds — 10 accounts, 2 WhatsApp numbers & 26 AI tools! 🚀
+          <div style="margin-top:14px;padding:13px;border-radius:12px;background:rgba(16,185,129,0.28);border:1.5px solid #34d399;text-align:center;color:#a7f3d0;font-weight:900;">Start Free Beta →</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 7: MCP ENERGY BEAMS -->
+  <section id="sc-07" class="scene">
+    <div class="badge" style="margin-bottom:18px;">05 • 26 BUILT-IN MCP TOOLS (/api/mcp)</div>
+    <div class="mcp-stage" id="b7-stage">
+      <div class="neon-wrap">
+        <div class="neon-inner" style="padding:28px;">
+          <div style="font-size:15px;font-weight:900;color:#a5b4fc;letter-spacing:0.8px;margin-bottom:14px;">CLAUDE • CURSOR • CHATGPT • N8N</div>
+          <div id="b7-prompt" style="font-family:'DejaVu Sans Mono',monospace;font-size:25px;line-height:1.45;font-weight:800;color:#fff;min-height:150px;background:rgba(30,41,59,0.85);padding:22px;border-radius:16px;border:1.5px solid rgba(129,140,248,0.5);"></div>
+        </div>
+      </div>
+      <!-- Animated SVG Energy Beams -->
+      <svg id="b7-svg" viewBox="0 0 180 300" style="width:100%;height:300px;overflow:visible;">
+        <path d="M 0 150 C 70 150, 90 60, 180 60" stroke="rgba(129,140,248,0.35)" stroke-width="4" fill="none"/>
+        <path d="M 0 150 C 70 150, 110 150, 180 150" stroke="rgba(52,211,153,0.35)" stroke-width="4" fill="none"/>
+        <path d="M 0 150 C 70 150, 90 240, 180 240" stroke="rgba(192,132,252,0.35)" stroke-width="4" fill="none"/>
+        <circle id="pkt1" r="8" fill="#818cf8" filter="drop-shadow(0 0 10px #818cf8)"/>
+        <circle id="pkt2" r="8" fill="#34d399" filter="drop-shadow(0 0 10px #34d399)"/>
+        <circle id="pkt3" r="8" fill="#c084fc" filter="drop-shadow(0 0 10px #c084fc)"/>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="tool-row" id="b7-t1">
+          <div><div style="font-family:'DejaVu Sans Mono',monospace;font-size:21px;font-weight:900;color:#ddd6fe;">flowcrisp_list_projects</div><div style="font-size:15px;color:#cbd5e1;margin-top:4px;">3 brands synced • 42ms</div></div>
+          <div class="badge green" style="font-size:13px;padding:6px 14px;">200 OK ✓</div>
+        </div>
+        <div class="tool-row" id="b7-t2">
+          <div><div style="font-family:'DejaVu Sans Mono',monospace;font-size:21px;font-weight:900;color:#ddd6fe;">flowcrisp_publish_post</div><div style="font-size:15px;color:#cbd5e1;margin-top:4px;">Reel scheduled IG + FB • 118ms</div></div>
+          <div class="badge green" style="font-size:13px;padding:6px 14px;">SCHEDULED ✓</div>
+        </div>
+        <div class="tool-row" id="b7-t3">
+          <div><div style="font-family:'DejaVu Sans Mono',monospace;font-size:21px;font-weight:900;color:#ddd6fe;">flowcrisp_wa_create_campaign</div><div style="font-size:15px;color:#cbd5e1;margin-top:4px;">1,240 WhatsApp contacts • 94ms</div></div>
+          <div class="badge green" style="font-size:13px;padding:6px 14px;">QUEUED ✓</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT 8: RADIANT FINALE -->
+  <section id="sc-08" class="scene">
+    <div class="neon-wrap green" id="b8-wrap" style="border-radius:34px;">
+      <div class="neon-inner" style="width:1180px;padding:54px 56px;text-align:center;border-radius:32px;">
+        <div class="sheen" id="sh8"></div>
+        <div class="logo-orb" style="width:104px;height:104px;font-size:56px;margin:0 auto 20px;border-radius:28px;">F</div>
+        <div class="badge green" style="margin-bottom:14px;">PUBLIC BETA OPEN • ZERO CREDIT CARD</div>
+        <div class="hero-xl" style="font-size:78px;margin-top:6px;">Start Free on FlowCrisp</div>
+        <div class="chip-row" style="margin:26px 0 34px;">
+          <div class="chip" style="opacity:1;font-size:19px;padding:12px 22px;">10 Accounts</div>
+          <div class="chip" style="opacity:1;font-size:19px;padding:12px 22px;">300 Posts/mo</div>
+          <div class="chip" style="opacity:1;font-size:19px;padding:12px 22px;">2 WA Numbers</div>
+          <div class="chip" style="opacity:1;font-size:19px;padding:12px 22px;">2,000 Contacts</div>
+          <div class="chip" style="opacity:1;font-size:19px;padding:12px 22px;">All 26 MCP Tools</div>
+        </div>
+        <div id="b8-btn" style="display:inline-block;padding:22px 74px;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#7c3aed,#10b981);font-size:40px;font-weight:950;color:#fff;box-shadow:0 20px 60px rgba(99,102,241,0.65);">flowcrisp.com</div>
+        <div style="margin-top:22px;font-size:18px;color:#cbd5e1;font-weight:700;">Google OAuth Verified  •  Official Meta Tech Provider (Graph API v27.0)</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="cap-wrap"><div id="cap-box"></div></div>
+
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+renderer.setClearColor(0x03050c, 1);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x03050c, 0.022);
+const camera = new THREE.PerspectiveCamera(60, 16/9, 0.1, 220);
+camera.position.set(0, 3.2, 24);
+
+// Rushing 3D Cyber Perspective Floor Grid (Linear/Vercel modern depth!)
+const grid1 = new THREE.GridHelper(120, 40, 0x6366f1, 0x1e293b);
+grid1.position.set(0, -8, -10);
+scene.add(grid1);
+const grid2 = new THREE.GridHelper(120, 40, 0x10b981, 0x1e293b);
+grid2.position.set(0, 12, -25);
+grid2.rotation.z = Math.PI;
+scene.add(grid2);
+
+// 1,100 high-speed depth starfield particles rushing past camera
+const P = 1100;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(P * 3);
+const pCol = new Float32Array(P * 3);
+const cols = [new THREE.Color(0x6366f1), new THREE.Color(0x10b981), new THREE.Color(0xa855f7), new THREE.Color(0x38bdf8)];
+for (let i = 0; i < P; i++) {
+  pPos[i*3]   = (Math.random() - 0.5) * 90;
+  pPos[i*3+1] = (Math.random() - 0.5) * 55;
+  pPos[i*3+2] = (Math.random() - 0.5) * 120;
+  const c = cols[i % cols.length];
+  pCol[i*3] = c.r; pCol[i*3+1] = c.g; pCol[i*3+2] = c.b;
+}
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const stars = new THREE.Points(pGeo, new THREE.PointsMaterial({
+  size: 0.32, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false
+}));
+scene.add(stars);
+
+// Create spark elements once
+function initSparks(containerId) {
+  const c = document.getElementById(containerId);
+  if (!c) return [];
+  const arr = [];
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    c.appendChild(s);
+    arr.push(s);
+  }
+  return arr;
+}
+const sp3 = initSparks('b3-sparks');
+const sp4 = initSparks('b4-sparks');
+const sp5 = initSparks('b5-sparks');
+
+function renderSparks(arr, xPct, yPct, age) {
+  for (let i = 0; i < arr.length; i++) {
+    const el = arr[i];
+    if (age <= 0 || age > 0.45) { el.style.opacity = '0'; continue; }
+    const u = age / 0.45;
+    const ang = (i / arr.length) * Math.PI * 2;
+    const dist = 14 + easeExpo(u) * 78;
+    el.style.left = `calc(${xPct}% + ${Math.cos(ang) * dist}px)`;
+    el.style.top  = `calc(${yPct}% + ${Math.sin(ang) * dist}px)`;
+    el.style.opacity = String(1 - u);
+    el.style.transform = `scale(${1.2 - u * 0.8})`;
+  }
+}
+
+const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * clamp(t);
+const easeExpo = t => { const c = clamp(t); return c === 1 ? 1 : 1 - Math.pow(2, -10 * c); };
+const easeBack = t => { const c = clamp(t), s = 1.7; return 1 + (s + 1) * Math.pow(c - 1, 3) + s * Math.pow(c - 1, 2); };
+
+let TIMELINE = [];
+window.__initStage = ({ width, height, timeline }) => {
+  TIMELINE = timeline;
+  if (height > width) document.body.classList.add('portrait');
+  renderer.setSize(Math.round(width / 3), Math.round(height / 3), false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+};
+
+const mcpPrompt = "Schedule today's reel & send the WhatsApp launch";
+
+function cubicPt(p0, p1, p2, p3, u) {
+  const m = 1 - u;
+  return [
+    m*m*m*p0[0] + 3*m*m*u*p1[0] + 3*m*u*u*p2[0] + u*u*u*p3[0],
+    m*m*m*p0[1] + 3*m*m*u*p1[1] + 3*m*u*u*p2[1] + u*u*u*p3[1],
+  ];
+}
+
+window.__renderFrame = (t) => {
+  let active = TIMELINE[TIMELINE.length - 1];
+  for (const s of TIMELINE) {
+    if (t >= s.start && t < s.start + s.duration) { active = s; break; }
+  }
+  const lt = Math.max(0, t - active.start);
+  const p = clamp(lt / active.duration);
+
+  // Rushing Three.js cyber grid + starfield + FOV punch on every beat entry!
+  grid1.position.z = ((t * 14) % 3) - 10;
+  grid2.position.z = ((t * 10) % 3) - 25;
+  stars.position.z = (t * 8) % 30;
+  stars.rotation.z = t * 0.04;
+  const punch = lt < 0.28 ? Math.sin((lt / 0.28) * Math.PI) * 7 : 0;
+  camera.fov = 60 + punch;
+  camera.position.x = Math.sin(t * 0.7) * 1.6;
+  camera.position.y = 3.2 + Math.cos(t * 0.6) * 0.6;
+  camera.lookAt(0, 0, -20);
+  camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+
+  // Rotate neon conic borders & sweep glass sheens globally
+  const ang = (t * 110) % 360;
+  document.querySelectorAll('.neon-wrap').forEach(el => el.style.setProperty('--ang', `${ang}deg`));
+  const sheenPos = lerp(-55, 135, (p * 1.4) % 1);
+  document.querySelectorAll('.sheen').forEach(el => el.style.setProperty('--sheen', `${sheenPos}%`));
+
+  // Fast snappy scene transitions (0.14s in/out!)
+  const fadeIn = easeExpo(lt / 0.16);
+  const fadeOut = active === TIMELINE[TIMELINE.length - 1] ? 1 : clamp((active.duration - lt) / 0.14);
+  const vis = Math.min(fadeIn, fadeOut);
+  for (const s of TIMELINE) {
+    const el = document.getElementById(`sc-${s.id}`);
+    if (el) el.style.opacity = s.id === active.id ? String(vis) : '0';
+  }
+
+  // Word-by-word karaoke kinetic captions
+  const capBox = document.getElementById('cap-box');
+  const txt = active.caption_text || '';
+  if (txt) {
+    const words = txt.split(' ');
+    const curIdx = Math.min(words.length - 1, Math.floor(p * words.length * 1.04));
+    capBox.innerHTML = words.map((w, i) =>
+      `<span class="${i < curIdx ? 'w-done' : i === curIdx ? 'w-now' : 'w-dim'}">${w}</span>`
+    ).join(' ');
+    capBox.style.opacity = String(vis);
+  } else {
+    capBox.style.opacity = '0';
+  }
+
+  // --- BEAT 1: KINETIC SLAM ---
+  if (active.type === 'kinetic_hook') {
+    const slots = [['sw1', 0.00, 0.28, '10 browser tabs open every morning'], ['sw2', 0.28, 0.56, 'Uploading the exact same video 3 times'], ['sw3', 0.56, 0.82, 'Customers waiting hours on WhatsApp'], ['sw4', 0.82, 1.01, 'There is a smarter way']];
+    const sub = document.getElementById('sw-sub');
+    for (const [id, a, b, stxt] of slots) {
+      const el = document.getElementById(id);
+      if (p >= a && p < b) {
+        const u = (p - a) / (b - a);
+        const slam = easeExpo(u / 0.22);
+        const shake = u < 0.14 ? Math.sin(u * 140) * (1 - u / 0.14) * 14 : 0;
+        const sc = lerp(2.1, 1.0, slam) + (u > 0.85 ? (u - 0.85) * 2.5 : 0);
+        el.style.opacity = String(clamp(u / 0.08) * clamp((1 - u) / 0.10));
+        el.style.transform = `translateX(${shake}px) scale(${sc})`;
+        sub.textContent = stxt;
+        sub.style.opacity = String(clamp(u / 0.12));
+      } else {
+        el.style.opacity = '0';
+      }
+    }
+  }
+
+  // --- BEAT 2: CORE LAUNCH ---
+  else if (active.type === 'core_launch') {
+    const orb = document.getElementById('b2-orb');
+    const h = document.getElementById('b2-h');
+    const s = easeBack(p / 0.24);
+    orb.style.transform = `scale(${lerp(0.2, 1.0, s)}) rotate(${lerp(-25, 0, easeExpo(p / 0.26))}deg)`;
+    h.style.transform = `translateY(${lerp(45, 0, easeExpo((p - 0.10) / 0.22))}px) scale(${lerp(0.9, 1.0, easeExpo(p / 0.28))})`;
+    [['b2-c1', 0.34], ['b2-c2', 0.50], ['b2-c3', 0.66]].forEach(([id, sp]) => {
+      const el = document.getElementById(id);
+      const u = easeBack((p - sp) / 0.18);
+      el.style.opacity = String(clamp((p - sp) / 0.08));
+      el.style.transform = `translateY(${lerp(40, 0, u)}px) scale(${lerp(0.85, 1.0, u)})`;
+    });
+  }
+
+  // --- BEAT 3: MACRO PROJECTS ---
+  else if (active.type === 'macro_projects') {
+    const w = document.getElementById('b3-wrap');
+    const zIn = easeExpo(p / 0.22);
+    w.style.transform = `scale(${lerp(0.82, 1.08, zIn)}) rotateY(${lerp(-14, 4, p)}deg) rotateX(${lerp(10, 1, zIn)}deg)`;
+    const cur = document.getElementById('b3-cur');
+    cur.style.left = lerp(70, 18, easeExpo(p / 0.30)) + '%';
+    cur.style.top  = lerp(78, 34, easeExpo(p / 0.30)) + '%';
+    const clicked = p >= 0.32;
+    document.getElementById('b3-p1').classList.toggle('active', clicked);
+    renderSparks(sp3, 18, 34, lt - active.duration * 0.32);
+    [['b3-ch1', 0.36], ['b3-ch2', 0.46], ['b3-ch3', 0.56]].forEach(([id, sp]) => {
+      const el = document.getElementById(id);
+      const u = easeBack((p - sp) / 0.16);
+      el.style.opacity = String(clamp((p - sp) / 0.06));
+      el.style.transform = `translateY(${lerp(36, 0, u)}px) scale(${lerp(0.85, 1.0, u)})`;
+    });
+  }
+
+  // --- BEAT 4: MACRO CALENDAR + WHIP-PAN TO YOUTUBE APPROVE ---
+  else if (active.type === 'macro_calendar') {
+    const w = document.getElementById('b4-wrap');
+    const pan = p < 0.52 ? lerp(110, 60, easeExpo(p / 0.22)) : lerp(60, -140, easeExpo((p - 0.52) / 0.20));
+    const zoom = p < 0.52 ? 1.08 : 1.15;
+    w.style.transform = `translateX(${pan}px) scale(${zoom}) rotateY(${lerp(-10, 8, p)}deg) rotateX(2deg)`;
+
+    const cur = document.getElementById('b4-cur');
+    const drag = document.getElementById('b4-drag');
+    const d27 = document.getElementById('b4-d27');
+    const drop = document.getElementById('b4-dropped');
+    const yt = document.getElementById('b4-yt');
+    const yb = document.getElementById('b4-ybadge');
+    const ybtn = document.getElementById('b4-ybtn');
+
+    if (p < 0.36) {
+      const u = easeExpo(p / 0.34);
+      cur.style.left = lerp(12, 34, u) + '%'; cur.style.top = lerp(74, 42, u) + '%';
+      drag.style.opacity = '1';
+      drag.style.left = lerp(8, 28, u) + '%'; drag.style.top = lerp(70, 38, u) + '%';
+      drag.style.transform = `rotate(${lerp(-8, 2, u)}deg) scale(1.06)`;
+      d27.classList.toggle('glow', u > 0.7);
+      drop.style.opacity = '0';
+    } else {
+      drag.style.opacity = '0';
+      d27.classList.add('glow');
+      const dIn = easeBack((p - 0.36) / 0.14);
+      drop.style.opacity = '1'; drop.style.transform = `scale(${lerp(0.6, 1.0, dIn)})`;
+      const u2 = easeExpo((p - 0.52) / 0.22);
+      cur.style.left = lerp(34, 80, u2) + '%'; cur.style.top = lerp(42, 76, u2) + '%';
+    }
+    const app = p >= 0.76;
+    yt.classList.toggle('approved', app);
+    yb.textContent = app ? 'SCHEDULED ✓' : 'PENDING APPROVAL';
+    yb.className = app ? 'badge green' : 'badge';
+    ybtn.textContent = app ? '✓ Approved & Scheduled' : '✓ Approve & Schedule';
+    ybtn.classList.toggle('done', app);
+    if (p < 0.65) renderSparks(sp4, 34, 42, lt - active.duration * 0.36);
+    else renderSparks(sp4, 80, 76, lt - active.duration * 0.76);
+  }
+
+  // --- BEAT 5: WHATSAPP BLAST ---
+  else if (active.type === 'macro_whatsapp_blast') {
+    const w = document.getElementById('b5-wrap');
+    w.style.transform = `scale(${lerp(0.86, 1.05, easeExpo(p / 0.22))}) rotateY(${lerp(12, -5, p)}deg) rotateX(2deg)`;
+    const cur = document.getElementById('b5-cur');
+    cur.style.left = lerp(42, 84, easeExpo(p / 0.22)) + '%';
+    cur.style.top  = lerp(78, 18, easeExpo(p / 0.22)) + '%';
+    const launched = p >= 0.24;
+    const prog = launched ? easeExpo((p - 0.24) / 0.48) : 0;
+    document.getElementById('b5-btn').textContent = launched ? '✓ Campaign Running' : '🚀 Launch Broadcast';
+    document.getElementById('b5-btn').classList.toggle('done', launched);
+    document.getElementById('b5-s').textContent = Math.round(1240 * prog).toLocaleString();
+    document.getElementById('b5-d').textContent = Math.round(1218 * prog).toLocaleString();
+    document.getElementById('b5-r').textContent = Math.round(984 * prog).toLocaleString();
+    document.getElementById('b5-bar').style.width = (98 * prog) + '%';
+    renderSparks(sp5, 84, 18, lt - active.duration * 0.24);
+  }
+
+  // --- BEAT 6: FLOATING 3D WHATSAPP AI PHONE ---
+  else if (active.type === 'macro_whatsapp_ai') {
+    const w = document.getElementById('b6-wrap');
+    w.style.transform = `scale(${lerp(0.82, 1.06, easeBack(p / 0.24))}) rotateY(${lerp(-14, 6, p)}deg) rotateX(${lerp(8, 0, easeExpo(p / 0.3))}deg)`;
+    const bIn = document.getElementById('b6-in');
+    const typ = document.getElementById('b6-typ');
+    const bOut = document.getElementById('b6-out');
+    const u1 = easeBack((p - 0.14) / 0.16);
+    bIn.style.opacity = String(clamp((p - 0.14) / 0.08));
+    bIn.style.transform = `translateY(${lerp(30, 0, u1)}px)`;
+    typ.style.opacity = (p >= 0.34 && p < 0.54) ? '1' : '0';
+    const u2 = easeBack((p - 0.54) / 0.18);
+    bOut.style.opacity = String(clamp((p - 0.54) / 0.08));
+    bOut.style.transform = `translateY(${lerp(36, 0, u2)}px) scale(${lerp(0.9, 1.0, u2)})`;
+  }
+
+  // --- BEAT 7: MCP ENERGY BEAMS ---
+  else if (active.type === 'mcp_energy') {
+    const st = document.getElementById('b7-stage');
+    st.style.transform = `scale(${lerp(0.88, 1.02, easeExpo(p / 0.22))}) rotateY(${lerp(-9, 6, p)}deg)`;
+    const chars = Math.floor(mcpPrompt.length * clamp(p / 0.34));
+    document.getElementById('b7-prompt').textContent = '> ' + mcpPrompt.slice(0, chars) + (p < 0.36 ? '▍' : '');
+
+    // Animate luminous data packets along SVG Bezier paths!
+    const paths = [
+      [[0,150],[70,150],[90,60],[180,60], 'pkt1', 0.0],
+      [[0,150],[70,150],[110,150],[180,150], 'pkt2', 0.33],
+      [[0,150],[70,150],[90,240],[180,240], 'pkt3', 0.66],
+    ];
+    for (const [p0, p1, p2, p3, id, off] of paths) {
+      const u = ((t * 1.35 + off) % 1);
+      const [x, y] = cubicPt(p0, p1, p2, p3, u);
+      const el = document.getElementById(id);
+      el.setAttribute('cx', x); el.setAttribute('cy', y);
+      el.style.opacity = p > 0.25 ? '1' : '0';
+    }
+    [['b7-t1', 0.32], ['b7-t2', 0.52], ['b7-t3', 0.70]].forEach(([id, sp]) => {
+      const el = document.getElementById(id);
+      const u = easeBack((p - sp) / 0.16);
+      el.style.opacity = String(clamp((p - sp) / 0.06));
+      el.style.transform = `translateX(${lerp(48, 0, u)}px)`;
+      el.classList.toggle('lit', p >= sp + 0.06);
+    });
+  }
+
+  // --- BEAT 8: CTA FINALE ---
+  else if (active.type === 'cta_finale') {
+    const w = document.getElementById('b8-wrap');
+    w.style.transform = `scale(${lerp(0.76, 1.0, easeBack(p / 0.26))}) rotateX(${lerp(12, 0, easeExpo(p / 0.32))}deg)`;
+    document.getElementById('b8-btn').style.transform = `scale(${1 + Math.sin(t * 6.5) * 0.032})`;
+  }
+};
+</script>
+</body>
+</html>

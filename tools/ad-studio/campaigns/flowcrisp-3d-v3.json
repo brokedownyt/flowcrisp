@@ -1,0 +1,78 @@
+{
+  "slug": "flowcrisp-3d-v3",
+  "bpm": 124,
+  "voiceover": {
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "voice_name": "Eric - Smooth, Trustworthy",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.42,
+    "similarity_boost": 0.80,
+    "style": 0.30
+  },
+  "scenes": [
+    {
+      "id": "01",
+      "type": "kinetic_hook",
+      "pad_before": 0.08,
+      "pad_after": 0.18,
+      "vo_text": "Ten open tabs. Uploading the same video three times. Missing WhatsApp leads while you sleep.",
+      "caption_text": "10 open tabs. Uploading 3 times. Missing WhatsApp leads while you sleep."
+    },
+    {
+      "id": "02",
+      "type": "core_launch",
+      "pad_before": 0.06,
+      "pad_after": 0.22,
+      "vo_text": "Meet FlowCrisp — one unified AI command center for your brands, your customers, and your agents.",
+      "caption_text": "Meet FlowCrisp — one unified AI command center for brands, customers & agents."
+    },
+    {
+      "id": "03",
+      "type": "macro_projects",
+      "pad_before": 0.06,
+      "pad_after": 0.22,
+      "vo_text": "Group every brand into its own Project — keeping YouTube, Instagram, and Facebook organized in one click.",
+      "caption_text": "Group YouTube, Instagram & Facebook into clean Brand Projects in 1 click."
+    },
+    {
+      "id": "04",
+      "type": "macro_calendar",
+      "pad_before": 0.06,
+      "pad_after": 0.22,
+      "vo_text": "Drag videos onto your visual calendar to schedule Instagram and Facebook — and approve staged YouTube drafts with one click.",
+      "caption_text": "Drag onto your visual Calendar & approve staged YouTube drafts in 1 click."
+    },
+    {
+      "id": "05",
+      "type": "macro_whatsapp_blast",
+      "pad_before": 0.06,
+      "pad_after": 0.22,
+      "vo_text": "Connect your official WhatsApp Business number via Meta Cloud API to send targeted CRM broadcasts with live delivery tracking.",
+      "caption_text": "Official WhatsApp Cloud API (v27.0) broadcasts with live delivery tracking."
+    },
+    {
+      "id": "06",
+      "type": "macro_whatsapp_ai",
+      "pad_before": 0.06,
+      "pad_after": 0.22,
+      "vo_text": "And let your built-in AI assistant answer customer questions automatically, twenty-four seven.",
+      "caption_text": "Built-in 24/7 AI assistant answers customer questions in under 1 second."
+    },
+    {
+      "id": "07",
+      "type": "mcp_energy",
+      "pad_before": 0.06,
+      "pad_after": 0.22,
+      "vo_text": "Connect Claude, Cursor, ChatGPT, or n8n with twenty-six built-in MCP tools — and automate everything in plain English.",
+      "caption_text": "26 built-in MCP tools for Claude, Cursor, ChatGPT & n8n — in plain English."
+    },
+    {
+      "id": "08",
+      "type": "cta_finale",
+      "pad_before": 0.06,
+      "pad_after": 1.05,
+      "vo_text": "Start completely free today in Public Beta — with no credit card required — on FlowCrisp.",
+      "caption_text": "Start 100% Free today in Public Beta — No Credit Card — flowcrisp.com"
+    }
+  ]
+}
