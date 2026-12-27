@@ -1,0 +1,82 @@
+{
+  "slug": "flowcrisp-3d-v2",
+  "voiceover": {
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "voice_name": "Eric - Smooth, Trustworthy",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.46,
+    "similarity_boost": 0.78,
+    "style": 0.24
+  },
+  "scenes": [
+    {
+      "id": "01",
+      "type": "hook_chaos",
+      "pad_before": 0.14,
+      "pad_after": 0.28,
+      "vo_text": "Running multiple channels and a business shouldn't feel like living inside ten browser tabs. Uploading the same video three times, losing track of schedules, and missing WhatsApp leads while you sleep — there is a smarter way.",
+      "captions": [
+        { "p": 0.00, "t": "Running multiple channels shouldn't feel like living in 10 tabs." },
+        { "p": 0.42, "t": "Uploading 3x, lost schedules & missed WhatsApp leads..." },
+        { "p": 0.80, "t": "There is a smarter way." }
+      ]
+    },
+    {
+      "id": "02",
+      "type": "brand_reveal",
+      "pad_before": 0.10,
+      "pad_after": 0.30,
+      "vo_text": "Meet FlowCrisp — one unified AI workspace built for creators, agencies, and modern businesses to run social publishing and WhatsApp automation from a single command center.",
+      "captions": [
+        { "p": 0.00, "t": "Meet FlowCrisp — One Unified AI Workspace" },
+        { "p": 0.48, "t": "Social Publishing + WhatsApp Automation + 26 AI Tools" }
+      ]
+    },
+    {
+      "id": "03",
+      "type": "demo_social",
+      "pad_before": 0.10,
+      "pad_after": 0.32,
+      "vo_text": "Start by grouping every brand into its own Project, keeping YouTube, Instagram, and Facebook completely organized. Drag your content onto a visual calendar to schedule Instagram and Facebook in seconds — and review staged YouTube drafts with one-click approval right inside your dashboard.",
+      "captions": [
+        { "p": 0.00, "t": "Group YouTube, Instagram & Facebook into Brand Projects" },
+        { "p": 0.36, "t": "Drag & drop onto your visual Content Calendar" },
+        { "p": 0.68, "t": "Review & approve staged YouTube drafts in 1 click" }
+      ]
+    },
+    {
+      "id": "04",
+      "type": "demo_whatsapp",
+      "pad_before": 0.10,
+      "pad_after": 0.32,
+      "vo_text": "Need to talk to customers? Connect your official WhatsApp Business number directly through Meta's Cloud API. Send targeted template broadcasts to your CRM contacts with live delivery tracking — and let your built-in AI assistant answer customer questions automatically, twenty-four seven.",
+      "captions": [
+        { "p": 0.00, "t": "Official WhatsApp Business Cloud API (Meta v27.0)" },
+        { "p": 0.36, "t": "Targeted CRM broadcasts with live delivery tracking" },
+        { "p": 0.68, "t": "Built-in 24/7 AI assistant replies in under 1 second" }
+      ]
+    },
+    {
+      "id": "05",
+      "type": "demo_mcp",
+      "pad_before": 0.10,
+      "pad_after": 0.32,
+      "vo_text": "And here is what makes FlowCrisp truly different. With twenty-six built-in MCP tools, you can connect Claude, Cursor, ChatGPT, or n8n in one click — so you can simply tell your AI assistant to schedule posts or launch WhatsApp campaigns in plain English.",
+      "captions": [
+        { "p": 0.00, "t": "26 Built-In MCP Tools — Connect Claude, Cursor & n8n" },
+        { "p": 0.50, "t": "Tell your AI assistant what to publish in plain English" }
+      ]
+    },
+    {
+      "id": "06",
+      "type": "cta_finale",
+      "pad_before": 0.10,
+      "pad_after": 1.15,
+      "vo_text": "We are opening FlowCrisp completely free during our Public Beta — including ten social accounts, three hundred monthly posts, two WhatsApp numbers, and all twenty-six AI tools, with no credit card required. Try the live interactive workspace today on FlowCrisp.",
+      "captions": [
+        { "p": 0.00, "t": "100% Free during Public Beta — No Credit Card Required" },
+        { "p": 0.58, "t": "Try the live interactive workspace today at flowcrisp.com" }
+      ]
+    }
+  ]
+}

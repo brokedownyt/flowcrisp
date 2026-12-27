@@ -224,7 +224,17 @@ def synth_bgm_and_sfx(total_dur: float, timeline: list[dict], out_wav: Path):
         t0, dur = sc["start"], sc["duration"]
         if idx > 0:
             add_whoosh(max(0.0, t0 - 0.14))
-        if sc["type"] == "hook_explode":
+        if sc["type"] == "hook_chaos":
+            add_click(t0 + dur * 0.14, 0.14)
+            add_click(t0 + dur * 0.32, 0.14)
+            add_click(t0 + dur * 0.52, 0.14)
+            add_whoosh(t0 + dur * 0.80, 0.16)
+        elif sc["type"] == "brand_reveal":
+            add_chime(t0 + dur * 0.12, 0.14)
+            add_click(t0 + dur * 0.44, 0.12)
+            add_click(t0 + dur * 0.62, 0.12)
+            add_click(t0 + dur * 0.78, 0.12)
+        elif sc["type"] == "hook_explode":
             add_whoosh(t0 + dur * 0.42, 0.18)
             add_chime(t0 + dur * 0.50, 0.13)
         elif sc["type"] == "demo_social":
