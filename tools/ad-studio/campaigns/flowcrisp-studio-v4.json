@@ -1,0 +1,76 @@
+{
+  "slug": "flowcrisp-studio-v4",
+  "voiceover": {
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "voice_name": "Eric - Smooth, Trustworthy",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.48,
+    "similarity_boost": 0.80,
+    "style": 0.22
+  },
+  "scenes": [
+    {
+      "id": "01",
+      "type": "tab_whip",
+      "pad_before": 0.65,
+      "pad_after": 0.20,
+      "vo_text": "Stop living inside ten browser tabs."
+    },
+    {
+      "id": "02",
+      "type": "linear_words",
+      "pad_before": 0.08,
+      "pad_after": 0.28,
+      "vo_text": "One workspace. Zero chaos."
+    },
+    {
+      "id": "03",
+      "type": "cursor_unveil",
+      "pad_before": 0.25,
+      "pad_after": 0.25,
+      "vo_text": "Meet FlowCrisp."
+    },
+    {
+      "id": "04",
+      "type": "social_macro",
+      "pad_before": 0.10,
+      "pad_after": 0.25,
+      "vo_text": "Organize YouTube, Instagram, and Facebook into Brand Projects, and schedule everything on one visual calendar."
+    },
+    {
+      "id": "05",
+      "type": "yt_approve_morph",
+      "pad_before": 0.10,
+      "pad_after": 0.28,
+      "vo_text": "Review staged YouTube drafts and approve in one click."
+    },
+    {
+      "id": "06",
+      "type": "whatsapp_split",
+      "pad_before": 0.10,
+      "pad_after": 0.28,
+      "vo_text": "Launch official WhatsApp broadcasts with live tracking, and let your AI assistant reply in under a second."
+    },
+    {
+      "id": "07",
+      "type": "mcp_keycap_macro",
+      "pad_before": 0.35,
+      "pad_after": 0.28,
+      "vo_text": "Or connect Claude, Cursor, or ChatGPT with twenty-six MCP tools, and run your workflow in plain English."
+    },
+    {
+      "id": "08",
+      "type": "beta_editorial",
+      "pad_before": 0.10,
+      "pad_after": 0.25,
+      "vo_text": "Completely free during Public Beta, with no credit card required."
+    },
+    {
+      "id": "09",
+      "type": "minimal_outro",
+      "pad_before": 0.12,
+      "pad_after": 1.25,
+      "vo_text": "Try it today on FlowCrisp."
+    }
+  ]
+}
