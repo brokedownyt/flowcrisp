@@ -1759,7 +1759,7 @@ export default function DashboardClient() {
                     🎉 Founding Creator Public Beta — All Apps Unlocked Free ($0/mo)
                   </p>
                   <p className="text-xs text-zinc-300">
-                    You have full access to FlowCrisp Social (10 accounts, 300 posts/mo), WhatsApp Cloud API (2 numbers, 0% markup), and all 26 MCP tools. Early creators lock 50% off forever when paid tiers launch.
+                    You have full access to FlowCrisp Social (10 accounts, 300 posts/mo), WhatsApp Cloud API (2 numbers, 0% markup), and all 30 MCP tools. Early creators lock 50% off forever when paid tiers launch.
                   </p>
                 </div>
                 <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">

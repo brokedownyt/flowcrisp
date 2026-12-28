@@ -4,9 +4,42 @@ import {
   deleteWaAccount,
   forwardWebhookEvents,
   getUserWaAccount,
+  getWaAccountHealth,
   serializeWaAccount,
   updateWaAccount,
 } from "@/lib/whatsapp";
+
+export async function GET(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireUserOrApiKey(req);
+  if (!auth.ok) return auth.response;
+
+  const { id } = await context.params;
+  const refresh = req.nextUrl.searchParams.get("refresh") === "1";
+
+  try {
+    const health = await getWaAccountHealth(auth.userId, id, refresh);
+    if (!health) {
+      return NextResponse.json(
+        { error: "WhatsApp account not found." },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({ ok: true, health });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Failed to fetch WhatsApp account health",
+      },
+      { status: 400 }
+    );
+  }
+}
 
 export async function PATCH(
   req: NextRequest,

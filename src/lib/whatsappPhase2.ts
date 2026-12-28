@@ -15,6 +15,8 @@ export interface WaContactItem {
   optOut: boolean;
   aiPaused: boolean;
   tags: string[];
+  notes: string;
+  attributes: Record<string, string>;
   lastInboundAt: string | null;
   within24hWindow: boolean;
   lastMessageBody: string | null;
@@ -36,6 +38,7 @@ export interface WaCampaignItem {
   sentCount: number;
   deliveredCount: number;
   readCount: number;
+  repliedCount: number;
   failedCount: number;
   skippedOptOutCount: number;
   pendingCount: number;
@@ -120,6 +123,17 @@ export async function listWaContacts(
       optOut: Number(r.opt_out) === 1,
       aiPaused: Number(r.ai_paused || 0) === 1,
       tags: parseTags(String(r.tags || "")),
+      notes: String(r.notes || ""),
+      attributes: (() => {
+        try {
+          const parsed = JSON.parse(String(r.attributes_json || "{}"));
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+            ? (parsed as Record<string, string>)
+            : {};
+        } catch {
+          return {};
+        }
+      })(),
       lastInboundAt,
       within24hWindow: within24h,
       lastMessageBody: r.last_message_body ? String(r.last_message_body) : null,
@@ -185,11 +199,17 @@ export async function upsertWaContactsBulk(
 export async function updateWaContact(
   userId: string,
   contactId: string,
-  updates: { name?: string; tags?: string[] | string; optOut?: boolean }
+  updates: {
+    name?: string;
+    tags?: string[] | string;
+    optOut?: boolean;
+    notes?: string;
+    attributes?: Record<string, string>;
+  }
 ): Promise<boolean> {
   const db = await ensureDb();
   const existing = await db.execute({
-    sql: "SELECT id, name, tags, opt_out FROM wa_contacts WHERE id = ? AND user_id = ? LIMIT 1",
+    sql: "SELECT id, name, tags, opt_out, notes, attributes_json FROM wa_contacts WHERE id = ? AND user_id = ? LIMIT 1",
     args: [contactId, userId],
   });
   if (existing.rows.length === 0) return false;
@@ -201,10 +221,18 @@ export async function updateWaContact(
     updates.tags !== undefined ? serializeTags(updates.tags) : String(row.tags || "");
   const nextOptOut =
     updates.optOut !== undefined ? (updates.optOut ? 1 : 0) : Number(row.opt_out || 0);
+  const nextNotes =
+    updates.notes !== undefined
+      ? String(updates.notes).slice(0, 4000)
+      : String(row.notes || "");
+  const nextAttrsJson =
+    updates.attributes !== undefined
+      ? JSON.stringify(updates.attributes)
+      : String(row.attributes_json || "{}");
 
   await db.execute({
-    sql: "UPDATE wa_contacts SET name = ?, tags = ?, opt_out = ? WHERE id = ? AND user_id = ?",
-    args: [nextName, nextTags, nextOptOut, contactId, userId],
+    sql: "UPDATE wa_contacts SET name = ?, tags = ?, opt_out = ?, notes = ?, attributes_json = ? WHERE id = ? AND user_id = ?",
+    args: [nextName, nextTags, nextOptOut, nextNotes, nextAttrsJson, contactId, userId],
   });
   return true;
 }
@@ -398,7 +426,10 @@ export async function listWaCampaigns(
              WHERE r.campaign_id = c.id AND m.status IN ('delivered', 'read')) AS delivered_count,
             (SELECT COUNT(*) FROM wa_campaign_recipients r
              INNER JOIN wa_messages m ON m.meta_msg_id = r.meta_msg_id
-             WHERE r.campaign_id = c.id AND m.status = 'read') AS read_count
+             WHERE r.campaign_id = c.id AND m.status = 'read') AS read_count,
+            (SELECT COUNT(DISTINCT r.phone) FROM wa_campaign_recipients r
+             INNER JOIN wa_messages m ON m.wa_account_id = c.wa_account_id AND m.phone = r.phone
+             WHERE r.campaign_id = c.id AND m.direction = 'inbound' AND m.created_at >= c.created_at) AS replied_count
           FROM wa_campaigns c
           WHERE ${where.join(" AND ")}
           ORDER BY c.created_at DESC
@@ -427,12 +458,160 @@ export async function listWaCampaigns(
       sentCount: Number(r.sent_count || 0),
       deliveredCount: Number(r.delivered_count || 0),
       readCount: Number(r.read_count || 0),
+      repliedCount: Number(r.replied_count || 0),
       failedCount: Number(r.failed_count || 0),
       skippedOptOutCount: Number(r.skipped_opt_out_count || 0),
       pendingCount: Number(r.pending_count || 0),
       createdAt: String(r.created_at),
       updatedAt: String(r.updated_at),
     };
+  });
+}
+
+export type WaRetargetSegment =
+  | "read_no_reply"
+  | "delivered_unread"
+  | "replied"
+  | "failed";
+
+export async function getCampaignRetargetRecipients(
+  userId: string,
+  campaignId: string,
+  segment: WaRetargetSegment
+): Promise<{
+  sourceCampaign: {
+    id: string;
+    waAccountId: string;
+    name: string;
+    templateName: string;
+    templateLanguage: string;
+    bodyParams: string[];
+  };
+  recipients: Array<{ phone: string; name: string }>;
+}> {
+  const db = await ensureDb();
+  const campRes = await db.execute({
+    sql: "SELECT * FROM wa_campaigns WHERE id = ? AND user_id = ? LIMIT 1",
+    args: [campaignId, userId],
+  });
+  if (campRes.rows.length === 0) {
+    throw new Error("Source campaign not found.");
+  }
+  const camp = campRes.rows[0];
+  let bodyParams: string[] = [];
+  try {
+    const parsed = JSON.parse(String(camp.body_params_json || "[]"));
+    if (Array.isArray(parsed)) bodyParams = parsed.map(String);
+  } catch {
+    // ignore
+  }
+
+  let sql = "";
+  if (segment === "failed") {
+    sql = `SELECT DISTINCT r.phone, r.name
+           FROM wa_campaign_recipients r
+           WHERE r.campaign_id = ? AND r.status = 'failed'`;
+  } else if (segment === "replied") {
+    sql = `SELECT DISTINCT r.phone, r.name
+           FROM wa_campaign_recipients r
+           INNER JOIN wa_messages m
+             ON m.wa_account_id = ? AND m.phone = r.phone
+            AND m.direction = 'inbound' AND m.created_at >= ?
+           WHERE r.campaign_id = ?`;
+  } else if (segment === "read_no_reply") {
+    sql = `SELECT DISTINCT r.phone, r.name
+           FROM wa_campaign_recipients r
+           INNER JOIN wa_messages m ON m.meta_msg_id = r.meta_msg_id
+           WHERE r.campaign_id = ?
+             AND m.status = 'read'
+             AND NOT EXISTS (
+               SELECT 1 FROM wa_messages im
+               WHERE im.wa_account_id = ? AND im.phone = r.phone
+                 AND im.direction = 'inbound' AND im.created_at >= ?
+             )`;
+  } else {
+    // delivered_unread
+    sql = `SELECT DISTINCT r.phone, r.name
+           FROM wa_campaign_recipients r
+           INNER JOIN wa_messages m ON m.meta_msg_id = r.meta_msg_id
+           WHERE r.campaign_id = ?
+             AND m.status = 'delivered'`;
+  }
+
+  const args: string[] =
+    segment === "replied"
+      ? [String(camp.wa_account_id), String(camp.created_at), campaignId]
+      : segment === "read_no_reply"
+      ? [campaignId, String(camp.wa_account_id), String(camp.created_at)]
+      : [campaignId];
+
+  const rows = await db.execute({ sql, args });
+  const recipients = rows.rows.map((r) => ({
+    phone: String(r.phone),
+    name: String(r.name || ""),
+  }));
+
+  return {
+    sourceCampaign: {
+      id: String(camp.id),
+      waAccountId: String(camp.wa_account_id),
+      name: String(camp.name),
+      templateName: String(camp.template_name),
+      templateLanguage: String(camp.template_language || "en_US"),
+      bodyParams,
+    },
+    recipients,
+  };
+}
+
+export async function createRetargetCampaign(
+  userId: string,
+  input: {
+    sourceCampaignId: string;
+    segment: WaRetargetSegment;
+    name?: string;
+    templateName?: string;
+    templateLanguage?: string;
+    bodyParams?: string[];
+    scheduledAt?: string;
+    sendImmediately?: boolean;
+  }
+): Promise<WaCampaignItem> {
+  const { sourceCampaign, recipients } = await getCampaignRetargetRecipients(
+    userId,
+    input.sourceCampaignId,
+    input.segment
+  );
+
+  if (recipients.length === 0) {
+    throw new Error(
+      `No recipients found in the "${input.segment.replace(/_/g, " ")}" segment for this campaign.`
+    );
+  }
+
+  const segLabel =
+    input.segment === "read_no_reply"
+      ? "Read No-Reply"
+      : input.segment === "delivered_unread"
+      ? "Delivered Unread"
+      : input.segment === "replied"
+      ? "Replied VIP"
+      : "Retry Failed";
+
+  return createWaCampaign(userId, {
+    waAccountId: sourceCampaign.waAccountId,
+    name: (input.name || `${sourceCampaign.name} — ${segLabel}`).trim(),
+    templateName: (input.templateName || sourceCampaign.templateName).trim(),
+    templateLanguage: (
+      input.templateLanguage || sourceCampaign.templateLanguage
+    ).trim(),
+    bodyParams:
+      input.bodyParams && input.bodyParams.length > 0
+        ? input.bodyParams
+        : sourceCampaign.bodyParams,
+    recipients,
+    scheduledAt: input.scheduledAt,
+    sendImmediately: input.sendImmediately !== false,
   });
 }
 

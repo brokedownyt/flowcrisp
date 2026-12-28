@@ -52,7 +52,7 @@ export function MarketingFooter() {
             <ul className="mt-3 space-y-2 text-xs text-zinc-400">
               <li>
                 <Link href="/#ai-control" className="hover:text-white transition">
-                  Unified MCP Server (26 Tools)
+                  Unified MCP Server (30 Tools)
                 </Link>
               </li>
               <li>

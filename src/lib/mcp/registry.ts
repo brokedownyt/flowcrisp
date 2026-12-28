@@ -21,7 +21,9 @@ import {
   type CommentSort,
 } from "@/lib/comments";
 import {
+  generateAiWhatsAppTemplate,
   getUserWaAccount,
+  getWaAccountHealth,
   listMetaTemplates,
   listUserWaAccounts,
   listWaMessages,
@@ -34,11 +36,23 @@ import {
   type AiBotProvider,
 } from "@/lib/whatsappAiBot";
 import {
+  createRetargetCampaign,
   createWaCampaign,
+  getCampaignRetargetRecipients,
   listWaContacts,
   sendWhatsAppInteractiveOrMedia,
   upsertWaContactsBulk,
+  type WaRetargetSegment,
 } from "@/lib/whatsappPhase2";
+import {
+  WA_FLOW_STARTER_TEMPLATES,
+  deleteWaFlow,
+  listWaFlows,
+  saveWaFlow,
+  toggleWaFlow,
+  type WaFlowEdge,
+  type WaFlowNode,
+} from "@/lib/whatsappFlows";
 import {
   createSupportRequest,
   listPublicCommunityRequests,
@@ -1236,6 +1250,224 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         inboundText: String(args.message || ""),
         dryRun: true,
       });
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_account_health",
+    description:
+      "[FlowCrisp WhatsApp] Fetch live Meta Cloud API v27.0 phone quality rating (GREEN/YELLOW/RED), messaging limit tier (TIER_250 to TIER_UNLIMITED), 24h active chats, and delivery rate %.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId"],
+      properties: {
+        accountId: { type: "string", description: "WhatsApp account ID." },
+        refresh: {
+          type: "boolean",
+          description: "Set true to force a live Meta Graph API v27.0 refresh.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const health = await getWaAccountHealth(
+        userId,
+        String(args.accountId || ""),
+        Boolean(args.refresh)
+      );
+      return { ok: true, health };
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_retarget_campaign",
+    description:
+      "[FlowCrisp WhatsApp] Preview or launch a 1-Click Smart Retargeting campaign from a previous broadcast funnel segment (read_no_reply, delivered_unread, replied, or failed).",
+    inputSchema: {
+      type: "object",
+      required: ["campaignId", "segment"],
+      properties: {
+        campaignId: { type: "string", description: "Source broadcast campaign ID." },
+        segment: {
+          type: "string",
+          enum: ["read_no_reply", "delivered_unread", "replied", "failed"],
+          description: "Funnel segment to retarget.",
+        },
+        previewOnly: {
+          type: "boolean",
+          description: "If true, returns matching recipient count & sample without launching.",
+        },
+        name: { type: "string", description: "Optional custom retarget campaign name." },
+        templateName: {
+          type: "string",
+          description: "Optional approved Meta template name (defaults to source campaign template).",
+        },
+        templateLanguage: { type: "string", description: "Language code (default en_US)." },
+        bodyParams: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional template body parameters.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const campaignId = String(args.campaignId || "");
+      const segment = (String(args.segment || "read_no_reply") as WaRetargetSegment);
+      if (args.previewOnly) {
+        const preview = await getCampaignRetargetRecipients(userId, campaignId, segment);
+        return {
+          ok: true,
+          campaignId,
+          segment,
+          count: preview.recipients.length,
+          sample: preview.recipients.slice(0, 15),
+        };
+      }
+      const campaign = await createRetargetCampaign(userId, {
+        sourceCampaignId: campaignId,
+        segment,
+        name: args.name ? String(args.name) : undefined,
+        templateName: args.templateName ? String(args.templateName) : undefined,
+        templateLanguage: args.templateLanguage ? String(args.templateLanguage) : undefined,
+        bodyParams: Array.isArray(args.bodyParams) ? args.bodyParams.map(String) : undefined,
+        sendImmediately: true,
+      });
+      return { ok: true, campaign };
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_generate_template",
+    description:
+      "[FlowCrisp WhatsApp] 5-Second AI Template Studio: generate a Meta v27.0 compliant WhatsApp template with dynamic variables, opt-out footer, and optional 1-tap COPY_CODE coupon or URL CTA buttons.",
+    inputSchema: {
+      type: "object",
+      required: ["prompt"],
+      properties: {
+        prompt: {
+          type: "string",
+          description: "Brief campaign or notification description.",
+        },
+        category: {
+          type: "string",
+          enum: ["MARKETING", "UTILITY", "AUTHENTICATION"],
+          description: "Meta template category (default MARKETING).",
+        },
+        language: {
+          type: "string",
+          enum: ["en_US", "hi", "hinglish"],
+          description: "Copy language (default en_US).",
+        },
+        tone: {
+          type: "string",
+          enum: ["friendly", "professional", "urgent", "festive"],
+          description: "Brand tone (default friendly).",
+        },
+        couponCode: {
+          type: "string",
+          description: "Optional coupon code (adds a 1-tap COPY_CODE button).",
+        },
+        ctaUrl: { type: "string", description: "Optional website CTA URL." },
+        ctaLabel: { type: "string", description: "Optional CTA button label." },
+      },
+    },
+    handler: async (_userId, args) => {
+      const template = generateAiWhatsAppTemplate({
+        prompt: String(args.prompt || ""),
+        category:
+          args.category === "UTILITY" || args.category === "AUTHENTICATION"
+            ? args.category
+            : "MARKETING",
+        language:
+          args.language === "hi" || args.language === "hinglish"
+            ? args.language
+            : "en_US",
+        tone:
+          args.tone === "professional" ||
+          args.tone === "urgent" ||
+          args.tone === "festive"
+            ? args.tone
+            : "friendly",
+        couponCode: args.couponCode ? String(args.couponCode) : undefined,
+        ctaUrl: args.ctaUrl ? String(args.ctaUrl) : undefined,
+        ctaLabel: args.ctaLabel ? String(args.ctaLabel) : undefined,
+      });
+      return { ok: true, template };
+    },
+  },
+  {
+    app: "whatsapp",
+    name: "flowcrisp_wa_manage_flows",
+    description:
+      "[FlowCrisp WhatsApp] List, create/update, toggle active status, or delete Visual Drag-and-Drop Chatbot Flows (trigger keywords, interactive buttons, CRM auto-tagging, webhooks, AI handoff).",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: {
+          type: "string",
+          enum: ["list", "save", "toggle", "delete"],
+          description: "Flow management action.",
+        },
+        accountId: { type: "string", description: "WhatsApp account ID (required for save, optional for list)." },
+        flowId: { type: "string", description: "Flow ID (for update, toggle, or delete)." },
+        name: { type: "string", description: "Flow name (for save)." },
+        description: { type: "string", description: "Optional flow description." },
+        triggerKeywords: {
+          type: "array",
+          items: { type: "string" },
+          description: "Trigger keywords (e.g. ['hi', 'price', 'catalog']).",
+        },
+        active: { type: "boolean", description: "Active state on live webhook." },
+        nodes: { type: "array", description: "Flow node graph array." },
+        edges: { type: "array", description: "Flow edge connections array." },
+      },
+    },
+    handler: async (userId, args) => {
+      const action = String(args.action || "list");
+      if (action === "list") {
+        const items = await listWaFlows(
+          userId,
+          args.accountId ? String(args.accountId) : undefined
+        );
+        return {
+          ok: true,
+          total: items.length,
+          items,
+          starterTemplates: WA_FLOW_STARTER_TEMPLATES.map((t) => ({
+            key: t.key,
+            name: t.name,
+            description: t.description,
+            triggerKeywords: t.triggerKeywords,
+          })),
+        };
+      }
+      if (action === "toggle") {
+        const ok = await toggleWaFlow(
+          userId,
+          String(args.flowId || ""),
+          Boolean(args.active)
+        );
+        if (!ok) throw new Error("Flow not found.");
+        return { ok: true, flowId: String(args.flowId), active: Boolean(args.active) };
+      }
+      if (action === "delete") {
+        const ok = await deleteWaFlow(userId, String(args.flowId || ""));
+        if (!ok) throw new Error("Flow not found.");
+        return { ok: true, deleted: String(args.flowId) };
+      }
+      const flow = await saveWaFlow(userId, {
+        id: args.flowId ? String(args.flowId) : undefined,
+        waAccountId: String(args.accountId || ""),
+        name: String(args.name || "Untitled Flow"),
+        description: args.description ? String(args.description) : undefined,
+        triggerKeywords: Array.isArray(args.triggerKeywords)
+          ? args.triggerKeywords.map(String)
+          : ["hi"],
+        active: args.active !== false,
+        nodes: Array.isArray(args.nodes) ? (args.nodes as WaFlowNode[]) : [],
+        edges: Array.isArray(args.edges) ? (args.edges as WaFlowEdge[]) : [],
+      });
+      return { ok: true, flow };
     },
   },
 ];

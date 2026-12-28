@@ -83,7 +83,7 @@ export const APPS: Record<AppId, AppDefinition> = {
     highlights: [
       "0% Markup on Meta Rates + WhatsApp Business App Coexistence",
       "2-Way Team Chat Inbox + Bulk Broadcast Campaigns & CSV CRM",
-      "Auto-Reply Rules, STOP Opt-Out Guard, Sheets Forwarder & 11 MCP Tools",
+      "Auto-Reply Rules, STOP Opt-Out Guard, Sheets Forwarder & 15 MCP Tools",
     ],
   },
 };
@@ -130,7 +130,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
         features: [
           "FlowCrisp Social + WhatsApp Cloud API Unlocked ($0 during Beta)",
           "Up to 10 Social Accounts, 300 Posts/month & 2 WhatsApp Numbers",
-          "Projects, Content Calendar, Space Queue & 26 Unified MCP Tools",
+          "Projects, Content Calendar, Space Queue & 30 Unified MCP Tools",
           "500 MB/file & 2 GB active media storage • 3 YT Explorer searches/day",
         ],
       }
@@ -200,7 +200,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       "Official WhatsApp Cloud API v27.0 + Coexistence (0% Meta Markup)",
       "1 WhatsApp Business Number & 5,000 CSV CRM Contacts",
       "2-Way Team Chat Inbox + Bulk Broadcast Campaigns",
-      "Auto-Reply Rules, STOP Opt-Out Guard, Sheets CRM & 11 MCP Tools",
+      "Auto-Reply Rules, STOP Opt-Out Guard, Sheets CRM & 15 MCP Tools",
     ],
   },
   all_access: {
@@ -224,7 +224,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       "Both Live Apps (FlowCrisp Social + Official WhatsApp Cloud API)",
       "25 Social Accounts, 1,500 Posts/mo & 60 YT Explorer searches/day",
       "2 WhatsApp Numbers, 25,000 CRM Contacts & 0% Meta Markup",
-      "All 26 Unified MCP Tools (IG, FB, WhatsApp & Suite)",
+      "All 30 Unified MCP Tools (IG, FB, WhatsApp & Suite)",
     ],
   },
   agency: {
@@ -247,7 +247,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       "Both Live FlowCrisp Apps with Agency Scale Limits",
       "Unlimited Social Accounts & 5,000 Posts/month",
       "5 WhatsApp Numbers, Unlimited CRM Contacts & Broadcasts (0% Markup)",
-      "150 YT Explorer searches/day, Multi-Project API Keys & All 26 MCP Tools",
+      "150 YT Explorer searches/day, Multi-Project API Keys & All 30 MCP Tools",
     ],
   },
 };

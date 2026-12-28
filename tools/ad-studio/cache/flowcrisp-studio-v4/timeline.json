@@ -1,0 +1,87 @@
+{
+  "total_dur": 40.0097,
+  "timeline": [
+    {
+      "id": "01",
+      "type": "tab_whip",
+      "start": 0.0,
+      "duration": 3.4,
+      "vo_start": 0.65,
+      "vo_dur": 1.8691,
+      "wav": "tools/ad-studio/cache/flowcrisp-studio-v4/vo_cache/vo_01.wav"
+    },
+    {
+      "id": "02",
+      "type": "linear_words",
+      "start": 3.4,
+      "duration": 2.6,
+      "vo_start": 3.48,
+      "vo_dur": 1.7803,
+      "wav": "tools/ad-studio/cache/flowcrisp-studio-v4/vo_cache/vo_02.wav"
+    },
+    {
+      "id": "03",
+      "type": "cursor_unveil",
+      "start": 6.0,
+      "duration": 2.6,
+      "vo_start": 6.25,
+      "vo_dur": 0.8178,
+      "wav": "tools/ad-studio/cache/flowcrisp-studio-v4/vo_cache/vo_03.wav"
+    },
+    {
+      "id": "04",
+      "type": "social_macro",
+      "start": 8.6,
+      "duration": 6.2814,
+      "vo_start": 8.7,
+      "vo_dur": 5.9314,
+      "wav": "tools/ad-studio/cache/flowcrisp-studio-v4/vo_cache/vo_04.wav"
+    },
+    {
+      "id": "05",
+      "type": "yt_approve_morph",
+      "start": 14.8814,
+      "duration": 4.2,
+      "vo_start": 14.9814,
+      "vo_dur": 2.6514,
+      "wav": "tools/ad-studio/cache/flowcrisp-studio-v4/vo_cache/vo_05.wav"
+    },
+    {
+      "id": "06",
+      "type": "whatsapp_split",
+      "start": 19.0814,
+      "duration": 6.4,
+      "vo_start": 19.1814,
+      "vo_dur": 5.6272,
+      "wav": "tools/ad-studio/cache/flowcrisp-studio-v4/vo_cache/vo_06.wav"
+    },
+    {
+      "id": "07",
+      "type": "mcp_keycap_macro",
+      "start": 25.4814,
+      "duration": 7.5283,
+      "vo_start": 25.8314,
+      "vo_dur": 6.8983,
+      "wav": "tools/ad-studio/cache/flowcrisp-studio-v4/vo_cache/vo_07.wav"
+    },
+    {
+      "id": "08",
+      "type": "beta_editorial",
+      "start": 33.0097,
+      "duration": 3.8,
+      "vo_start": 33.1097,
+      "vo_dur": 2.886,
+      "wav": "tools/ad-studio/cache/flowcrisp-studio-v4/vo_cache/vo_08.wav"
+    },
+    {
+      "id": "09",
+      "type": "minimal_outro",
+      "start": 36.8097,
+      "duration": 3.2,
+      "vo_start": 36.9297,
+      "vo_dur": 1.1665,
+      "wav": "tools/ad-studio/cache/flowcrisp-studio-v4/vo_cache/vo_09.wav"
+    }
+  ],
+  "master_audio": "tools/ad-studio/cache/flowcrisp-studio-v4/master_audio.wav"
+}

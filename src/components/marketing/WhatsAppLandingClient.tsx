@@ -543,7 +543,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 "0% Markup on Meta Conversation Rates",
                 "2-Way Team Chat Inbox + Interactive Buttons & Media",
                 "Bulk Broadcast Campaigns + 5,000 CSV CRM Contacts",
-                "Auto-Reply Rules, STOP Guard, Sheets CRM & 11 MCP Tools",
+                "Visual Flow Builder, Smart Retargeting, AI Template Studio & 15 MCP Tools",
               ],
             },
             {
@@ -558,7 +558,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 "2 WhatsApp Numbers & 25,000 CRM Contacts (0% Markup)",
                 "FlowCrisp Social (25 Accounts, 1,500 Posts/mo, YouTube Explorer)",
                 "Unified Comments Reader & Multi-Platform Queue",
-                "All 26 Unified MCP Tools & REST API",
+                "All 30 Unified MCP Tools & REST API",
               ],
             },
             {

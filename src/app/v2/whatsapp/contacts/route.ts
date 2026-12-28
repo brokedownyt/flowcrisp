@@ -118,6 +118,8 @@ export async function PATCH(req: NextRequest) {
       name?: string;
       tags?: string[] | string;
       optOut?: boolean;
+      notes?: string;
+      attributes?: Record<string, string>;
     };
     if (!body.id) {
       return NextResponse.json({ error: "Contact id is required." }, { status: 400 });
@@ -127,6 +129,8 @@ export async function PATCH(req: NextRequest) {
       name: body.name,
       tags: body.tags,
       optOut: body.optOut,
+      notes: body.notes,
+      attributes: body.attributes,
     });
     if (!ok) {
       return NextResponse.json({ error: "Contact not found." }, { status: 404 });

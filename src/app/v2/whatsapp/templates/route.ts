@@ -71,6 +71,13 @@ export async function POST(req: NextRequest) {
       bodyText?: string;
       footerText?: string;
       bodyExamples?: string[];
+      buttons?: Array<{
+        type: "QUICK_REPLY" | "URL" | "PHONE_NUMBER" | "COPY_CODE";
+        text?: string;
+        url?: string;
+        phoneNumber?: string;
+        couponCode?: string;
+      }>;
     };
 
     if (!body.accountId || !body.name || !body.bodyText) {
@@ -101,6 +108,7 @@ export async function POST(req: NextRequest) {
       bodyText: body.bodyText,
       footerText: body.footerText,
       bodyExamples: body.bodyExamples,
+      buttons: Array.isArray(body.buttons) ? body.buttons : undefined,
     });
 
     return NextResponse.json({ ok: true, template: created }, { status: 201 });

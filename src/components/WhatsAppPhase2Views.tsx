@@ -32,6 +32,8 @@ interface WaContact {
   optOut: boolean;
   aiPaused?: boolean;
   tags: string[];
+  notes?: string;
+  attributes?: Record<string, string>;
   lastInboundAt: string | null;
   within24hWindow: boolean;
   lastMessageBody: string | null;
@@ -76,6 +78,7 @@ interface WaCampaign {
   sentCount: number;
   deliveredCount: number;
   readCount: number;
+  repliedCount?: number;
   failedCount: number;
   skippedOptOutCount: number;
   pendingCount: number;
@@ -122,7 +125,12 @@ export function WhatsAppTeamChatView({
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [sending, setSending] = useState(false);
 
+  const [editingName, setEditingName] = useState("");
   const [editingTags, setEditingTags] = useState("");
+  const [editingNotes, setEditingNotes] = useState("");
+  const [inboxFilter, setInboxFilter] = useState<
+    "all" | "24h" | "ai" | "human" | "optout"
+  >("all");
   const [savingContact, setSavingContact] = useState(false);
 
   const loadContacts = useCallback(async () => {
@@ -178,8 +186,20 @@ export function WhatsAppTeamChatView({
     [contacts, activePhone]
   );
 
+  const filteredContacts = useMemo(() => {
+    return contacts.filter((c) => {
+      if (inboxFilter === "24h") return c.within24hWindow && !c.optOut;
+      if (inboxFilter === "ai") return !c.aiPaused && !c.optOut;
+      if (inboxFilter === "human") return Boolean(c.aiPaused);
+      if (inboxFilter === "optout") return c.optOut;
+      return true;
+    });
+  }, [contacts, inboxFilter]);
+
   useEffect(() => {
+    setEditingName(activeContact ? activeContact.name : "");
     setEditingTags(activeContact ? activeContact.tags.join(", ") : "");
+    setEditingNotes(activeContact ? activeContact.notes || "" : "");
   }, [activeContact]);
 
   const allTags = useMemo(() => {
@@ -195,15 +215,20 @@ export function WhatsAppTeamChatView({
       const res = await fetch("/v2/whatsapp/contacts", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: activeContact.id, tags: editingTags }),
+        body: JSON.stringify({
+          id: activeContact.id,
+          name: editingName,
+          tags: editingTags,
+          notes: editingNotes,
+        }),
       });
-      if (!res.ok) throw new Error("Could not update contact tags.");
-      onNotice({ type: "success", text: "Contact tags saved." });
+      if (!res.ok) throw new Error("Could not update contact CRM profile.");
+      onNotice({ type: "success", text: "CRM profile (name, tags & notes) saved." });
       await loadContacts();
     } catch (err) {
       onNotice({
         type: "error",
-        text: err instanceof Error ? err.message : "Failed to save tags",
+        text: err instanceof Error ? err.message : "Failed to save CRM profile",
       });
     } finally {
       setSavingContact(false);
@@ -409,13 +434,13 @@ export function WhatsAppTeamChatView({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[580px]">
-      {/* Left Sidebar: Contacts */}
-      <div className="lg:col-span-4 rounded-xl border border-zinc-800 bg-zinc-950/80 flex flex-col overflow-hidden">
+      {/* Left Sidebar: Filtered Contacts (3 cols) */}
+      <div className="lg:col-span-3 rounded-xl border border-zinc-800 bg-zinc-950/80 flex flex-col overflow-hidden">
         <div className="p-3 border-b border-zinc-800 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-white flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5 text-emerald-400" />
-              Contacts ({contacts.length})
+              Inbox ({filteredContacts.length})
             </span>
             <button
               type="button"
@@ -424,6 +449,31 @@ export function WhatsAppTeamChatView({
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingContacts ? "animate-spin" : ""}`} />
             </button>
+          </div>
+          {/* Smart Inbox Filter Pills */}
+          <div className="flex flex-wrap gap-1">
+            {(
+              [
+                ["all", "All"],
+                ["24h", "24h Open"],
+                ["ai", "AI"],
+                ["human", "Human"],
+                ["optout", "Opt-Out"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setInboxFilter(id)}
+                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${
+                  inboxFilter === id
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                    : "bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
           <div className="relative">
             <Search className="h-3.5 w-3.5 text-zinc-500 absolute left-3 top-2.5" />
@@ -444,7 +494,7 @@ export function WhatsAppTeamChatView({
                   !tagFilter ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-900 text-zinc-400"
                 }`}
               >
-                All
+                All Tags
               </button>
               {allTags.map((t) => (
                 <button
@@ -464,13 +514,13 @@ export function WhatsAppTeamChatView({
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto divide-y divide-zinc-800/60 max-h-[500px]">
-          {contacts.length === 0 ? (
+        <div className="flex-1 overflow-y-auto divide-y divide-zinc-800/60 max-h-[540px]">
+          {filteredContacts.length === 0 ? (
             <div className="p-6 text-center text-xs text-zinc-500">
-              No contacts yet. Import a CSV in Broadcasts &amp; CRM or wait for an inbound message.
+              No contacts match this filter.
             </div>
           ) : (
-            contacts.map((c) => {
+            filteredContacts.map((c) => {
               const selected = c.phone === activePhone;
               return (
                 <button
@@ -486,8 +536,13 @@ export function WhatsAppTeamChatView({
                       {c.name || `+${c.phone}`}
                     </span>
                     <div className="flex items-center gap-1 shrink-0">
+                      {c.aiPaused && (
+                        <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[8.5px] font-bold text-amber-300">
+                          HUMAN
+                        </span>
+                      )}
                       {c.optOut && (
-                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold text-rose-300">
+                        <span className="rounded bg-rose-500/20 px-1 py-0.5 text-[8.5px] font-bold text-rose-300">
                           OPT-OUT
                         </span>
                       )}
@@ -522,8 +577,8 @@ export function WhatsAppTeamChatView({
         </div>
       </div>
 
-      {/* Right Pane: 2-Way Thread + Composer */}
-      <div className="lg:col-span-8 rounded-xl border border-zinc-800 bg-zinc-950/80 flex flex-col overflow-hidden">
+      {/* Center Pane: 2-Way Thread + Composer (6 cols) */}
+      <div className="lg:col-span-6 rounded-xl border border-zinc-800 bg-zinc-950/80 flex flex-col overflow-hidden">
         {!activeContact ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-zinc-500">
             <MessageCircle className="h-8 w-8 text-zinc-700 mb-2" />
@@ -928,6 +983,124 @@ export function WhatsAppTeamChatView({
           </>
         )}
       </div>
+
+      {/* Right Pane: CRM Profile Inspector (3 cols) */}
+      <div className="lg:col-span-3 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3.5 flex flex-col gap-3">
+        <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
+          <span className="text-xs font-bold text-white flex items-center gap-1.5">
+            <Tag className="h-3.5 w-3.5 text-indigo-400" />
+            CRM Inspector
+          </span>
+          {activeContact && (
+            <span
+              className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
+                activeContact.within24hWindow
+                  ? "bg-emerald-500/15 text-emerald-300"
+                  : "bg-amber-500/15 text-amber-300"
+              }`}
+            >
+              {activeContact.within24hWindow ? "24h OPEN" : "TEMPLATE ONLY"}
+            </span>
+          )}
+        </div>
+
+        {!activeContact ? (
+          <div className="flex-1 flex items-center justify-center text-center text-[11px] text-zinc-500">
+            Select a contact to view &amp; edit their CRM profile, tags, and internal team notes.
+          </div>
+        ) : (
+          <div className="space-y-3 flex-1 flex flex-col">
+            <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/60 p-2.5 space-y-1">
+              <div className="text-[10px] uppercase text-zinc-500">Phone</div>
+              <div className="text-xs font-mono font-semibold text-white">
+                +{activeContact.phone}
+              </div>
+              <div className="text-[10px] text-zinc-400">
+                {activeContact.messageCount} messages logged
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] uppercase text-zinc-500">
+                Contact Name
+              </label>
+              <input
+                type="text"
+                value={editingName}
+                onChange={(e) => setEditingName(e.target.value)}
+                placeholder="Customer Name"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10px] uppercase text-zinc-500">
+                CRM Tags (comma-separated)
+              </label>
+              <input
+                type="text"
+                value={editingTags}
+                onChange={(e) => setEditingTags(e.target.value)}
+                placeholder="B2B, VIP, Delhi"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-1 flex-1 flex flex-col">
+              <label className="text-[10px] uppercase text-zinc-500">
+                Internal Team Notes
+              </label>
+              <textarea
+                rows={5}
+                value={editingNotes}
+                onChange={(e) => setEditingNotes(e.target.value)}
+                placeholder="Order preferences, dealer discount tier, follow-up reminders..."
+                className="w-full flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none resize-none"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSaveTags}
+              disabled={savingContact}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+            >
+              {savingContact ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Check className="h-3.5 w-3.5" />
+              )}
+              Save CRM Profile
+            </button>
+
+            <div className="border-t border-zinc-800 pt-2.5 space-y-1.5">
+              <div className="text-[10px] uppercase text-zinc-500">
+                Canned Quick Replies
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {[
+                  { label: "/pricing", text: "Hi! Here is our latest pricing & bulk dealer discount tiers. Let us know your required quantity!" },
+                  { label: "/demo", text: "We'd love to show you a quick 10-minute walkthrough. What time works best for you today?" },
+                  { label: "/dispatch", text: "Your order is packed and scheduled for dispatch! Tracking details will be shared shortly." },
+                  { label: "/thanks", text: "Thank you for connecting with us! Feel free to message anytime if you need help." },
+                ].map((qr) => (
+                  <button
+                    key={qr.label}
+                    type="button"
+                    onClick={() => {
+                      setReplyMode("text");
+                      setTextInput(qr.text);
+                    }}
+                    className="rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] font-mono text-emerald-300 hover:border-emerald-500/50"
+                  >
+                    {qr.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -957,6 +1130,40 @@ export function WhatsAppBroadcastsView({
   const [targetTag, setTargetTag] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
   const [launching, setLaunching] = useState(false);
+  const [retargetingKey, setRetargetingKey] = useState<string | null>(null);
+
+  const handleRetargetCampaign = async (
+    c: WaCampaign,
+    segment: "read_no_reply" | "delivered_unread" | "replied" | "failed"
+  ) => {
+    const key = `${c.id}:${segment}`;
+    setRetargetingKey(key);
+    try {
+      const res = await fetch("/v2/whatsapp/campaigns/retarget", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          campaignId: c.id,
+          segment,
+          sendImmediately: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Retarget launch failed");
+      onNotice({
+        type: "success",
+        text: `Smart Retarget campaign "${data.campaign?.name}" launched for ${data.campaign?.totalRecipients || 0} contacts!`,
+      });
+      await loadCampaigns();
+    } catch (err) {
+      onNotice({
+        type: "error",
+        text: err instanceof Error ? err.message : "Retarget failed",
+      });
+    } finally {
+      setRetargetingKey(null);
+    }
+  };
 
   const loadCampaigns = useCallback(async () => {
     if (!accountId) return;
@@ -1348,22 +1555,109 @@ export function WhatsAppBroadcastsView({
                     />
                   </div>
 
-                  {/* Analytics Counters */}
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-[11px]">
-                    {[
-                      ["Total", c.totalRecipients, "text-white"],
-                      ["Sent", c.sentCount, "text-emerald-300"],
-                      ["Delivered", c.deliveredCount, "text-teal-300"],
-                      ["Read", c.readCount, "text-sky-300"],
-                      ["Opt-Out Skip", c.skippedOptOutCount, "text-amber-300"],
-                      ["Failed", c.failedCount, "text-rose-300"],
-                    ].map(([label, val, cls]) => (
-                      <div key={String(label)} className="rounded-lg bg-zinc-950/90 py-1.5 px-2">
-                        <div className={`font-bold ${cls}`}>{val}</div>
-                        <div className="text-[10px] text-zinc-500">{label}</div>
+                  {/* 5-Stage Broadcast Funnel */}
+                  {(() => {
+                    const replied = c.repliedCount ?? 0;
+                    const denom = Math.max(c.sentCount, 1);
+                    const delPct = Math.min(100, Math.round((c.deliveredCount / denom) * 100));
+                    const readPct = Math.min(100, Math.round((c.readCount / denom) * 100));
+                    const repPct = Math.min(100, Math.round((replied / denom) * 100));
+                    const failPct = Math.min(100, Math.round((c.failedCount / Math.max(c.totalRecipients, 1)) * 100));
+                    return (
+                      <div className="space-y-2.5">
+                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-[11px]">
+                          {[
+                            ["Sent", c.sentCount, `${c.totalRecipients} total`, "text-emerald-300", "bg-emerald-500"],
+                            ["Delivered ✓✓", c.deliveredCount, `${delPct}%`, "text-teal-300", "bg-teal-400"],
+                            ["Read ✓✓", c.readCount, `${readPct}%`, "text-sky-300", "bg-sky-400"],
+                            ["Replied", replied, `${repPct}% conv`, "text-indigo-300", "bg-indigo-400"],
+                            ["Opt-Out Skip", c.skippedOptOutCount, "protected", "text-amber-300", "bg-amber-400"],
+                            ["Failed", c.failedCount, `${failPct}%`, "text-rose-300", "bg-rose-400"],
+                          ].map(([label, val, sub, cls, barCls]) => (
+                            <div
+                              key={String(label)}
+                              className="rounded-lg border border-zinc-800/80 bg-zinc-950/90 py-2 px-2 space-y-1"
+                            >
+                              <div className={`text-sm font-bold ${cls}`}>{val}</div>
+                              <div className="text-[10px] font-medium text-zinc-300">{label}</div>
+                              <div className="text-[9px] text-zinc-500">{sub}</div>
+                              <div className="h-1 w-full rounded-full bg-zinc-800 overflow-hidden">
+                                <div
+                                  className={`h-full ${barCls}`}
+                                  style={{
+                                    width: `${
+                                      label === "Sent"
+                                        ? pct
+                                        : label === "Delivered ✓✓"
+                                        ? delPct
+                                        : label === "Read ✓✓"
+                                        ? readPct
+                                        : label === "Replied"
+                                        ? repPct
+                                        : label === "Failed"
+                                        ? failPct
+                                        : c.skippedOptOutCount > 0
+                                        ? 100
+                                        : 0
+                                    }%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* 1-Click Smart Retargeting Bar */}
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-zinc-800/70">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mr-1">
+                            1-Click Smart Retarget:
+                          </span>
+                          {(
+                            [
+                              {
+                                seg: "read_no_reply",
+                                label: "Read, No Reply",
+                                cls: "border-sky-500/30 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20",
+                              },
+                              {
+                                seg: "delivered_unread",
+                                label: "Delivered, Unread",
+                                cls: "border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20",
+                              },
+                              {
+                                seg: "replied",
+                                label: "Replied VIPs",
+                                cls: "border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20",
+                              },
+                              {
+                                seg: "failed",
+                                label: "Retry Failed",
+                                cls: "border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
+                              },
+                            ] as const
+                          ).map((btn) => {
+                            const busy = retargetingKey === `${c.id}:${btn.seg}`;
+                            return (
+                              <button
+                                key={btn.seg}
+                                type="button"
+                                disabled={Boolean(retargetingKey)}
+                                onClick={() => handleRetargetCampaign(c, btn.seg)}
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold transition disabled:opacity-50 ${btn.cls}`}
+                              >
+                                {busy ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Megaphone className="h-3 w-3" />
+                                )}
+                                {btn.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })()}
                 </div>
               );
             })}

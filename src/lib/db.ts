@@ -397,6 +397,32 @@ export async function ensureDb(): Promise<Client> {
         updated_at TEXT NOT NULL,
         PRIMARY KEY (user_id, month_key)
       )`,
+      `CREATE TABLE IF NOT EXISTS wa_flows (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        wa_account_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        trigger_type TEXT NOT NULL DEFAULT 'keyword',
+        trigger_keywords TEXT NOT NULL DEFAULT '',
+        nodes_json TEXT NOT NULL DEFAULT '[]',
+        edges_json TEXT NOT NULL DEFAULT '[]',
+        is_active INTEGER NOT NULL DEFAULT 1,
+        runs_count INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (wa_account_id) REFERENCES wa_accounts(id) ON DELETE CASCADE
+      )`,
+      `CREATE TABLE IF NOT EXISTS wa_flow_sessions (
+        id TEXT PRIMARY KEY,
+        flow_id TEXT NOT NULL,
+        wa_account_id TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        current_node_id TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(wa_account_id, phone),
+        FOREIGN KEY (flow_id) REFERENCES wa_flows(id) ON DELETE CASCADE
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_wa_flows_acct ON wa_flows(wa_account_id, is_active)`,
     ],
     "write"
   );
@@ -442,6 +468,13 @@ export async function ensureDb(): Promise<Client> {
     "ai_bot_handoff_message TEXT NOT NULL DEFAULT 'Got it! I have notified a human specialist from our team — they will reply shortly.'"
   );
   await safeAddColumn(db, "wa_contacts", "ai_paused INTEGER NOT NULL DEFAULT 0");
+
+  // WhatsApp Studio v2.0: Meta v27.0 live health cache + CRM notes/attributes
+  await safeAddColumn(db, "wa_accounts", "quality_rating TEXT NOT NULL DEFAULT 'UNKNOWN'");
+  await safeAddColumn(db, "wa_accounts", "messaging_limit TEXT NOT NULL DEFAULT 'TIER_250'");
+  await safeAddColumn(db, "wa_accounts", "health_checked_at TEXT");
+  await safeAddColumn(db, "wa_contacts", "notes TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "wa_contacts", "attributes_json TEXT NOT NULL DEFAULT '{}'");
 
   initialized = true;
   return db;

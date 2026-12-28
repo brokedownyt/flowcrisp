@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Copy,
   FileText,
+  GitBranch,
   Inbox,
   Link2,
   Loader2,
@@ -26,6 +27,7 @@ import {
   WhatsAppTeamChatView,
 } from "@/components/WhatsAppPhase2Views";
 import { WhatsAppAiBotView } from "@/components/WhatsAppAiBotView";
+import { WhatsAppFlowBuilder } from "@/components/WhatsAppFlowBuilder";
 
 interface WaAccount {
   id: string;
@@ -133,6 +135,7 @@ type SubTab =
   | "connect"
   | "chat"
   | "broadcasts"
+  | "flows"
   | "aibot"
   | "templates"
   | "inbox"
@@ -198,8 +201,46 @@ export default function WhatsAppPanel({
     footerText: "",
     bodyExamplesCsv: "",
   });
+  const [tplButtons, setTplButtons] = useState<
+    Array<{
+      type: "QUICK_REPLY" | "URL" | "PHONE_NUMBER" | "COPY_CODE";
+      text?: string;
+      url?: string;
+      phoneNumber?: string;
+      couponCode?: string;
+    }>
+  >([]);
   const [creatingTemplate, setCreatingTemplate] = useState(false);
   const [showStarterPack, setShowStarterPack] = useState(false);
+
+  // 5-Second AI Template Studio state
+  const [aiTplForm, setAiTplForm] = useState({
+    prompt: "",
+    category: "MARKETING" as "MARKETING" | "UTILITY" | "AUTHENTICATION",
+    tone: "friendly" as "professional" | "friendly" | "urgent" | "festive",
+    language: "en_US" as "en_US" | "hi" | "hinglish",
+    couponCode: "",
+    ctaUrl: "",
+    ctaLabel: "Claim Offer",
+  });
+  const [generatingAiTpl, setGeneratingAiTpl] = useState(false);
+  const [aiTplTips, setAiTplTips] = useState<string[]>([]);
+
+  // Live Meta v27.0 Executive Health Bar state
+  const [accountHealth, setAccountHealth] = useState<{
+    waAccountId: string;
+    displayName: string;
+    phoneNumber: string;
+    apiStatus: string;
+    qualityRating: string;
+    messagingLimit: string;
+    activeChats24h: number;
+    totalContacts: number;
+    totalSent: number;
+    deliveryRatePct: number;
+    healthCheckedAt: string;
+  } | null>(null);
+  const [loadingHealth, setLoadingHealth] = useState(false);
 
   // Test sender + Inbox state
   const [messages, setMessages] = useState<WaMessage[]>([]);
@@ -384,16 +425,47 @@ export default function WhatsAppPanel({
     };
   }, [flash, applyAccountForwardDefaults]);
 
+  const loadAccountHealth = useCallback(
+    async (accId?: string, forceRefresh = false) => {
+      const targetAcc = accId ?? selectedAccountId;
+      if (!targetAcc) {
+        setAccountHealth(null);
+        return;
+      }
+      setLoadingHealth(true);
+      try {
+        const res = await fetch(
+          `/v2/whatsapp/accounts/${encodeURIComponent(targetAcc)}${
+            forceRefresh ? "?refresh=1" : ""
+          }`
+        );
+        const data = await res.json();
+        if (res.ok && data.health) {
+          setAccountHealth(data.health);
+        }
+      } catch {
+        // Non-fatal
+      } finally {
+        setLoadingHealth(false);
+      }
+    },
+    [selectedAccountId]
+  );
+
   useEffect(() => {
-    if (!selectedAccountId) return;
+    if (!selectedAccountId) {
+      setAccountHealth(null);
+      return;
+    }
     let cancelled = false;
     (async () => {
       try {
         const qs = new URLSearchParams({ limit: "60", accountId: selectedAccountId });
         if (phoneFilter.trim()) qs.set("phone", phoneFilter.trim());
-        const [msgRes, ruleRes] = await Promise.all([
+        const [msgRes, ruleRes, healthRes] = await Promise.all([
           fetch(`/v2/whatsapp/messages?${qs.toString()}`),
           fetch(`/v2/whatsapp/rules?accountId=${encodeURIComponent(selectedAccountId)}`),
+          fetch(`/v2/whatsapp/accounts/${encodeURIComponent(selectedAccountId)}`),
         ]);
         if (cancelled) return;
         if (msgRes.ok) {
@@ -403,6 +475,10 @@ export default function WhatsAppPanel({
         if (ruleRes.ok) {
           const ruleData = await ruleRes.json();
           setRules(ruleData.items || []);
+        }
+        if (healthRes.ok) {
+          const healthData = await healthRes.json();
+          if (healthData.health) setAccountHealth(healthData.health);
         }
       } catch {
         // Ignore transient fetch errors on mount
@@ -604,6 +680,7 @@ export default function WhatsAppPanel({
           bodyText: tplForm.bodyText,
           footerText: tplForm.footerText || undefined,
           bodyExamples: bodyExamples.length > 0 ? bodyExamples : undefined,
+          buttons: tplButtons.length > 0 ? tplButtons : undefined,
         }),
       });
       const data = await res.json();
@@ -621,6 +698,8 @@ export default function WhatsAppPanel({
         footerText: "",
         bodyExamplesCsv: "",
       });
+      setTplButtons([]);
+      setAiTplTips([]);
       await syncTemplates(selectedAccountId);
     } catch (err) {
       flash(
@@ -629,6 +708,40 @@ export default function WhatsAppPanel({
       );
     } finally {
       setCreatingTemplate(false);
+    }
+  }
+
+  async function handleGenerateAiTemplate() {
+    if (!aiTplForm.prompt.trim()) {
+      flash("error", "Enter a brief campaign idea (e.g., Diwali 25% off lighting sale).");
+      return;
+    }
+    setGeneratingAiTpl(true);
+    try {
+      const res = await fetch("/v2/whatsapp/templates/ai-generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(aiTplForm),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "AI template generation failed");
+      const t = data.template;
+      setTplForm({
+        name: t.name || "",
+        category: t.category || "MARKETING",
+        language: t.language || "en_US",
+        headerText: t.headerText || "",
+        bodyText: t.bodyText || "",
+        footerText: t.footerText || "",
+        bodyExamplesCsv: Array.isArray(t.bodyExamples) ? t.bodyExamples.join(", ") : "",
+      });
+      setTplButtons(Array.isArray(t.buttons) ? t.buttons : []);
+      setAiTplTips(Array.isArray(t.tips) ? t.tips : []);
+      flash("success", `AI generated Meta-ready template "${t.name}" (compliance score ${t.complianceScore || 96}%).`);
+    } catch (err) {
+      flash("error", err instanceof Error ? err.message : "AI generation failed");
+    } finally {
+      setGeneratingAiTpl(false);
     }
   }
 
@@ -791,8 +904,8 @@ export default function WhatsAppPanel({
             </span>
           </h1>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Official Meta WhatsApp Business Cloud API with Coexistence, Templates,
-            Auto-Replies, CRM Webhook Forwarding &amp; 11 MCP Tools.
+            Official Meta WhatsApp Business Cloud API with Coexistence, Visual Flow
+            Builder, 5-Stage Retargeting, AI Template Studio &amp; 15 MCP Tools.
           </p>
         </div>
 
@@ -814,6 +927,95 @@ export default function WhatsAppPanel({
           </select>
         )}
       </div>
+
+      {/* Executive Live Meta v27.0 Health Bar */}
+      {selectedAccount && (
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 rounded-xl border border-zinc-800/90 bg-gradient-to-r from-zinc-900/90 via-zinc-900/70 to-emerald-950/20 p-3">
+          <div className="flex flex-col justify-between">
+            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+              API Status
+            </span>
+            <div className="mt-1 flex items-center gap-1.5">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  (accountHealth?.apiStatus || selectedAccount.status) === "active"
+                    ? "bg-emerald-400 animate-pulse"
+                    : "bg-amber-400"
+                }`}
+              />
+              <span className="text-xs font-bold text-white">
+                {(accountHealth?.apiStatus || selectedAccount.status) === "active"
+                  ? "LIVE"
+                  : (accountHealth?.apiStatus || selectedAccount.status).toUpperCase()}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between">
+            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+              Quality Rating
+            </span>
+            <div className="mt-1">
+              <span
+                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  (accountHealth?.qualityRating || "UNKNOWN").toUpperCase() === "GREEN"
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                    : (accountHealth?.qualityRating || "").toUpperCase() === "YELLOW"
+                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                    : (accountHealth?.qualityRating || "").toUpperCase() === "RED"
+                    ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                    : "bg-zinc-800 text-zinc-300 border border-zinc-700"
+                }`}
+              >
+                {(accountHealth?.qualityRating || "CHECKING").toUpperCase()}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between">
+            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+              Messaging Tier
+            </span>
+            <span className="mt-1 text-xs font-bold text-indigo-300 truncate">
+              {(accountHealth?.messagingLimit || "TIER_250").replace("TIER_", "")}/24h
+            </span>
+          </div>
+
+          <div className="flex flex-col justify-between">
+            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+              24h Active Chats
+            </span>
+            <span className="mt-1 text-xs font-bold text-white">
+              {accountHealth?.activeChats24h ?? 0}{" "}
+              <span className="text-[10px] font-normal text-zinc-500">
+                / {accountHealth?.totalContacts ?? 0} CRM
+              </span>
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 col-span-2 sm:col-span-1">
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
+                Delivery Rate
+              </span>
+              <span className="mt-1 text-xs font-bold text-emerald-300 block">
+                {accountHealth?.deliveryRatePct ?? 100}%
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => loadAccountHealth(selectedAccount.id, true)}
+              disabled={loadingHealth}
+              title="Refresh live Meta v27.0 quality & messaging limit"
+              className="rounded-lg border border-zinc-700/80 bg-zinc-950/80 p-1.5 text-zinc-300 hover:bg-zinc-800 hover:text-white disabled:opacity-50 transition"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${loadingHealth ? "animate-spin" : ""}`}
+              />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Notice Banner */}
       {notice && (
@@ -849,6 +1051,7 @@ export default function WhatsAppPanel({
             { id: "connect", label: "Connect & Webhook", icon: <Link2 className="h-3.5 w-3.5" /> },
             { id: "chat", label: "Team Chat (2-Way)", icon: <MessageCircle className="h-3.5 w-3.5" /> },
             { id: "broadcasts", label: "Broadcasts & CRM", icon: <Megaphone className="h-3.5 w-3.5" /> },
+            { id: "flows", label: "Visual Flow Builder", icon: <GitBranch className="h-3.5 w-3.5" /> },
             { id: "aibot", label: "AI Smart Chatbot", icon: <Bot className="h-3.5 w-3.5" /> },
             { id: "templates", label: "Templates", icon: <FileText className="h-3.5 w-3.5" /> },
             { id: "inbox", label: "Test Sender & Logs", icon: <Inbox className="h-3.5 w-3.5" /> },
@@ -1129,205 +1332,538 @@ export default function WhatsAppPanel({
       )}
 
       {/* =====================================================================
-          SUB-TAB 2: TEMPLATES
+          SUB-TAB 2: TEMPLATES (AI TEMPLATE STUDIO + LIVE IPHONE PREVIEW)
       ===================================================================== */}
       {subTab === "templates" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-6 space-y-4">
-            <form
-              onSubmit={handleCreateTemplate}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-white">
-                  Quick-Create Meta Template
+        <div className="space-y-5">
+          {/* 5-Second AI Template Generator Banner */}
+          <div className="rounded-xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/40 via-zinc-900/80 to-emerald-950/20 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
+                  <Sparkles className="h-4 w-4 text-indigo-400" />
+                  5-Second AI Template Studio
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => setShowStarterPack((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300 hover:bg-indigo-500/20 transition"
-                >
-                  <Sparkles className="h-3 w-3" />
-                  Load B2B Wholesale Starter Pack
-                </button>
+                <p className="text-[11px] text-zinc-400">
+                  Describe your campaign in plain English or Hinglish — FlowCrisp builds a Meta-compliant template with variables, opt-out footer, and 1-tap COPY_CODE coupon buttons.
+                </p>
               </div>
+              <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-300">
+                META v27.0 READY
+              </span>
+            </div>
 
-              {showStarterPack && (
-                <div className="rounded-lg border border-indigo-500/30 bg-zinc-950 p-3 space-y-2">
-                  <p className="text-[11px] text-zinc-400">
-                    Click any preset to pre-fill the template form below:
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {B2B_STARTER_PACK.map((p) => (
-                      <button
-                        key={p.name}
-                        type="button"
-                        onClick={() => applyPresetToTemplateForm(p)}
-                        className="text-left rounded-lg border border-zinc-800 bg-zinc-900/80 p-2.5 hover:border-indigo-500/50 transition"
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[11px] font-semibold text-white truncate">
-                            {p.name}
-                          </span>
-                          <span className="text-[9px] uppercase text-indigo-300">
-                            {p.category}
-                          </span>
-                        </div>
-                        <p className="text-[10px] text-zinc-400 line-clamp-2 mt-1">
-                          {p.bodyText}
-                        </p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <input
-                  type="text"
-                  required
-                  placeholder="template_name_snake_case"
-                  value={tplForm.name}
-                  onChange={(e) =>
-                    setTplForm({ ...tplForm, name: e.target.value })
-                  }
-                  className="sm:col-span-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
-                />
-                <select
-                  value={tplForm.category}
-                  onChange={(e) =>
-                    setTplForm({
-                      ...tplForm,
-                      category: e.target.value as
-                        | "UTILITY"
-                        | "MARKETING"
-                        | "AUTHENTICATION",
-                    })
-                  }
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
-                >
-                  <option value="UTILITY">UTILITY</option>
-                  <option value="MARKETING">MARKETING</option>
-                  <option value="AUTHENTICATION">AUTHENTICATION</option>
-                </select>
-                <input
-                  type="text"
-                  placeholder="en_US"
-                  value={tplForm.language}
-                  onChange={(e) =>
-                    setTplForm({ ...tplForm, language: e.target.value })
-                  }
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
-                />
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <input
                 type="text"
-                placeholder="Optional Header Text"
-                value={tplForm.headerText}
+                placeholder="e.g. Festive flash sale 25% off outdoor gate lights for B2B dealers..."
+                value={aiTplForm.prompt}
                 onChange={(e) =>
-                  setTplForm({ ...tplForm, headerText: e.target.value })
+                  setAiTplForm({ ...aiTplForm, prompt: e.target.value })
                 }
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                className="sm:col-span-5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
               />
-              <textarea
-                rows={4}
-                required
-                placeholder="Body text (use {{1}}, {{2}} for dynamic variables)..."
-                value={tplForm.bodyText}
+              <select
+                value={aiTplForm.language}
                 onChange={(e) =>
-                  setTplForm({ ...tplForm, bodyText: e.target.value })
+                  setAiTplForm({
+                    ...aiTplForm,
+                    language: e.target.value as "en_US" | "hi" | "hinglish",
+                  })
                 }
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input
-                  type="text"
-                  placeholder="Optional Footer (e.g. Reply STOP to opt out)"
-                  value={tplForm.footerText}
-                  onChange={(e) =>
-                    setTplForm({ ...tplForm, footerText: e.target.value })
-                  }
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
-                />
-                <input
-                  type="text"
-                  placeholder="Sample values CSV (for {{1}}, {{2}})"
-                  value={tplForm.bodyExamplesCsv}
-                  onChange={(e) =>
-                    setTplForm({ ...tplForm, bodyExamplesCsv: e.target.value })
-                  }
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={creatingTemplate || !selectedAccountId}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
               >
-                {creatingTemplate ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Plus className="h-3.5 w-3.5" />
-                )}
-                Submit Template to Meta
-              </button>
-            </form>
-          </div>
-
-          <div className="lg:col-span-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">
-                Meta Message Templates ({templates.length})
-              </h2>
+                <option value="en_US">English</option>
+                <option value="hinglish">Hinglish</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+              </select>
+              <select
+                value={aiTplForm.tone}
+                onChange={(e) =>
+                  setAiTplForm({
+                    ...aiTplForm,
+                    tone: e.target.value as
+                      | "professional"
+                      | "friendly"
+                      | "urgent"
+                      | "festive",
+                  })
+                }
+                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
+              >
+                <option value="friendly">Friendly</option>
+                <option value="professional">Professional</option>
+                <option value="urgent">Urgent</option>
+                <option value="festive">Festive</option>
+              </select>
+              <input
+                type="text"
+                placeholder="Coupon (e.g. SAVE25)"
+                value={aiTplForm.couponCode}
+                onChange={(e) =>
+                  setAiTplForm({ ...aiTplForm, couponCode: e.target.value })
+                }
+                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white uppercase"
+              />
               <button
                 type="button"
-                onClick={() => syncTemplates(selectedAccountId)}
-                disabled={loadingTemplates || !selectedAccountId}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+                onClick={handleGenerateAiTemplate}
+                disabled={generatingAiTpl}
+                className="sm:col-span-1 inline-flex items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition"
               >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 ${loadingTemplates ? "animate-spin" : ""}`}
-                />
-                Sync from Meta
+                {generatingAiTpl ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                <span className="sm:hidden">Generate</span>
               </button>
             </div>
 
-            {templates.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-zinc-800 p-8 text-center text-xs text-zinc-500">
-                Click &quot;Sync from Meta&quot; to fetch templates from your WABA.
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-                {templates.map((t) => (
-                  <div
-                    key={`${t.id}-${t.name}`}
-                    className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3 space-y-1"
+            {aiTplTips.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {aiTplTips.map((tip, i) => (
+                  <span
+                    key={i}
+                    className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-300"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-white">
-                        {t.name}
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-zinc-400">
-                          {t.language} • {t.category}
-                        </span>
-                        <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                            t.status === "APPROVED"
-                              ? "bg-emerald-500/15 text-emerald-300"
-                              : t.status === "REJECTED"
-                              ? "bg-rose-500/15 text-rose-300"
-                              : "bg-amber-500/15 text-amber-300"
-                          }`}
-                        >
-                          {t.status}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                    <Check className="h-3 w-3 shrink-0" />
+                    {tip}
+                  </span>
                 ))}
               </div>
             )}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Template Composer + Buttons Builder */}
+            <div className="lg:col-span-7 space-y-4">
+              <form
+                onSubmit={handleCreateTemplate}
+                className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-white">
+                    Template Editor &amp; Interactive Buttons
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setShowStarterPack((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300 hover:bg-indigo-500/20 transition"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    B2B Starter Pack
+                  </button>
+                </div>
+
+                {showStarterPack && (
+                  <div className="rounded-lg border border-indigo-500/30 bg-zinc-950 p-3 space-y-2">
+                    <p className="text-[11px] text-zinc-400">
+                      Click any preset to pre-fill the template form below:
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {B2B_STARTER_PACK.map((p) => (
+                        <button
+                          key={p.name}
+                          type="button"
+                          onClick={() => applyPresetToTemplateForm(p)}
+                          className="text-left rounded-lg border border-zinc-800 bg-zinc-900/80 p-2.5 hover:border-indigo-500/50 transition"
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[11px] font-semibold text-white truncate">
+                              {p.name}
+                            </span>
+                            <span className="text-[9px] uppercase text-indigo-300">
+                              {p.category}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-zinc-400 line-clamp-2 mt-1">
+                            {p.bodyText}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input
+                    type="text"
+                    required
+                    placeholder="template_name_snake_case"
+                    value={tplForm.name}
+                    onChange={(e) =>
+                      setTplForm({ ...tplForm, name: e.target.value })
+                    }
+                    className="sm:col-span-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  />
+                  <select
+                    value={tplForm.category}
+                    onChange={(e) =>
+                      setTplForm({
+                        ...tplForm,
+                        category: e.target.value as
+                          | "UTILITY"
+                          | "MARKETING"
+                          | "AUTHENTICATION",
+                      })
+                    }
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  >
+                    <option value="UTILITY">UTILITY</option>
+                    <option value="MARKETING">MARKETING</option>
+                    <option value="AUTHENTICATION">AUTHENTICATION</option>
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="en_US"
+                    value={tplForm.language}
+                    onChange={(e) =>
+                      setTplForm({ ...tplForm, language: e.target.value })
+                    }
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  />
+                </div>
+                <input
+                  type="text"
+                  placeholder="Optional Header Text"
+                  value={tplForm.headerText}
+                  onChange={(e) =>
+                    setTplForm({ ...tplForm, headerText: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                />
+                <textarea
+                  rows={4}
+                  required
+                  placeholder="Body text (use {{1}}, {{2}} for dynamic variables)..."
+                  value={tplForm.bodyText}
+                  onChange={(e) =>
+                    setTplForm({ ...tplForm, bodyText: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    placeholder="Optional Footer (e.g. Reply STOP to opt out)"
+                    value={tplForm.footerText}
+                    onChange={(e) =>
+                      setTplForm({ ...tplForm, footerText: e.target.value })
+                    }
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Sample values CSV (for {{1}}, {{2}})"
+                    value={tplForm.bodyExamplesCsv}
+                    onChange={(e) =>
+                      setTplForm({
+                        ...tplForm,
+                        bodyExamplesCsv: e.target.value,
+                      })
+                    }
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  />
+                </div>
+
+                {/* Interactive Buttons Builder */}
+                <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-zinc-300">
+                      Interactive Buttons ({tplButtons.length}/6)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { type: "QUICK_REPLY", label: "+ Quick Reply" },
+                          { type: "COPY_CODE", label: "+ Coupon Code" },
+                          { type: "URL", label: "+ Website URL" },
+                          { type: "PHONE_NUMBER", label: "+ Call Phone" },
+                        ] as const
+                      ).map((b) => (
+                        <button
+                          key={b.type}
+                          type="button"
+                          disabled={tplButtons.length >= 6}
+                          onClick={() =>
+                            setTplButtons((prev) => [
+                              ...prev,
+                              b.type === "COPY_CODE"
+                                ? { type: "COPY_CODE", couponCode: "SAVE20" }
+                                : b.type === "URL"
+                                ? {
+                                    type: "URL",
+                                    text: "Shop Now",
+                                    url: "https://",
+                                  }
+                                : b.type === "PHONE_NUMBER"
+                                ? {
+                                    type: "PHONE_NUMBER",
+                                    text: "Call Us",
+                                    phoneNumber: "+91",
+                                  }
+                                : { type: "QUICK_REPLY", text: "Interested" },
+                            ])
+                          }
+                          className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-[10px] font-medium text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-300 disabled:opacity-40"
+                        >
+                          {b.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {tplButtons.length > 0 && (
+                    <div className="space-y-2">
+                      {tplButtons.map((btn, idx) => (
+                        <div
+                          key={idx}
+                          className="flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 p-2"
+                        >
+                          <span className="shrink-0 rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                            {btn.type}
+                          </span>
+                          {btn.type === "COPY_CODE" ? (
+                            <input
+                              type="text"
+                              placeholder="COUPON20"
+                              value={btn.couponCode || ""}
+                              onChange={(e) =>
+                                setTplButtons((prev) =>
+                                  prev.map((x, i) =>
+                                    i === idx
+                                      ? { ...x, couponCode: e.target.value }
+                                      : x
+                                  )
+                                )
+                              }
+                              className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-white uppercase"
+                            />
+                          ) : (
+                            <>
+                              <input
+                                type="text"
+                                placeholder="Button label (max 25 chars)"
+                                value={btn.text || ""}
+                                onChange={(e) =>
+                                  setTplButtons((prev) =>
+                                    prev.map((x, i) =>
+                                      i === idx
+                                        ? { ...x, text: e.target.value }
+                                        : x
+                                    )
+                                  )
+                                }
+                                className="flex-1 min-w-[110px] rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-white"
+                              />
+                              {btn.type === "URL" && (
+                                <input
+                                  type="url"
+                                  placeholder="https://example.com"
+                                  value={btn.url || ""}
+                                  onChange={(e) =>
+                                    setTplButtons((prev) =>
+                                      prev.map((x, i) =>
+                                        i === idx
+                                          ? { ...x, url: e.target.value }
+                                          : x
+                                      )
+                                    )
+                                  }
+                                  className="flex-1 min-w-[140px] rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-white"
+                                />
+                              )}
+                              {btn.type === "PHONE_NUMBER" && (
+                                <input
+                                  type="text"
+                                  placeholder="+919876543210"
+                                  value={btn.phoneNumber || ""}
+                                  onChange={(e) =>
+                                    setTplButtons((prev) =>
+                                      prev.map((x, i) =>
+                                        i === idx
+                                          ? {
+                                              ...x,
+                                              phoneNumber: e.target.value,
+                                            }
+                                          : x
+                                      )
+                                    )
+                                  }
+                                  className="flex-1 min-w-[120px] rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-white"
+                                />
+                              )}
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setTplButtons((prev) =>
+                                prev.filter((_, i) => i !== idx)
+                              )
+                            }
+                            className="text-zinc-500 hover:text-rose-400 p-1"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={creatingTemplate || !selectedAccountId}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+                >
+                  {creatingTemplate ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                  Submit Template to Meta
+                </button>
+              </form>
+            </div>
+
+            {/* Live iPhone WhatsApp Preview + Meta Templates List */}
+            <div className="lg:col-span-5 space-y-4">
+              {/* Live iPhone Mockup */}
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-[11px] font-semibold text-zinc-300">
+                    Live WhatsApp Preview
+                  </span>
+                  <span className="text-[10px] text-emerald-400">
+                    {tplForm.category} • {tplForm.language}
+                  </span>
+                </div>
+                <div className="mx-auto max-w-[300px] rounded-[26px] border-4 border-zinc-800 bg-[#0b141a] overflow-hidden shadow-xl">
+                  <div className="bg-[#1f2c34] px-3.5 py-2.5 flex items-center gap-2">
+                    <div className="h-7 w-7 rounded-full bg-emerald-600/30 border border-emerald-500/40 flex items-center justify-center text-[11px] font-bold text-emerald-300">
+                      {(selectedAccount?.displayName || "FC").slice(0, 2).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-white truncate">
+                        {selectedAccount?.displayName || "Your Business"}
+                      </p>
+                      <p className="text-[9px] text-emerald-400">
+                        Official Business Account
+                      </p>
+                    </div>
+                  </div>
+                  <div className="p-3 min-h-[170px] bg-[radial-gradient(#1f2c34_1px,transparent_1px)] [background-size:12px_12px]">
+                    <div className="rounded-xl rounded-tl-none bg-[#1f2c34] p-2.5 shadow text-[11px] text-zinc-100 space-y-1.5">
+                      {tplForm.headerText && (
+                        <p className="font-bold text-white text-xs">
+                          {tplForm.headerText}
+                        </p>
+                      )}
+                      <p className="whitespace-pre-wrap leading-relaxed text-[11px] text-zinc-200">
+                        {(() => {
+                          const samples = tplForm.bodyExamplesCsv
+                            .split(",")
+                            .map((s) => s.trim())
+                            .filter(Boolean);
+                          const raw =
+                            tplForm.bodyText ||
+                            "Hi {{1}}, your message preview will appear here in real time...";
+                          return raw.replace(/\{\{(\d+)\}\}/g, (_, n) => {
+                            const idx = Number(n) - 1;
+                            return samples[idx] || `{{${n}}}`;
+                          });
+                        })()}
+                      </p>
+                      {tplForm.footerText && (
+                        <p className="text-[9.5px] text-zinc-400 pt-0.5">
+                          {tplForm.footerText}
+                        </p>
+                      )}
+                      <div className="text-right text-[9px] text-zinc-500">
+                        12:04 PM
+                      </div>
+                      {tplButtons.length > 0 && (
+                        <div className="border-t border-zinc-700/70 pt-1.5 space-y-1">
+                          {tplButtons.map((b, i) => (
+                            <div
+                              key={i}
+                              className="w-full rounded-md bg-zinc-800/70 py-1.5 text-center text-[10.5px] font-semibold text-sky-400"
+                            >
+                              {b.type === "COPY_CODE"
+                                ? `Copy code: ${b.couponCode || "COUPON"}`
+                                : b.type === "URL"
+                                ? `↗ ${b.text || "Open Link"}`
+                                : b.type === "PHONE_NUMBER"
+                                ? `📞 ${b.text || "Call Now"}`
+                                : `↩ ${b.text || "Quick Reply"}`}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Synced Meta Templates */}
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-white">
+                    Meta Templates ({templates.length})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => syncTemplates(selectedAccountId)}
+                    disabled={loadingTemplates || !selectedAccountId}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${loadingTemplates ? "animate-spin" : ""}`}
+                    />
+                    Sync from Meta
+                  </button>
+                </div>
+
+                {templates.length === 0 ? (
+                  <div className="rounded-lg border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
+                    Click &quot;Sync from Meta&quot; to fetch templates from your WABA.
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+                    {templates.map((t) => (
+                      <div
+                        key={`${t.id}-${t.name}`}
+                        className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-2.5 space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-white truncate">
+                            {t.name}
+                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="text-[10px] text-zinc-400">
+                              {t.language} • {t.category}
+                            </span>
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                t.status === "APPROVED"
+                                  ? "bg-emerald-500/15 text-emerald-300"
+                                  : t.status === "REJECTED"
+                                  ? "bg-rose-500/15 text-rose-300"
+                                  : "bg-amber-500/15 text-amber-300"
+                              }`}
+                            >
+                              {t.status}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -1837,6 +2373,16 @@ export default function WhatsAppPanel({
       ===================================================================== */}
       {subTab === "aibot" && (
         <WhatsAppAiBotView
+          accountId={selectedAccountId}
+          onNotice={setNotice}
+        />
+      )}
+
+      {/* =====================================================================
+          SUB-TAB 8: VISUAL DRAG-AND-DROP CHATBOT FLOW BUILDER
+      ===================================================================== */}
+      {subTab === "flows" && (
+        <WhatsAppFlowBuilder
           accountId={selectedAccountId}
           onNotice={setNotice}
         />

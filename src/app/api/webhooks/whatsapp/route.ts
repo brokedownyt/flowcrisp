@@ -13,6 +13,7 @@ import {
   type WaNormalizedWebhookEvent,
 } from "@/lib/whatsapp";
 import { generateWaAiReply } from "@/lib/whatsappAiBot";
+import { tryExecuteWaFlow } from "@/lib/whatsappFlows";
 
 function safeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, "utf8");
@@ -321,28 +322,31 @@ export async function POST(req: NextRequest) {
               "You have been unsubscribed from promotional messages. Reply anytime if you need order or account support."
             );
           } else {
-            const matched = await findMatchingWaRule(account.id, body);
-            if (matched) {
-              void sendQuickAutoReply(account, fromPhone, matched.replyText);
-            } else if (body.trim()) {
-              void (async () => {
-                try {
-                  const aiRes = await generateWaAiReply({
-                    waAccountId: account.id,
-                    phone: fromPhone,
-                    contactName,
-                    inboundText: body,
-                  });
-                  if (
-                    (aiRes.action === "reply" || aiRes.action === "handoff") &&
-                    aiRes.replyText
-                  ) {
-                    await sendQuickAutoReply(account, fromPhone, aiRes.replyText);
+            const flowRes = await tryExecuteWaFlow(account, fromPhone, body);
+            if (!flowRes.handled) {
+              const matched = await findMatchingWaRule(account.id, body);
+              if (matched) {
+                void sendQuickAutoReply(account, fromPhone, matched.replyText);
+              } else if (body.trim()) {
+                void (async () => {
+                  try {
+                    const aiRes = await generateWaAiReply({
+                      waAccountId: account.id,
+                      phone: fromPhone,
+                      contactName,
+                      inboundText: body,
+                    });
+                    if (
+                      (aiRes.action === "reply" || aiRes.action === "handoff") &&
+                      aiRes.replyText
+                    ) {
+                      await sendQuickAutoReply(account, fromPhone, aiRes.replyText);
+                    }
+                  } catch (err) {
+                    console.error("[FlowCrisp WA AI Bot] Webhook reply error:", err);
                   }
-                } catch (err) {
-                  console.error("[FlowCrisp WA AI Bot] Webhook reply error:", err);
-                }
-              })();
+                })();
+              }
             }
           }
         }

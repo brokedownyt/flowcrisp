@@ -1,0 +1,94 @@
+{
+  "total_dur": 53.0081,
+  "timeline": [
+    {
+      "id": "01",
+      "type": "kinetic_hook",
+      "start": 0.0,
+      "duration": 5.5284,
+      "vo_start": 0.08,
+      "vo_dur": 5.2684,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v3_3d/vo_cache/vo_01.wav",
+      "captions": [],
+      "caption_text": "10 open tabs. Uploading 3 times. Missing WhatsApp leads while you sleep."
+    },
+    {
+      "id": "02",
+      "type": "core_launch",
+      "start": 5.5284,
+      "duration": 6.5628,
+      "vo_start": 5.5884,
+      "vo_dur": 6.2828,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v3_3d/vo_cache/vo_02.wav",
+      "captions": [],
+      "caption_text": "Meet FlowCrisp \u2014 one unified AI command center for brands, customers & agents."
+    },
+    {
+      "id": "03",
+      "type": "macro_projects",
+      "start": 12.0913,
+      "duration": 5.7743,
+      "vo_start": 12.1513,
+      "vo_dur": 5.4943,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v3_3d/vo_cache/vo_03.wav",
+      "captions": [],
+      "caption_text": "Group YouTube, Instagram & Facebook into clean Brand Projects in 1 click."
+    },
+    {
+      "id": "04",
+      "type": "macro_calendar",
+      "start": 17.8656,
+      "duration": 8.3855,
+      "vo_start": 17.9256,
+      "vo_dur": 8.1055,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v3_3d/vo_cache/vo_04.wav",
+      "captions": [],
+      "caption_text": "Drag onto your visual Calendar & approve staged YouTube drafts in 1 click."
+    },
+    {
+      "id": "05",
+      "type": "macro_whatsapp_blast",
+      "start": 26.2511,
+      "duration": 7.4367,
+      "vo_start": 26.3111,
+      "vo_dur": 7.1567,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v3_3d/vo_cache/vo_05.wav",
+      "captions": [],
+      "caption_text": "Official WhatsApp Cloud API (v27.0) broadcasts with live delivery tracking."
+    },
+    {
+      "id": "06",
+      "type": "macro_whatsapp_ai",
+      "start": 33.6878,
+      "duration": 4.8052,
+      "vo_start": 33.7478,
+      "vo_dur": 4.5252,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v3_3d/vo_cache/vo_06.wav",
+      "captions": [],
+      "caption_text": "Built-in 24/7 AI assistant answers customer questions in under 1 second."
+    },
+    {
+      "id": "07",
+      "type": "mcp_energy",
+      "start": 38.493,
+      "duration": 8.3642,
+      "vo_start": 38.553,
+      "vo_dur": 8.0842,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v3_3d/vo_cache/vo_07.wav",
+      "captions": [],
+      "caption_text": "26 built-in MCP tools for Claude, Cursor, ChatGPT & n8n \u2014 in plain English."
+    },
+    {
+      "id": "08",
+      "type": "cta_finale",
+      "start": 46.8572,
+      "duration": 6.151,
+      "vo_start": 46.9172,
+      "vo_dur": 5.041,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v3_3d/vo_cache/vo_08.wav",
+      "captions": [],
+      "caption_text": "Start 100% Free today in Public Beta \u2014 No Credit Card \u2014 flowcrisp.com"
+    }
+  ],
+  "master_audio": "tools/ad-studio/cache/flowcrisp-3d-v3_3d/master_audio.wav"
+}

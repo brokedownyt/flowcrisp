@@ -39,7 +39,7 @@ const MARQUEE_ITEMS = [
   "Meta WhatsApp Cloud API v27.0",
   "WhatsApp Coexistence Mode",
   "0% Per-Message Markup",
-  "26 Unified MCP Tools",
+  "30 Unified MCP Tools",
   "Claude & Cursor Native",
   "ChatGPT OpenAPI Actions",
   "Unified Comments Reader",
@@ -99,7 +99,7 @@ export function HomeLandingClient({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
-              2 Live AI Apps • 26 Unified MCP Tools • 0% WhatsApp Markup
+              2 Live AI Apps • 30 Unified MCP Tools • 0% WhatsApp Markup
             </motion.div>
 
             <motion.h1
@@ -191,7 +191,7 @@ export function HomeLandingClient({
                 </span>
               </div>
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                26 MCP TOOLS ONLINE
+                30 MCP TOOLS ONLINE
               </span>
             </div>
 
@@ -230,7 +230,7 @@ export function HomeLandingClient({
                 </p>
                 <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
                   <span className="text-emerald-300 font-semibold">0% Message Markup</span>
-                  <span className="text-zinc-400">11 MCP Tools</span>
+                  <span className="text-zinc-400">15 MCP Tools</span>
                 </div>
               </Link>
             </div>
@@ -262,7 +262,7 @@ export function HomeLandingClient({
             {[
               { value: "2 Live", label: "Flagship AI SaaS Apps", color: "text-indigo-400" },
               { value: "0%", label: "WhatsApp Per-Message Markup", color: "text-emerald-400" },
-              { value: "26 Tools", label: "Unified MCP Server (/api/mcp)", color: "text-fuchsia-400" },
+              { value: "30 Tools", label: "Unified MCP Server (/api/mcp)", color: "text-fuchsia-400" },
               { value: "80%+", label: "Saved vs Separate Tools", color: "text-sky-400" },
             ].map((stat) => (
               <StaggerItem key={stat.label}>
@@ -490,7 +490,7 @@ export function HomeLandingClient({
                 "1-Click Meta Embedded Signup + Coexistence Mode",
                 "Live Template Sync, Quick-Create & B2B Starter Pack",
                 "Auto STOP Opt-Out Guard + 24h Keyword Auto-Replies",
-                "HTTP 302-Safe CRM Forwarder (Google Sheets Ready) + 11 MCP Tools",
+                "HTTP 302-Safe CRM Forwarder (Google Sheets Ready) + 15 MCP Tools",
               ].map((pt) => (
                 <li key={pt} className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
@@ -852,7 +852,7 @@ export function HomeLandingClient({
         <div className="mx-auto max-w-6xl">
           <FadeInUp className="mb-10 text-center">
             <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-300">
-              🎉 Public Beta Live — Both Apps &amp; 26 MCP Tools FREE ($0/mo, No Card Required)
+              🎉 Public Beta Live — Both Apps &amp; 30 MCP Tools FREE ($0/mo, No Card Required)
             </div>
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
               Transparent Post-Beta Pricing • Early Creators Lock 50% Off Forever
@@ -884,7 +884,7 @@ export function HomeLandingClient({
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-zinc-300">
               FlowCrisp Social and Official WhatsApp Cloud API (0% markup) —
-              all live today under one login and 26 MCP tools.
+              all live today under one login and 30 MCP tools.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link

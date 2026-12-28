@@ -1,0 +1,132 @@
+{
+  "total_dur": 97.8979,
+  "timeline": [
+    {
+      "id": "01",
+      "type": "hook_chaos",
+      "start": 0.0,
+      "duration": 12.2355,
+      "vo_start": 0.14,
+      "vo_dur": 11.8155,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v2_3d/vo_cache/vo_01.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "Running multiple channels shouldn't feel like living in 10 tabs."
+        },
+        {
+          "p": 0.42,
+          "t": "Uploading 3x, lost schedules & missed WhatsApp leads..."
+        },
+        {
+          "p": 0.8,
+          "t": "There is a smarter way."
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "type": "brand_reveal",
+      "start": 12.2355,
+      "duration": 10.9147,
+      "vo_start": 12.3355,
+      "vo_dur": 10.5147,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v2_3d/vo_cache/vo_02.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "Meet FlowCrisp \u2014 One Unified AI Workspace"
+        },
+        {
+          "p": 0.48,
+          "t": "Social Publishing + WhatsApp Automation + 26 AI Tools"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "type": "demo_social",
+      "start": 23.1502,
+      "duration": 19.7931,
+      "vo_start": 23.2502,
+      "vo_dur": 19.3731,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v2_3d/vo_cache/vo_03.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "Group YouTube, Instagram & Facebook into Brand Projects"
+        },
+        {
+          "p": 0.36,
+          "t": "Drag & drop onto your visual Content Calendar"
+        },
+        {
+          "p": 0.68,
+          "t": "Review & approve staged YouTube drafts in 1 click"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "type": "demo_whatsapp",
+      "start": 42.9433,
+      "duration": 17.42,
+      "vo_start": 43.0433,
+      "vo_dur": 17.0,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v2_3d/vo_cache/vo_04.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "Official WhatsApp Business Cloud API (Meta v27.0)"
+        },
+        {
+          "p": 0.36,
+          "t": "Targeted CRM broadcasts with live delivery tracking"
+        },
+        {
+          "p": 0.68,
+          "t": "Built-in 24/7 AI assistant replies in under 1 second"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "type": "demo_mcp",
+      "start": 60.3633,
+      "duration": 19.0032,
+      "vo_start": 60.4633,
+      "vo_dur": 18.5832,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v2_3d/vo_cache/vo_05.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "26 Built-In MCP Tools \u2014 Connect Claude, Cursor & n8n"
+        },
+        {
+          "p": 0.5,
+          "t": "Tell your AI assistant what to publish in plain English"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "type": "cta_finale",
+      "start": 79.3664,
+      "duration": 18.5314,
+      "vo_start": 79.4664,
+      "vo_dur": 17.2814,
+      "wav": "tools/ad-studio/cache/flowcrisp-3d-v2_3d/vo_cache/vo_06.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "100% Free during Public Beta \u2014 No Credit Card Required"
+        },
+        {
+          "p": 0.58,
+          "t": "Try the live interactive workspace today at flowcrisp.com"
+        }
+      ]
+    }
+  ],
+  "master_audio": "tools/ad-studio/cache/flowcrisp-3d-v2_3d/master_audio.wav"
+}

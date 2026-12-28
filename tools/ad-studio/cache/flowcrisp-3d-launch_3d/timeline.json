@@ -1,0 +1,113 @@
+{
+  "total_dur": 42.7075,
+  "timeline": [
+    {
+      "id": "01",
+      "type": "hook_explode",
+      "start": 0.0,
+      "duration": 8.5232,
+      "vo_start": 0.12,
+      "vo_dur": 8.1032,
+      "wav": "/home/antigravity/brokedownyt/flowcrisp/tools/ad-studio/cache/flowcrisp-3d-launch_3d/vo_cache/vo_01.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "Stop paying $150+/mo for 3 separate tools."
+        },
+        {
+          "p": 0.46,
+          "t": "Meet FlowCrisp \u2014 100% Free in Public Beta."
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "type": "demo_social",
+      "start": 8.5232,
+      "duration": 9.6993,
+      "vo_start": 8.6232,
+      "vo_dur": 9.2993,
+      "wav": "/home/antigravity/brokedownyt/flowcrisp/tools/ad-studio/cache/flowcrisp-3d-launch_3d/vo_cache/vo_02.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "Organize YouTube, IG & FB into Brand Projects"
+        },
+        {
+          "p": 0.44,
+          "t": "Drag & drop posts onto your Content Calendar"
+        },
+        {
+          "p": 0.74,
+          "t": "Approve & schedule YouTube drafts in 1 click"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "type": "demo_whatsapp",
+      "start": 18.2224,
+      "duration": 8.3523,
+      "vo_start": 18.3224,
+      "vo_dur": 7.9523,
+      "wav": "/home/antigravity/brokedownyt/flowcrisp/tools/ad-studio/cache/flowcrisp-3d-launch_3d/vo_cache/vo_03.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "Official WhatsApp Business Cloud API (v27.0)"
+        },
+        {
+          "p": 0.4,
+          "t": "Real-time delivery & read analytics"
+        },
+        {
+          "p": 0.68,
+          "t": "Instant AI auto-replies in under 1 second"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "type": "demo_mcp",
+      "start": 26.5747,
+      "duration": 8.9639,
+      "vo_start": 26.6747,
+      "vo_dur": 8.5639,
+      "wav": "/home/antigravity/brokedownyt/flowcrisp/tools/ad-studio/cache/flowcrisp-3d-launch_3d/vo_cache/vo_04.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "Connect Claude, Cursor, ChatGPT & n8n"
+        },
+        {
+          "p": 0.42,
+          "t": "26 Unified MCP Tools \u2022 1-Click Setup"
+        },
+        {
+          "p": 0.72,
+          "t": "AI agents execute campaigns automatically"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "type": "cta_finale",
+      "start": 35.5386,
+      "duration": 7.1688,
+      "vo_start": 35.6386,
+      "vo_dur": 5.9188,
+      "wav": "/home/antigravity/brokedownyt/flowcrisp/tools/ad-studio/cache/flowcrisp-3d-launch_3d/vo_cache/vo_05.wav",
+      "captions": [
+        {
+          "p": 0.0,
+          "t": "Start 100% Free today at flowcrisp.com"
+        },
+        {
+          "p": 0.5,
+          "t": "10 Accounts \u2022 300 Posts/mo \u2022 No Credit Card"
+        }
+      ]
+    }
+  ],
+  "master_audio": "/home/antigravity/brokedownyt/flowcrisp/tools/ad-studio/cache/flowcrisp-3d-launch_3d/master_audio.wav"
+}
