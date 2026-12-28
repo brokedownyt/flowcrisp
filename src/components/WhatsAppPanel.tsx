@@ -131,7 +131,7 @@ const B2B_STARTER_PACK: StarterTemplatePreset[] = [
   },
 ];
 
-type SubTab =
+export type WhatsAppSubTab =
   | "connect"
   | "chat"
   | "broadcasts"
@@ -140,6 +140,8 @@ type SubTab =
   | "templates"
   | "inbox"
   | "automation";
+
+type SubTab = WhatsAppSubTab;
 
 declare global {
   interface Window {
@@ -159,14 +161,23 @@ export default function WhatsAppPanel({
   whatsappConfigId,
   whatsappWebhookVerifyToken,
   isAdmin,
+  activeSubTab,
+  onSubTabChange,
 }: {
   appUrl: string;
   metaAppId?: string;
   whatsappConfigId?: string;
   whatsappWebhookVerifyToken?: string;
   isAdmin: boolean;
+  activeSubTab?: WhatsAppSubTab;
+  onSubTabChange?: (tab: WhatsAppSubTab) => void;
 }) {
-  const [subTab, setSubTab] = useState<SubTab>("connect");
+  const [internalSubTab, setInternalSubTab] = useState<SubTab>("connect");
+  const subTab: SubTab = activeSubTab ?? internalSubTab;
+  const setSubTab = (tab: SubTab) => {
+    setInternalSubTab(tab);
+    onSubTabChange?.(tab);
+  };
   const [accounts, setAccounts] = useState<WaAccount[]>([]);
   const [selectedAccountId, setSelectedAccountId] = useState<string>("");
   const [loadingAccounts, setLoadingAccounts] = useState(true);
@@ -1044,35 +1055,37 @@ export default function WhatsAppPanel({
         </div>
       )}
 
-      {/* Sub-Navigation Pills */}
-      <div className="flex flex-wrap gap-2 border-b border-zinc-800 pb-3">
-        {(
-          [
-            { id: "connect", label: "Connect & Webhook", icon: <Link2 className="h-3.5 w-3.5" /> },
-            { id: "chat", label: "Team Chat (2-Way)", icon: <MessageCircle className="h-3.5 w-3.5" /> },
-            { id: "broadcasts", label: "Broadcasts & CRM", icon: <Megaphone className="h-3.5 w-3.5" /> },
-            { id: "flows", label: "Visual Flow Builder", icon: <GitBranch className="h-3.5 w-3.5" /> },
-            { id: "aibot", label: "AI Smart Chatbot", icon: <Bot className="h-3.5 w-3.5" /> },
-            { id: "templates", label: "Templates", icon: <FileText className="h-3.5 w-3.5" /> },
-            { id: "inbox", label: "Test Sender & Logs", icon: <Inbox className="h-3.5 w-3.5" /> },
-            { id: "automation", label: "Auto-Reply & CRM Forwarder", icon: <Webhook className="h-3.5 w-3.5" /> },
-          ] as const
-        ).map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setSubTab(t.id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
-              subTab === t.id
-                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                : "bg-zinc-900/70 text-zinc-400 border border-zinc-800 hover:text-white"
-            }`}
-          >
-            {t.icon}
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {/* Sub-Navigation Pills (only shown if rendered standalone without sidebar control) */}
+      {!activeSubTab && (
+        <div className="flex flex-wrap gap-2 border-b border-zinc-800 pb-3">
+          {(
+            [
+              { id: "connect", label: "Connect & Webhook", icon: <Link2 className="h-3.5 w-3.5" /> },
+              { id: "chat", label: "Team Chat (2-Way)", icon: <MessageCircle className="h-3.5 w-3.5" /> },
+              { id: "broadcasts", label: "Broadcasts & CRM", icon: <Megaphone className="h-3.5 w-3.5" /> },
+              { id: "flows", label: "Visual Flow Builder", icon: <GitBranch className="h-3.5 w-3.5" /> },
+              { id: "aibot", label: "AI Smart Chatbot", icon: <Bot className="h-3.5 w-3.5" /> },
+              { id: "templates", label: "Templates", icon: <FileText className="h-3.5 w-3.5" /> },
+              { id: "inbox", label: "Test Sender & Logs", icon: <Inbox className="h-3.5 w-3.5" /> },
+              { id: "automation", label: "Auto-Reply & CRM Forwarder", icon: <Webhook className="h-3.5 w-3.5" /> },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setSubTab(t.id)}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
+                subTab === t.id
+                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                  : "bg-zinc-900/70 text-zinc-400 border border-zinc-800 hover:text-white"
+              }`}
+            >
+              {t.icon}
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* =====================================================================
           SUB-TAB 1: CONNECT & WEBHOOK

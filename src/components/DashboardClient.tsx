@@ -36,6 +36,12 @@ import {
   MessageCircle,
   Menu,
   Crown,
+  Link2,
+  Megaphone,
+  GitBranch,
+  FileText,
+  Inbox,
+  Webhook,
 } from "lucide-react";
 import {
   ALL_PLAN_IDS,
@@ -49,7 +55,7 @@ import {
 } from "@/lib/plans";
 import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 import CommentsReader from "@/components/CommentsReader";
-import WhatsAppPanel from "@/components/WhatsAppPanel";
+import WhatsAppPanel, { type WhatsAppSubTab } from "@/components/WhatsAppPanel";
 import { PricingBundleBuilder } from "@/components/marketing/PricingBundleBuilder";
 import EditPostModal from "@/components/EditPostModal";
 import BulkRescheduleModal from "@/components/BulkRescheduleModal";
@@ -235,6 +241,8 @@ export default function DashboardClient() {
     initialPostId: string;
   } | null>(null);
   const [socialMenuOpen, setSocialMenuOpen] = useState(false);
+  const [whatsappMenuOpen, setWhatsappMenuOpen] = useState(false);
+  const [whatsappSubTab, setWhatsappSubTab] = useState<WhatsAppSubTab>("connect");
   const [projects, setProjects] = useState<SocialProjectItem[]>([]);
   const [unassignedCount, setUnassignedCount] = useState(0);
   const [activeProject, setActiveProject] = useState<string>("all");
@@ -644,6 +652,8 @@ export default function DashboardClient() {
       nextTab === "accounts"
     ) {
       setSocialMenuOpen(true);
+    } else if (nextTab === "whatsapp") {
+      setWhatsappMenuOpen(true);
     }
     setMobileMenuOpen(false);
     if (typeof window !== "undefined") {
@@ -708,6 +718,8 @@ export default function DashboardClient() {
         resolvedTab === "accounts"
       ) {
         setSocialMenuOpen(true);
+      } else if (resolvedTab === "whatsapp") {
+        setWhatsappMenuOpen(true);
       }
     }
     const err = searchParams.get("error");
@@ -1280,19 +1292,21 @@ export default function DashboardClient() {
   ];
 
   const isSocialActive = socialTabIds.includes(activeTab);
+  const isWhatsAppActive = activeTab === "whatsapp";
 
-  const appNavItems: Array<{
-    id: TabId;
+  const whatsappSubTabs: Array<{
+    id: WhatsAppSubTab;
     label: string;
     icon: React.ReactNode;
-    badge?: string;
   }> = [
-    {
-      id: "whatsapp",
-      label: "WhatsApp",
-      icon: <MessageCircle className="h-4 w-4" />,
-      badge: "LIVE",
-    },
+    { id: "connect", label: "Connect & Webhook", icon: <Link2 className="h-3.5 w-3.5" /> },
+    { id: "chat", label: "Team Chat (2-Way)", icon: <MessageCircle className="h-3.5 w-3.5" /> },
+    { id: "broadcasts", label: "Broadcasts & CRM", icon: <Megaphone className="h-3.5 w-3.5" /> },
+    { id: "flows", label: "Visual Flow Builder", icon: <GitBranch className="h-3.5 w-3.5" /> },
+    { id: "aibot", label: "AI Smart Chatbot", icon: <Bot className="h-3.5 w-3.5" /> },
+    { id: "templates", label: "Templates", icon: <FileText className="h-3.5 w-3.5" /> },
+    { id: "inbox", label: "Test Sender & Logs", icon: <Inbox className="h-3.5 w-3.5" /> },
+    { id: "automation", label: "Auto-Reply & Forwarder", icon: <Webhook className="h-3.5 w-3.5" /> },
   ];
 
   const workspaceNavItems: Array<{
@@ -1310,8 +1324,9 @@ export default function DashboardClient() {
   const activeNavLabel =
     activeTab === "overview"
       ? "Overview"
+      : activeTab === "whatsapp"
+      ? `WhatsApp • ${whatsappSubTabs.find((w) => w.id === whatsappSubTab)?.label || "Studio"}`
       : socialSubTabs.find((n) => n.id === activeTab)?.label ||
-        appNavItems.find((n) => n.id === activeTab)?.label ||
         workspaceNavItems.find((n) => n.id === activeTab)?.label ||
         "Dashboard";
 
@@ -1486,28 +1501,63 @@ export default function DashboardClient() {
               )}
             </div>
 
-            {/* Other Apps (WhatsApp, Carousel Studio) */}
-            {appNavItems.map((item) => (
+            {/* FlowCrisp WhatsApp (Expandable App Group) */}
+            <div>
               <button
-                key={item.id}
-                onClick={() => selectTab(item.id)}
+                type="button"
+                onClick={() => {
+                  if (!isWhatsAppActive) {
+                    selectTab("whatsapp");
+                    setWhatsappMenuOpen(true);
+                  } else {
+                    setWhatsappMenuOpen((v) => !v);
+                  }
+                }}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                  activeTab === item.id
-                    ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+                  isWhatsAppActive
+                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                     : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 border border-transparent"
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  {item.icon}
-                  {item.label}
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp
                 </span>
-                {item.badge && (
-                  <span className="rounded-full bg-fuchsia-500/20 border border-fuchsia-500/40 px-1.5 py-0.5 text-[9px] font-bold text-fuchsia-300">
-                    {item.badge}
+                <span className="flex items-center gap-1.5">
+                  <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                    LIVE
                   </span>
-                )}
+                  {whatsappMenuOpen ? (
+                    <ChevronDown className="h-4 w-4 opacity-70" />
+                  ) : (
+                    <ChevronRight className="h-4 w-4 opacity-70" />
+                  )}
+                </span>
               </button>
-            ))}
+
+              {whatsappMenuOpen && (
+                <div className="mt-1 ml-3.5 space-y-0.5 border-l border-zinc-800 pl-2.5">
+                  {whatsappSubTabs.map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => {
+                        setWhatsappSubTab(sub.id);
+                        selectTab("whatsapp");
+                      }}
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                        isWhatsAppActive && whatsappSubTab === sub.id
+                          ? "bg-emerald-500/15 text-emerald-200"
+                          : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100"
+                      }`}
+                    >
+                      {sub.icon}
+                      <span className="truncate">{sub.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <p className="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
               Workspace
@@ -1614,34 +1664,17 @@ export default function DashboardClient() {
           </div>
         )}
 
-        {/* FLOWCRISP SOCIAL IN-PAGE SUB-TABS (Matches WhatsApp App UX) */}
+        {/* FLOWCRISP SOCIAL PROJECT SWITCHER (Navigation lives cleanly in the left sidebar) */}
         {isSocialActive && (
-          <div className="mb-6 space-y-3 border-b border-zinc-800/80 pb-4">
+          <div className="mb-5 space-y-2.5 border-b border-zinc-800/80 pb-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <Send className="h-5 w-5 text-indigo-400" />
-                <h1 className="text-xl font-bold text-white">FlowCrisp Social</h1>
-                <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-0.5 text-[11px] font-medium text-indigo-300">
+                <Send className="h-4 w-4 text-indigo-400" />
+                <span className="text-sm font-bold text-white">FlowCrisp Social</span>
+                <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-medium text-indigo-300">
                   Publishing • Comments • SEO
                 </span>
               </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {socialSubTabs.map((sub) => (
-                <button
-                  key={sub.id}
-                  type="button"
-                  onClick={() => selectTab(sub.id)}
-                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                    activeTab === sub.id
-                      ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200"
-                      : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
-                  }`}
-                >
-                  {sub.icon}
-                  {sub.label}
-                </button>
-              ))}
             </div>
             {/* PROJECT SWITCHER */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -3260,7 +3293,7 @@ export default function DashboardClient() {
                       Upgrade to Activate Live WhatsApp Cloud API, Broadcasts &amp; Team Chat
                     </h3>
                     <p className="mt-1 text-xs text-zinc-300">
-                      Starter Sandbox does not include live WhatsApp sending. Unlock Official Meta Cloud API v27.0 + Coexistence at 0% markup — 40%–75% cheaper than WATI &amp; AiSensy.
+                      Starter Sandbox does not include live WhatsApp sending. Unlock Official Meta Cloud API v27.0 + Coexistence at 0% markup — 40%–75% cheaper than legacy BSPs.
                     </p>
                   </div>
                   <button
@@ -3281,6 +3314,8 @@ export default function DashboardClient() {
               whatsappConfigId={settings.whatsappConfigId}
               whatsappWebhookVerifyToken={settings.whatsappWebhookVerifyToken}
               isAdmin={user?.role === "admin"}
+              activeSubTab={whatsappSubTab}
+              onSubTabChange={setWhatsappSubTab}
             />
           </div>
         )}
