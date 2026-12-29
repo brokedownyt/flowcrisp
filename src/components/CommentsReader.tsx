@@ -6,11 +6,14 @@ import {
   CheckSquare,
   Copy,
   ExternalLink,
+  Eye,
   Heart,
   Loader2,
   MessageSquare,
   RefreshCw,
+  Reply,
   Search,
+  Send,
   Square,
   ThumbsUp,
   Video,
@@ -120,6 +123,64 @@ export default function CommentsReader({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedBulk, setCopiedBulk] = useState<string | null>(null);
+
+  const [replyOpenId, setReplyOpenId] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState<string>("");
+  const [replySending, setReplySending] = useState(false);
+  const [replyError, setReplyError] = useState<string>("");
+
+  async function handleSendReply(comment: CommentItem) {
+    const clean = replyDraft.trim();
+    if (!clean || !selectedAccountId) return;
+    setReplySending(true);
+    setReplyError("");
+    try {
+      const res = await fetch("/api/dashboard/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accountId: selectedAccountId,
+          commentId: comment.id,
+          text: clean,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to send reply");
+      setComments((prev) =>
+        prev.map((item) =>
+          item.id === comment.id
+            ? {
+                ...item,
+                replyCount: item.replyCount + 1,
+                replies: [
+                  ...(item.replies || []),
+                  {
+                    id: data.reply?.id || `local-${Date.now()}`,
+                    authorName:
+                      selectedAccount?.fullname ||
+                      selectedAccount?.username ||
+                      "You",
+                    authorHandle: selectedAccount?.username
+                      ? `@${selectedAccount.username}`
+                      : null,
+                    authorAvatarUrl: null,
+                    text: clean,
+                    likeCount: 0,
+                    publishedAt: new Date().toISOString(),
+                  },
+                ],
+              }
+            : item
+        )
+      );
+      setReplyDraft("");
+      setReplyOpenId(null);
+    } catch (err) {
+      setReplyError(err instanceof Error ? err.message : "Failed to send reply");
+    } finally {
+      setReplySending(false);
+    }
+  }
 
   useEffect(() => {
     if (!selectedAccountId && supportedAccounts.length > 0) {
@@ -462,6 +523,12 @@ export default function CommentsReader({
                             {post.title}
                           </p>
                           <div className="flex items-center gap-3 text-[11px] text-zinc-400">
+                            {post.viewCount != null && (
+                              <span className="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                                {post.viewCount.toLocaleString()}
+                                <Eye className="h-3 w-3 text-sky-400" />
+                              </span>
+                            )}
                             <span className="inline-flex items-center gap-1">
                               <MessageSquare className="h-3 w-3 text-violet-400" />
                               {post.commentCount.toLocaleString()}
@@ -664,6 +731,26 @@ export default function CommentsReader({
                             <ThumbsUp className="h-3 w-3 text-violet-400" />
                             {c.likeCount.toLocaleString()}
                           </span>
+                          {selectedAccountId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (replyOpenId === c.id) {
+                                  setReplyOpenId(null);
+                                  setReplyDraft("");
+                                  setReplyError("");
+                                } else {
+                                  setReplyOpenId(c.id);
+                                  setReplyDraft("");
+                                  setReplyError("");
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 rounded border border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:bg-zinc-800 transition"
+                            >
+                              <Reply className="h-2.5 w-2.5" />
+                              Reply
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => copySingleComment(c)}
@@ -686,6 +773,42 @@ export default function CommentsReader({
                         <p className="text-xs text-zinc-200 whitespace-pre-wrap break-words leading-relaxed">
                           {c.text}
                         </p>
+
+                        {replyOpenId === c.id && (
+                          <div className="mt-2 space-y-1.5">
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="text"
+                                value={replyDraft}
+                                onChange={(e) => setReplyDraft(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" && !e.shiftKey) {
+                                    e.preventDefault();
+                                    handleSendReply(c);
+                                  }
+                                }}
+                                placeholder={`Reply to ${c.authorName}...`}
+                                className="flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                disabled={replySending || !replyDraft.trim()}
+                                onClick={() => handleSendReply(c)}
+                                className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                              >
+                                {replySending ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Send className="h-3 w-3" />
+                                )}
+                                Send
+                              </button>
+                            </div>
+                            {replyError && (
+                              <p className="text-[11px] text-red-400">{replyError}</p>
+                            )}
+                          </div>
+                        )}
 
                         {c.replies && c.replies.length > 0 && (
                           <div className="mt-2 pl-3 border-l border-zinc-800 space-y-1.5">

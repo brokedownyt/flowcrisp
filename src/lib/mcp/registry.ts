@@ -18,7 +18,10 @@ import {
   getPostCommentsForAccount,
   getUserSocialAccount,
   listAccountPosts,
+  listInstagramConversations,
   listUserSocialMetrics,
+  replyToComment,
+  sendInstagramDirectMessage,
   type CommentSort,
 } from "@/lib/comments";
 import {
@@ -679,6 +682,119 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     handler: async (userId, args) => {
       const limit = Math.min(Math.max(Number(args.limit || 15), 1), 30);
       return await listUserSocialMetrics(userId, limit);
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_reply_to_comment",
+    description:
+      "[FlowCrisp Social] Post a reply to a viewer comment on a connected Instagram post/Reel or Facebook Page post.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId", "commentId", "text"],
+      properties: {
+        accountId: {
+          type: "string",
+          description: "Connected Instagram or Facebook account ID.",
+        },
+        commentId: {
+          type: "string",
+          description: "Comment ID from flowcrisp_get_post_comments.",
+        },
+        text: {
+          type: "string",
+          description: "Reply message text.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const accountId = String(args.accountId || "").trim();
+      const commentId = String(args.commentId || "").trim();
+      const text = String(args.text || "").trim();
+      if (!accountId || !commentId || !text) {
+        throw new Error("accountId, commentId, and text are required.");
+      }
+      const account = await getUserSocialAccount(userId, accountId);
+      if (!account) throw new Error("Connected account not found.");
+      if (account.platform === "youtube") {
+        throw new Error(
+          "YouTube comments are web-dashboard only (https://flowcrisp.com/app) and excluded from MCP/API."
+        );
+      }
+      return await replyToComment(account, commentId, text);
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_list_ig_messages",
+    description:
+      "[FlowCrisp Social] List recent Instagram Direct Message conversations and messages for a connected Instagram account.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId"],
+      properties: {
+        accountId: {
+          type: "string",
+          description: "Connected Instagram account ID.",
+        },
+        limit: {
+          type: "number",
+          description: "Maximum conversations to return (1–30, default 15).",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const accountId = String(args.accountId || "").trim();
+      if (!accountId) throw new Error("accountId is required.");
+      const account = await getUserSocialAccount(userId, accountId);
+      if (!account || account.platform !== "instagram") {
+        throw new Error("Connected Instagram account not found.");
+      }
+      const limit = Math.min(Math.max(Number(args.limit || 15), 1), 30);
+      const conversations = await listInstagramConversations(account, limit);
+      return {
+        accountId: account.id,
+        username: account.username,
+        total: conversations.length,
+        conversations,
+      };
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_send_ig_message",
+    description:
+      "[FlowCrisp Social] Reply to an Instagram Direct Message conversation from a connected Instagram account.",
+    inputSchema: {
+      type: "object",
+      required: ["accountId", "recipientId", "text"],
+      properties: {
+        accountId: {
+          type: "string",
+          description: "Connected Instagram account ID.",
+        },
+        recipientId: {
+          type: "string",
+          description: "Participant Instagram scoped ID from flowcrisp_list_ig_messages.",
+        },
+        text: {
+          type: "string",
+          description: "Message text to send.",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const accountId = String(args.accountId || "").trim();
+      const recipientId = String(args.recipientId || "").trim();
+      const text = String(args.text || "").trim();
+      if (!accountId || !recipientId || !text) {
+        throw new Error("accountId, recipientId, and text are required.");
+      }
+      const account = await getUserSocialAccount(userId, accountId);
+      if (!account || account.platform !== "instagram") {
+        throw new Error("Connected Instagram account not found.");
+      }
+      return await sendInstagramDirectMessage(account, recipientId, text);
     },
   },
   {

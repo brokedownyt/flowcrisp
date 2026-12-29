@@ -921,3 +921,225 @@ export async function getPostCommentsForAccount(
   }
   throw new Error(`Comments reader does not support platform: ${account.platform}`);
 }
+
+// ============================================================================
+// REPLY TO A COMMENT (INSTAGRAM, FACEBOOK, YOUTUBE)
+// ============================================================================
+export async function replyToComment(
+  account: SocialAccountRow,
+  commentId: string,
+  text: string
+): Promise<{ id: string; platform: CommentPlatform; text: string }> {
+  const cleanText = (text || "").trim();
+  if (!cleanText) throw new Error("Reply text is required.");
+  if (!commentId) throw new Error("commentId is required.");
+
+  if (account.platform === "instagram") {
+    const graphBase = resolveInstagramGraphBase(account);
+    const params = new URLSearchParams({
+      message: cleanText,
+      access_token: account.access_token,
+    });
+    const res = await fetch(
+      `${graphBase}/${encodeURIComponent(commentId)}/replies`,
+      { method: "POST", body: params }
+    );
+    const data = (await res.json()) as { id?: string; error?: { message?: string } };
+    if (!res.ok || data.error || !data.id) {
+      throw new Error(
+        `Instagram reply failed: ${data.error?.message || res.statusText}`
+      );
+    }
+    return { id: String(data.id), platform: "instagram", text: cleanText };
+  }
+
+  if (account.platform === "facebook") {
+    const params = new URLSearchParams({
+      message: cleanText,
+      access_token: account.access_token,
+    });
+    const res = await fetch(
+      `${FB_GRAPH_BASE}/${encodeURIComponent(commentId)}/comments`,
+      { method: "POST", body: params }
+    );
+    const data = (await res.json()) as { id?: string; error?: { message?: string } };
+    if (!res.ok || data.error || !data.id) {
+      throw new Error(
+        `Facebook reply failed: ${data.error?.message || res.statusText}`
+      );
+    }
+    return { id: String(data.id), platform: "facebook", text: cleanText };
+  }
+
+  if (account.platform === "youtube") {
+    const accessToken = await getValidYouTubeAccessToken(account);
+    const res = await fetch(`${YT_API_BASE}/comments?part=snippet`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        snippet: {
+          parentId: commentId,
+          textOriginal: cleanText,
+        },
+      }),
+    });
+    const data = (await res.json()) as { id?: string; error?: { message?: string } };
+    if (!res.ok || data.error || !data.id) {
+      throw new Error(
+        `YouTube reply failed: ${data.error?.message || res.statusText}`
+      );
+    }
+    return { id: String(data.id), platform: "youtube", text: cleanText };
+  }
+
+  throw new Error(`Comment reply does not support platform: ${account.platform}`);
+}
+
+// ============================================================================
+// INSTAGRAM DM INBOX (CONVERSATIONS + REPLY)
+// ============================================================================
+export interface InstagramDmMessage {
+  id: string;
+  text: string;
+  fromId: string;
+  fromUsername: string;
+  isFromSelf: boolean;
+  createdAt: string;
+}
+
+export interface InstagramDmConversation {
+  id: string;
+  updatedAt: string;
+  participantId: string;
+  participantUsername: string;
+  messages: InstagramDmMessage[];
+}
+
+export async function listInstagramConversations(
+  account: SocialAccountRow,
+  limit = 15
+): Promise<InstagramDmConversation[]> {
+  if (account.platform !== "instagram") {
+    throw new Error("Instagram DM Inbox only supports Instagram accounts.");
+  }
+  const graphBase = resolveInstagramGraphBase(account);
+  const clamped = Math.min(Math.max(Number(limit) || 15, 1), 30);
+  const fields =
+    "id,updated_time,participants{id,username,name},messages.limit(15){id,message,from{id,username,name},created_time}";
+  const url = `${graphBase}/${encodeURIComponent(
+    account.external_id
+  )}/conversations?platform=instagram&fields=${encodeURIComponent(
+    fields
+  )}&limit=${clamped}&access_token=${encodeURIComponent(account.access_token)}`;
+
+  const res = await fetch(url);
+  const data = (await res.json()) as {
+    data?: Array<{
+      id: string;
+      updated_time?: string;
+      participants?: {
+        data?: Array<{ id?: string; username?: string; name?: string }>;
+      };
+      messages?: {
+        data?: Array<{
+          id: string;
+          message?: string;
+          from?: { id?: string; username?: string; name?: string };
+          created_time?: string;
+        }>;
+      };
+    }>;
+    error?: { message?: string };
+  };
+
+  if (!res.ok || data.error) {
+    throw new Error(
+      `Instagram DMs fetch failed: ${data.error?.message || res.statusText}`
+    );
+  }
+
+  const selfId = String(account.external_id || "");
+  const selfUser = (account.username || "").toLowerCase();
+
+  return (data.data || []).map((conv) => {
+    const participants = conv.participants?.data || [];
+    const other =
+      participants.find(
+        (p) =>
+          String(p.id || "") !== selfId &&
+          (p.username || "").toLowerCase() !== selfUser
+      ) || participants[0];
+
+    const msgs: InstagramDmMessage[] = (conv.messages?.data || [])
+      .map((m) => {
+        const fid = String(m.from?.id || "");
+        const funame = m.from?.username || m.from?.name || "instagram_user";
+        const isSelf =
+          fid === selfId || funame.toLowerCase() === selfUser;
+        return {
+          id: String(m.id),
+          text: m.message || "",
+          fromId: fid,
+          fromUsername: funame,
+          isFromSelf: isSelf,
+          createdAt: m.created_time || new Date().toISOString(),
+        };
+      })
+      .reverse();
+
+    return {
+      id: String(conv.id),
+      updatedAt: conv.updated_time || new Date().toISOString(),
+      participantId: String(other?.id || ""),
+      participantUsername: other?.username || other?.name || "Instagram User",
+      messages: msgs,
+    };
+  });
+}
+
+export async function sendInstagramDirectMessage(
+  account: SocialAccountRow,
+  recipientId: string,
+  text: string
+): Promise<{ messageId: string; recipientId: string; text: string }> {
+  if (account.platform !== "instagram") {
+    throw new Error("Instagram DM reply only supports Instagram accounts.");
+  }
+  const cleanText = (text || "").trim();
+  if (!recipientId || !cleanText) {
+    throw new Error("recipientId and message text are required.");
+  }
+  const graphBase = resolveInstagramGraphBase(account);
+  const res = await fetch(
+    `${graphBase}/${encodeURIComponent(
+      account.external_id
+    )}/messages?access_token=${encodeURIComponent(account.access_token)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        recipient: { id: recipientId },
+        message: { text: cleanText },
+      }),
+    }
+  );
+  const data = (await res.json()) as {
+    message_id?: string;
+    id?: string;
+    error?: { message?: string };
+  };
+  if (!res.ok || data.error) {
+    throw new Error(
+      `Instagram DM send failed: ${data.error?.message || res.statusText}`
+    );
+  }
+  return {
+    messageId: String(data.message_id || data.id || ""),
+    recipientId,
+    text: cleanText,
+  };
+}
+

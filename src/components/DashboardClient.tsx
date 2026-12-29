@@ -55,6 +55,7 @@ import {
 } from "@/lib/plans";
 import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 import CommentsReader from "@/components/CommentsReader";
+import IgMessagesPanel from "@/components/IgMessagesPanel";
 import WhatsAppPanel, { type WhatsAppSubTab } from "@/components/WhatsAppPanel";
 import { PricingBundleBuilder } from "@/components/marketing/PricingBundleBuilder";
 import EditPostModal from "@/components/EditPostModal";
@@ -70,6 +71,7 @@ type TabId =
   | "queue"
   | "calendar"
   | "comments"
+  | "ig-dms"
   | "analytics"
   | "accounts"
   | "ai"
@@ -534,6 +536,13 @@ export default function DashboardClient() {
       totalViews: number;
       videoCount: number;
       avgEngagementRate: number;
+      analytics28d?: {
+        views28d: number;
+        watchHours28d: number;
+        avgViewDurationSec: number;
+        subscribersGained28d: number;
+        estimatedRevenue28d: number | null;
+      } | null;
       error?: string;
       videos: Array<{
         id: string;
@@ -549,7 +558,32 @@ export default function DashboardClient() {
       }>;
     }>
   >([]);
+  const [socialAnalytics, setSocialAnalytics] = useState<
+    Array<{
+      accountId: string;
+      platform: "instagram" | "facebook";
+      username: string;
+      totalViews: number | null;
+      totalLikes: number;
+      totalComments: number;
+      avgEngagementRate: number;
+      error?: string;
+      posts: Array<{
+        id: string;
+        platform: "instagram" | "facebook";
+        title: string;
+        url: string;
+        thumbnailUrl: string | null;
+        mediaType: string;
+        publishedAt: string;
+        likeCount: number;
+        commentCount: number;
+        viewCount: number | null;
+      }>;
+    }>
+  >([]);
   const [selectedAnalyticsIdx, setSelectedAnalyticsIdx] = useState(0);
+  const [selectedSocialIdx, setSelectedSocialIdx] = useState(0);
   const [seoInput, setSeoInput] = useState("");
 
   const [queueFilter, setQueueFilter] = useState<string>("all");
@@ -637,6 +671,7 @@ export default function DashboardClient() {
     "calendar",
     "queue",
     "comments",
+    "ig-dms",
     "analytics",
     "accounts",
   ];
@@ -648,6 +683,7 @@ export default function DashboardClient() {
       nextTab === "calendar" ||
       nextTab === "queue" ||
       nextTab === "comments" ||
+      nextTab === "ig-dms" ||
       nextTab === "analytics" ||
       nextTab === "accounts"
     ) {
@@ -673,7 +709,9 @@ export default function DashboardClient() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to load analytics");
       setAnalyticsChannels(data.youtubeChannels || []);
+      setSocialAnalytics(data.socialAccounts || []);
       setSelectedAnalyticsIdx(0);
+      setSelectedSocialIdx(0);
     } catch (err) {
       showToast(
         "error",
@@ -700,6 +738,7 @@ export default function DashboardClient() {
       "queue",
       "calendar",
       "comments",
+      "ig-dms",
       "analytics",
       "accounts",
       "ai",
@@ -714,6 +753,7 @@ export default function DashboardClient() {
         resolvedTab === "calendar" ||
         resolvedTab === "queue" ||
         resolvedTab === "comments" ||
+        resolvedTab === "ig-dms" ||
         resolvedTab === "analytics" ||
         resolvedTab === "accounts"
       ) {
@@ -1286,8 +1326,9 @@ export default function DashboardClient() {
     { id: "compose", label: "Compose & Schedule", icon: <Send className="h-3.5 w-3.5" /> },
     { id: "calendar", label: "Calendar", icon: <CalendarDays className="h-3.5 w-3.5" /> },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-3.5 w-3.5" /> },
-    { id: "comments", label: "Comments Reader", icon: <MessageSquare className="h-3.5 w-3.5" /> },
-    { id: "analytics", label: "YouTube Explorer", icon: <BarChart3 className="h-3.5 w-3.5" /> },
+    { id: "comments", label: "Comments & Replies", icon: <MessageSquare className="h-3.5 w-3.5" /> },
+    { id: "ig-dms", label: "Instagram DMs", icon: <Inbox className="h-3.5 w-3.5" /> },
+    { id: "analytics", label: "Analytics & Explorer", icon: <BarChart3 className="h-3.5 w-3.5" /> },
     { id: "accounts", label: "Social Accounts", icon: <Users className="h-3.5 w-3.5" /> },
   ];
 
@@ -3328,6 +3369,14 @@ export default function DashboardClient() {
           />
         )}
 
+        {/* INSTAGRAM DM INBOX */}
+        {activeTab === "ig-dms" && (
+          <IgMessagesPanel
+            accounts={visibleAccounts}
+            onOpenConnect={() => setShowConnectModal(true)}
+          />
+        )}
+
         {/* ANALYTICS & SEO */}
         {activeTab === "analytics" && (() => {
           const activeChannel = analyticsChannels[selectedAnalyticsIdx] || null;
@@ -3504,6 +3553,42 @@ export default function DashboardClient() {
                         </div>
                       </div>
 
+                      {activeChannel.analytics28d && (
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                          <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
+                            <p className="text-[11px] text-indigo-300/80">28-Day Views</p>
+                            <p className="mt-0.5 text-lg font-bold text-white">
+                              {activeChannel.analytics28d.views28d.toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
+                            <p className="text-[11px] text-indigo-300/80">Watch Time (28d)</p>
+                            <p className="mt-0.5 text-lg font-bold text-white">
+                              {activeChannel.analytics28d.watchHours28d.toLocaleString()} hrs
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
+                            <p className="text-[11px] text-indigo-300/80">Avg View Duration</p>
+                            <p className="mt-0.5 text-lg font-bold text-white">
+                              {Math.floor(activeChannel.analytics28d.avgViewDurationSec / 60)}m{" "}
+                              {activeChannel.analytics28d.avgViewDurationSec % 60}s
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
+                            <p className="text-[11px] text-indigo-300/80">
+                              {activeChannel.analytics28d.estimatedRevenue28d != null
+                                ? "Est. Revenue (28d)"
+                                : "Subs Gained (28d)"}
+                            </p>
+                            <p className="mt-0.5 text-lg font-bold text-emerald-300">
+                              {activeChannel.analytics28d.estimatedRevenue28d != null
+                                ? `$${activeChannel.analytics28d.estimatedRevenue28d.toLocaleString()}`
+                                : `+${activeChannel.analytics28d.subscribersGained28d.toLocaleString()}`}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Recent Videos Table */}
                       <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
                         <div className="border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
@@ -3602,6 +3687,173 @@ export default function DashboardClient() {
                   )}
                 </>
               )}
+
+              {/* Live Instagram & Facebook Reels/Videos Analytics */}
+              {socialAnalytics.length > 0 && (() => {
+                const activeSocial = socialAnalytics[selectedSocialIdx] || socialAnalytics[0];
+                return (
+                  <div className="space-y-4 pt-2 border-t border-zinc-800">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-lg font-bold text-white">
+                          Instagram &amp; Facebook Live Analytics
+                        </h3>
+                        <p className="text-xs text-zinc-400">
+                          Live Reels &amp; Videos views, likes, and comments from official Meta Graph API (zero credits).
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {socialAnalytics.map((sa, idx) => (
+                        <button
+                          key={sa.accountId}
+                          type="button"
+                          onClick={() => setSelectedSocialIdx(idx)}
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                            selectedSocialIdx === idx
+                              ? sa.platform === "instagram"
+                                ? "border-pink-500 bg-pink-500/20 text-pink-200"
+                                : "border-blue-500 bg-blue-500/20 text-blue-200"
+                              : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                          }`}
+                        >
+                          <span className="uppercase text-[10px] mr-1.5 opacity-80">
+                            {sa.platform === "instagram" ? "IG" : "FB"}
+                          </span>
+                          @{sa.username}
+                        </button>
+                      ))}
+                    </div>
+
+                    {activeSocial && (
+                      <div className="space-y-4">
+                        {activeSocial.error && (
+                          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+                            {activeSocial.error}
+                          </div>
+                        )}
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+                            <p className="text-xs text-zinc-400">Recent Views (15 posts)</p>
+                            <p className="mt-1 text-2xl font-bold text-white">
+                              {activeSocial.totalViews != null
+                                ? activeSocial.totalViews.toLocaleString()
+                                : "—"}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-zinc-500 capitalize">
+                              {activeSocial.platform} • @{activeSocial.username}
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+                            <p className="text-xs text-zinc-400">Total Likes</p>
+                            <p className="mt-1 text-2xl font-bold text-pink-300">
+                              {activeSocial.totalLikes.toLocaleString()}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-zinc-500">
+                              Across {activeSocial.posts.length} recent posts
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+                            <p className="text-xs text-zinc-400">Total Comments</p>
+                            <p className="mt-1 text-2xl font-bold text-indigo-300">
+                              {activeSocial.totalComments.toLocaleString()}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-zinc-500">
+                              Live Meta Graph count
+                            </p>
+                          </div>
+                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+                            <p className="text-xs text-zinc-400">Avg Engagement</p>
+                            <p className="mt-1 text-2xl font-bold text-amber-300">
+                              {activeSocial.avgEngagementRate}%
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-zinc-500">
+                              (Likes + Comments) / Views
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+                          <div className="border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+                            <h4 className="text-sm font-semibold text-white capitalize">
+                              Recent {activeSocial.platform} Reels &amp; Posts
+                            </h4>
+                            <span className="text-xs text-zinc-400">
+                              Live from Meta Graph API
+                            </span>
+                          </div>
+                          {activeSocial.posts.length === 0 ? (
+                            <div className="p-6 text-center text-xs text-zinc-400">
+                              No recent posts found for @{activeSocial.username}.
+                            </div>
+                          ) : (
+                            <div className="divide-y divide-zinc-800/80">
+                              {activeSocial.posts.map((p) => (
+                                <div
+                                  key={p.id}
+                                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-zinc-900/80"
+                                >
+                                  <div className="flex items-start gap-3 min-w-0">
+                                    {p.thumbnailUrl && (
+                                      <img
+                                        src={p.thumbnailUrl}
+                                        alt=""
+                                        className="h-12 w-12 shrink-0 rounded-lg object-cover border border-zinc-800"
+                                      />
+                                    )}
+                                    <div className="min-w-0">
+                                      <p className="truncate text-sm font-medium text-white max-w-md">
+                                        {p.title}
+                                      </p>
+                                      <p className="text-[11px] text-zinc-500 mt-0.5">
+                                        {p.publishedAt
+                                          ? new Date(p.publishedAt).toLocaleDateString()
+                                          : ""}{" "}
+                                        • {p.mediaType}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-4 shrink-0 text-xs">
+                                    <div className="text-right">
+                                      <p className="font-semibold text-white">
+                                        {p.viewCount != null
+                                          ? p.viewCount.toLocaleString()
+                                          : "—"}
+                                      </p>
+                                      <p className="text-[10px] text-zinc-500">Views</p>
+                                    </div>
+                                    <div className="text-right">
+                                      <p className="font-semibold text-pink-300">
+                                        {p.likeCount.toLocaleString()}
+                                      </p>
+                                      <p className="text-[10px] text-zinc-500">Likes</p>
+                                    </div>
+                                    <div className="text-right">
+                                      <p className="font-semibold text-indigo-300">
+                                        {p.commentCount.toLocaleString()}
+                                      </p>
+                                      <p className="text-[10px] text-zinc-500">Comments</p>
+                                    </div>
+                                    <a
+                                      href={p.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-700 inline-flex items-center gap-1"
+                                    >
+                                      Open <ExternalLink className="h-3 w-3" />
+                                    </a>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Built-in YouTube SEO & Tag Optimizer */}
               <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/[0.04] p-5 space-y-4">

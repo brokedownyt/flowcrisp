@@ -6,6 +6,7 @@ import {
   getUserSocialAccount,
   getYouTubeVideoComments,
   listAccountPosts,
+  replyToComment,
   type CommentSort,
 } from "@/lib/comments";
 
@@ -116,6 +117,47 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to fetch comments" },
+      { status: 400 }
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = (await req.json()) as {
+      accountId?: string;
+      commentId?: string;
+      text?: string;
+    };
+    const accountId = String(body.accountId || "").trim();
+    const commentId = String(body.commentId || "").trim();
+    const text = String(body.text || "").trim();
+
+    if (!accountId || !commentId || !text) {
+      return NextResponse.json(
+        { error: "accountId, commentId, and text are required." },
+        { status: 400 }
+      );
+    }
+
+    const account = await getUserSocialAccount(user.id, accountId);
+    if (!account) {
+      return NextResponse.json(
+        { error: "Connected account not found." },
+        { status: 404 }
+      );
+    }
+
+    const reply = await replyToComment(account, commentId, text);
+    return NextResponse.json({ ok: true, reply });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to post reply" },
       { status: 400 }
     );
   }
