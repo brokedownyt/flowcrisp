@@ -279,6 +279,40 @@ async function listYouTubeAccountPosts(
   }));
 }
 
+async function fetchInstagramMediaViews(
+  graphBase: string,
+  mediaId: string,
+  accessToken: string,
+  mediaType?: string
+): Promise<number | null> {
+  const metricsToTry =
+    mediaType === "VIDEO" || mediaType === "REELS"
+      ? ["views", "plays"]
+      : ["views"];
+
+  for (const metric of metricsToTry) {
+    try {
+      const url = `${graphBase}/${encodeURIComponent(
+        mediaId
+      )}/insights?metric=${metric}&access_token=${encodeURIComponent(accessToken)}`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = (await res.json()) as {
+        data?: Array<{ values?: Array<{ value?: number }> }>;
+        error?: { message?: string };
+      };
+      if (data.error) continue;
+      const val = data.data?.[0]?.values?.[0]?.value;
+      if (typeof val === "number" && Number.isFinite(val)) {
+        return val;
+      }
+    } catch {
+      // Best-effort: insights permission may not be granted yet
+    }
+  }
+  return null;
+}
+
 async function listInstagramAccountPosts(
   account: SocialAccountRow,
   limit: number
@@ -314,7 +348,17 @@ async function listInstagramAccountPosts(
     );
   }
 
-  return (data.data || []).map((m) => {
+  const rawItems = data.data || [];
+  // Fetch live views in parallel for up to the 15 most recent items (official Graph API, free)
+  const viewResults = await Promise.all(
+    rawItems.map((m, idx) =>
+      idx < 15
+        ? fetchInstagramMediaViews(graphBase, String(m.id), account.access_token, m.media_type)
+        : Promise.resolve(null)
+    )
+  );
+
+  return rawItems.map((m, idx) => {
     const caption = m.caption || "";
     return {
       id: String(m.id),
@@ -329,22 +373,157 @@ async function listInstagramAccountPosts(
       publishedAt: m.timestamp || new Date().toISOString(),
       likeCount: Number(m.like_count || 0),
       commentCount: Number(m.comments_count || 0),
-      viewCount: null,
+      viewCount: viewResults[idx] ?? null,
     };
   });
+}
+
+async function fetchFacebookVideoInsightsViews(
+  videoId: string,
+  accessToken: string
+): Promise<number | null> {
+  try {
+    const url = `${FB_GRAPH_BASE}/${encodeURIComponent(
+      videoId
+    )}/video_insights?metric=total_video_views,blue_reels_play_count&access_token=${encodeURIComponent(
+      accessToken
+    )}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      data?: Array<{ name?: string; values?: Array<{ value?: number }> }>;
+      error?: { message?: string };
+    };
+    if (data.error || !Array.isArray(data.data)) return null;
+    let best: number | null = null;
+    for (const row of data.data) {
+      const v = row.values?.[0]?.value;
+      if (typeof v === "number" && Number.isFinite(v)) {
+        best = best == null ? v : Math.max(best, v);
+      }
+    }
+    return best;
+  } catch {
+    return null;
+  }
 }
 
 async function listFacebookPagePosts(
   account: SocialAccountRow,
   limit: number
 ): Promise<SocialPostSummary[]> {
+  const token = encodeURIComponent(account.access_token);
+  const pageId = encodeURIComponent(account.external_id);
+  const byId = new Map<string, SocialPostSummary>();
+  const errors: string[] = [];
+
+  type FbVideoRow = {
+    id: string;
+    title?: string;
+    description?: string;
+    created_time?: string;
+    permalink_url?: string;
+    picture?: string;
+    views?: number;
+    likes?: { summary?: { total_count?: number } };
+    comments?: { summary?: { total_count?: number } };
+  };
+
+  // 1. Fetch Facebook Reels + Videos (works with pages_read_engagement / read_insights and returns views)
+  const videoEndpoints: Array<{ edge: string; mediaType: string; fields: string }> = [
+    {
+      edge: "video_reels",
+      mediaType: "REEL",
+      fields:
+        "id,description,created_time,permalink_url,picture,views,likes.summary(true).limit(0),comments.summary(true).limit(0)",
+    },
+    {
+      edge: "videos",
+      mediaType: "VIDEO",
+      fields:
+        "id,title,description,created_time,permalink_url,picture,views,likes.summary(true).limit(0),comments.summary(true).limit(0)",
+    },
+  ];
+
+  await Promise.all(
+    videoEndpoints.map(async ({ edge, mediaType, fields }) => {
+      try {
+        const url = `${FB_GRAPH_BASE}/${pageId}/${edge}?fields=${encodeURIComponent(
+          fields
+        )}&limit=${limit}&access_token=${token}`;
+        const res = await fetch(url);
+        const data = (await res.json()) as {
+          data?: FbVideoRow[];
+          error?: { message?: string };
+        };
+        if (!res.ok || data.error) {
+          errors.push(`${edge}: ${data.error?.message || res.statusText}`);
+          return;
+        }
+        for (const v of data.data || []) {
+          const id = String(v.id);
+          const text = (v.description || v.title || `Facebook ${mediaType}`).trim();
+          const rawUrl = v.permalink_url || `https://www.facebook.com/${id}`;
+          const fullUrl = rawUrl.startsWith("http")
+            ? rawUrl
+            : `https://www.facebook.com${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
+          const existing = byId.get(id);
+          const vCount =
+            typeof v.views === "number" && Number.isFinite(v.views)
+              ? v.views
+              : existing?.viewCount ?? null;
+          byId.set(id, {
+            id,
+            platform: "facebook",
+            title: text.slice(0, 90) + (text.length > 90 ? "…" : ""),
+            caption: text,
+            url: fullUrl,
+            thumbnailUrl: v.picture || existing?.thumbnailUrl || null,
+            mediaType: existing?.mediaType === "REEL" ? "REEL" : mediaType,
+            publishedAt: v.created_time || existing?.publishedAt || new Date().toISOString(),
+            likeCount: Math.max(
+              Number(v.likes?.summary?.total_count || 0),
+              existing?.likeCount || 0
+            ),
+            commentCount: Math.max(
+              Number(v.comments?.summary?.total_count || 0),
+              existing?.commentCount || 0
+            ),
+            viewCount: vCount,
+          });
+        }
+      } catch (err) {
+        errors.push(`${edge}: ${err instanceof Error ? err.message : "network error"}`);
+      }
+    })
+  );
+
+  // Fill missing video views via /video_insights for up to the 12 most recent items
+  const sortedVideos = Array.from(byId.values())
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+    .slice(0, limit);
+
+  await Promise.all(
+    sortedVideos.map(async (item, idx) => {
+      if (item.viewCount == null && idx < 12) {
+        const insViews = await fetchFacebookVideoInsightsViews(item.id, account.access_token);
+        if (insViews != null) {
+          item.viewCount = insViews;
+        }
+      }
+    })
+  );
+
+  if (sortedVideos.length > 0) {
+    return sortedVideos;
+  }
+
+  // 2. Fallback to /posts (for non-video pages when pages_read_user_content is granted)
   const fields =
     "id,message,story,created_time,permalink_url,full_picture,comments.summary(true).limit(0),reactions.summary(true).limit(0)";
-  const url = `${FB_GRAPH_BASE}/${encodeURIComponent(
-    account.external_id
-  )}/posts?fields=${encodeURIComponent(fields)}&limit=${limit}&access_token=${encodeURIComponent(
-    account.access_token
-  )}`;
+  const url = `${FB_GRAPH_BASE}/${pageId}/posts?fields=${encodeURIComponent(
+    fields
+  )}&limit=${limit}&access_token=${token}`;
 
   const res = await fetch(url);
   const data = (await res.json()) as {
@@ -362,8 +541,9 @@ async function listFacebookPagePosts(
   };
 
   if (!res.ok || data.error) {
+    const detail = data.error?.message || res.statusText;
     throw new Error(
-      `Facebook posts fetch failed: ${data.error?.message || res.statusText}`
+      `Facebook posts fetch failed: ${detail}${errors.length ? ` (${errors[0]})` : ""}`
     );
   }
 
@@ -383,6 +563,54 @@ async function listFacebookPagePosts(
       viewCount: null,
     };
   });
+}
+
+export interface SocialAccountMetricsResult {
+  accountId: string;
+  platform: "instagram" | "facebook";
+  username: string;
+  posts: SocialPostSummary[];
+  error?: string;
+}
+
+export async function listUserSocialMetrics(
+  userId: string,
+  limitPerAccount = 15
+): Promise<{ updated: string; accounts: SocialAccountMetricsResult[] }> {
+  const db = await ensureDb();
+  const res = await db.execute({
+    sql: "SELECT * FROM social_accounts WHERE user_id = ? AND platform IN ('instagram', 'facebook') ORDER BY created_at DESC",
+    args: [userId],
+  });
+  const rows = res.rows as unknown as SocialAccountRow[];
+  const clamped = Math.min(Math.max(Number(limitPerAccount) || 15, 1), 30);
+
+  const settled = await Promise.all(
+    rows.map(async (acc): Promise<SocialAccountMetricsResult> => {
+      try {
+        const posts = await listAccountPosts(acc, clamped);
+        return {
+          accountId: acc.id,
+          platform: acc.platform as "instagram" | "facebook",
+          username: acc.username || acc.display_name || "",
+          posts,
+        };
+      } catch (err) {
+        return {
+          accountId: acc.id,
+          platform: acc.platform as "instagram" | "facebook",
+          username: acc.username || acc.display_name || "",
+          posts: [],
+          error: err instanceof Error ? err.message : "Failed to fetch posts",
+        };
+      }
+    })
+  );
+
+  return {
+    updated: new Date().toISOString(),
+    accounts: settled,
+  };
 }
 
 // ============================================================================

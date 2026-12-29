@@ -18,6 +18,7 @@ import {
   getPostCommentsForAccount,
   getUserSocialAccount,
   listAccountPosts,
+  listUserSocialMetrics,
   type CommentSort,
 } from "@/lib/comments";
 import {
@@ -659,6 +660,25 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         total: posts.length,
         posts,
       };
+    },
+  },
+  {
+    app: "social",
+    name: "flowcrisp_recent_social_metrics",
+    description:
+      "[FlowCrisp Social] Fetch live recent post views, likes, and comments across all connected Instagram and Facebook Page accounts in one read-only call (official Meta Graph API, zero credits).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: {
+          type: "number",
+          description: "Maximum recent posts per account (1–30, default 15).",
+        },
+      },
+    },
+    handler: async (userId, args) => {
+      const limit = Math.min(Math.max(Number(args.limit || 15), 1), 30);
+      return await listUserSocialMetrics(userId, limit);
     },
   },
   {

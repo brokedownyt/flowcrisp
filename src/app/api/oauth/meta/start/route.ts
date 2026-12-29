@@ -23,6 +23,7 @@ export async function GET(req: NextRequest) {
           "pages_show_list",
           "pages_read_engagement",
           "pages_manage_posts",
+          "read_insights",
         ]
       : targetPlatform === "instagram"
       ? [
@@ -31,14 +32,17 @@ export async function GET(req: NextRequest) {
           "instagram_basic",
           "instagram_content_publish",
           "instagram_manage_comments",
+          "instagram_manage_insights",
         ]
       : [
           "pages_show_list",
           "pages_read_engagement",
           "pages_manage_posts",
+          "read_insights",
           "instagram_basic",
           "instagram_content_publish",
           "instagram_manage_comments",
+          "instagram_manage_insights",
         ];
 
   if (req.nextUrl.searchParams.get("business") === "1") {
