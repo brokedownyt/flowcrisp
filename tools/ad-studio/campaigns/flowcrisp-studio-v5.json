@@ -1,0 +1,97 @@
+{
+  "slug": "flowcrisp-studio-v5",
+  "title": "FlowCrisp — Enterprise Social, WhatsApp Studio v2.0 & 30 MCP Tools",
+  "voiceover": {
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.48,
+    "similarity_boost": 0.80,
+    "style": 0.24
+  },
+  "scenes": [
+    {
+      "id": "01",
+      "type": "tab_whip",
+      "pad_before": 0.12,
+      "pad_after": 0.25,
+      "vo_text": "Five dashboards. Five monthly bills. One exhausted workflow."
+    },
+    {
+      "id": "02",
+      "type": "linear_words",
+      "pad_before": 0.10,
+      "pad_after": 0.28,
+      "vo_text": "Meet FlowCrisp. Your entire social publishing and WhatsApp growth stack, unified under one clean workspace."
+    },
+    {
+      "id": "03",
+      "type": "sidebar_unveil",
+      "pad_before": 0.12,
+      "pad_after": 0.30,
+      "vo_text": "Zero clutter. Switch between every brand project, content calendar, and WhatsApp studio right from one unified sidebar."
+    },
+    {
+      "id": "04",
+      "type": "social_macro",
+      "pad_before": 0.12,
+      "pad_after": 0.32,
+      "vo_text": "Schedule across seven social platforms, manage multi-brand calendars, read every comment, and discover viral YouTube outliers in seconds."
+    },
+    {
+      "id": "05",
+      "type": "wa_health_hero",
+      "pad_before": 0.12,
+      "pad_after": 0.30,
+      "vo_text": "Now step inside FlowCrisp WhatsApp Studio. Official Meta Cloud API with Coexistence mode, live green quality monitoring, and zero percent markup on Meta rates."
+    },
+    {
+      "id": "06",
+      "type": "ai_template_studio",
+      "pad_before": 0.12,
+      "pad_after": 0.34,
+      "vo_text": "Need a high-converting campaign? Type one sentence into our five-second AI Template Studio and watch Meta-ready templates with one-tap coupon buttons build live."
+    },
+    {
+      "id": "07",
+      "type": "broadcast_funnel_retarget",
+      "pad_before": 0.12,
+      "pad_after": 0.32,
+      "vo_text": "Track every broadcast across a live five-stage funnel, then retarget everyone who read without replying in a single click."
+    },
+    {
+      "id": "08",
+      "type": "visual_flow_builder",
+      "pad_before": 0.12,
+      "pad_after": 0.32,
+      "vo_text": "Automate twenty-four-seven lead qualification with our drag-and-drop Visual Flow Builder. Branch by button clicks, auto-tag your CRM, or trigger webhooks."
+    },
+    {
+      "id": "09",
+      "type": "team_inbox_crm",
+      "pad_before": 0.12,
+      "pad_after": 0.32,
+      "vo_text": "Collaborate in a three-column live team inbox with instant CRM notes, canned quick replies, and seamless AI-to-human handoff."
+    },
+    {
+      "id": "10",
+      "type": "mcp_keycap_macro",
+      "pad_before": 0.12,
+      "pad_after": 0.32,
+      "vo_text": "And the superpower nobody else has: thirty unified MCP tools. Control your entire social and WhatsApp stack directly from Claude, ChatGPT, Cursor, or n8n."
+    },
+    {
+      "id": "11",
+      "type": "beta_editorial",
+      "pad_before": 0.12,
+      "pad_after": 0.30,
+      "vo_text": "Right now, our Public Beta is completely free. Both flagship apps, zero markup, and all thirty MCP tools with no credit card required."
+    },
+    {
+      "id": "12",
+      "type": "minimal_outro",
+      "pad_before": 0.12,
+      "pad_after": 0.55,
+      "vo_text": "Build faster. Spend less. Start free today at flowcrisp.com."
+    }
+  ]
+}
