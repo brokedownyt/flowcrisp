@@ -150,6 +150,8 @@ async function handleGET(req: NextRequest) {
                 "instagram_basic",
                 "instagram_content_publish",
                 "instagram_manage_comments",
+                "instagram_manage_insights",
+                "instagram_manage_messages",
               ].includes(gs.scope)
             ) {
               for (const tid of gs.target_ids || []) {
