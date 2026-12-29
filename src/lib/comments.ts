@@ -592,14 +592,14 @@ export async function listUserSocialMetrics(
         return {
           accountId: acc.id,
           platform: acc.platform as "instagram" | "facebook",
-          username: acc.username || acc.display_name || "",
+          username: acc.username || acc.fullname || "",
           posts,
         };
       } catch (err) {
         return {
           accountId: acc.id,
           platform: acc.platform as "instagram" | "facebook",
-          username: acc.username || acc.display_name || "",
+          username: acc.username || acc.fullname || "",
           posts: [],
           error: err instanceof Error ? err.message : "Failed to fetch posts",
         };
