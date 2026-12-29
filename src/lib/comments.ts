@@ -20,6 +20,7 @@ export interface SocialPostSummary {
   likeCount: number;
   commentCount: number;
   viewCount: number | null;
+  insightsError?: string;
 }
 
 export interface SocialCommentReply {
@@ -284,33 +285,36 @@ async function fetchInstagramMediaViews(
   mediaId: string,
   accessToken: string,
   mediaType?: string
-): Promise<number | null> {
-  const metricsToTry =
+): Promise<{ views: number | null; error: string | null }> {
+  const queries =
     mediaType === "VIDEO" || mediaType === "REELS"
-      ? ["views", "plays"]
-      : ["views"];
+      ? ["metric=views", "metric=views&period=lifetime", "metric=plays"]
+      : ["metric=views", "metric=views&period=lifetime"];
 
-  for (const metric of metricsToTry) {
+  let lastErr: string | null = null;
+  for (const q of queries) {
     try {
       const url = `${graphBase}/${encodeURIComponent(
         mediaId
-      )}/insights?metric=${metric}&access_token=${encodeURIComponent(accessToken)}`;
+      )}/insights?${q}&access_token=${encodeURIComponent(accessToken)}`;
       const res = await fetch(url);
-      if (!res.ok) continue;
       const data = (await res.json()) as {
         data?: Array<{ values?: Array<{ value?: number }> }>;
-        error?: { message?: string };
+        error?: { message?: string; code?: number };
       };
-      if (data.error) continue;
+      if (!res.ok || data.error) {
+        lastErr = data.error?.message || `HTTP ${res.status}`;
+        continue;
+      }
       const val = data.data?.[0]?.values?.[0]?.value;
       if (typeof val === "number" && Number.isFinite(val)) {
-        return val;
+        return { views: val, error: null };
       }
-    } catch {
-      // Best-effort: insights permission may not be granted yet
+    } catch (err) {
+      lastErr = err instanceof Error ? err.message : "network error";
     }
   }
-  return null;
+  return { views: null, error: lastErr };
 }
 
 async function listInstagramAccountPosts(
@@ -354,12 +358,13 @@ async function listInstagramAccountPosts(
     rawItems.map((m, idx) =>
       idx < 15
         ? fetchInstagramMediaViews(graphBase, String(m.id), account.access_token, m.media_type)
-        : Promise.resolve(null)
+        : Promise.resolve({ views: null, error: null })
     )
   );
 
   return rawItems.map((m, idx) => {
     const caption = m.caption || "";
+    const vr = viewResults[idx] || { views: null, error: null };
     return {
       id: String(m.id),
       platform: "instagram" as const,
@@ -373,7 +378,8 @@ async function listInstagramAccountPosts(
       publishedAt: m.timestamp || new Date().toISOString(),
       likeCount: Number(m.like_count || 0),
       commentCount: Number(m.comments_count || 0),
-      viewCount: viewResults[idx] ?? null,
+      viewCount: vr.views,
+      ...(vr.views == null && idx === 0 && vr.error ? { insightsError: vr.error } : {}),
     };
   });
 }
