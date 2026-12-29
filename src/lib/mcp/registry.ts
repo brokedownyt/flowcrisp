@@ -686,6 +686,105 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
   },
   {
     app: "social",
+    name: "flowcrisp_social_dashboard_summary",
+    description:
+      "[FlowCrisp Social] Get a complete Social Dashboard summary across all of the user's brand projects and connected accounts (connected platforms, last upload time, scheduled count, pending approval count, and recent failures).",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+    handler: async (userId) => {
+      const db = await ensureDb();
+      const [projRes, accRes, postRes] = await Promise.all([
+        db.execute({
+          sql: "SELECT id, name, slug, color FROM social_projects WHERE user_id = ? ORDER BY created_at ASC",
+          args: [userId],
+        }),
+        db.execute({
+          sql: "SELECT id, project_id, platform, username, fullname FROM social_accounts WHERE user_id = ? ORDER BY created_at DESC",
+          args: [userId],
+        }),
+        db.execute({
+          sql: "SELECT id, account_id, platform, status, scheduled_time, published_at, created_at FROM posts WHERE user_id = ? ORDER BY created_at DESC LIMIT 500",
+          args: [userId],
+        }),
+      ]);
+
+      const now = Date.now();
+      const accounts = accRes.rows.map((r) => ({
+        id: String(r.id),
+        projectId: r.project_id ? String(r.project_id) : null,
+        platform: String(r.platform),
+        username: String(r.username || ""),
+        fullname: String(r.fullname || ""),
+      }));
+      const posts = postRes.rows.map((r) => ({
+        id: String(r.id),
+        accountId: String(r.account_id),
+        platform: String(r.platform),
+        status: String(r.status),
+        scheduledTime: r.scheduled_time ? String(r.scheduled_time) : null,
+        publishedAt: r.published_at ? String(r.published_at) : null,
+        createdAt: String(r.created_at),
+      }));
+
+      const projects = projRes.rows.map((p) => {
+        const pid = String(p.id);
+        const pAccs = accounts.filter((a) => a.projectId === pid);
+        const accIds = new Set(pAccs.map((a) => a.id));
+        const pPosts = posts.filter((x) => accIds.has(x.accountId));
+        const lastPub =
+          pPosts
+            .filter((x) => x.status === "published")
+            .map((x) => x.publishedAt || x.scheduledTime || x.createdAt)
+            .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] ||
+          null;
+        return {
+          id: pid,
+          name: String(p.name),
+          slug: String(p.slug),
+          accounts: pAccs.map((a) => ({
+            id: a.id,
+            platform: a.platform,
+            username: a.username,
+          })),
+          lastPublishedAt: lastPub,
+          scheduledCount: pPosts.filter(
+            (x) =>
+              x.status === "scheduled" &&
+              x.scheduledTime &&
+              new Date(x.scheduledTime).getTime() > now
+          ).length,
+          pendingApprovalCount: pPosts.filter(
+            (x) => x.status === "pending_approval"
+          ).length,
+          failed7dCount: pPosts.filter(
+            (x) =>
+              x.status === "failed" &&
+              now - new Date(x.scheduledTime || x.createdAt).getTime() <=
+                7 * 86400000
+          ).length,
+        };
+      });
+
+      return {
+        totalProjects: projects.length,
+        totalAccounts: accounts.length,
+        pendingApprovalTotal: posts.filter(
+          (x) => x.status === "pending_approval"
+        ).length,
+        scheduledUpcomingTotal: posts.filter(
+          (x) =>
+            x.status === "scheduled" &&
+            x.scheduledTime &&
+            new Date(x.scheduledTime).getTime() > now
+        ).length,
+        projects,
+      };
+    },
+  },
+  {
+    app: "social",
     name: "flowcrisp_reply_to_comment",
     description:
       "[FlowCrisp Social] Post a reply to a viewer comment on a connected Instagram post/Reel or Facebook Page post.",

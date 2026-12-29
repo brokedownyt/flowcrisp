@@ -56,6 +56,7 @@ import {
 import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 import CommentsReader from "@/components/CommentsReader";
 import IgMessagesPanel from "@/components/IgMessagesPanel";
+import SocialDashboardPanel from "@/components/SocialDashboardPanel";
 import WhatsAppPanel, { type WhatsAppSubTab } from "@/components/WhatsAppPanel";
 import { PricingBundleBuilder } from "@/components/marketing/PricingBundleBuilder";
 import EditPostModal from "@/components/EditPostModal";
@@ -66,6 +67,7 @@ import { PROJECT_COLORS, type SocialProjectItem } from "@/lib/projects.shared";
 
 type TabId =
   | "overview"
+  | "social-dashboard"
   | "compose"
   | "whatsapp"
   | "queue"
@@ -667,6 +669,7 @@ export default function DashboardClient() {
   }, [loadAll]);
 
   const socialTabIds: TabId[] = [
+    "social-dashboard",
     "compose",
     "calendar",
     "queue",
@@ -679,6 +682,7 @@ export default function DashboardClient() {
   const selectTab = useCallback((nextTab: TabId) => {
     setActiveTab(nextTab);
     if (
+      nextTab === "social-dashboard" ||
       nextTab === "compose" ||
       nextTab === "calendar" ||
       nextTab === "queue" ||
@@ -723,16 +727,19 @@ export default function DashboardClient() {
   }, [showToast]);
 
   useEffect(() => {
-    if (activeTab === "analytics") {
+    if (activeTab === "analytics" || activeTab === "social-dashboard") {
       loadAnalytics();
     }
   }, [activeTab, loadAnalytics]);
 
   useEffect(() => {
     const rawTab = searchParams.get("tab");
-    const tab = (rawTab === "social" ? "compose" : rawTab) as TabId | null;
+    const tab = (
+      rawTab === "social" ? "social-dashboard" : rawTab
+    ) as TabId | null;
     const validTabs: TabId[] = [
       "overview",
+      "social-dashboard",
       "compose",
       "whatsapp",
       "queue",
@@ -749,6 +756,7 @@ export default function DashboardClient() {
     if (resolvedTab) {
       setActiveTab(resolvedTab);
       if (
+        resolvedTab === "social-dashboard" ||
         resolvedTab === "compose" ||
         resolvedTab === "calendar" ||
         resolvedTab === "queue" ||
@@ -1323,6 +1331,7 @@ export default function DashboardClient() {
     label: string;
     icon: React.ReactNode;
   }> = [
+    { id: "social-dashboard", label: "Dashboard", icon: <LayoutDashboard className="h-3.5 w-3.5" /> },
     { id: "compose", label: "Compose & Schedule", icon: <Send className="h-3.5 w-3.5" /> },
     { id: "calendar", label: "Calendar", icon: <CalendarDays className="h-3.5 w-3.5" /> },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-3.5 w-3.5" /> },
@@ -1787,6 +1796,22 @@ export default function DashboardClient() {
               );
             })()}
           </div>
+        )}
+
+        {/* SOCIAL APP DASHBOARD */}
+        {activeTab === "social-dashboard" && (
+          <SocialDashboardPanel
+            projects={projects}
+            accounts={accounts}
+            posts={posts}
+            youtubeChannels={analyticsChannels}
+            socialAnalytics={socialAnalytics}
+            analyticsLoading={analyticsLoading}
+            onRefreshLive={loadAnalytics}
+            onSelectProject={(projectId) => setActiveProject(projectId)}
+            onNavigateTab={(tab) => selectTab(tab)}
+            onOpenConnect={() => setShowConnectModal(true)}
+          />
         )}
 
         {/* OVERVIEW */}
