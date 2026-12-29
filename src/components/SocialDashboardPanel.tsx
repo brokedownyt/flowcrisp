@@ -33,17 +33,17 @@ interface AccountItem {
 
 interface PostItem {
   id: string;
-  account_id: string;
+  accountId: string;
+  accountFullname?: string;
   platform: string;
-  account_username?: string;
-  account_fullname?: string;
   text: string;
+  target?: { title?: string; [key: string]: unknown };
   status: string;
-  scheduled_time: string | null;
-  published_at?: string | null;
-  published_url: string | null;
-  error_message: string | null;
-  created_at: string;
+  scheduledTime: string | null;
+  publishedAt?: string | null;
+  publicUrl: string | null;
+  errorMessage: string | null;
+  createdAt: string;
 }
 
 interface YtChannelMetric {
@@ -223,7 +223,7 @@ export default function SocialDashboardPanel({
       posts.filter(
         (p) =>
           p.status === "failed" &&
-          Date.now() - new Date(p.scheduled_time || p.created_at).getTime() <=
+          Date.now() - new Date(p.scheduledTime || p.createdAt).getTime() <=
             7 * 86400000
       ),
     [posts]
@@ -234,13 +234,13 @@ export default function SocialDashboardPanel({
         .filter(
           (p) =>
             (p.status === "scheduled" || p.status === "pending_approval") &&
-            p.scheduled_time &&
-            new Date(p.scheduled_time).getTime() > Date.now()
+            p.scheduledTime &&
+            new Date(p.scheduledTime).getTime() > Date.now()
         )
         .sort(
           (a, b) =>
-            new Date(a.scheduled_time || 0).getTime() -
-            new Date(b.scheduled_time || 0).getTime()
+            new Date(a.scheduledTime || 0).getTime() -
+            new Date(b.scheduledTime || 0).getTime()
         ),
     [posts]
   );
@@ -251,7 +251,7 @@ export default function SocialDashboardPanel({
           p.status === "published" &&
           Date.now() -
             new Date(
-              p.published_at || p.scheduled_time || p.created_at
+              p.publishedAt || p.scheduledTime || p.createdAt
             ).getTime() <=
             7 * 86400000
       ),
@@ -286,13 +286,13 @@ export default function SocialDashboardPanel({
 
     return groups.map((g) => {
       const accIds = new Set(g.accounts.map((a) => a.id));
-      const gPosts = posts.filter((p) => accIds.has(p.account_id));
+      const gPosts = posts.filter((p) => accIds.has(p.accountId));
 
       // Latest publish timestamp across FlowCrisp posts + live YT/IG/FB feeds
       const pubDates: string[] = [];
       for (const p of gPosts) {
         if (p.status === "published") {
-          const dt = p.published_at || p.scheduled_time || p.created_at;
+          const dt = p.publishedAt || p.scheduledTime || p.createdAt;
           if (dt) pubDates.push(dt);
         }
       }
@@ -313,20 +313,20 @@ export default function SocialDashboardPanel({
           .filter(
             (p) =>
               (p.status === "scheduled" || p.status === "pending_approval") &&
-              p.scheduled_time &&
-              new Date(p.scheduled_time).getTime() > Date.now()
+              p.scheduledTime &&
+              new Date(p.scheduledTime).getTime() > Date.now()
           )
           .sort(
             (a, b) =>
-              new Date(a.scheduled_time || 0).getTime() -
-              new Date(b.scheduled_time || 0).getTime()
+              new Date(a.scheduledTime || 0).getTime() -
+              new Date(b.scheduledTime || 0).getTime()
           )[0] || null;
 
       const schedCount = gPosts.filter(
         (p) =>
           p.status === "scheduled" &&
-          p.scheduled_time &&
-          new Date(p.scheduled_time).getTime() > Date.now()
+          p.scheduledTime &&
+          new Date(p.scheduledTime).getTime() > Date.now()
       ).length;
       const approvalCount = gPosts.filter(
         (p) => p.status === "pending_approval"
@@ -334,7 +334,7 @@ export default function SocialDashboardPanel({
       const failCount = gPosts.filter(
         (p) =>
           p.status === "failed" &&
-          Date.now() - new Date(p.scheduled_time || p.created_at).getTime() <=
+          Date.now() - new Date(p.scheduledTime || p.createdAt).getTime() <=
             7 * 86400000
       ).length;
 
@@ -467,12 +467,12 @@ export default function SocialDashboardPanel({
     for (const p of posts) {
       if (p.status !== "published") continue;
       addItem(
-        p.account_id,
+        p.accountId,
         p.platform,
-        p.text.slice(0, 90),
-        p.published_at || p.scheduled_time || p.created_at,
+        (p.target?.title || p.text || "").slice(0, 90),
+        p.publishedAt || p.scheduledTime || p.createdAt,
         null,
-        p.published_url
+        p.publicUrl
       );
     }
 
@@ -568,8 +568,8 @@ export default function SocialDashboardPanel({
             {scheduledUpcoming.length}
           </p>
           <p className="mt-0.5 text-[11px] text-zinc-500">
-            {scheduledUpcoming[0]?.scheduled_time
-              ? `Next ${untilEn(scheduledUpcoming[0].scheduled_time)}`
+            {scheduledUpcoming[0]?.scheduledTime
+              ? `Next ${untilEn(scheduledUpcoming[0].scheduledTime)}`
               : "Nothing queued"}
           </p>
         </div>
@@ -743,10 +743,10 @@ export default function SocialDashboardPanel({
                   {/* Queue & Next scheduled footer */}
                   <div className="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-[11px]">
                     <div className="text-zinc-400 truncate">
-                      {pc.nextPost?.scheduled_time ? (
+                      {pc.nextPost?.scheduledTime ? (
                         <span className="inline-flex items-center gap-1 text-sky-300">
                           <CalendarClock className="h-3 w-3 shrink-0" />
-                          Next {untilEn(pc.nextPost.scheduled_time)} ({pc.schedCount})
+                          Next {untilEn(pc.nextPost.scheduledTime)} ({pc.schedCount})
                         </span>
                       ) : (
                         <span className="text-zinc-500">Nothing scheduled</span>
@@ -935,8 +935,8 @@ export default function SocialDashboardPanel({
                   </div>
                   <p className="text-[11px] text-zinc-400 mt-0.5">
                     Last upload: {g.lastUpload ? agoEn(g.lastUpload) : "Never"} ·{" "}
-                    {g.nextPost?.scheduled_time
-                      ? `Next ${untilEn(g.nextPost.scheduled_time)}`
+                    {g.nextPost?.scheduledTime
+                      ? `Next ${untilEn(g.nextPost.scheduledTime)}`
                       : "Nothing scheduled"}
                   </p>
                 </div>
@@ -969,7 +969,7 @@ export default function SocialDashboardPanel({
               </p>
             ) : (
               scheduledUpcoming.slice(0, 15).map((p) => {
-                const acc = accountById.get(p.account_id);
+                const acc = accountById.get(p.accountId);
                 const proj = acc?.project_id
                   ? projectById.get(acc.project_id)
                   : null;
@@ -980,11 +980,11 @@ export default function SocialDashboardPanel({
                   >
                     <div className="w-16 shrink-0 rounded-lg bg-indigo-500/10 border border-indigo-500/20 py-1.5 text-center">
                       <p className="text-xs font-bold text-indigo-300 leading-tight">
-                        {p.scheduled_time ? timeShort(p.scheduled_time) : "—"}
+                        {p.scheduledTime ? timeShort(p.scheduledTime) : "—"}
                       </p>
                       <p className="text-[10px] text-indigo-400/70">
-                        {p.scheduled_time
-                          ? dayLabel(p.scheduled_time).split("·")[0].trim()
+                        {p.scheduledTime
+                          ? dayLabel(p.scheduledTime).split("·")[0].trim()
                           : ""}
                       </p>
                     </div>
@@ -995,7 +995,7 @@ export default function SocialDashboardPanel({
                         </span>
                         <span className="text-[11px] text-zinc-400 shrink-0 inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          {untilEn(p.scheduled_time)}
+                          {untilEn(p.scheduledTime)}
                         </span>
                       </div>
                       <p className="text-xs text-zinc-300 line-clamp-1">
