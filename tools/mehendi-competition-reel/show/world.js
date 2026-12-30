@@ -75,6 +75,10 @@ export async function build(ctx, { parent } = {}) {
   sky.bake('gold', .56);
   // Also bake under mehendi_gold so ctx.setState('mehendi_gold') uses this exact sky env!
   sky.bake('mehendi_gold', .56);
+  // evening sky of the finale: deep violet above, rose and amber at the horizon
+  const C = (r, g, b) => new THREE.Color(r, g, b);
+  SKY.SKIES.mehendi_dusk = { ...SKY.SKIES.gold, zen: C(.030, .022, .17), mid: C(.16, .06, .34), hor: C(.95, .34, .36), glow: C(1.5, .6, .4), glowAmt: .3, cloudLit: C(.80, .32, .50), cloudSh: C(.12, .06, .26), rim: C(1.2, .5, .5), base: C(.9, .3, .35), baseAmt: .5, cover: .34, cirrus: .10, disc: 6 };
+  sky.set('mehendi_dusk'); sky.bake('mehendi_dusk', .9); sky.set('gold'); let skyNow = 'gold';
 
   // 2. Courtyard Ground + Extended Landscape
   const tileMat = ML.get('paving_tiles', { col: '#d8b48e', tile: 1.5 }, ctx);
@@ -348,7 +352,8 @@ export async function build(ctx, { parent } = {}) {
   }));
   group.add(floatPetals);
 
-  function set({ t = 0, celebration = 0 } = {}) {
+  function set({ t = 0, celebration = 0, dusk = false } = {}) {
+    const want = dusk ? 'mehendi_dusk' : 'gold'; if (want !== skyNow) { skyNow = want; sky.set(want); }
     sky.drift(t * .018);
     sky.update?.();
     foliage.set?.({ t });

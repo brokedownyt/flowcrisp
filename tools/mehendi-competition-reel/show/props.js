@@ -6,10 +6,16 @@ import * as THREE from 'three';
 import * as M from '../../../engine/kit/mat.js';
 import * as ML from '../../../engine/materials/lib.js';
 import { sparks } from '../../../engine/kit/impact_sparks.js';
-import { THINGS, ss, clamp } from './plan.js';
+import { THINGS, HIT, CUT1, CUT3, drawU, drawTip, ss, clamp } from './plan.js';
+import { pop, kick } from './fx.js';
 
 const { G } = M;
 const PI = Math.PI, TAU = PI * 2;
+
+// five-pointed star and tick drawn by hand (fonts of render machines have no such signs)
+function star(c, x, y, r, col) { c.save(); c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, q = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.restore(); }
+function tick(c, x, y, r, col) { c.save(); c.strokeStyle = col; c.lineWidth = r * .42; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - r * .7, y); c.lineTo(x - r * .15, y + r * .55); c.lineTo(x + r * .8, y - r * .6); c.stroke(); c.restore(); }
+const pill = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
 
 function makeSignTexture({ w = 1024, h = 512, bg1 = '#9c164b', bg2 = '#6d0c33', border = '#f5c74c', draw }) {
   const cv = document.createElement('canvas');
@@ -59,7 +65,7 @@ function makeFramedBoard(w, h, tex, { frameCol = '#7a4324', emissive = .22 } = {
 }
 
 // ── Procedural Bridal Henna Hand Artwork Texture for the Opening Hero Easel! ──
-function makeHennaHandTexture() {
+function makeHennaHandTexture(bare = false) {
   const cv = document.createElement('canvas');
   cv.width = 768; cv.height = 1024;
   const c = cv.getContext('2d');
@@ -82,7 +88,7 @@ function makeHennaHandTexture() {
   c.strokeStyle = '#f5c74c'; c.lineWidth = 5;
   c.strokeRect(104, 66, 560, 74);
   c.fillStyle = '#fff9eb';
-  c.font = 'bold 42px Georgia, serif';
+  c.font = 'bold 42px MhFont, sans-serif';
   c.textAlign = 'center';
   c.fillText('ONLINE MEHENDI ART', 384, 117);
 
@@ -117,6 +123,7 @@ function makeHennaHandTexture() {
   c.fill();
   c.stroke();
 
+  if (!bare) {
   // Deep maroon-brown organic henna stain motifs!
   const henna = '#4f180b';
   const hennaMid = '#722612';
@@ -159,11 +166,12 @@ function makeHennaHandTexture() {
     c.beginPath(); c.moveTo(288, 720 + k * 24); c.lineTo(486, 860 + k * 24); c.stroke();
     c.beginPath(); c.moveTo(486, 720 + k * 24); c.lineTo(288, 860 + k * 24); c.stroke();
   }
+  }
   c.restore();
 
   // Bottom handle tag
   c.fillStyle = '#7e123e';
-  c.font = 'bold 34px sans-serif';
+  c.font = 'bold 34px MhFont, sans-serif';
   c.textAlign = 'center';
   c.fillText('@gulafsha_hennaacademy', 384, 962);
 
@@ -229,7 +237,7 @@ function makeTrophy(metalCol, scale = 1.0, labelText = '1ST') {
     w: 256, h: 128, bg1: '#f5cb52', bg2: '#c98e1e', border: '#5c2d0c',
     draw(c, w, h) {
       c.fillStyle = '#3a1608';
-      c.font = 'bold 68px sans-serif';
+      c.font = 'bold 68px MhFont, sans-serif';
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(labelText, w / 2, h / 2 + 4);
     },
@@ -284,7 +292,7 @@ function makeCashBundle() {
     w: 256, h: 128, bg1: '#2e8b57', bg2: '#1f6a40', border: '#e8d27d',
     draw(c, w, h) {
       c.fillStyle = '#fff9d6';
-      c.font = 'bold 64px sans-serif';
+      c.font = 'bold 64px MhFont, sans-serif';
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText('₹ CASH', w / 2, h / 2 + 2);
     },
@@ -324,7 +332,12 @@ export function build(ctx, { parent } = {}) {
   const ledge = G.mesh(G.rbox(.92, .06, .16, .012), woodDark, 0, .58, .14);
   ledge.castShadow = true;
   easelGroup.add(ledge);
-  const artBoard = makeFramedBoard(.82, 1.06, makeHennaHandTexture(), { frameCol: '#7b3c1c', emissive: .24 });
+  const artBare = makeHennaHandTexture(true).image, artFull = makeHennaHandTexture().image, artCv = document.createElement('canvas');
+  artCv.width = 768; artCv.height = 1024; const artC = artCv.getContext('2d'); artC.drawImage(artFull, 0, 0);
+  const artTex = new THREE.CanvasTexture(artCv); artTex.colorSpace = THREE.SRGBColorSpace; artTex.anisotropy = 8; let artU = 1;
+  // the design grows out of the middle of the palm behind the tip of the cone
+  const setArt = u => { if (u === artU) return; artU = u; artC.drawImage(artBare, 0, 0); if (u > 0) { artC.save(); artC.beginPath(); artC.arc(384, 555, 520 * u, 0, TAU); artC.clip(); artC.drawImage(artFull, 0, 0); artC.restore(); } artTex.needsUpdate = true; };
+  const artBoard = makeFramedBoard(.82, 1.06, artTex, { frameCol: '#7b3c1c', emissive: .24 });
   artBoard.position.set(0, 1.12, .13);
   artBoard.rotation.x = -.13;
   easelGroup.add(artBoard);
@@ -339,19 +352,21 @@ export function build(ctx, { parent } = {}) {
     w: 1400, h: 420, bg1: '#b8195a', bg2: '#780e3b', border: '#f7cb4d',
     draw(c, w, h) {
       c.fillStyle = '#ffe285';
-      c.font = 'bold 62px Georgia, serif';
+      c.font = '800 64px MhFont, sans-serif';
       c.textAlign = 'center';
-      c.fillText('HENNA ACADEMY BY GULAFSHA', w / 2, 145);
+      c.fillText('HENNA ACADEMY BY GULAFSHA', w / 2, 118);
       c.fillStyle = '#ffffff';
-      c.font = '900 94px sans-serif';
-      c.fillText('FREE ONLINE MEHENDI', w / 2, 265);
+      c.font = '900 104px MhFont, sans-serif';
+      c.fillText('FREE ONLINE', w / 2, 224);
+      c.fillText('MEHENDI COMPETITION', w / 2, 324, w - 110);
       c.fillStyle = '#ffd562';
-      c.font = 'bold 48px sans-serif';
-      c.fillText('★  ART  •  CREATIVITY  •  TRADITION  ★', w / 2, 348);
+      c.font = '700 38px MhFont, sans-serif';
+      c.fillText('ART  •  CREATIVITY  •  TRADITION', w / 2, 376);
+      star(c, w / 2 - 430, 363, 20, '#ffd562'); star(c, w / 2 + 430, 363, 20, '#ffd562');
     },
   });
   const grandBanner = makeFramedBoard(4.3, 1.28, bannerTex, { frameCol: '#692a14', emissive: .30 });
-  grandBanner.position.set(-0.2, 3.36, -3.32);
+  grandBanner.position.set(-0.2, 3.30, -2.92);
   group.add(grandBanner);
 
   // ── D. 3-Tier Velvet & Marble Prize Podium (Scene 3: 1st, 2nd, 3rd Cash Prize + Certificate!) ──
@@ -392,13 +407,13 @@ export function build(ctx, { parent } = {}) {
     w: 768, h: 512, bg1: '#fff9ea', bg2: '#f4e4bc', border: '#cf9526',
     draw(c, w, h) {
       c.fillStyle = '#9b1648';
-      c.font = 'bold 58px Georgia, serif'; c.textAlign = 'center';
-      c.fillText('CERTIFICATE', w / 2, 128);
+      c.font = 'bold 58px MhFont, sans-serif'; c.textAlign = 'center';
+      c.fillText('1ST  •  2ND  •  3RD', w / 2, 128);
       c.fillStyle = '#573216';
-      c.font = 'bold 36px sans-serif';
-      c.fillText('CASH PRIZE + PARTICIPATION', w / 2, 200);
+      c.font = 'bold 36px MhFont, sans-serif';
+      c.fillText('CASH PRIZE + CERTIFICATE', w / 2, 200);
       c.fillStyle = '#b91b5b';
-      c.font = '900 66px sans-serif';
+      c.font = '900 66px MhFont, sans-serif';
       c.fillText('100% FREE ENTRY', w / 2, 315);
       // Gold ribbon seal
       c.beginPath(); c.arc(w / 2, 412, 42, 0, TAU); c.fillStyle = '#f1b92e'; c.fill();
@@ -478,14 +493,15 @@ export function build(ctx, { parent } = {}) {
     w: 1024, h: 480, bg1: '#126342', bg2: '#093d27', border: '#f5c74c',
     draw(c, w, h) {
       c.fillStyle = '#ffe484';
-      c.font = 'bold 58px sans-serif'; c.textAlign = 'center';
-      c.fillText('★  TOP 5 PARTICIPANTS  ★', w / 2, 130);
+      c.font = 'bold 58px MhFont, sans-serif'; c.textAlign = 'center';
+      c.fillText('TOP 5 PARTICIPANTS', w / 2, 130);
+      star(c, 112, 110, 32, '#ffe484'); star(c, w - 112, 110, 32, '#ffe484');
       c.fillStyle = '#ffffff';
-      c.font = '900 92px sans-serif';
-      c.fillText('FREE MIXOLOGY', w / 2, 258);
+      c.font = '900 92px MhFont, sans-serif';
+      c.fillText('MIXOLOGY CLASS', w / 2, 252, w - 110);
       c.fillStyle = '#a8f5c2';
-      c.font = 'bold 54px sans-serif';
-      c.fillText('PAID CLASS SEAT — FREE!', w / 2, 355);
+      c.font = 'bold 54px MhFont, sans-serif';
+      c.fillText('PAID CLASS  •  SEAT FREE!', w / 2, 355, w - 130);
     },
   });
   const mixSign = makeFramedBoard(1.92, .94, mixTex, { frameCol: '#4b2a14', emissive: .28 });
@@ -510,14 +526,14 @@ export function build(ctx, { parent } = {}) {
   const cal11Tex = makeSignTexture({
     w: 512, h: 640, bg1: '#c81c59', bg2: '#890e39', border: '#ffd257',
     draw(c, w, h) {
-      c.fillStyle = '#ffe594'; c.font = 'bold 48px sans-serif'; c.textAlign = 'center';
+      c.fillStyle = '#ffe594'; c.font = 'bold 48px MhFont, sans-serif'; c.textAlign = 'center';
       c.fillText('LAST DATE', w / 2, 128);
-      c.fillStyle = '#ffffff'; c.font = '900 185px sans-serif';
+      c.fillStyle = '#ffffff'; c.font = '900 185px MhFont, sans-serif';
       c.fillText('11', w / 2, 345);
-      c.fillStyle = '#ffd257'; c.font = '900 78px sans-serif';
+      c.fillStyle = '#ffd257'; c.font = '900 78px MhFont, sans-serif';
       c.fillText('JANUARY', w / 2, 468);
-      c.fillStyle = '#ffe5e5'; c.font = 'bold 34px sans-serif';
-      c.fillText('FREE REGISTRATION', w / 2, 558);
+      c.fillStyle = '#ffe5e5'; c.font = '800 38px MhFont, sans-serif';
+      c.fillText('REGISTRATION', w / 2, 558);
     },
   });
   const cal11 = makeFramedBoard(.76, .96, cal11Tex, { frameCol: '#692a14', emissive: .28 });
@@ -529,14 +545,14 @@ export function build(ctx, { parent } = {}) {
   const cal12Tex = makeSignTexture({
     w: 512, h: 640, bg1: '#f0a61c', bg2: '#b86c08', border: '#fff2be',
     draw(c, w, h) {
-      c.fillStyle = '#4a1406'; c.font = 'bold 46px sans-serif'; c.textAlign = 'center';
+      c.fillStyle = '#4a1406'; c.font = 'bold 46px MhFont, sans-serif'; c.textAlign = 'center';
       c.fillText('COMPETITION', w / 2, 128);
-      c.fillStyle = '#ffffff'; c.font = '900 185px sans-serif';
+      c.fillStyle = '#ffffff'; c.font = '900 185px MhFont, sans-serif';
       c.fillText('12', w / 2, 345);
-      c.fillStyle = '#4a1406'; c.font = '900 78px sans-serif';
+      c.fillStyle = '#4a1406'; c.font = '900 78px MhFont, sans-serif';
       c.fillText('JANUARY', w / 2, 468);
-      c.fillStyle = '#fff9df'; c.font = 'bold 34px sans-serif';
-      c.fillText('ONLINE • INDIA ONLY', w / 2, 558);
+      c.fillStyle = '#fff9df'; c.font = '800 38px MhFont, sans-serif';
+      c.fillText('ONLINE  •  FREE', w / 2, 558);
     },
   });
   const cal12 = makeFramedBoard(.76, .96, cal12Tex, { frameCol: '#692a14', emissive: .28 });
@@ -546,21 +562,21 @@ export function build(ctx, { parent } = {}) {
 
   // Center Bouncing Glowing ? MYSTERY THEME ? Box / Scroll
   const mysteryGroup = new THREE.Group();
-  mysteryGroup.position.set(0, 1.04, .24);
+  mysteryGroup.position.set(0, 2.36, .10);
   const mysTex = makeSignTexture({
     w: 512, h: 512, bg1: '#591678', bg2: '#2d0842', border: '#ffd257',
     draw(c, w, h) {
-      c.fillStyle = '#ffd257'; c.font = '900 220px Georgia, serif'; c.textAlign = 'center';
+      c.fillStyle = '#ffd257'; c.font = '900 220px MhFont, sans-serif'; c.textAlign = 'center';
       c.fillText('?', w / 2, 285);
-      c.fillStyle = '#ffffff'; c.font = 'bold 46px sans-serif';
+      c.fillStyle = '#ffffff'; c.font = 'bold 46px MhFont, sans-serif';
       c.fillText('THEME ON', w / 2, 385);
-      c.fillStyle = '#ff98c4'; c.font = 'bold 46px sans-serif';
+      c.fillStyle = '#ff98c4'; c.font = 'bold 46px MhFont, sans-serif';
       c.fillText('12 JAN!', w / 2, 445);
     },
   });
-  const mysBox = makeFramedBoard(.54, .54, mysTex, { frameCol: '#d99a26', emissive: .36 });
+  const mysBox = makeFramedBoard(.80, .80, mysTex, { frameCol: '#d99a26', emissive: .36 });
   const mysGlow = new THREE.Mesh(new THREE.OctahedronGeometry(.13, 0), M.lampGlow(1.2));
-  mysGlow.position.set(0, .36, 0);
+  mysGlow.position.set(0, .56, 0);
   mysteryGroup.add(mysBox, mysGlow);
   calGroup.add(mysteryGroup);
   group.add(calGroup);
@@ -570,46 +586,29 @@ export function build(ctx, { parent } = {}) {
   phoneGroup.position.set(0.02, 1.28, 0.78);
   const phoneBody = G.mesh(G.rbox(.64, 1.18, .055, .035), M.paint('#1b1822', { rough: .18, coat: 1, metal: .4 }), 0, 0, 0);
   const phoneRim = G.mesh(G.rbox(.67, 1.21, .042, .038), brassMat, 0, 0, -.005);
-  const phoneTex = makeSignTexture({
-    w: 600, h: 1100, bg1: '#f3dce6', bg2: '#e7c6d6', border: '#a8124b',
-    draw(c, w, h) {
-      // Instagram-style header bar
-      c.fillStyle = '#b31250';
-      c.fillRect(34, 48, w - 68, 128);
-      c.fillStyle = '#ffffff';
-      c.font = 'bold 44px sans-serif'; c.textAlign = 'center';
-      c.fillText('INSTAGRAM', w / 2, 102);
-      c.fillStyle = '#ffe594';
-      c.font = 'bold 36px sans-serif';
-      c.fillText('LIMITED SEATS!', w / 2, 154);
-      // High-contrast deep plum handle
-      c.fillStyle = '#1f0410';
-      c.font = '900 50px sans-serif';
-      c.fillText('@gulafsha_', w / 2, 292);
-      c.fillText('hennaacademy', w / 2, 354);
-      // Follow pill
-      c.fillStyle = '#0b686c';
-      c.fillRect(96, 420, 408, 98);
-      c.fillStyle = '#ffffff'; c.font = '900 50px sans-serif';
-      c.fillText('✓  FOLLOW', w / 2, 486);
-      // Big bright DM "JOIN" button!
-      c.fillStyle = '#b80c4c';
-      c.fillRect(64, 585, 472, 182);
-      c.strokeStyle = '#ffd04d'; c.lineWidth = 10;
-      c.strokeRect(64, 585, 472, 182);
-      c.fillStyle = '#ffffff'; c.font = '900 76px sans-serif';
-      c.fillText('DM "JOIN"', w / 2, 698);
-      // Dates reminder
-      c.fillStyle = '#2d0518'; c.font = '900 44px sans-serif';
-      c.fillText('LAST DATE: 11 JAN', w / 2, 875);
-      c.fillStyle = '#6e3000'; c.font = '900 44px sans-serif';
-      c.fillText('COMPETITION: 12 JAN', w / 2, 938);
-      c.fillStyle = '#084726'; c.font = '900 44px sans-serif';
-      c.fillText('100% FREE ENTRY!', w / 2, 1008);
-    },
-  });
+  // the screen: profile, Follow, then a chat where JOIN is typed and sent. Redrawn only when its state changes
+  const phCv = document.createElement('canvas'); phCv.width = 720; phCv.height = 1340; const pc = phCv.getContext('2d');
+  const phoneTex = new THREE.CanvasTexture(phCv); phoneTex.colorSpace = THREE.SRGBColorSpace; phoneTex.anisotropy = 8; let phKey = '';
+  function setPhone(followed, typed, sent) {
+    const key = [followed, typed, sent].join(); if (key === phKey) return; phKey = key; const c = pc, w = 720, h = 1340;
+    const F = (s, wt = 700) => { c.font = `${wt} ${s}px MhFont, sans-serif`; };
+    const ig = (x0, y0, x1, y1) => { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#f9a13a'); g.addColorStop(.5, '#e0286d'); g.addColorStop(1, '#8a2fb8'); return g; };
+    c.fillStyle = '#fffaf6'; c.fillRect(0, 0, w, h); c.textBaseline = 'middle'; c.textAlign = 'center';
+    c.fillStyle = '#26101c'; F(45, 800); c.fillText('gulafsha_hennaacademy', w / 2, 76, w - 70); c.fillStyle = '#ecd9df'; c.fillRect(0, 128, w, 4);
+    c.fillStyle = ig(200, 160, 520, 420); c.beginPath(); c.arc(w / 2, 288, 126, 0, TAU); c.fill(); c.fillStyle = '#fffaf6'; c.beginPath(); c.arc(w / 2, 288, 112, 0, TAU); c.fill(); c.fillStyle = '#8c123f'; c.beginPath(); c.arc(w / 2, 288, 102, 0, TAU); c.fill();
+    c.save(); c.translate(w / 2, 288); for (let i = 0; i < 12; i++) { c.rotate(TAU / 12); c.fillStyle = i % 2 ? '#ffd257' : '#ffb0c8'; c.beginPath(); c.ellipse(0, -58, 13, 30, 0, 0, TAU); c.fill(); } c.fillStyle = '#ffd257'; c.beginPath(); c.arc(0, 0, 25, 0, TAU); c.fill(); c.restore();
+    c.fillStyle = '#26101c'; F(43, 800); c.fillText('FREE Online Mehendi', w / 2, 466, w - 60); c.fillText('Competition', w / 2, 516);
+    c.fillStyle = followed ? '#e9dfe3' : '#0a7cf0'; pill(c, 90, 566, w - 180, 104, 26); c.fill(); c.fillStyle = followed ? '#26101c' : '#ffffff'; F(52, 800); c.fillText(followed ? 'Following' : 'Follow', w / 2 - (followed ? 26 : 0), 620); if (followed) tick(c, w / 2 + 152, 618, 24, '#1c9a57');
+    c.fillStyle = '#f3e4e8'; pill(c, 40, 716, 560, 196, 40); c.fill(); c.textAlign = 'left'; c.fillStyle = '#26101c'; F(37, 700); c.fillText('Last date: 11 January', 76, 768, 490); c.fillText('Competition: 12 January', 76, 816, 490); c.fillStyle = '#b3124f'; F(37, 800); c.fillText('Entry FREE  •  Seats limited', 76, 864, 490);
+    if (sent) { c.fillStyle = ig(330, 950, 690, 1090); pill(c, 330, 948, 350, 140, 56); c.fill(); c.fillStyle = '#ffffff'; F(82, 900); c.textAlign = 'center'; c.fillText('JOIN', 505, 1022); }
+    c.strokeStyle = '#d9c2ca'; c.lineWidth = 5; c.fillStyle = '#ffffff'; pill(c, 36, 1150, w - 72, 128, 64); c.fill(); c.stroke();
+    c.textAlign = 'left'; const tx = sent ? 0 : typed; F(tx ? 62 : 46, tx ? 800 : 600); c.fillStyle = tx ? '#26101c' : '#a68b95'; c.fillText(tx ? 'JOIN'.slice(0, tx) : 'Comment ya DM...', 82, 1217);
+    c.fillStyle = ig(560, 1160, 680, 1270); c.beginPath(); c.arc(w - 104, 1214, 50, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(w - 124, 1190); c.lineTo(w - 76, 1214); c.lineTo(w - 124, 1238); c.closePath(); c.fill();
+    phoneTex.needsUpdate = true;
+  }
+  setPhone(false, 0, false);
   const screenMat = new THREE.MeshStandardMaterial({
-    map: phoneTex, roughness: .65, emissive: new THREE.Color('#ffffff'), emissiveMap: phoneTex, emissiveIntensity: .16,
+    map: phoneTex, roughness: .65, emissive: new THREE.Color('#ffffff'), emissiveMap: phoneTex, emissiveIntensity: .42,
   });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(.58, 1.08), screenMat);
   screen.position.z = .03;
@@ -619,6 +618,7 @@ export function build(ctx, { parent } = {}) {
 
   // ── H. Additive HDR Impact & Celebration Sparks (Engine Kit!) ──
   const sparkFX = sparks(ctx, { n: 220, parent: group });
+  sparkFX.mesh.material.color.setScalar(.22);   // glitter, not a white-out
 
   // World positions for camera focus targets
   const anchors = {
@@ -631,68 +631,44 @@ export function build(ctx, { parent } = {}) {
     phone:    () => new THREE.Vector3(0.02, 1.28, 0.78),
   };
 
+  const cashes = [cash1, cash2, cash3], P11 = cal11.position.clone(), P12 = cal12.position.clone(), PS = podSign.position.clone();
   function set(t, { empty = false } = {}) {
-    gulCone.group.visible = !empty && t < 15.60;
-    meeCone.group.visible = !empty && t < 15.60;
+    gulCone.group.visible = !empty && t < CUT1; meeCone.group.visible = !empty && t < CUT1;
 
-    // 1. Opening Easel golden draw glow tracing mandala
-    drawGlow.visible = !empty && t < 8.5;
-    if (drawGlow.visible) {
-      const a = t * 2.4;
-      drawGlow.position.set(Math.cos(a) * .16, 1.10 + Math.sin(a * 1.5) * .14, .14);
-    }
+    // 1. The henna design draws itself behind the glowing tip
+    setArt(empty ? 1 : drawU(t)); drawGlow.visible = !empty && t < 3.3;
+    if (drawGlow.visible) { const [x, y] = drawTip(t); drawGlow.position.set(x, 1.12 + y, .165 - y * .13); drawGlow.scale.setScalar(.45 + .12 * Math.sin(t * 22)); }
 
-    // 2. Prize Podium 1st/2nd/3rd Trophy Spring Pops!
-    const pop1 = ss(16.6, 17.2, t), pop2 = ss(17.5, 18.1, t), pop3 = ss(18.3, 18.9, t);
-    const bounce = (u, ts) => u <= 0 ? .01 : u < 1 ? u * (1 + .22 * Math.sin(u * PI)) : 1 + .035 * Math.sin((t - ts) * 3.2);
-    trophy1.scale.setScalar(empty ? 1 : bounce(pop1, 17.2));
-    trophy2.scale.setScalar(empty ? 1 : bounce(pop2, 18.1));
-    trophy3.scale.setScalar(empty ? 1 : bounce(pop3, 18.9));
-    trophy1.rotation.y = .15 * Math.sin(t * 1.4);
+    // 2. Trophies, cash and the prize board land on their words
+    const P = (o, t0, idle = 0) => { const u = empty ? 1 : pop(t, t0); o.visible = u > .001; o.scale.setScalar(Math.max(.001, u) * (1 + idle * Math.sin(t * 3))); };
+    P(trophy1, HIT.first, .012); P(trophy2, HIT.second, .012); P(trophy3, HIT.third, .012);
+    trophy1.rotation.y = TAU * (1 - Math.min(1, pop(t, HIT.first, 0, 3))) + .15 * Math.sin(t * 1.4); trophy2.rotation.y = -TAU * (1 - Math.min(1, pop(t, HIT.second, 0, 3))); trophy3.rotation.y = TAU * (1 - Math.min(1, pop(t, HIT.third, 0, 3)));
+    cashes.forEach((c, i) => P(c, HIT.cash + i * .09));
+    podSign.position.y = PS.y + .02 * Math.sin(t * 2); podSign.scale.setScalar(1 + .10 * kick(t, HIT.cert, 5) + .10 * kick(t, HIT.free, 5));
 
-    // 3. Mixology swirling spoon & rising emerald magic orbs
-    spoonGroup.rotation.y = t * 2.6;
-    pasteDisc.rotation.y = t * 1.4;
-    for (const ob of mixOrbs) {
-      const cyc = ((t * .75 + ob.ph) % 1.4) / 1.4;
-      const ang = t * 2.2 + ob.ph * 4;
-      ob.m.position.set(Math.cos(ang) * ob.r, 1.08 + cyc * .78, .05 + Math.sin(ang) * ob.r);
-      ob.m.scale.setScalar(Math.sin(cyc * PI) * (t >= 23.0 && t < 30.0 ? 1.3 : .6));
-    }
+    // 3. Mixology
+    spoonGroup.rotation.y = t * 2.6; pasteDisc.rotation.y = t * 1.4; const mk = 1 + 1.2 * kick(t, HIT.mix, 1.6);
+    for (const ob of mixOrbs) { const cyc = ((t * .75 + ob.ph) % 1.4) / 1.4, ang = t * 2.2 + ob.ph * 4; ob.m.position.set(Math.cos(ang) * ob.r * mk, 1.08 + cyc * .78, .05 + Math.sin(ang) * ob.r * mk); ob.m.scale.setScalar(Math.sin(cyc * PI) * .8 * mk); }
+    mixSign.scale.setScalar(1 + .12 * kick(t, HIT.top5, 5) + .10 * kick(t, HIT.seat, 5));
 
-    // 4. Calendar & Mystery Box energetic reveal!
-    const mysPop = ss(35.3, 36.1, t);
-    const mysHover = .06 * Math.sin(t * 3.8);
-    mysteryGroup.position.y = 1.04 + mysHover + mysPop * .18;
-    mysteryGroup.rotation.y = Math.sin(t * 2.2) * .18 + mysPop * TAU;
-    mysGlow.rotation.y = t * 3.5;
-    mysGlow.scale.setScalar(.8 + .4 * mysPop + .15 * Math.sin(t * 7));
+    // 4. Date boards drop in, each one swells on its own date; the mystery box bursts out above them
+    const drop = (o, p0, t0, tw) => { const u = empty ? 1 : pop(t, t0, 13, 7); o.visible = u > .001; o.position.set(p0.x, p0.y + 1.5 * (1 - u), p0.z + .10 * kick(t, tw, 2)); o.scale.setScalar(1 + .16 * kick(t, tw, 3)); };
+    drop(cal11, P11, HIT.b11, HIT.jan11); drop(cal12, P12, HIT.b12, HIT.jan12);
+    const mu = empty ? 1 : pop(t, HIT.theme, 12, 6); mysteryGroup.visible = mu > .001; mysteryGroup.scale.setScalar(Math.max(.001, mu)); mysteryGroup.position.y = 1.55 + .81 * Math.min(1.1, mu) + .04 * Math.sin(t * 3.4);
+    mysteryGroup.rotation.y = TAU * (1 - Math.min(1, pop(t, HIT.theme, 0, 2.6))) + .16 * Math.sin(t * 2.2); mysGlow.rotation.y = t * 3.5; mysGlow.scale.setScalar(.7 + .12 * Math.sin(t * 7));
 
-    // 5. Finale 3D Smartphone rise & pulse on DM "JOIN" tap!
-    phoneGroup.visible = !empty && t >= 41.15;
+    // 5. The phone rises, Follow is tapped, JOIN is typed and sent
+    phoneGroup.visible = !empty && t >= CUT3;
     if (phoneGroup.visible) {
-      const pIn = ss(41.2, 42.1, t);
-      const tap = Math.exp(-Math.pow((t - 44.85) / .22, 2));
-      phoneGroup.position.set(0.02, .46 + pIn * .82 + .03 * Math.sin(t * 2.6), 0.78);
-      phoneGroup.rotation.y = .09 * Math.sin(t * 1.5);
-      phoneGroup.scale.setScalar((.35 + .65 * pIn) * (1 + .09 * tap));
+      setPhone(t >= HIT.follow, Math.min(4, Math.max(0, Math.floor((t - HIT.type) / .22) + 1)), t >= HIT.join);
+      const u = pop(t, HIT.phone - .1, 9, 6), k = kick(t, HIT.follow, 9) + kick(t, HIT.join, 7);
+      phoneGroup.position.set(.02, .55 + .73 * u + .015 * Math.sin(t * 2.6), .78); phoneGroup.rotation.y = 2.2 * (1 - Math.min(1, u)) + .07 * Math.sin(t * 1.5); phoneGroup.scale.setScalar((.4 + .6 * u) * (1 + .06 * k));
     }
-    // Hide opening easel during finale so phone is 100% unobstructed hero!
-    easelGroup.visible = t < 41.15;
+    easelGroup.visible = t < CUT3;
 
-    // 6. Frame-pinned Additive HDR Sparkle Bursts synced to SFX & key words!
+    // 6. Sparks on the hits
     const hits = [];
-    if (!empty) {
-      hits.push({ t0: 0.45,  pos: [0.50, 1.15, 0.68], dir: [0, 1, .3], k: .85 });
-      hits.push({ t0: 1.85,  pos: [0.54, 1.18, 0.68], dir: [0, 1, .3], k: .75 });
-      hits.push({ t0: 16.75, pos: [-4.20, 1.45, -0.35], dir: [0, 1, 0], k: 1.0 });
-      hits.push({ t0: 17.65, pos: [-4.98, 1.15, -0.35], dir: [0, 1, 0], k: .85 });
-      hits.push({ t0: 18.45, pos: [-3.42, 1.05, -0.35], dir: [0, 1, 0], k: .85 });
-      hits.push({ t0: 23.60, pos: [-8.75, 1.25, -0.80], dir: [0, 1, 0], k: .90 });
-      hits.push({ t0: 35.55, pos: [5.05, 1.35, -0.30],  dir: [0, 1, 0], k: 1.0 });
-      hits.push({ t0: 44.85, pos: [0.02, 1.22, 0.88],   dir: [0, 1, .4], k: 1.1 });
-      hits.push({ t0: 47.90, pos: [0.00, 1.45, 0.35],   dir: [0, 1, .2], k: .95 });
-    }
+    if (!empty) for (const [t0, pos, k] of [[HIT.first, [-4.20, 1.45, -.15], 1], [HIT.second, [-4.98, 1.15, -.15], .85], [HIT.third, [-3.42, 1.05, -.15], .85], [HIT.mix, [-8.75, 1.25, -.70], 1], [HIT.theme, [5.05, 2.20, -.20], 1]]) if (t >= t0 && t < t0 + 1) hits.push({ t0, pos, dir: [0, 1, .3], k });
     sparkFX.set(t, hits);
   }
 

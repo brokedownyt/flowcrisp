@@ -92,6 +92,7 @@ const GULAFSHA_RAW = {
   hairCol: '#24181a',
   brow: '#24181a',
   browMin: 1,
+  cuteEyes: 1,
   eyeS: 1.15,
   faceY: -.12,
   G: G_HOST,
@@ -136,7 +137,7 @@ const GULAFSHA_RAW = {
     proud:    { open: .88, browA: 1, browY: .14, smile: .85, mopen: .26, teeth: 1, mw: .26 },
     wink:     { open: .85, squint: .55, browA: 1, browY: .15, browAsym: .45, smile: .95, mopen: .32, teeth: 1, mw: .28 },
     surprise: { wide: 1, browA: 1, browY: .20, smile: .2, mopen: .52, mw: .16 },
-    laugh:    { open: .95, squint: .45, browA: 1, browY: .16, smile: 1.0, mopen: .62, teeth: 1, mw: .34 },
+    laugh:    { squint: 1, browA: 1, browY: .16, smile: 1.0, mopen: .62, teeth: 1, mw: .34 },
   },
 };
 
@@ -147,6 +148,7 @@ const MEERA_RAW = {
   hairCol: '#291c18',
   brow: '#291c18',
   browMin: 1,
+  cuteEyes: 1,
   eyeS: 1.24,
   faceY: -.13,
   G: G_YOUNG,
@@ -183,7 +185,7 @@ const MEERA_RAW = {
     grin:     { open: 1.12, browA: 1, browY: .16, smile: 1.0, mopen: .55, teeth: 1, mw: .32 },
     surprise: { wide: 1.15, open: 1.25, browA: 1, browY: .26, browTilt: -.12, smile: .15, mopen: .72, mw: .20 },
     proud:    { open: .95, browA: 1, browY: .12, smile: .90, mopen: .34, teeth: 1, mw: .28 },
-    laugh:    { open: .95, squint: .5, browA: 1, browY: .18, smile: 1.0, mopen: .65, teeth: 1, mw: .35 },
+    laugh:    { squint: 1, browA: 1, browY: .18, smile: 1.0, mopen: .65, teeth: 1, mw: .35 },
   },
 };
 
@@ -195,6 +197,7 @@ function makeCheerArtist(name, { main, dark, dupatta, dupDark, hairCol, flowerCo
     hairCol,
     brow: hairCol,
     browMin: 1,
+    cuteEyes: 1,
     eyeS: 1.14,
     faceY: -.13,
     G,
@@ -225,7 +228,7 @@ function makeCheerArtist(name, { main, dark, dupatta, dupDark, hairCol, flowerCo
       calm:     { open: .85, browA: 1, smile: .55, mw: .18 },
       grin:     { open: 1.05, browA: 1, browY: .14, smile: 1.0, mopen: .50, teeth: 1, mw: .30 },
       surprise: { wide: 1.1, browA: 1, browY: .22, smile: .2, mopen: .60, mw: .18 },
-      laugh:    { open: .95, squint: .45, browA: 1, browY: .18, smile: 1.0, mopen: .62, teeth: 1, mw: .32 },
+      laugh:    { squint: 1, browA: 1, browY: .18, smile: 1.0, mopen: .62, teeth: 1, mw: .32 },
     },
   });
 }

@@ -1,0 +1,64 @@
+[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: C,Montserrat ExtraBold,92,&H00FFFFFF,&H00FFFFFF,&H00240A3C,&H80000000,0,0,0,0,100,100,0,0,1,9,4,5,60,60,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.25,0:00:01.09,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Assalamu Alaikum
+Dialogue: 0,0:00:01.09,0:00:02.07,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Mehendi {\c&H3FD0FF&}Lovers!{\c&HFFFFFF&}
+Dialogue: 0,0:00:02.47,0:00:03.11,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Agar aapko
+Dialogue: 0,0:00:03.11,0:00:03.83,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}mehendi lagana
+Dialogue: 0,0:00:03.83,0:00:04.55,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}pasand hai,
+Dialogue: 0,0:00:04.55,0:00:05.41,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}toh {\c&H3FD0FF&}Beginner{\c&HFFFFFF&} ho
+Dialogue: 0,0:00:05.41,0:00:06.35,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}ya {\c&H3FD0FF&}Professional,{\c&HFFFFFF&}
+Dialogue: 0,0:00:06.59,0:00:07.25,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}yeh mauka
+Dialogue: 0,0:00:07.25,0:00:07.87,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}bilkul {\c&H3FD0FF&}miss{\c&HFFFFFF&}
+Dialogue: 0,0:00:07.87,0:00:08.63,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}mat karna!
+Dialogue: 0,0:00:08.63,0:00:09.45,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Henna Academy
+Dialogue: 0,0:00:09.45,0:00:10.11,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}by {\c&H3FD0FF&}Gulafsha{\c&HFFFFFF&}
+Dialogue: 0,0:00:10.11,0:00:10.95,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}lekar aaya hai
+Dialogue: 0,0:00:11.11,0:00:12.05,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}India ka sabse
+Dialogue: 0,0:00:12.05,0:00:12.81,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Exciting{\c&HFFFFFF&}
+Dialogue: 0,0:00:12.81,0:00:13.71,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}FREE{\c&HFFFFFF&} Online
+Dialogue: 0,0:00:13.71,0:00:14.05,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Mehendi
+Dialogue: 0,0:00:14.05,0:00:14.77,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Competition!{\c&HFFFFFF&}
+Dialogue: 0,0:00:15.76,0:00:16.60,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Apna original
+Dialogue: 0,0:00:16.60,0:00:17.56,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}design dikhao
+Dialogue: 0,0:00:17.56,0:00:18.18,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}aur jeeto
+Dialogue: 0,0:00:18.18,0:00:18.60,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}1st,{\c&HFFFFFF&}
+Dialogue: 0,0:00:18.60,0:00:18.98,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}2nd,{\c&HFFFFFF&}
+Dialogue: 0,0:00:18.98,0:00:19.30,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}3rd{\c&HFFFFFF&}
+Dialogue: 0,0:00:19.30,0:00:20.12,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Cash Prize{\c&HFFFFFF&}
+Dialogue: 0,0:00:20.12,0:00:21.08,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}aur {\c&H3FD0FF&}Certificate{\c&HFFFFFF&}
+Dialogue: 0,0:00:21.26,0:00:22.14,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}bilkul {\c&H3FD0FF&}FREE!{\c&HFFFFFF&}
+Dialogue: 0,0:00:23.36,0:00:24.28,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Aur itna hi nahi!
+Dialogue: 0,0:00:24.50,0:00:25.06,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Top 5{\c&HFFFFFF&}
+Dialogue: 0,0:00:25.06,0:00:25.64,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}participants
+Dialogue: 0,0:00:25.64,0:00:26.38,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}ko milegi
+Dialogue: 0,0:00:26.38,0:00:27.10,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Paid Henna
+Dialogue: 0,0:00:27.10,0:00:28.08,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Mixology{\c&HFFFFFF&} Class
+Dialogue: 0,0:00:28.08,0:00:28.88,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}mein bilkul
+Dialogue: 0,0:00:28.88,0:00:29.72,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}FREE Seat!{\c&HFFFFFF&}
+Dialogue: 0,0:00:29.72,0:00:31.30,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Dates yaad rakhna!
+Dialogue: 0,0:00:31.30,0:00:32.18,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Registration ki
+Dialogue: 0,0:00:32.18,0:00:33.06,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Last Date{\c&HFFFFFF&} hai
+Dialogue: 0,0:00:33.06,0:00:34.12,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}11 January{\c&HFFFFFF&}
+Dialogue: 0,0:00:34.12,0:00:35.24,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}aur Competition hai
+Dialogue: 0,0:00:35.24,0:00:36.36,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}12 January{\c&HFFFFFF&} ko!
+Dialogue: 0,0:00:36.94,0:00:37.66,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Theme {\c&H3FD0FF&}usi din{\c&HFFFFFF&}
+Dialogue: 0,0:00:37.66,0:00:38.62,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}announce hogi
+Dialogue: 0,0:00:38.62,0:00:39.98,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}aur entry sirf
+Dialogue: 0,0:00:39.98,0:00:40.92,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Indian{\c&HFFFFFF&} participants
+Dialogue: 0,0:00:40.92,0:00:41.58,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}ke liye hai.
+Dialogue: 0,0:00:41.74,0:00:42.98,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Seats {\c&H3FD0FF&}limited{\c&HFFFFFF&} hain!
+Dialogue: 0,0:00:42.98,0:00:43.82,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}Abhi {\c&H3FD0FF&}Follow{\c&HFFFFFF&} karo
+Dialogue: 0,0:00:43.82,0:00:44.32,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Gulafsha{\c&HFFFFFF&}
+Dialogue: 0,0:00:44.32,0:00:45.16,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Henna Academy{\c&HFFFFFF&}
+Dialogue: 0,0:00:45.16,0:00:45.96,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}aur apni entry
+Dialogue: 0,0:00:45.96,0:00:46.68,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}confirm karne
+Dialogue: 0,0:00:46.68,0:00:47.14,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}ke liye
+Dialogue: 0,0:00:47.14,0:00:48.02,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}{\c&H3FD0FF&}Comment{\c&HFFFFFF&} ya {\c&H3FD0FF&}DM{\c&HFFFFFF&}
+Dialogue: 0,0:00:48.02,0:00:49.14,C,,0,0,0,,{\pos(540,1440)\fscx72\fscy72\t(0,90,\fscx108\fscy108)\t(90,170,\fscx100\fscy100)}karo {\c&H3FD0FF&}JOIN!{\c&HFFFFFF&}

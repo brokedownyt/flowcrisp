@@ -1,535 +1,787 @@
 {
-  "v": 1,
-  "title": "Online Mehendi Competition \u2014 Henna Academy by Gulafsha",
-  "voice": {
-    "src": "media/voice.wav",
-    "gain": 1.0,
-    "words": [
-      {
-        "w": "Assalamu",
-        "t0": 0.25,
-        "t1": 1.128,
-        "line": "l1"
-      },
-      {
-        "w": "Alaikum",
-        "t0": 1.128,
-        "t1": 1.897,
-        "line": "l1"
-      },
-      {
-        "w": "Mehendi",
-        "t0": 1.897,
-        "t1": 2.666,
-        "line": "l1"
-      },
-      {
-        "w": "Lovers!",
-        "t0": 2.666,
-        "t1": 3.709,
-        "line": "l1"
-      },
-      {
-        "w": "Beginner",
-        "t0": 3.709,
-        "t1": 4.587,
-        "line": "l1"
-      },
-      {
-        "w": "ho",
-        "t0": 4.587,
-        "t1": 4.807,
-        "line": "l1"
-      },
-      {
-        "w": "ya",
-        "t0": 4.807,
-        "t1": 5.027,
-        "line": "l1"
-      },
-      {
-        "w": "pro,",
-        "t0": 5.027,
-        "t1": 5.576,
-        "line": "l1"
-      },
-      {
-        "w": "yeh",
-        "t0": 5.576,
-        "t1": 5.905,
-        "line": "l1"
-      },
-      {
-        "w": "mauka",
-        "t0": 5.905,
-        "t1": 6.454,
-        "line": "l1"
-      },
-      {
-        "w": "miss",
-        "t0": 6.454,
-        "t1": 6.893,
-        "line": "l1"
-      },
-      {
-        "w": "mat",
-        "t0": 6.893,
-        "t1": 7.223,
-        "line": "l1"
-      },
-      {
-        "w": "karna!",
-        "t0": 7.223,
-        "t1": 8.156,
-        "line": "l1"
-      },
-      {
-        "w": "Henna",
-        "t0": 8.416,
-        "t1": 8.954,
-        "line": "l2"
-      },
-      {
-        "w": "Academy",
-        "t0": 8.954,
-        "t1": 9.707,
-        "line": "l2"
-      },
-      {
-        "w": "by",
-        "t0": 9.707,
-        "t1": 9.922,
-        "line": "l2"
-      },
-      {
-        "w": "Gulafsha",
-        "t0": 9.922,
-        "t1": 10.783,
-        "line": "l2"
-      },
-      {
-        "w": "lekar",
-        "t0": 10.783,
-        "t1": 11.321,
-        "line": "l2"
-      },
-      {
-        "w": "aaya",
-        "t0": 11.321,
-        "t1": 11.752,
-        "line": "l2"
-      },
-      {
-        "w": "hai",
-        "t0": 11.752,
-        "t1": 12.075,
-        "line": "l2"
-      },
-      {
-        "w": "FREE",
-        "t0": 12.075,
-        "t1": 12.505,
-        "line": "l2"
-      },
-      {
-        "w": "Online",
-        "t0": 12.505,
-        "t1": 13.151,
-        "line": "l2"
-      },
-      {
-        "w": "Mehendi",
-        "t0": 13.151,
-        "t1": 13.904,
-        "line": "l2"
-      },
-      {
-        "w": "Competition!",
-        "t0": 13.904,
-        "t1": 15.464,
-        "line": "l2"
-      },
-      {
-        "w": "Original",
-        "t0": 15.724,
-        "t1": 16.45,
-        "line": "l3"
-      },
-      {
-        "w": "design",
-        "t0": 16.45,
-        "t1": 16.995,
-        "line": "l3"
-      },
-      {
-        "w": "dikhao",
-        "t0": 16.995,
-        "t1": 17.539,
-        "line": "l3"
-      },
-      {
-        "w": "aur",
-        "t0": 17.539,
-        "t1": 17.812,
-        "line": "l3"
-      },
-      {
-        "w": "jeeto",
-        "t0": 17.812,
-        "t1": 18.265,
-        "line": "l3"
-      },
-      {
-        "w": "1st,",
-        "t0": 18.265,
-        "t1": 18.719,
-        "line": "l3"
-      },
-      {
-        "w": "2nd",
-        "t0": 18.719,
-        "t1": 18.991,
-        "line": "l3"
-      },
-      {
-        "w": "&",
-        "t0": 18.991,
-        "t1": 19.173,
-        "line": "l3"
-      },
-      {
-        "w": "3rd",
-        "t0": 19.173,
-        "t1": 19.445,
-        "line": "l3"
-      },
-      {
-        "w": "Cash",
-        "t0": 19.445,
-        "t1": 19.808,
-        "line": "l3"
-      },
-      {
-        "w": "Prize",
-        "t0": 19.808,
-        "t1": 20.262,
-        "line": "l3"
-      },
-      {
-        "w": "+",
-        "t0": 20.262,
-        "t1": 20.444,
-        "line": "l3"
-      },
-      {
-        "w": "Certificate",
-        "t0": 20.444,
-        "t1": 21.442,
-        "line": "l3"
-      },
-      {
-        "w": "\u2014",
-        "t0": 21.442,
-        "t1": 21.76,
-        "line": "l3"
-      },
-      {
-        "w": "bilkul",
-        "t0": 21.76,
-        "t1": 22.304,
-        "line": "l3"
-      },
-      {
-        "w": "FREE!",
-        "t0": 22.304,
-        "t1": 22.985,
-        "line": "l3"
-      },
-      {
-        "w": "Top",
-        "t0": 23.245,
-        "t1": 23.567,
-        "line": "l4"
-      },
-      {
-        "w": "5",
-        "t0": 23.567,
-        "t1": 23.782,
-        "line": "l4"
-      },
-      {
-        "w": "participants",
-        "t0": 23.782,
-        "t1": 25.069,
-        "line": "l4"
-      },
-      {
-        "w": "ko",
-        "t0": 25.069,
-        "t1": 25.284,
-        "line": "l4"
-      },
-      {
-        "w": "milegi",
-        "t0": 25.284,
-        "t1": 25.928,
-        "line": "l4"
-      },
-      {
-        "w": "Paid",
-        "t0": 25.928,
-        "t1": 26.357,
-        "line": "l4"
-      },
-      {
-        "w": "Mixology",
-        "t0": 26.357,
-        "t1": 27.215,
-        "line": "l4"
-      },
-      {
-        "w": "Class",
-        "t0": 27.215,
-        "t1": 27.752,
-        "line": "l4"
-      },
-      {
-        "w": "mein",
-        "t0": 27.752,
-        "t1": 28.181,
-        "line": "l4"
-      },
-      {
-        "w": "FREE",
-        "t0": 28.181,
-        "t1": 28.61,
-        "line": "l4"
-      },
-      {
-        "w": "Seat!",
-        "t0": 28.61,
-        "t1": 29.415,
-        "line": "l4"
-      },
-      {
-        "w": "Last",
-        "t0": 29.675,
-        "t1": 30.19,
-        "line": "l5"
-      },
-      {
-        "w": "Date",
-        "t0": 30.19,
-        "t1": 30.705,
-        "line": "l5"
-      },
-      {
-        "w": "11",
-        "t0": 30.705,
-        "t1": 30.963,
-        "line": "l5"
-      },
-      {
-        "w": "Jan!",
-        "t0": 30.963,
-        "t1": 31.8,
-        "line": "l5"
-      },
-      {
-        "w": "Competition",
-        "t0": 31.8,
-        "t1": 33.217,
-        "line": "l5"
-      },
-      {
-        "w": "12",
-        "t0": 33.217,
-        "t1": 33.474,
-        "line": "l5"
-      },
-      {
-        "w": "Jan!",
-        "t0": 33.474,
-        "t1": 34.311,
-        "line": "l5"
-      },
-      {
-        "w": "Theme",
-        "t0": 34.311,
-        "t1": 34.955,
-        "line": "l5"
-      },
-      {
-        "w": "usi",
-        "t0": 34.955,
-        "t1": 35.341,
-        "line": "l5"
-      },
-      {
-        "w": "din",
-        "t0": 35.341,
-        "t1": 35.728,
-        "line": "l5"
-      },
-      {
-        "w": "announce",
-        "t0": 35.728,
-        "t1": 36.758,
-        "line": "l5"
-      },
-      {
-        "w": "hogi",
-        "t0": 36.758,
-        "t1": 37.273,
-        "line": "l5"
-      },
-      {
-        "w": "\u2014",
-        "t0": 37.273,
-        "t1": 37.724,
-        "line": "l5"
-      },
-      {
-        "w": "Indian",
-        "t0": 37.724,
-        "t1": 38.497,
-        "line": "l5"
-      },
-      {
-        "w": "participants",
-        "t0": 38.497,
-        "t1": 40.042,
-        "line": "l5"
-      },
-      {
-        "w": "only!",
-        "t0": 40.042,
-        "t1": 41.008,
-        "line": "l5"
-      },
-      {
-        "w": "Limited",
-        "t0": 41.268,
-        "t1": 42.109,
-        "line": "l6"
-      },
-      {
-        "w": "Seats!",
-        "t0": 42.109,
-        "t1": 43.13,
-        "line": "l6"
-      },
-      {
-        "w": "Follow",
-        "t0": 43.13,
-        "t1": 43.851,
-        "line": "l6"
-      },
-      {
-        "w": "@gulafsha_hennaacademy",
-        "t0": 43.851,
-        "t1": 46.495,
-        "line": "l6"
-      },
-      {
-        "w": "&",
-        "t0": 46.495,
-        "t1": 46.735,
-        "line": "l6"
-      },
-      {
-        "w": "Comment",
-        "t0": 46.735,
-        "t1": 47.576,
-        "line": "l6"
-      },
-      {
-        "w": "or",
-        "t0": 47.576,
-        "t1": 47.817,
-        "line": "l6"
-      },
-      {
-        "w": "DM",
-        "t0": 47.817,
-        "t1": 48.057,
-        "line": "l6"
-      },
-      {
-        "w": "JOIN!",
-        "t0": 48.057,
-        "t1": 48.958,
-        "line": "l6"
-      }
-    ],
-    "lines": [
-      {
-        "id": "l1",
-        "text": "Assalamu Alaikum Mehendi Lovers! Beginner ho ya pro, yeh mauka miss mat karna!"
-      },
-      {
-        "id": "l2",
-        "text": "Henna Academy by Gulafsha lekar aaya hai FREE Online Mehendi Competition!"
-      },
-      {
-        "id": "l3",
-        "text": "Original design dikhao aur jeeto 1st, 2nd & 3rd Cash Prize + Certificate \u2014 bilkul FREE!"
-      },
-      {
-        "id": "l4",
-        "text": "Top 5 participants ko milegi Paid Mixology Class mein FREE Seat!"
-      },
-      {
-        "id": "l5",
-        "text": "Last Date 11 Jan! Competition 12 Jan! Theme usi din announce hogi \u2014 Indian participants only!"
-      },
-      {
-        "id": "l6",
-        "text": "Limited Seats! Follow @gulafsha_hennaacademy & Comment or DM JOIN!"
-      }
-    ]
-  },
-  "sound": [],
-  "captions": {
-    "on": true,
-    "size": 0.8,
-    "y": 0.82,
-    "color": "#ffffff",
-    "upper": true
-  },
-  "cast": {},
-  "moments": [
-    {
-      "id": "m1",
-      "show": "my:mehendi-competition",
-      "from": 0.0,
-      "to": 15.6,
-      "rate": 1,
-      "join": "glide"
-    },
-    {
-      "id": "m2",
-      "show": "my:mehendi-competition",
-      "from": 15.6,
-      "to": 29.55,
-      "rate": 1,
-      "join": "cut"
-    },
-    {
-      "id": "m3",
-      "show": "my:mehendi-competition",
-      "from": 29.55,
-      "to": 41.15,
-      "rate": 1,
-      "join": "cut"
-    },
-    {
-      "id": "m4",
-      "show": "my:mehendi-competition",
-      "from": 41.15,
-      "to": 50.32,
-      "rate": 1,
-      "join": "cut"
-    }
+ "v": 1,
+ "title": "Online Mehendi Competition — Henna Academy by Gulafsha",
+ "voice": {
+  "src": "media/voice.wav",
+  "gain": 1.0,
+  "words": [
+   {
+    "w": "Assalamu",
+    "t0": 0.29,
+    "t1": 0.69,
+    "line": "l1"
+   },
+   {
+    "w": "Alaikum",
+    "t0": 0.71,
+    "t1": 1.05,
+    "line": "l1"
+   },
+   {
+    "w": "Mehendi",
+    "t0": 1.13,
+    "t1": 1.39,
+    "line": "l1"
+   },
+   {
+    "w": "Lovers!",
+    "t0": 1.43,
+    "t1": 1.91,
+    "line": "l1"
+   },
+   {
+    "w": "Agar",
+    "t0": 2.51,
+    "t1": 2.69,
+    "line": "l1"
+   },
+   {
+    "w": "aapko",
+    "t0": 2.77,
+    "t1": 3.03,
+    "line": "l1"
+   },
+   {
+    "w": "mehendi",
+    "t0": 3.15,
+    "t1": 3.45,
+    "line": "l1"
+   },
+   {
+    "w": "lagana",
+    "t0": 3.49,
+    "t1": 3.81,
+    "line": "l1"
+   },
+   {
+    "w": "pasand",
+    "t0": 3.87,
+    "t1": 4.169,
+    "line": "l1"
+   },
+   {
+    "w": "hai,",
+    "t0": 4.209,
+    "t1": 4.31,
+    "line": "l1"
+   },
+   {
+    "w": "toh",
+    "t0": 4.59,
+    "t1": 4.69,
+    "line": "l1"
+   },
+   {
+    "w": "Beginner",
+    "t0": 4.77,
+    "t1": 5.15,
+    "line": "l1"
+   },
+   {
+    "w": "ho",
+    "t0": 5.21,
+    "t1": 5.37,
+    "line": "l1"
+   },
+   {
+    "w": "ya",
+    "t0": 5.45,
+    "t1": 5.55,
+    "line": "l1"
+   },
+   {
+    "w": "Professional,",
+    "t0": 5.63,
+    "t1": 6.19,
+    "line": "l1"
+   },
+   {
+    "w": "yeh",
+    "t0": 6.63,
+    "t1": 6.75,
+    "line": "l1"
+   },
+   {
+    "w": "mauka",
+    "t0": 6.81,
+    "t1": 7.15,
+    "line": "l1"
+   },
+   {
+    "w": "bilkul",
+    "t0": 7.29,
+    "t1": 7.65,
+    "line": "l1"
+   },
+   {
+    "w": "miss",
+    "t0": 7.69,
+    "t1": 7.85,
+    "line": "l1"
+   },
+   {
+    "w": "mat",
+    "t0": 7.91,
+    "t1": 8.03,
+    "line": "l1"
+   },
+   {
+    "w": "karna!",
+    "t0": 8.09,
+    "t1": 8.41,
+    "line": "l1"
+   },
+   {
+    "w": "Henna",
+    "t0": 8.67,
+    "t1": 8.89,
+    "line": "l2"
+   },
+   {
+    "w": "Academy",
+    "t0": 8.93,
+    "t1": 9.43,
+    "line": "l2"
+   },
+   {
+    "w": "by",
+    "t0": 9.49,
+    "t1": 9.65,
+    "line": "l2"
+   },
+   {
+    "w": "Gulafsha",
+    "t0": 9.69,
+    "t1": 10.11,
+    "line": "l2"
+   },
+   {
+    "w": "lekar",
+    "t0": 10.15,
+    "t1": 10.39,
+    "line": "l2"
+   },
+   {
+    "w": "aaya",
+    "t0": 10.45,
+    "t1": 10.63,
+    "line": "l2"
+   },
+   {
+    "w": "hai",
+    "t0": 10.67,
+    "t1": 10.79,
+    "line": "l2"
+   },
+   {
+    "w": "India",
+    "t0": 11.15,
+    "t1": 11.41,
+    "line": "l2"
+   },
+   {
+    "w": "ka",
+    "t0": 11.47,
+    "t1": 11.59,
+    "line": "l2"
+   },
+   {
+    "w": "sabse",
+    "t0": 11.75,
+    "t1": 12.05,
+    "line": "l2"
+   },
+   {
+    "w": "Exciting",
+    "t0": 12.09,
+    "t1": 12.67,
+    "line": "l2"
+   },
+   {
+    "w": "FREE",
+    "t0": 12.85,
+    "t1": 13.11,
+    "line": "l2"
+   },
+   {
+    "w": "Online",
+    "t0": 13.29,
+    "t1": 13.69,
+    "line": "l2"
+   },
+   {
+    "w": "Mehendi",
+    "t0": 13.75,
+    "t1": 14.03,
+    "line": "l2"
+   },
+   {
+    "w": "Competition!",
+    "t0": 14.09,
+    "t1": 14.61,
+    "line": "l2"
+   },
+   {
+    "w": "Apna",
+    "t0": 15.8,
+    "t1": 16.06,
+    "line": "l3"
+   },
+   {
+    "w": "original",
+    "t0": 16.16,
+    "t1": 16.58,
+    "line": "l3"
+   },
+   {
+    "w": "design",
+    "t0": 16.64,
+    "t1": 16.98,
+    "line": "l3"
+   },
+   {
+    "w": "dikhao",
+    "t0": 17.02,
+    "t1": 17.36,
+    "line": "l3"
+   },
+   {
+    "w": "aur",
+    "t0": 17.6,
+    "t1": 17.74,
+    "line": "l3"
+   },
+   {
+    "w": "jeeto",
+    "t0": 17.8,
+    "t1": 18.1,
+    "line": "l3"
+   },
+   {
+    "w": "1st,",
+    "t0": 18.22,
+    "t1": 18.52,
+    "line": "l3"
+   },
+   {
+    "w": "2nd,",
+    "t0": 18.64,
+    "t1": 18.94,
+    "line": "l3"
+   },
+   {
+    "w": "3rd",
+    "t0": 19.02,
+    "t1": 19.28,
+    "line": "l3"
+   },
+   {
+    "w": "Cash",
+    "t0": 19.34,
+    "t1": 19.56,
+    "line": "l3"
+   },
+   {
+    "w": "Prize",
+    "t0": 19.64,
+    "t1": 19.98,
+    "line": "l3"
+   },
+   {
+    "w": "aur",
+    "t0": 20.16,
+    "t1": 20.32,
+    "line": "l3"
+   },
+   {
+    "w": "Certificate",
+    "t0": 20.38,
+    "t1": 20.92,
+    "line": "l3"
+   },
+   {
+    "w": "bilkul",
+    "t0": 21.3,
+    "t1": 21.64,
+    "line": "l3"
+   },
+   {
+    "w": "FREE!",
+    "t0": 21.76,
+    "t1": 21.98,
+    "line": "l3"
+   },
+   {
+    "w": "Aur",
+    "t0": 23.4,
+    "t1": 23.48,
+    "line": "l4"
+   },
+   {
+    "w": "itna",
+    "t0": 23.52,
+    "t1": 23.74,
+    "line": "l4"
+   },
+   {
+    "w": "hi",
+    "t0": 23.78,
+    "t1": 23.84,
+    "line": "l4"
+   },
+   {
+    "w": "nahi!",
+    "t0": 23.88,
+    "t1": 24.12,
+    "line": "l4"
+   },
+   {
+    "w": "Top",
+    "t0": 24.54,
+    "t1": 24.74,
+    "line": "l4"
+   },
+   {
+    "w": "5",
+    "t0": 24.82,
+    "t1": 25.02,
+    "line": "l4"
+   },
+   {
+    "w": "participants",
+    "t0": 25.1,
+    "t1": 25.64,
+    "line": "l4"
+   },
+   {
+    "w": "ko",
+    "t0": 25.68,
+    "t1": 25.76,
+    "line": "l4"
+   },
+   {
+    "w": "milegi",
+    "t0": 25.78,
+    "t1": 26.2,
+    "line": "l4"
+   },
+   {
+    "w": "Paid",
+    "t0": 26.42,
+    "t1": 26.7,
+    "line": "l4"
+   },
+   {
+    "w": "Henna",
+    "t0": 26.78,
+    "t1": 27.08,
+    "line": "l4"
+   },
+   {
+    "w": "Mixology",
+    "t0": 27.14,
+    "t1": 27.7,
+    "line": "l4"
+   },
+   {
+    "w": "Class",
+    "t0": 27.76,
+    "t1": 28.06,
+    "line": "l4"
+   },
+   {
+    "w": "mein",
+    "t0": 28.12,
+    "t1": 28.28,
+    "line": "l4"
+   },
+   {
+    "w": "bilkul",
+    "t0": 28.48,
+    "t1": 28.82,
+    "line": "l4"
+   },
+   {
+    "w": "FREE",
+    "t0": 28.92,
+    "t1": 29.1,
+    "line": "l4"
+   },
+   {
+    "w": "Seat!",
+    "t0": 29.18,
+    "t1": 29.48,
+    "line": "l4"
+   },
+   {
+    "w": "Dates",
+    "t0": 29.76,
+    "t1": 30.1,
+    "line": "l5"
+   },
+   {
+    "w": "yaad",
+    "t0": 30.2,
+    "t1": 30.42,
+    "line": "l5"
+   },
+   {
+    "w": "rakhna!",
+    "t0": 30.46,
+    "t1": 31.26,
+    "line": "l5"
+   },
+   {
+    "w": "Registration",
+    "t0": 31.34,
+    "t1": 31.92,
+    "line": "l5"
+   },
+   {
+    "w": "ki",
+    "t0": 32.0,
+    "t1": 32.12,
+    "line": "l5"
+   },
+   {
+    "w": "Last",
+    "t0": 32.22,
+    "t1": 32.5,
+    "line": "l5"
+   },
+   {
+    "w": "Date",
+    "t0": 32.56,
+    "t1": 32.76,
+    "line": "l5"
+   },
+   {
+    "w": "hai",
+    "t0": 32.82,
+    "t1": 32.96,
+    "line": "l5"
+   },
+   {
+    "w": "11",
+    "t0": 33.1,
+    "t1": 33.42,
+    "line": "l5"
+   },
+   {
+    "w": "January",
+    "t0": 33.48,
+    "t1": 33.82,
+    "line": "l5"
+   },
+   {
+    "w": "aur",
+    "t0": 34.16,
+    "t1": 34.28,
+    "line": "l5"
+   },
+   {
+    "w": "Competition",
+    "t0": 34.34,
+    "t1": 34.92,
+    "line": "l5"
+   },
+   {
+    "w": "hai",
+    "t0": 34.96,
+    "t1": 35.1,
+    "line": "l5"
+   },
+   {
+    "w": "12",
+    "t0": 35.28,
+    "t1": 35.54,
+    "line": "l5"
+   },
+   {
+    "w": "January",
+    "t0": 35.62,
+    "t1": 35.96,
+    "line": "l5"
+   },
+   {
+    "w": "ko!",
+    "t0": 36.06,
+    "t1": 36.2,
+    "line": "l5"
+   },
+   {
+    "w": "Theme",
+    "t0": 36.98,
+    "t1": 37.2,
+    "line": "l5"
+   },
+   {
+    "w": "usi",
+    "t0": 37.28,
+    "t1": 37.44,
+    "line": "l5"
+   },
+   {
+    "w": "din",
+    "t0": 37.52,
+    "t1": 37.66,
+    "line": "l5"
+   },
+   {
+    "w": "announce",
+    "t0": 37.7,
+    "t1": 38.04,
+    "line": "l5"
+   },
+   {
+    "w": "hogi",
+    "t0": 38.08,
+    "t1": 38.34,
+    "line": "l5"
+   },
+   {
+    "w": "aur",
+    "t0": 38.66,
+    "t1": 38.84,
+    "line": "l5"
+   },
+   {
+    "w": "entry",
+    "t0": 38.9,
+    "t1": 39.28,
+    "line": "l5"
+   },
+   {
+    "w": "sirf",
+    "t0": 39.66,
+    "t1": 39.96,
+    "line": "l5"
+   },
+   {
+    "w": "Indian",
+    "t0": 40.02,
+    "t1": 40.28,
+    "line": "l5"
+   },
+   {
+    "w": "participants",
+    "t0": 40.36,
+    "t1": 40.9,
+    "line": "l5"
+   },
+   {
+    "w": "ke",
+    "t0": 40.96,
+    "t1": 41.04,
+    "line": "l5"
+   },
+   {
+    "w": "liye",
+    "t0": 41.08,
+    "t1": 41.28,
+    "line": "l5"
+   },
+   {
+    "w": "hai.",
+    "t0": 41.34,
+    "t1": 41.42,
+    "line": "l5"
+   },
+   {
+    "w": "Seats",
+    "t0": 41.78,
+    "t1": 42.06,
+    "line": "l6"
+   },
+   {
+    "w": "limited",
+    "t0": 42.18,
+    "t1": 42.52,
+    "line": "l6"
+   },
+   {
+    "w": "hain!",
+    "t0": 42.6,
+    "t1": 42.98,
+    "line": "l6"
+   },
+   {
+    "w": "Abhi",
+    "t0": 43.02,
+    "t1": 43.22,
+    "line": "l6"
+   },
+   {
+    "w": "Follow",
+    "t0": 43.26,
+    "t1": 43.48,
+    "line": "l6"
+   },
+   {
+    "w": "karo",
+    "t0": 43.54,
+    "t1": 43.74,
+    "line": "l6"
+   },
+   {
+    "w": "Gulafsha",
+    "t0": 43.86,
+    "t1": 44.32,
+    "line": "l6"
+   },
+   {
+    "w": "Henna",
+    "t0": 44.36,
+    "t1": 44.58,
+    "line": "l6"
+   },
+   {
+    "w": "Academy",
+    "t0": 44.62,
+    "t1": 45.04,
+    "line": "l6"
+   },
+   {
+    "w": "aur",
+    "t0": 45.2,
+    "t1": 45.28,
+    "line": "l6"
+   },
+   {
+    "w": "apni",
+    "t0": 45.32,
+    "t1": 45.58,
+    "line": "l6"
+   },
+   {
+    "w": "entry",
+    "t0": 45.62,
+    "t1": 45.92,
+    "line": "l6"
+   },
+   {
+    "w": "confirm",
+    "t0": 46.0,
+    "t1": 46.4,
+    "line": "l6"
+   },
+   {
+    "w": "karne",
+    "t0": 46.46,
+    "t1": 46.66,
+    "line": "l6"
+   },
+   {
+    "w": "ke",
+    "t0": 46.72,
+    "t1": 46.78,
+    "line": "l6"
+   },
+   {
+    "w": "liye",
+    "t0": 46.82,
+    "t1": 47.12,
+    "line": "l6"
+   },
+   {
+    "w": "Comment",
+    "t0": 47.18,
+    "t1": 47.5,
+    "line": "l6"
+   },
+   {
+    "w": "ya",
+    "t0": 47.58,
+    "t1": 47.7,
+    "line": "l6"
+   },
+   {
+    "w": "DM",
+    "t0": 47.78,
+    "t1": 48.0,
+    "line": "l6"
+   },
+   {
+    "w": "karo",
+    "t0": 48.06,
+    "t1": 48.24,
+    "line": "l6"
+   },
+   {
+    "w": "JOIN!",
+    "t0": 48.62,
+    "t1": 48.98,
+    "line": "l6"
+   }
+  ],
+  "lines": [
+   {
+    "id": "l1",
+    "text": "Assalamu Alaikum Mehendi Lovers! Agar aapko mehendi lagana pasand hai, toh Beginner ho ya Professional, yeh mauka bilkul miss mat karna!"
+   },
+   {
+    "id": "l2",
+    "text": "Henna Academy by Gulafsha lekar aaya hai India ka sabse Exciting FREE Online Mehendi Competition!"
+   },
+   {
+    "id": "l3",
+    "text": "Apna original design dikhao aur jeeto 1st, 2nd, 3rd Cash Prize aur Certificate bilkul FREE!"
+   },
+   {
+    "id": "l4",
+    "text": "Aur itna hi nahi! Top 5 participants ko milegi Paid Henna Mixology Class mein bilkul FREE Seat!"
+   },
+   {
+    "id": "l5",
+    "text": "Dates yaad rakhna! Registration ki Last Date hai 11 January aur Competition hai 12 January ko! Theme usi din announce hogi aur entry sirf Indian participants ke liye hai."
+   },
+   {
+    "id": "l6",
+    "text": "Seats limited hain! Abhi Follow karo Gulafsha Henna Academy aur apni entry confirm karne ke liye Comment ya DM karo JOIN!"
+   }
   ]
+ },
+ "sound": [],
+ "captions": {
+  "on": false,
+  "size": 0.8,
+  "y": 0.82,
+  "color": "#ffffff",
+  "upper": true
+ },
+ "cast": {},
+ "moments": [
+  {
+   "id": "m1",
+   "show": "my:mehendi-competition",
+   "from": 0,
+   "to": 15.62,
+   "rate": 1,
+   "join": "glide"
+  },
+  {
+   "id": "m2",
+   "show": "my:mehendi-competition",
+   "from": 15.62,
+   "to": 29.58,
+   "rate": 1,
+   "join": "cut"
+  },
+  {
+   "id": "m3",
+   "show": "my:mehendi-competition",
+   "from": 29.58,
+   "to": 41.56,
+   "rate": 1,
+   "join": "cut"
+  },
+  {
+   "id": "m4",
+   "show": "my:mehendi-competition",
+   "from": 41.56,
+   "to": 51.3,
+   "rate": 1,
+   "join": "cut"
+  }
+ ]
 }
