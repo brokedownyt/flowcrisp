@@ -24,6 +24,12 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import PublishedPostCard from "@/components/PublishedPostCard";
+import {
+  groupUploads,
+  postUrlKey,
+  type UploadRecord,
+} from "@/lib/uploadGroups";
 
 interface ProjectItem {
   id: string;
@@ -47,6 +53,7 @@ interface PostItem {
   accountFullname?: string;
   platform: string;
   text: string;
+  mediaUrls?: string[];
   target?: { title?: string; [key: string]: unknown };
   status: string;
   scheduledTime: string | null;
@@ -581,123 +588,124 @@ export default function SocialDashboardPanel({
     [projectCards]
   );
 
-  // Combined "Recently Uploaded" feed with thumbnails + per-platform live views!
+  // "Uploaded" feed: one row per video, with every platform it went to
   const recentUploads = useMemo(() => {
-    type PlatEntry = { views: number | null; url: string | null };
-    type UpRow = {
-      key: string;
-      groupName: string;
-      groupColor: string;
-      title: string;
+    type Row = UploadRecord & {
+      views: number | null;
       thumbnail: string | null;
-      at: string;
-      platforms: Record<string, PlatEntry>;
+      hasOwnTitle: boolean;
     };
-    const map = new Map<string, UpRow>();
-    const cutoff = Date.now() - 14 * 86400000;
+    const projectOf = (accountId: string) =>
+      accountById.get(accountId)?.projectId || null;
 
-    const addItem = (
-      accountId: string,
-      platform: string,
-      title: string,
-      at: string,
-      views: number | null,
-      url: string | null,
-      thumbnail: string | null
-    ) => {
-      const ts = new Date(at).getTime();
-      if (Number.isNaN(ts) || ts < cutoff) return;
-      const acc = accountById.get(accountId);
-      const proj = acc?.projectId ? projectById.get(acc.projectId) : null;
-      const groupId = proj ? proj.id : accountId;
-      const groupName = proj
-        ? proj.name
-        : acc?.fullname || acc?.username || "Account";
-      const groupColor = proj?.color || "#6366f1";
-      const norm = (title || "")
-        .toLowerCase()
-        .replace(/#\w+/g, "")
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim()
-        .slice(0, 32);
-      const key =
-        groupId +
-        "|" +
-        (norm.length >= 10
-          ? norm + "|" + dayKey(at)
-          : String(Math.floor(ts / 60000)));
+    const published = posts.filter((p) => p.status === "published");
+    const postByUrl = new Map<string, PostItem>();
+    for (const p of published) {
+      const key = postUrlKey(p.publicUrl);
+      if (key) postByUrl.set(key, p);
+    }
 
-      const existing = map.get(key) || {
-        key,
-        groupName,
-        groupColor,
-        title: title || "Published post",
-        thumbnail,
-        at,
-        platforms: {},
-      };
-      if (new Date(at).getTime() > new Date(existing.at).getTime()) {
-        existing.at = at;
-      }
-      if (title && title.length < existing.title.length) {
-        existing.title = title;
-      }
-      if (thumbnail && (!existing.thumbnail || platform === "youtube")) {
-        existing.thumbnail = thumbnail;
-      }
-      const prev = existing.platforms[platform] || { views: null, url: null };
-      existing.platforms[platform] = {
-        views:
-          views != null
-            ? prev.views == null
-              ? views
-              : Math.max(prev.views, views)
-            : prev.views,
-        url: prev.url || url,
-      };
-      map.set(key, existing);
-    };
-
+    const rows: Row[] = [];
+    const liveKeys = new Set<string>();
     for (const ch of youtubeChannels) {
       for (const v of ch.videos || []) {
-        addItem(
-          ch.accountId,
-          "youtube",
-          v.title,
-          v.publishedAt,
-          v.views,
-          v.url,
-          v.thumbnail || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`
-        );
+        const key = postUrlKey(v.url);
+        if (key) liveKeys.add(key);
+        rows.push({
+          id: `yt-${v.id}`,
+          accountId: ch.accountId,
+          projectId: projectOf(ch.accountId),
+          platform: "youtube",
+          title: v.title,
+          hasOwnTitle: true,
+          at: v.publishedAt,
+          url: v.url,
+          mediaUrl: (key && postByUrl.get(key)?.mediaUrls?.[0]) || null,
+          views: v.views,
+          thumbnail:
+            v.thumbnail || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+        });
       }
     }
     for (const sa of socialAnalytics) {
       for (const p of sa.posts || []) {
-        addItem(
-          sa.accountId,
-          sa.platform,
-          p.title,
-          p.publishedAt,
-          p.viewCount,
-          p.url,
-          p.thumbnailUrl || null
-        );
+        const key = postUrlKey(p.url);
+        if (key) liveKeys.add(key);
+        const source = key ? postByUrl.get(key) : undefined;
+        rows.push({
+          id: `${sa.platform}-${p.id}`,
+          accountId: sa.accountId,
+          projectId: projectOf(sa.accountId),
+          platform: sa.platform,
+          title: source?.target?.title || p.title,
+          hasOwnTitle: Boolean(source?.target?.title),
+          at: p.publishedAt,
+          url: p.url,
+          mediaUrl: source?.mediaUrls?.[0] || null,
+          views: p.viewCount,
+          thumbnail: p.thumbnailUrl || null,
+        });
       }
     }
-    for (const p of posts) {
-      if (p.status !== "published") continue;
-      addItem(
-        p.accountId,
-        p.platform,
-        (p.target?.title || p.text || "").slice(0, 90),
-        p.publishedAt || p.scheduledTime || p.createdAt,
-        null,
-        p.publicUrl,
-        null
-      );
+    // Posts the live feeds did not return (still loading, or feed unavailable)
+    for (const p of published) {
+      const key = postUrlKey(p.publicUrl);
+      if (key && liveKeys.has(key)) continue;
+      rows.push({
+        id: `fc-${p.id}`,
+        accountId: p.accountId,
+        projectId: projectOf(p.accountId),
+        platform: p.platform,
+        title: (p.target?.title || p.text || "").slice(0, 90),
+        hasOwnTitle: Boolean(p.target?.title),
+        at: p.publishedAt || p.scheduledTime || p.createdAt,
+        url: p.publicUrl,
+        mediaUrl: p.mediaUrls?.[0] || null,
+        views: null,
+        thumbnail: null,
+      });
     }
 
-    return Array.from(map.values())
+    const cutoff = Date.now() - 14 * 86400000;
+    return groupUploads(
+      rows.filter((r) => new Date(r.at).getTime() >= cutoff)
+    )
+      .map((items) => {
+        const yt = items.find((i) => i.platform === "youtube");
+        const lead =
+          yt ||
+          items.find((i) => i.hasOwnTitle) ||
+          [...items].sort(
+            (a, b) => (a.title || "").length - (b.title || "").length
+          )[0];
+        const acc = accountById.get(lead.accountId);
+        const proj = lead.projectId ? projectById.get(lead.projectId) : null;
+        return {
+          key: items
+            .map((i) => i.id)
+            .sort()
+            .join("|"),
+          groupName: proj?.name || acc?.fullname || acc?.username || "Account",
+          groupColor: proj?.color || "#6366f1",
+          title: lead.title || "Published post",
+          thumbnail:
+            yt?.thumbnail || items.find((i) => i.thumbnail)?.thumbnail || null,
+          at: items.reduce(
+            (latest, i) =>
+              new Date(i.at).getTime() > new Date(latest).getTime()
+                ? i.at
+                : latest,
+            items[0].at
+          ),
+          platforms: items.map((i) => ({
+            key: i.id,
+            platform: i.platform,
+            url: i.url,
+            views: i.views,
+            label: accountById.get(i.accountId)?.fullname,
+          })),
+        };
+      })
       .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
       .slice(0, 20);
   }, [youtubeChannels, socialAnalytics, posts, accountById, projectById]);
@@ -1633,96 +1641,24 @@ export default function SocialDashboardPanel({
 
         {/* Uploaded Tab with Thumbnails */}
         {feedTab === "uploaded" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {recentUploads.length === 0 ? (
               <p className="md:col-span-2 text-xs text-zinc-500 py-6 text-center">
                 No uploads in the last 14 days. Click &ldquo;Refresh Live&rdquo; to sync live posts.
               </p>
             ) : (
-              recentUploads.map((item) => {
-                const plats = ["youtube", "instagram", "facebook"].filter(
-                  (p) => item.platforms[p]
-                );
-                return (
-                  <div
-                    key={item.key}
-                    className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 p-2.5 hover:border-zinc-700 transition"
-                  >
-                    {item.thumbnail ? (
-                      <img
-                        src={item.thumbnail}
-                        alt=""
-                        className="h-14 w-16 shrink-0 rounded-lg object-cover border border-zinc-800 bg-zinc-900"
-                      />
-                    ) : (
-                      <div className="h-14 w-16 shrink-0 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex flex-col items-center justify-center">
-                        <p className="text-xs font-bold text-emerald-300 leading-tight">
-                          {timeShort(item.at)}
-                        </p>
-                        <p className="text-[10px] text-emerald-400/70">
-                          {new Date(item.at).toLocaleDateString(undefined, {
-                            day: "numeric",
-                            month: "short",
-                          })}
-                        </p>
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span
-                            className="h-2 w-2 rounded-full shrink-0"
-                            style={{ backgroundColor: item.groupColor }}
-                          />
-                          <span className="text-xs font-bold text-white truncate">
-                            {item.groupName}
-                          </span>
-                        </div>
-                        <span className="text-[10px] text-zinc-400 shrink-0">
-                          {agoEn(item.at)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-zinc-300 line-clamp-1">
-                        {item.title}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        {plats.map((pl) => {
-                          const info = item.platforms[pl];
-                          const pill = (
-                            <>
-                              <span className="text-zinc-400">
-                                {platShort(pl)}
-                              </span>
-                              <span className="font-bold text-white">
-                                {vfmt(info.views)}
-                              </span>
-                              <Eye className="h-3 w-3 text-zinc-400" />
-                            </>
-                          );
-                          return info.url ? (
-                            <a
-                              key={pl}
-                              href={info.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[11px] hover:border-indigo-500 transition"
-                            >
-                              {pill}
-                            </a>
-                          ) : (
-                            <span
-                              key={pl}
-                              className="inline-flex items-center gap-1 rounded-full border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px]"
-                            >
-                              {pill}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
+              recentUploads.map((item) => (
+                <PublishedPostCard
+                  key={item.key}
+                  name={item.groupName}
+                  color={item.groupColor}
+                  title={item.title}
+                  thumbnail={item.thumbnail}
+                  time={agoEn(item.at)}
+                  timeTitle={new Date(item.at).toLocaleString()}
+                  platforms={item.platforms}
+                />
+              ))
             )}
           </div>
         )}
