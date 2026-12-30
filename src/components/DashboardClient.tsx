@@ -1807,6 +1807,11 @@ export default function DashboardClient() {
             youtubeChannels={analyticsChannels}
             socialAnalytics={socialAnalytics}
             analyticsLoading={analyticsLoading}
+            publishingIds={publishingIds}
+            onApprovePost={(id, publishNow, platform) =>
+              handleApprovePost(id, publishNow, platform)
+            }
+            onRetryPost={(id, platform) => handleRetryPost(id, platform)}
             onRefreshLive={loadAnalytics}
             onSelectProject={(projectId) => setActiveProject(projectId)}
             onNavigateTab={(tab) => selectTab(tab)}
