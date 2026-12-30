@@ -5,7 +5,8 @@ import * as R from '../../../engine/cast/figure.js';
 import {
   V, bodyS, breath, sway, feetOn, fit, faceCam, mkTool, onTool, exOf, env3,
 } from '../../../engine/kit/actkit.js';
-import { SPOT, CUT1, CUT2, CUT3, T, ss, lerp, clamp } from './plan.js';
+import { SPOT, CUT1, CUT2, CUT3, T, HIT, boardPoint, drawTip, ss, lerp, clamp } from './plan.js';
+import { WORDS } from './words.js';
 
 const PI = Math.PI;
 const mix3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
@@ -16,12 +17,7 @@ export function make({ G, DEF, camAt, props }) {
 
   // Is narrator actively speaking? (Drives natural mouth talking animation on Gulafsha!)
   const isTalking = t =>
-    (t > T.l1[0] && t < T.l1[1]) ||
-    (t > T.l2[0] && t < T.l2[1]) ||
-    (t > T.l3[0] && t < T.l3[1]) ||
-    (t > T.l4[0] && t < T.l4[1]) ||
-    (t > T.l5[0] && t < T.l5[1]) ||
-    (t > T.l6[0] && t < T.l6[1]);
+    WORDS.some(w => t > w[2] - .03 && t < w[3] + .05);
 
   // Helper: smooth hand target in character local frame (right, up, forward)
   const handPos = (spot, yaw, r, u, f, kind = 'open') => {
@@ -36,32 +32,32 @@ export function make({ G, DEF, camAt, props }) {
     [4.2,   exOf(DEF.gulafsha, 'proud'), .25],
     [8.4,   exOf(DEF.gulafsha, 'grin'), .25],
     [16.0,  exOf(DEF.gulafsha, 'proud'), .25],
-    [18.6,  exOf(DEF.gulafsha, 'laugh'), .25],
+    [19.3,  exOf(DEF.gulafsha, 'laugh'), .25],
     [23.3,  exOf(DEF.gulafsha, 'grin'), .25],
     [29.8,  exOf(DEF.gulafsha, 'proud'), .25],
-    [35.4,  exOf(DEF.gulafsha, 'wink'), .20],
-    [41.2,  exOf(DEF.gulafsha, 'grin'), .25],
-    [45.0,  exOf(DEF.gulafsha, 'laugh'), .25],
+    [36.9,  exOf(DEF.gulafsha, 'wink'), .20],
+    [41.6,  exOf(DEF.gulafsha, 'grin'), .25],
+    [48.8,  exOf(DEF.gulafsha, 'laugh'), .25],
   ], 11);
 
   function gulConeTool(t) {
     // 0..3.6s: tip gracefully traces golden mandala on bridal easel; 3.6..15.6s: held cleanly by her easel-side left hand!
-    const drawU = 1 - ss(3.2, 4.1, t);
-    const a = t * 2.4;
-    const tipDraw = V(0.46 + Math.cos(a) * .12, 1.12 + Math.sin(a * 1.5) * .11, 0.52);
+    const drawU = 1 - ss(3.1, 4.0, t), [bx, by] = drawTip(Math.min(t, 3.2));
+    const tipDraw = V(...boardPoint(bx, by, .012));
     const tipWave = V(-0.02 + .04 * Math.sin(t * 2.2), 1.00 + .05 * Math.sin(t * 2.8), 0.54);
     const tip = tipWave.clone().lerp(tipDraw, drawU);
-    const dir = V(.30, .88, -.15).lerp(V(-.45, .65, -.35), drawU).normalize();
+    const dir = V(.30, .88, -.15).lerp(V(-.62, .52, .58), drawU).normalize();
     return mkTool(tip, dir, V(0, 1, 0), props.gulCone.len);
   }
 
   function gulafshaPose(t) {
     let px, pz, yaw;
     if (t < CUT1) {
-      [px, pz] = SPOT.gulafsha.p; yaw = SPOT.gulafsha.yaw;
+      const u = ss(3.1, 4.1, t), a = SPOT.gul_draw, b = SPOT.gulafsha;
+      px = lerp(a.p[0], b.p[0], u); pz = lerp(a.p[1], b.p[1], u); yaw = lerp(a.yaw, b.yaw, u);
     } else if (t < CUT2) {
       // Smooth glide from Podium to Mixology during 22.8 -> 24.4s (when camera glides left!)
-      const u = ss(22.8, 24.4, t);
+      const u = ss(22.3, 23.8, t);
       px = lerp(SPOT.gul_pod.p[0], SPOT.gul_mix.p[0], u);
       pz = lerp(SPOT.gul_pod.p[1], SPOT.gul_mix.p[1], u);
       yaw = lerp(SPOT.gul_pod.yaw, SPOT.gul_mix.yaw, u);
@@ -72,7 +68,7 @@ export function make({ G, DEF, camAt, props }) {
     }
 
     const spot = V(px, 0, pz);
-    const cheer = env3(t, 44.8, 45.2, 49.5, 50.3);
+    const cheer = env3(t, 48.7, 49.1, 52, 53);
     const lean = t < 3.6 ? .12 : (t >= 23.4 && t < 29.5 ? .14 : .03 - .06 * cheer);
     const drop = t < 3.6 ? .04 : .02 - .03 * Math.abs(Math.sin(t * 5.2)) * cheer;
     const twist = .06 * Math.sin(t * 1.3);
@@ -89,7 +85,7 @@ export function make({ G, DEF, camAt, props }) {
       };
     } else if (t < 23.0) {
       // Scene 3 (Podium): Proud presenting gesture toward the 3 trophies!
-      const lift = ss(16.2, 17.0, t);
+      const lift = ss(17.7, 18.3, t);
       S.hands = {
         R: handPos(spot, yaw, .26, .88 + .14 * lift, .34, 'open'),
         L: handPos(spot, yaw, -.36, .95 + .30 * lift + .04 * Math.sin(t * 2.5), .32, 'point'),
@@ -104,8 +100,8 @@ export function make({ G, DEF, camAt, props }) {
       };
     } else if (t < CUT3) {
       // Scene 5 (Calendar): Points to 11 JAN (30-33s), then 12 JAN (33-35.3s), then cheeky gesture for Mystery Theme!
-      const p12 = ss(32.8, 33.4, t);
-      const mys = ss(35.3, 36.0, t);
+      const p12 = ss(34.6, 35.2, t);
+      const mys = ss(36.9, 37.5, t);
       const ptrR = mix3([.38, 1.25, .36], [.44, 1.32, .32], p12);
       S.hands = {
         R: handPos(spot, yaw, ptrR[0], ptrR[1] + .04 * Math.sin(t * 3) * mys, ptrR[2], mys > .5 ? 'wave' : 'point'),
@@ -120,7 +116,7 @@ export function make({ G, DEF, camAt, props }) {
       };
     }
 
-    const lookTgt = t < 3.4 ? V(0.52, 1.12, 0.55) : camV(t);
+    const lookTgt = t < 2.2 ? V(0.47, 1.08, 0.70) : camV(t);
     S.lookAt = face(spot, lookTgt, t);
     S.head = { pitch: .02 * Math.sin(t * 2.1), yaw: 0, tilt: sway(t, 1) };
     const fE = gulFaces(t);
@@ -134,19 +130,19 @@ export function make({ G, DEF, camAt, props }) {
   const meeFaces = R.exprTrack([
     [-1,    exOf(DEF.meera, 'calm')],
     [3.8,   exOf(DEF.meera, 'grin'), .20],
-    [16.6,  exOf(DEF.meera, 'surprise'), .18],
-    [20.2,  exOf(DEF.meera, 'grin'), .25],
+    [18.2,  exOf(DEF.meera, 'surprise'), .18],
+    [20.4,  exOf(DEF.meera, 'grin'), .25],
     [23.8,  exOf(DEF.meera, 'laugh'), .20],
     [30.0,  exOf(DEF.meera, 'calm'), .25],
-    [35.5,  exOf(DEF.meera, 'surprise'), .18],
-    [41.2,  exOf(DEF.meera, 'grin'), .20],
-    [44.9,  exOf(DEF.meera, 'laugh'), .20],
+    [37.0,  exOf(DEF.meera, 'surprise'), .18],
+    [41.6,  exOf(DEF.meera, 'grin'), .20],
+    [48.8,  exOf(DEF.meera, 'laugh'), .20],
   ], 22);
 
   function meeConeTool(t) {
     const pop = ss(3.8, 4.7, t);
-    const tip = V(1.08 + .05 * Math.cos(t * 3.1), 1.05 + .22 * pop + .07 * Math.sin(t * 3.8) * pop, -0.18);
-    const dir = V(.55, .75, .28).normalize();
+    const tip = V(1.24 + .05 * Math.cos(t * 3.1), 0.98 + .20 * pop + .07 * Math.sin(t * 3.8) * pop, 0.14);
+    const dir = V(-.50, .82, .20).normalize();
     return mkTool(tip, dir, V(0, 1, 0), props.meeCone.len);
   }
 
@@ -155,7 +151,7 @@ export function make({ G, DEF, camAt, props }) {
     if (t < CUT1) {
       [px, pz] = SPOT.meera.p; yaw = SPOT.meera.yaw;
     } else if (t < CUT2) {
-      const u = ss(22.8, 24.4, t);
+      const u = ss(22.3, 23.8, t);
       px = lerp(SPOT.mee_pod.p[0], SPOT.mee_mix.p[0], u);
       pz = lerp(SPOT.mee_pod.p[1], SPOT.mee_mix.p[1], u);
       yaw = lerp(SPOT.mee_pod.yaw, SPOT.mee_mix.yaw, u);
@@ -169,9 +165,9 @@ export function make({ G, DEF, camAt, props }) {
     // Cute excited hops at key reveals (staggered 3 frames after beat!)
     const hop =
       Math.max(0, Math.sin(PI * clamp((t - 4.3) / .45))) * .12 +
-      Math.max(0, Math.sin(PI * clamp((t - 16.85) / .42))) * .14 +
-      Math.max(0, Math.sin(PI * clamp((t - 24.2) / .45))) * .14 +
-      Math.max(0, Math.sin(PI * clamp((t - 45.0) / .45))) * .15;
+      Math.max(0, Math.sin(PI * clamp((t - HIT.first) / .42))) * .14 +
+      Math.max(0, Math.sin(PI * clamp((t - HIT.top5) / .45))) * .14 +
+      Math.max(0, Math.sin(PI * clamp((t - 48.9) / .45))) * .15;
 
     const S = bodyS(G.meera, spot, yaw, [.04 - .12 * hop, -.05 * hop, 0, 0, -.05 * Math.sin(t * 1.4), .02], { bob: breath(t, 2) + hop });
     S.feet = feetOn(spot, yaw, { L: [-.14, .03], R: [.14, -.04] });
@@ -185,7 +181,7 @@ export function make({ G, DEF, camAt, props }) {
       };
     } else if (t < 23.0) {
       // Jaw-drop hands up by cheeks/chest at the gleaming trophies!
-      const wow = ss(16.6, 17.2, t);
+      const wow = ss(18.0, 18.5, t);
       S.hands = {
         L: handPos(spot, yaw, -.24, .92 + .26 * wow, .26, 'open'),
         R: handPos(spot, yaw, .26, .92 + .26 * wow, .26, 'open'),
@@ -199,16 +195,16 @@ export function make({ G, DEF, camAt, props }) {
       };
     } else if (t < CUT3) {
       // Curious lean & surprised hands when ? Mystery Theme pops!
-      const wow = ss(35.4, 36.1, t);
+      const wow = ss(36.9, 37.5, t);
       S.hands = {
         L: handPos(spot, yaw, -.28, .92 + .28 * wow, .26, 'open'),
         R: handPos(spot, yaw, .28, .96 + .22 * wow, .28, 'point'),
       };
     } else {
       // Finale: reaches out cleanly to TAP the DM "JOIN" button on the 3D Smartphone at 44.8s, then cheers!
-      const tapU = env3(t, 44.1, 44.75, 45.0, 45.55);
-      const cheer = ss(45.3, 46.0, t);
-      const tapHand = V(0.22, 1.05, 0.96);
+      const t1 = env3(t, 42.9, HIT.follow, 43.7, 44.3), t2 = env3(t, 48.0, HIT.join, 48.85, 49.3), tapU = Math.max(t1, t2);
+      const cheer = ss(48.9, 49.3, t);
+      const tapHand = t < 46 ? V(0.20, 1.33, 0.92) : V(0.24, 0.86, 0.92);
       const waveHand = handPos(spot, yaw, -.36, 1.32 + .08 * Math.sin(t * 6.8), .22, 'wave');
       S.hands = {
         L: tapU > .05 ? { mix: [waveHand, { grip: tapHand, kind: 'point' }, tapU] } : waveHand,
@@ -218,9 +214,9 @@ export function make({ G, DEF, camAt, props }) {
 
     const lookTgt =
       t < 3.8 ? V(0.52, 1.12, 0.55) :
-      t >= 15.6 && t < 23.0 ? V(-4.2, 1.25, -0.35) :
-      t >= 23.0 && t < 29.55 ? V(-8.75, 1.10, -0.85) :
-      t >= 35.2 && t < 41.15 ? V(5.05, 1.20, -0.35) :
+      t >= CUT1 && t < 23.0 ? V(-4.2, 1.25, -0.35) :
+      t >= 23.0 && t < CUT2 ? V(-8.75, 1.10, -0.85) :
+      t >= 36.9 && t < CUT3 ? V(5.05, 2.3, -0.35) :
       camV(t);
     S.lookAt = face(spot, lookTgt, t);
     S.head = { pitch: -.06 * hop, yaw: 0, tilt: sway(t, 2) };
@@ -236,7 +232,7 @@ export function make({ G, DEF, camAt, props }) {
     const yaw = spotObj.yaw;
     return t => {
       const tt = t - delay;
-      const cheer = env3(tt, 8.6, 9.2, 15.4, 15.8) + env3(tt, 41.5, 42.2, 49.8, 50.3);
+      const cheer = env3(tt, 8.6, 9.2, 15.4, 15.8) + env3(tt, 41.6, 42.2, 52, 53);
       const hop = cheer > .2 ? Math.abs(Math.sin(tt * 4.8 + seed)) * .06 * Math.min(1, cheer) : 0;
       const S = bodyS(G[roleKey], spot, yaw, [.02 - .05 * hop, -.02 * hop, 0, 0, .04 * Math.sin(tt * 1.2 + seed), 0], { bob: breath(t, seed) + hop });
       S.feet = feetOn(spot, yaw, { L: [-.13, .02], R: [.13, -.02] });

@@ -2,6 +2,16 @@
 
 Complete **Three.js / Coded Shorts Studio v0.6.1** promotional 9:16 Instagram Reel (`1080×1920`, `50.24s`) for the user's sister's **Free Online Mehendi Competition (`@gulafsha_hennaacademy`)**.
 
+## 0. Version 3 (30 Dec 2026): read this first
+Owner asked for more advanced SFX and visuals with the studio. Sections 2-5 below describe the OLD v2 reel; where they differ, this section wins.
+- **Length** 51.3 s, 1080x1920, 30 fps. Cuts: 15.62 / 29.58 / 41.56 (`show/plan.js`; every hit time is in `HIT`).
+- **New picture:** henna design draws itself in the opening macro, trophies/cash land on their words, petal wipe over each cut (`show/fx.js`), date boards get their own close-ups, mystery box above the boards, phone with Follow -> JOIN typed -> sent, evening finale with fireworks and confetti. Signs use the studio font and hand-drawn stars (no empty boxes). Friendly round eyes: `scripts/patch_engine.py <studio>` must run once on a fresh studio copy.
+- **Captions:** real word timings of Kanika (ElevenLabs Scribe). `scripts/make_words.py <stt_dir>` writes `show/words.js` and `audio/captions.ass`; the delivered v3 uses the studio captions (`RENDER_CAPTIONS=1` in `render_colab.mjs`, `finish.py ... -`). For big captions with gold key words render without them and let `finish.py` burn `captions.ass`. `audio/voice_words.json` and `audio/timeline.json` are the old v2 timings.
+- **Voice:** only `l6.mp3` was made again (same Kanika voice): the old take sounded like "Gulab Shah", the new one says "Gulafsha". Spelling that works: `गुल अफ़शा`.
+- **Sound:** 15 new effects + 51 s music in `audio/sfx_v2/`. `scripts/finish.py <picture> <out.mp4> <fonts dir>` mixes to -14 LUFS and burns the captions (fonts dir needs a static Montserrat ExtraBold).
+- **Quick look:** `STUDIO_DIR=... CHROME_PATH=... node snap.mjs mehendi-competition --at 1,2,3 --out dir` (about 1 s per frame on CPU).
+- **Render:** `scripts/kaggle_render.py` on a Kaggle T4 (`sayyedshahzad/mehendi-reel-v3-render`, dataset `mehendi-reel-v3-kit` = studio copy + `nv_gl.sh`). GPU queue was stuck for hours on 30 Dec, so v3 was rendered on the CPU in 10 parts (`s=1&sm=2048`): about 4 s per frame in the Claude container, 24 s on Kaggle CPU.
+
 ## 1. Exact Competition Details (Source: Google Drive `Archives`)
 - **Organizer:** Henna Academy by Gulafsha (`@gulafsha_hennaacademy`)
 - **Event:** **FREE Online Mehendi Competition** (*Art · Creativity · Tradition*)
