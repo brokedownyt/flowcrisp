@@ -1,4 +1,4 @@
-"""Sound mix + captions + final MP4.  usage: finish.py <picture.mp4> <out.mp4> <fonts dir>   (picture '-' = only out.wav)"""
+"""Sound mix + captions + final MP4.  usage: finish.py <picture.mp4> <out.mp4> <fonts dir>   (picture '-' = only out.wav; fonts '-' = the picture already has the studio captions)"""
 import subprocess,sys,pathlib,re
 R=pathlib.Path(__file__).resolve().parent.parent;A=R/'audio';S=A/'sfx_v2';pic,out,fonts=sys.argv[1:4];DUR=51.3
 VO=[(f'l{i+1}',t) for i,t in enumerate([.15,8.55,15.70,23.22,29.60,41.68])]
@@ -30,4 +30,4 @@ for _ in range(2):   # gain to -14 LUFS, only the highest peaks are limited
     subprocess.run(['ffmpeg','-y','-v','error','-i',pre,'-af',f'volume={g:.2f}dB,aresample=192000,alimiter=limit=0.82:level=false:attack=2:release=60,aresample=48000','-c:a','pcm_s16le',wav],check=True); g+=-14-meas(wav)[0]
 print('loudness, peak:',meas(wav)); pathlib.Path(pre).unlink()
 if pic!='-':
-    subprocess.run(['ffmpeg','-y','-v','error','-i',pic,'-i',wav,'-vf',f"ass={A/'captions.ass'}:fontsdir={fonts}",'-c:v','libx264','-preset','medium','-crf','18','-maxrate','14M','-bufsize','24M','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart','-t',str(DUR),out],check=True)
+    subprocess.run(['ffmpeg','-y','-v','error','-i',pic,'-i',wav,*([] if fonts=='-' else ['-vf',f"ass={A/'captions.ass'}:fontsdir={fonts}"]),'-c:v','libx264','-preset','medium','-crf','18','-maxrate','14M','-bufsize','24M','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart','-t',str(DUR),out],check=True)

@@ -17,7 +17,7 @@ await tool('colab', 'usage: node render_colab.mjs <film> [--from s] [--to s] [--
   const out = a.out || process.env.OUT_MP4 || '/content/raw_video.mp4';
   const N = Math.round((t1 - t0) * fps);
 
-  const p = await openStage(T, F, { ...a, q, captions: true });
+  const p = await openStage(T, F, { ...a, q, captions: process.env.RENDER_CAPTIONS === '1' });
   const gpu = T.browser?.gpu || {};
   console.log(`\n=== GPU CHECK ===`);
   console.log(`Renderer : ${gpu.name || 'unknown'}`);
