@@ -4429,12 +4429,29 @@ export default function DashboardClient() {
                         </button>
                       </div>
                     </div>
-                    <button
-                      onClick={() => handleDeleteAccount(acc.id)}
-                      className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <a
+                        href={
+                          acc.platform === "instagram"
+                            ? "/api/oauth/instagram/start"
+                            : acc.platform === "facebook"
+                            ? "/api/oauth/meta/start?platform=facebook"
+                            : "/api/oauth/youtube/start"
+                        }
+                        title="Reconnect to refresh access token & permissions (keeps account ID, project & scheduled posts)"
+                        className="inline-flex items-center gap-1 rounded-md border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/20 transition"
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        Reconnect
+                      </a>
+                      <button
+                        onClick={() => handleDeleteAccount(acc.id)}
+                        title="Disconnect account"
+                        className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
