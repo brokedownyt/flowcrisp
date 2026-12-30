@@ -13,6 +13,7 @@ export async function GET() {
       response_type: "code",
       override_default_response_type: "true",
       config_id: settings.instagramConfigId,
+      auth_type: "rerequest",
       prompt: "login",
       state: "unified_login",
     });

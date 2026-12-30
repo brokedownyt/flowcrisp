@@ -241,6 +241,7 @@ async function handleGET(req: NextRequest) {
               apiHost: "graph.facebook.com",
               clientBusinessId,
               configId: settings.instagramConfigId,
+              grantedScopes,
             }),
             now,
             now,
