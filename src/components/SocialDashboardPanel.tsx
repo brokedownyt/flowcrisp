@@ -34,7 +34,7 @@ interface ProjectItem {
 
 interface AccountItem {
   id: string;
-  project_id?: string | null;
+  projectId?: string | null;
   platform: string;
   username: string;
   fullname: string;
@@ -340,7 +340,7 @@ export default function SocialDashboardPanel({
     const items: ViralCard[] = [];
     const resolveGroup = (accountId: string) => {
       const acc = accountById.get(accountId);
-      const proj = acc?.project_id ? projectById.get(acc.project_id) : null;
+      const proj = acc?.projectId ? projectById.get(acc.projectId) : null;
       return {
         name: proj ? proj.name : acc?.fullname || acc?.username || "Channel",
         color: proj?.color || "#6366f1",
@@ -395,6 +395,7 @@ export default function SocialDashboardPanel({
     const days: Array<{
       key: string;
       label: string;
+      dayNum: string;
       uploads: number;
       views: number;
     }> = [];
@@ -406,7 +407,7 @@ export default function SocialDashboardPanel({
         day: "numeric",
         month: "short",
       });
-      days.push({ key: k, label: lbl, uploads: 0, views: 0 });
+      days.push({ key: k, label: lbl, dayNum: String(d.getDate()), uploads: 0, views: 0 });
       byKey.set(k, { uploads: 0, views: 0 });
     }
     const seen = new Set<string>();
@@ -461,11 +462,11 @@ export default function SocialDashboardPanel({
       id: p.id,
       name: p.name,
       color: p.color || "#6366f1",
-      accounts: accounts.filter((a) => a.project_id === p.id),
+      accounts: accounts.filter((a) => a.projectId === p.id),
     }));
 
     const unassigned = accounts.filter(
-      (a) => !a.project_id || !projectById.has(a.project_id)
+      (a) => !a.projectId || !projectById.has(a.projectId)
     );
     if (unassigned.length > 0) {
       groups.push({
@@ -607,7 +608,7 @@ export default function SocialDashboardPanel({
       const ts = new Date(at).getTime();
       if (Number.isNaN(ts) || ts < cutoff) return;
       const acc = accountById.get(accountId);
-      const proj = acc?.project_id ? projectById.get(acc.project_id) : null;
+      const proj = acc?.projectId ? projectById.get(acc.projectId) : null;
       const groupId = proj ? proj.id : accountId;
       const groupName = proj
         ? proj.name
@@ -875,7 +876,7 @@ export default function SocialDashboardPanel({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
             {pendingApproval.slice(0, 4).map((p) => {
               const acc = accountById.get(p.accountId);
-              const proj = acc?.project_id ? projectById.get(acc.project_id) : null;
+              const proj = acc?.projectId ? projectById.get(acc.projectId) : null;
               const busy = Boolean(publishingIds[p.id]);
               return (
                 <div
@@ -934,7 +935,7 @@ export default function SocialDashboardPanel({
 
             {failedRecent.slice(0, 4).map((p) => {
               const acc = accountById.get(p.accountId);
-              const proj = acc?.project_id ? projectById.get(acc.project_id) : null;
+              const proj = acc?.projectId ? projectById.get(acc.projectId) : null;
               const busy = Boolean(publishingIds[p.id]);
               return (
                 <div
@@ -1224,22 +1225,22 @@ export default function SocialDashboardPanel({
             </span>
           </div>
 
-          <div className="h-40 flex items-end gap-1.5 pt-4">
+          <div className="h-44 flex items-end gap-1.5 pt-2">
             {daily14.map((d, idx) => {
               const hPct =
                 d.uploads > 0
-                  ? Math.max(14, Math.round((d.uploads / maxDailyUploads) * 100))
-                  : 5;
+                  ? Math.max(12, Math.round((d.uploads / maxDailyUploads) * 100))
+                  : 4;
               const isHover = hoveredDay === idx;
               return (
                 <div
                   key={d.key}
                   onMouseEnter={() => setHoveredDay(idx)}
                   onMouseLeave={() => setHoveredDay(null)}
-                  className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer"
+                  className="flex-1 min-w-0 flex flex-col items-center gap-1 h-full cursor-pointer"
                 >
                   <span
-                    className={`text-[10px] tabular-nums transition ${
+                    className={`h-4 leading-4 text-[10px] tabular-nums transition ${
                       isHover
                         ? "text-white font-bold"
                         : d.uploads > 0
@@ -1249,18 +1250,20 @@ export default function SocialDashboardPanel({
                   >
                     {d.uploads}
                   </span>
-                  <div
-                    style={{ height: `${hPct}%` }}
-                    className={`w-full rounded-t-md transition-all ${
-                      d.uploads === 0
-                        ? "bg-zinc-800/60"
-                        : isHover
-                        ? "bg-indigo-400 shadow-lg shadow-indigo-500/30"
-                        : "bg-gradient-to-t from-indigo-600 to-sky-400"
-                    }`}
-                  />
-                  <span className="text-[9px] text-zinc-500 truncate w-full text-center">
-                    {idx % 2 === 0 || idx === 13 ? d.label.split(" ")[0] : ""}
+                  <div className="flex-1 w-full flex items-end min-h-0">
+                    <div
+                      style={{ height: `${hPct}%` }}
+                      className={`w-full rounded-t-md transition-all ${
+                        d.uploads === 0
+                          ? "bg-zinc-800/60"
+                          : isHover
+                          ? "bg-indigo-400 shadow-lg shadow-indigo-500/30"
+                          : "bg-gradient-to-t from-indigo-600 to-sky-400"
+                      }`}
+                    />
+                  </div>
+                  <span className="h-4 leading-4 text-[10px] text-zinc-500 tabular-nums truncate w-full text-center">
+                    {idx % 2 === 0 || idx === 13 ? d.dayNum : ""}
                   </span>
                 </div>
               );
@@ -1302,7 +1305,136 @@ export default function SocialDashboardPanel({
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Scorecard Cards */}
+            <div className="md:hidden divide-y divide-zinc-800/70">
+              {projectCards.map((pc) => {
+                const gapCls =
+                  pc.gapDays == null
+                    ? "text-zinc-500"
+                    : pc.gapDays < 2
+                    ? "text-emerald-300"
+                    : pc.gapDays < 4
+                    ? "text-amber-300"
+                    : "text-red-400";
+                const barW = Math.round(
+                  (pc.combinedViews / maxProjectViews) * 100
+                );
+                return (
+                  <div key={pc.id} className="p-3.5 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: pc.color }}
+                        />
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-white truncate">
+                            {pc.name}
+                          </p>
+                          {pc.ytSubs > 0 && (
+                            <p className="text-[10px] text-zinc-500">
+                              {vfmt(pc.ytSubs)} subs
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <span className={`text-[11px] font-semibold shrink-0 ${gapCls}`}>
+                        {pc.lastUpload ? agoEn(pc.lastUpload) : "Never"}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1">
+                        {pc.accounts.map((a) => (
+                          <span
+                            key={a.id}
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${platBadge(
+                              a.platform
+                            )}`}
+                          >
+                            {platShort(a.platform)}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-1" title="Last 7 days streak">
+                        {pc.streak7.map((hit, i) => (
+                          <span
+                            key={i}
+                            className={`h-2.5 w-2.5 rounded-sm ${
+                              hit ? "bg-emerald-400" : "bg-zinc-800"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-xs tabular-nums">
+                        <span className="inline-flex items-center gap-1 font-bold text-white">
+                          {vfmt(pc.combinedViews)}
+                          <Eye className="h-3 w-3 text-zinc-400" />
+                        </span>
+                        <span className="text-[11px] text-zinc-400">
+                          {[
+                            pc.ytViews > 0 ? `YT ${vfmt(pc.ytViews)}` : "",
+                            pc.fbViews != null ? `FB ${vfmt(pc.fbViews)}` : "",
+                            pc.igViews != null ? `IG ${vfmt(pc.igViews)}` : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "No views yet"}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-zinc-950 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-indigo-500"
+                          style={{
+                            width: `${Math.max(barW, pc.combinedViews > 0 ? 4 : 0)}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <div className="truncate">
+                        {pc.nextPost?.scheduledTime ? (
+                          <span className="text-sky-300 font-medium">
+                            Next {untilEn(pc.nextPost.scheduledTime)} ({pc.schedCount})
+                          </span>
+                        ) : (
+                          <span className="text-zinc-500">Nothing scheduled</span>
+                        )}
+                        {pc.approvalCount > 0 && (
+                          <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                            {pc.approvalCount} approve
+                          </span>
+                        )}
+                        {pc.failCount > 0 && (
+                          <span className="ml-1.5 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
+                            {pc.failCount} fail
+                          </span>
+                        )}
+                      </div>
+                      {pc.id !== "__unassigned__" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectProject(pc.id);
+                            onNavigateTab("compose");
+                          }}
+                          className="shrink-0 rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-200"
+                        >
+                          Post →
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Scorecard Table */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[760px]">
               <thead className="border-b border-zinc-800/80 bg-zinc-950/50 text-[11px] text-zinc-400">
                 <tr>
@@ -1450,6 +1582,7 @@ export default function SocialDashboardPanel({
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
@@ -1649,8 +1782,8 @@ export default function SocialDashboardPanel({
             ) : (
               scheduledUpcoming.slice(0, 15).map((p) => {
                 const acc = accountById.get(p.accountId);
-                const proj = acc?.project_id
-                  ? projectById.get(acc.project_id)
+                const proj = acc?.projectId
+                  ? projectById.get(acc.projectId)
                   : null;
                 const busy = Boolean(publishingIds[p.id]);
                 return (
