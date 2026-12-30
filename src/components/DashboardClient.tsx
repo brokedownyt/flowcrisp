@@ -111,6 +111,7 @@ interface AccountItem {
   externalId: string;
   username: string;
   fullname: string;
+  avatarUrl?: string | null;
   createdAt: string;
   tokenExpiresAt?: string | null;
   projectId?: string | null;
@@ -260,6 +261,12 @@ export default function DashboardClient() {
   const [editProjectDesc, setEditProjectDesc] = useState("");
   const [editProjectColor, setEditProjectColor] = useState<string>(PROJECT_COLORS[0]);
   const [savingProject, setSavingProject] = useState(false);
+  const [projectsManagerOpen, setProjectsManagerOpen] = useState(false);
+  const [accountsPlatformFilter, setAccountsPlatformFilter] = useState<
+    "all" | "youtube" | "instagram" | "facebook"
+  >("all");
+  const [accountsQuery, setAccountsQuery] = useState("");
+  const [brokenAvatars, setBrokenAvatars] = useState<Record<string, boolean>>({});
 
   const loadProjects = useCallback(async () => {
     try {
@@ -4046,61 +4053,75 @@ export default function DashboardClient() {
 
         {/* ACCOUNTS */}
         {activeTab === "accounts" && (
-          <div className="space-y-6">
+          <div className="space-y-4">
+            {/* Compact Header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <h2 className="text-2xl font-bold text-white">Social Accounts</h2>
-                  {usage && (
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                        usage.plan.maxAccounts !== -1 &&
-                        usage.accountsUsed > usage.plan.maxAccounts
-                          ? "border-rose-500/40 bg-rose-500/15 text-rose-400"
-                          : usage.plan.maxAccounts !== -1 &&
-                            usage.accountsUsed >= usage.plan.maxAccounts
-                          ? "border-amber-500/40 bg-amber-500/15 text-amber-400"
-                          : "border-zinc-700 bg-zinc-800/80 text-zinc-300"
-                      }`}
-                    >
-                      {usage.accountsUsed} /{" "}
-                      {usage.plan.maxAccounts === -1 ? "∞" : usage.plan.maxAccounts}{" "}
-                      used ({usage.plan.name})
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm text-zinc-400 mt-1">
-                  Connect your Instagram Business/Creator, Facebook Pages, and YouTube channels.
-                </p>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                  Social Accounts
+                </h2>
+                {usage && (
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                      usage.plan.maxAccounts !== -1 &&
+                      usage.accountsUsed > usage.plan.maxAccounts
+                        ? "border-rose-500/40 bg-rose-500/15 text-rose-400"
+                        : usage.plan.maxAccounts !== -1 &&
+                          usage.accountsUsed >= usage.plan.maxAccounts
+                        ? "border-amber-500/40 bg-amber-500/15 text-amber-400"
+                        : "border-zinc-700/80 bg-zinc-900 text-zinc-300"
+                    }`}
+                  >
+                    {usage.accountsUsed} /{" "}
+                    {usage.plan.maxAccounts === -1 ? "∞" : usage.plan.maxAccounts}
+                  </span>
+                )}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setProjectsManagerOpen((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                    projectsManagerOpen
+                      ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200"
+                      : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                  }`}
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  {projectsManagerOpen ? "Hide Projects" : `Projects (${projects.length})`}
+                </button>
                 {usage && !usage.canAddAccount ? (
                   <button
                     type="button"
                     onClick={() => setActiveTab("billing")}
-                    className="inline-flex items-center gap-2 rounded-lg bg-amber-600 hover:bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white transition"
                   >
-                    <Crown className="h-4 w-4" /> Upgrade Plan to Add More
+                    <Crown className="h-3.5 w-3.5" /> Upgrade
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setShowConnectModal(true)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-indigo-500/20 transition"
                   >
-                    <Plus className="h-4 w-4" /> Connect Account
+                    <Plus className="h-3.5 w-3.5" /> Connect
                   </button>
                 )}
               </div>
             </div>
 
-            {/* PROJECTS MANAGER */}
-            <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
-              <div>
-                <h3 className="text-sm font-semibold text-white">Projects (Brands)</h3>
-                <p className="text-xs text-zinc-400">
-                  Group accounts by brand or channel (e.g. Clues &amp; Lies → Instagram + Facebook + YouTube). Deleting a project never deletes accounts or posts.
-                </p>
+            {/* COLLAPSIBLE PROJECTS MANAGER */}
+            {projectsManagerOpen && (
+            <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                    Manage Brand Projects ({projects.length})
+                  </h3>
+                  <p className="text-[11px] text-zinc-500">
+                    Group IG, FB &amp; YouTube accounts by brand. Deleting a project never deletes accounts or posts.
+                  </p>
+                </div>
               </div>
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -4260,6 +4281,7 @@ export default function DashboardClient() {
                 </div>
               )}
             </div>
+            )}
 
             {usage &&
               usage.plan.maxAccounts !== -1 &&
@@ -4385,77 +4407,209 @@ export default function DashboardClient() {
                   </button>
                 </div>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {visibleAccounts.map((acc) => (
-                  <div
-                    key={acc.id}
-                    className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex items-start justify-between gap-3"
-                  >
-                    <div className="min-w-0 space-y-1.5">
-                      <div className="flex items-center gap-2">
-                        <PlatformBadge platform={acc.platform} />
-                        <span className="font-semibold text-white truncate">
-                          {acc.fullname}
-                        </span>
-                      </div>
-                      <p className="text-xs text-zinc-400">@{acc.username.replace(/^@+/, "")}</p>
-                      <select
-                        value={acc.projectId || ""}
-                        onChange={(e) => handleMoveAccount(acc.id, e.target.value)}
-                        className="mt-1 max-w-full rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-300"
-                        title="Move to project"
-                      >
-                        <option value="">Unassigned</option>
-                        {projects.map((pr) => (
-                          <option key={pr.id} value={pr.id}>
-                            {pr.name}
-                          </option>
-                        ))}
-                      </select>
-                      <div className="flex items-center gap-2 pt-1">
-                        <code className="rounded bg-zinc-950 border border-zinc-800 px-2 py-0.5 text-[11px] text-indigo-300">
-                          {acc.id}
-                        </code>
+            ) : (() => {
+              const q = accountsQuery.trim().toLowerCase();
+              const filteredAccs = visibleAccounts.filter((acc) => {
+                if (
+                  accountsPlatformFilter !== "all" &&
+                  acc.platform !== accountsPlatformFilter
+                ) {
+                  return false;
+                }
+                if (!q) return true;
+                return (
+                  acc.fullname.toLowerCase().includes(q) ||
+                  acc.username.toLowerCase().includes(q) ||
+                  acc.platform.toLowerCase().includes(q)
+                );
+              });
+              const cYt = visibleAccounts.filter((a) => a.platform === "youtube").length;
+              const cIg = visibleAccounts.filter((a) => a.platform === "instagram").length;
+              const cFb = visibleAccounts.filter((a) => a.platform === "facebook").length;
+
+              return (
+                <div className="space-y-3">
+                  {/* Compact Filter + Search Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 gap-0.5">
+                      {(
+                        [
+                          ["all", `All (${visibleAccounts.length})`],
+                          ["youtube", `YT (${cYt})`],
+                          ["instagram", `IG (${cIg})`],
+                          ["facebook", `FB (${cFb})`],
+                        ] as const
+                      ).map(([k, lbl]) => (
                         <button
-                          onClick={() => copyText(acc.id, acc.id)}
-                          className="text-zinc-400 hover:text-white"
+                          key={k}
+                          type="button"
+                          onClick={() => setAccountsPlatformFilter(k)}
+                          className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                            accountsPlatformFilter === k
+                              ? "bg-indigo-600 text-white"
+                              : "text-zinc-400 hover:text-zinc-200"
+                          }`}
                         >
-                          {copiedId === acc.id ? (
-                            <Check className="h-3.5 w-3.5 text-emerald-400" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
+                          {lbl}
                         </button>
-                      </div>
+                      ))}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <a
-                        href={
+                    <input
+                      type="text"
+                      value={accountsQuery}
+                      onChange={(e) => setAccountsQuery(e.target.value)}
+                      placeholder="Search accounts..."
+                      className="w-full sm:w-56 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+                    />
+                  </div>
+
+                  {filteredAccs.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-zinc-800 p-8 text-center text-xs text-zinc-500">
+                      No accounts match this filter.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                      {filteredAccs.map((acc) => {
+                        const proj = projects.find((p) => p.id === acc.projectId);
+                        const hasImg = Boolean(acc.avatarUrl && !brokenAvatars[acc.id]);
+                        const initial = (acc.fullname || acc.username || "?").slice(0, 1).toUpperCase();
+                        const platDot =
+                          acc.platform === "youtube"
+                            ? "bg-red-500 text-white"
+                            : acc.platform === "instagram"
+                            ? "bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white"
+                            : "bg-blue-600 text-white";
+                        const platGrad =
+                          acc.platform === "youtube"
+                            ? "from-red-500/30 to-rose-900/40 text-red-200"
+                            : acc.platform === "instagram"
+                            ? "from-pink-500/30 to-purple-900/40 text-pink-200"
+                            : "from-blue-500/30 to-indigo-900/40 text-blue-200";
+                        const platCode =
+                          acc.platform === "youtube"
+                            ? "YT"
+                            : acc.platform === "instagram"
+                            ? "IG"
+                            : "FB";
+                        const reconnectHref =
                           acc.platform === "instagram"
                             ? "/api/oauth/instagram/start"
                             : acc.platform === "facebook"
                             ? "/api/oauth/meta/start?platform=facebook"
-                            : "/api/oauth/youtube/start"
-                        }
-                        title="Reconnect to refresh access token & permissions (keeps account ID, project & scheduled posts)"
-                        className="inline-flex items-center gap-1 rounded-md border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/20 transition"
-                      >
-                        <RefreshCw className="h-3 w-3" />
-                        Reconnect
-                      </a>
-                      <button
-                        onClick={() => handleDeleteAccount(acc.id)}
-                        title="Disconnect account"
-                        className="rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-rose-400"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                            : "/api/oauth/youtube/start";
+
+                        return (
+                          <div
+                            key={acc.id}
+                            className="group rounded-xl border border-zinc-800/90 bg-zinc-900/60 hover:border-zinc-700 p-3 flex flex-col gap-2.5 transition"
+                          >
+                            {/* Top Row: Real Avatar + Name/Handle + Actions */}
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="relative h-10 w-10 shrink-0">
+                                {hasImg ? (
+                                  <img
+                                    src={acc.avatarUrl!}
+                                    alt={acc.fullname}
+                                    onError={() =>
+                                      setBrokenAvatars((prev) => ({
+                                        ...prev,
+                                        [acc.id]: true,
+                                      }))
+                                    }
+                                    className="h-10 w-10 rounded-full object-cover ring-1 ring-white/10 bg-zinc-950"
+                                  />
+                                ) : (
+                                  <div
+                                    className={`h-10 w-10 rounded-full bg-gradient-to-br ${platGrad} ring-1 ring-white/10 flex items-center justify-center text-sm font-bold`}
+                                  >
+                                    {initial}
+                                  </div>
+                                )}
+                                <span
+                                  className={`absolute -bottom-0.5 -right-0.5 h-4 min-w-[16px] px-1 rounded-full ${platDot} ring-2 ring-zinc-900 flex items-center justify-center text-[8px] font-extrabold tracking-tight`}
+                                >
+                                  {platCode}
+                                </span>
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-semibold text-white truncate leading-tight">
+                                  {acc.fullname}
+                                </p>
+                                <p className="text-[11px] text-zinc-400 truncate mt-0.5">
+                                  @{acc.username.replace(/^@+/, "")}
+                                </p>
+                              </div>
+
+                              <div className="flex shrink-0 items-center gap-1">
+                                <a
+                                  href={reconnectHref}
+                                  title="Reconnect to refresh token & permissions"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/20 transition"
+                                >
+                                  <RefreshCw className="h-3 w-3" />
+                                  <span className="hidden sm:inline">Reconnect</span>
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteAccount(acc.id)}
+                                  title="Disconnect account"
+                                  className="rounded-lg border border-zinc-800 p-1.5 text-zinc-500 hover:border-rose-500/40 hover:text-rose-400 transition"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Compact Footer: Project Picker + Tiny Copy ID Chip */}
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span
+                                  className="h-2 w-2 rounded-full shrink-0"
+                                  style={{ backgroundColor: proj?.color || "#52525b" }}
+                                />
+                                <select
+                                  value={acc.projectId || ""}
+                                  onChange={(e) => handleMoveAccount(acc.id, e.target.value)}
+                                  className="max-w-[155px] truncate rounded-md border border-zinc-800/90 bg-zinc-950/80 px-2 py-0.5 text-[11px] text-zinc-300 focus:border-indigo-500 focus:outline-none"
+                                  title="Assign to brand project"
+                                >
+                                  <option value="">Unassigned</option>
+                                  {projects.map((pr) => (
+                                    <option key={pr.id} value={pr.id}>
+                                      {pr.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => copyText(acc.id, acc.id)}
+                                title={`Copy Account ID: ${acc.id}`}
+                                className="inline-flex items-center gap-1 rounded-md border border-zinc-800/90 bg-zinc-950/70 px-2 py-0.5 text-[10px] font-mono text-zinc-400 hover:text-indigo-300 hover:border-indigo-500/40 transition shrink-0"
+                              >
+                                {copiedId === acc.id ? (
+                                  <>
+                                    <Check className="h-2.5 w-2.5 text-emerald-400" />
+                                    <span className="text-emerald-300">Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <span>{acc.id.slice(0, 8)}…</span>
+                                    <Copy className="h-2.5 w-2.5" />
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  )}
+                </div>
+              );
+            })()}
           </div>
         )}
 
