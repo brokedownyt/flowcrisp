@@ -702,8 +702,58 @@ export default function DashboardClient() {
       if (nextTab !== "overview") qs.set("tab", nextTab);
       if (curProj) qs.set("project", curProj);
       const qStr = qs.toString();
-      window.history.replaceState(null, "", qStr ? `/app?${qStr}` : "/app");
+      const nextUrl = qStr ? `/app?${qStr}` : "/app";
+      const curUrl = window.location.pathname + window.location.search;
+      if (nextUrl !== curUrl) {
+        window.history.pushState({ tab: nextTab }, "", nextUrl);
+      }
     }
+  }, []);
+
+  // Sync browser/mobile Back & Forward buttons with in-app dashboard tabs
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const validTabs: TabId[] = [
+      "overview",
+      "social-dashboard",
+      "compose",
+      "whatsapp",
+      "queue",
+      "calendar",
+      "comments",
+      "ig-dms",
+      "analytics",
+      "accounts",
+      "ai",
+      "billing",
+      "admin",
+    ];
+    const onPopState = () => {
+      const sp = new URLSearchParams(window.location.search);
+      const rawTab = sp.get("tab");
+      const mapped = (
+        rawTab === "social" ? "social-dashboard" : rawTab || "overview"
+      ) as TabId;
+      const target: TabId = validTabs.includes(mapped) ? mapped : "overview";
+      setActiveTab(target);
+      setMobileMenuOpen(false);
+      if (
+        target === "social-dashboard" ||
+        target === "compose" ||
+        target === "calendar" ||
+        target === "queue" ||
+        target === "comments" ||
+        target === "ig-dms" ||
+        target === "analytics" ||
+        target === "accounts"
+      ) {
+        setSocialMenuOpen(true);
+      } else if (target === "whatsapp") {
+        setWhatsappMenuOpen(true);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   const loadAnalytics = useCallback(async () => {
@@ -1507,7 +1557,7 @@ export default function DashboardClient() {
                 type="button"
                 onClick={() => {
                   if (!isSocialActive) {
-                    selectTab("compose");
+                    selectTab("social-dashboard");
                     setSocialMenuOpen(true);
                   } else {
                     setSocialMenuOpen((v) => !v);
@@ -2079,10 +2129,10 @@ export default function DashboardClient() {
                   </p>
                 </div>
                 <button
-                  onClick={() => selectTab("compose")}
+                  onClick={() => selectTab("social-dashboard")}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-300 hover:text-indigo-200"
                 >
-                  Open Compose &amp; Schedule <ChevronRight className="h-3.5 w-3.5" />
+                  Open Social Dashboard <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
 
