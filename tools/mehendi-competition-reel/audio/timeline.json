@@ -1,0 +1,59 @@
+{
+  "total_dur": 50.32,
+  "lines": [
+    {
+      "id": "l1",
+      "t0": 0.25,
+      "t1": 8.156,
+      "dur": 7.906,
+      "hindi": "अस्सलाम वालेकुम मेहंदी लवर्स! अगर आपको मेहंदी लगाना पसंद है, तो बिगिनर हो या प्रोफेशनल — ये मौका बिल्कुल मिस मत करना!",
+      "caption": "Assalamu Alaikum Mehendi Lovers! Beginner ho ya pro — yeh mauka miss mat karna!",
+      "wav": "/home/antigravity/coded-shorts-workspace/audio/l1.wav"
+    },
+    {
+      "id": "l2",
+      "t0": 8.416,
+      "t1": 15.464,
+      "dur": 7.048,
+      "hindi": "हेना एकेडमी बाय गुलफ़्शा लेकर आया है — इंडिया का सबसे एक्साइटिंग फ्री ऑनलाइन मेहंदी कॉम्पिटिशन!",
+      "caption": "Henna Academy by Gulafsha lekar aaya hai — FREE Online Mehendi Competition!",
+      "wav": "/home/antigravity/coded-shorts-workspace/audio/l2.wav"
+    },
+    {
+      "id": "l3",
+      "t0": 15.724,
+      "t1": 22.985,
+      "dur": 7.261,
+      "hindi": "अपना ओरिजिनल डिज़ाइन दिखाओ और जीतो फर्स्ट, सेकंड और थर्ड प्लेस पर कैश प्राइज़ और सर्टिफिकेट — वो भी बिना एक रुपया फीस के!",
+      "caption": "Original design dikhao aur jeeto 1st, 2nd & 3rd Cash Prize + Certificate — bilkul FREE!",
+      "wav": "/home/antigravity/coded-shorts-workspace/audio/l3.wav"
+    },
+    {
+      "id": "l4",
+      "t0": 23.245,
+      "t1": 29.415,
+      "dur": 6.169,
+      "hindi": "और इतना ही नहीं! टॉप फाइव पार्टिसिपेंट्स को मिलेगी पेड हेना मिक्सोलॉजी क्लास में बिल्कुल फ्री सीट!",
+      "caption": "Top 5 participants ko milegi Paid Mixology Class mein FREE Seat!",
+      "wav": "/home/antigravity/coded-shorts-workspace/audio/l4.wav"
+    },
+    {
+      "id": "l5",
+      "t0": 29.675,
+      "t1": 41.008,
+      "dur": 11.334,
+      "hindi": "डेट्स याद रखना — रजिस्ट्रेशन की लास्ट डेट है ग्यारह जनवरी, और कॉम्पिटिशन है बारह जनवरी को! थीम उसी दिन अनाउंस होगी, और एंट्री सिर्फ इंडियन पार्टिसिपेंट्स के लिए है।",
+      "caption": "Last Date: 11 Jan · Competition: 12 Jan! Theme usi din announce hogi — Indian participants only!",
+      "wav": "/home/antigravity/coded-shorts-workspace/audio/l5.wav"
+    },
+    {
+      "id": "l6",
+      "t0": 41.268,
+      "t1": 48.958,
+      "dur": 7.69,
+      "hindi": "सीट्स लिमिटेड हैं! अभी फॉलो करो गुलफ़्शा हेना एकेडमी, और अपनी एंट्री कन्फर्म करने के लिए कमेंट या डीएम करो जॉइन!",
+      "caption": "Limited Seats! Follow @gulafsha_hennaacademy & Comment or DM JOIN!",
+      "wav": "/home/antigravity/coded-shorts-workspace/audio/l6.wav"
+    }
+  ]
+}
