@@ -291,7 +291,7 @@ async function fetchInstagramMediaViews(
       ? ["metric=views", "metric=views&period=lifetime", "metric=plays"]
       : ["metric=views", "metric=views&period=lifetime"];
 
-  let lastErr: string | null = null;
+  const errs: string[] = [];
   for (const q of queries) {
     try {
       const url = `${graphBase}/${encodeURIComponent(
@@ -303,18 +303,19 @@ async function fetchInstagramMediaViews(
         error?: { message?: string; code?: number };
       };
       if (!res.ok || data.error) {
-        lastErr = data.error?.message || `HTTP ${res.status}`;
+        errs.push(`${q}: ${data.error?.message || `HTTP ${res.status}`}`);
         continue;
       }
       const val = data.data?.[0]?.values?.[0]?.value;
       if (typeof val === "number" && Number.isFinite(val)) {
         return { views: val, error: null };
       }
+      errs.push(`${q}: empty data`);
     } catch (err) {
-      lastErr = err instanceof Error ? err.message : "network error";
+      errs.push(`${q}: ${err instanceof Error ? err.message : "network error"}`);
     }
   }
-  return { views: null, error: lastErr };
+  return { views: null, error: errs.join(" | ") || null };
 }
 
 async function listInstagramAccountPosts(
@@ -576,6 +577,8 @@ export interface SocialAccountMetricsResult {
   platform: "instagram" | "facebook";
   username: string;
   posts: SocialPostSummary[];
+  configId?: string | null;
+  grantedScopes?: string[];
   error?: string;
 }
 
@@ -593,6 +596,12 @@ export async function listUserSocialMetrics(
 
   const settled = await Promise.all(
     rows.map(async (acc): Promise<SocialAccountMetricsResult> => {
+      let meta: { configId?: string; grantedScopes?: string[] } = {};
+      try {
+        meta = acc.metadata ? JSON.parse(acc.metadata) : {};
+      } catch {
+        // ignore
+      }
       try {
         const posts = await listAccountPosts(acc, clamped);
         return {
@@ -600,6 +609,8 @@ export async function listUserSocialMetrics(
           platform: acc.platform as "instagram" | "facebook",
           username: acc.username || acc.fullname || "",
           posts,
+          ...(meta.configId ? { configId: meta.configId } : {}),
+          ...(Array.isArray(meta.grantedScopes) ? { grantedScopes: meta.grantedScopes } : {}),
         };
       } catch (err) {
         return {
@@ -607,6 +618,8 @@ export async function listUserSocialMetrics(
           platform: acc.platform as "instagram" | "facebook",
           username: acc.username || acc.fullname || "",
           posts: [],
+          ...(meta.configId ? { configId: meta.configId } : {}),
+          ...(Array.isArray(meta.grantedScopes) ? { grantedScopes: meta.grantedScopes } : {}),
           error: err instanceof Error ? err.message : "Failed to fetch posts",
         };
       }
