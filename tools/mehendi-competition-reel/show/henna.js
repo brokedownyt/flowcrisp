@@ -35,6 +35,9 @@ function wrist() { const s = [], W = 40, across = (z, w) => line([[-W, z], [W, z
 const REST_S = () => [...xf(paisley(), 23, 20, -.75, .95), ...xf(paisley(), -24, 21, .75, .9, -1), ...xf(sprig(4, 9), 9.2, 80, -.07), ...xf(sprig(3, 7), 27, 72, -.28), ...xf(sprig(3, 7), -10.5, 79, .06), ...xf(sprig(3, 6), -26, 66, .3)];
 export const DESIGN = { base: () => [...mandala(), ...wrist(), ...REST_S(), ...'imrpt'.split('').flatMap(finger)], arches: archPath, archFill };
 
+// the whole mandala as a sign for paper and screens: motif()(c, px per mm, colour), middle at 0
+export const motif = () => { const S = [...mandala(), line(archPath, .85), ...Array.from({ length: ARCH_N }, (_, i) => archFill(i)).flat()]; return (c, k, col) => { c.save(); c.scale(k, k); c.translate(-MC[0], -MC[1]); c.fillStyle = c.strokeStyle = col; c.lineCap = c.lineJoin = 'round'; for (const s of S) { c.beginPath(); if (s.dot) { c.arc(...s.p[0], s.w / 2, 0, TAU); c.fill(); continue; } s.p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.lineWidth = s.w; if (s.fill) { c.closePath(); c.fill(); } c.stroke(); } c.restore(); }; };
+
 // ── the pictures ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export function skinSet({ px = 1024, skin = [214, 158, 120], stain = '#5a1c0c', wet = false, full = true, aniso = 8 } = {}) {
   const W = px, HH = Math.round(px * UV.h / UV.w), K = W / (UV.w * 1e3), mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = HH; return c; }, X = x => (x - UV.x0 * 1e3) * K, Z = z => (z - UV.z0 * 1e3) * K;

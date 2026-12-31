@@ -12,7 +12,7 @@ export const POST_MEHENDI = {
   dofMax: 0,
   sat: 1.14,
   contrast: .98,
-  expo: .90,
+  expo: .94,
   bloom: .34,
   vig: .22,
 };
@@ -20,9 +20,9 @@ export const POST_MEHENDI = {
 Object.assign(L.STATES, {
   mehendi_gold: {
     sun: D(.76, .48, .50),
-    col: [1.0, .87, .66],
+    col: [1.0, .90, .74],
     I: 9.2,
-    env: .52,
+    env: .78,
     fog: ['#f0d6cf', .0009, '#ffdca8'],
     night: 0,
     lamps: .85,
