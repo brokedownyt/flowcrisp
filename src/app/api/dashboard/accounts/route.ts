@@ -12,7 +12,7 @@ export async function GET() {
 
   const db = await ensureDb();
   const res = await db.execute({
-    sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, token_expires_at, created_at, project_id
+    sql: `SELECT id, platform, external_id, parent_account_id, username, fullname, avatar_url, token_expires_at, created_at, reconnected_at, project_id
           FROM social_accounts
           WHERE user_id = ?
           ORDER BY created_at DESC`,
@@ -29,6 +29,7 @@ export async function GET() {
     avatarUrl: r.avatar_url ? String(r.avatar_url) : null,
     tokenExpiresAt: r.token_expires_at ? String(r.token_expires_at) : null,
     createdAt: String(r.created_at),
+    reconnectedAt: r.reconnected_at ? String(r.reconnected_at) : null,
     projectId: r.project_id ? String(r.project_id) : null,
   }));
 
@@ -94,7 +95,8 @@ export async function POST(req: NextRequest) {
               access_token = excluded.access_token,
               refresh_token = COALESCE(excluded.refresh_token, social_accounts.refresh_token),
               project_id = COALESCE(social_accounts.project_id, excluded.project_id),
-              updated_at = excluded.updated_at`,
+              updated_at = excluded.updated_at,
+              reconnected_at = excluded.updated_at`,
       args: [
         id,
         user.id,

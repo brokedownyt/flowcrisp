@@ -107,6 +107,16 @@ interface UsageInfo {
   canCreatePost: boolean;
 }
 
+function formatConnectTime(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 interface AccountItem {
   id: string;
   platform: "instagram" | "facebook" | "youtube";
@@ -115,6 +125,7 @@ interface AccountItem {
   fullname: string;
   avatarUrl?: string | null;
   createdAt: string;
+  reconnectedAt?: string | null;
   tokenExpiresAt?: string | null;
   projectId?: string | null;
 }
@@ -4720,6 +4731,15 @@ export default function DashboardClient() {
                                 </button>
                               </div>
                             </div>
+
+                            <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-zinc-500">
+                              <span>Connected {formatConnectTime(acc.createdAt)}</span>
+                              {acc.reconnectedAt && (
+                                <span className="text-zinc-300">
+                                  Reconnected {formatConnectTime(acc.reconnectedAt)}
+                                </span>
+                              )}
+                            </p>
 
                             {/* Compact Footer: Project Picker + Tiny Copy ID Chip */}
                             <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
