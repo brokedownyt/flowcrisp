@@ -56,6 +56,8 @@ import {
 import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 import CommentsReader from "@/components/CommentsReader";
 import IgMessagesPanel from "@/components/IgMessagesPanel";
+import PublishedPostCard from "@/components/PublishedPostCard";
+import { groupUploads, postUrlKey } from "@/lib/uploadGroups";
 import SocialDashboardPanel from "@/components/SocialDashboardPanel";
 import WhatsAppPanel, { type WhatsAppSubTab } from "@/components/WhatsAppPanel";
 import { PricingBundleBuilder } from "@/components/marketing/PricingBundleBuilder";
@@ -783,11 +785,13 @@ export default function DashboardClient() {
     }
   }, [showToast]);
 
+  const showsLiveViews =
+    activeTab === "analytics" ||
+    activeTab === "social-dashboard" ||
+    (activeTab === "queue" && queueFilter === "published");
   useEffect(() => {
-    if (activeTab === "analytics" || activeTab === "social-dashboard") {
-      loadAnalytics();
-    }
-  }, [activeTab, loadAnalytics]);
+    if (showsLiveViews) loadAnalytics();
+  }, [activeTab, showsLiveViews, loadAnalytics]);
 
   useEffect(() => {
     const rawTab = searchParams.get("tab");
@@ -3000,7 +3004,7 @@ export default function DashboardClient() {
 
           // Group posts that share the same media (or title) + scheduledTime across multiple platforms into 1 card
           type PostGroup = { key: string; items: PostItem[] };
-          const groups: PostGroup[] = [];
+          const rawGroups: PostGroup[] = [];
           const groupMap = new Map<string, PostGroup>();
           for (const post of filteredPosts) {
             const firstMedia = (post.mediaUrls?.[0] || "").trim();
@@ -3022,7 +3026,67 @@ export default function DashboardClient() {
               const uniqueKey = existing ? `${gKey}::${post.id}` : gKey;
               const grp: PostGroup = { key: uniqueKey, items: [post] };
               groupMap.set(uniqueKey, grp);
-              groups.push(grp);
+              rawGroups.push(grp);
+            }
+          }
+
+          // Published posts of one video become one card, even when each platform
+          // was scheduled separately.
+          const isPublishedGroup = (g: PostGroup) =>
+            g.items.every(
+              (p) => p.status === "published" && !publishingIds[p.id]
+            );
+          const publishedCardOf = new Map<string, PostGroup>();
+          for (const records of groupUploads(
+            rawGroups.filter(isPublishedGroup).flatMap((g) =>
+              g.items.map((post) => ({
+                id: post.id,
+                accountId: post.accountId,
+                projectId: accountProjectMap.get(post.accountId) || null,
+                platform: post.platform,
+                title: String(post.target?.title || post.text || "").slice(0, 90),
+                at: post.publishedAt || post.scheduledTime || post.createdAt,
+                url: post.publicUrl,
+                mediaUrl: post.mediaUrls?.[0] || null,
+                post,
+              }))
+            )
+          )) {
+            const card: PostGroup = {
+              key: `published::${records[0].id}`,
+              items: records.map((rec) => rec.post),
+            };
+            for (const rec of records) publishedCardOf.set(rec.id, card);
+          }
+          const groups = Array.from(
+            new Set(
+              rawGroups.flatMap((g) =>
+                isPublishedGroup(g)
+                  ? g.items.map((p) => publishedCardOf.get(p.id) || g)
+                  : [g]
+              )
+            )
+          );
+
+          const liveByUrl = new Map<
+            string,
+            { views: number | null; thumbnail: string | null }
+          >();
+          for (const ch of analyticsChannels) {
+            for (const v of ch.videos || []) {
+              const k = postUrlKey(v.url);
+              if (k) liveByUrl.set(k, { views: v.views, thumbnail: v.thumbnail || null });
+            }
+          }
+          for (const sa of socialAnalytics) {
+            for (const p of sa.posts || []) {
+              const k = postUrlKey(p.url);
+              if (k) {
+                liveByUrl.set(k, {
+                  views: p.viewCount,
+                  thumbnail: p.thumbnailUrl || null,
+                });
+              }
             }
           }
 
@@ -3065,7 +3129,7 @@ export default function DashboardClient() {
                   ))}
                 </div>
               </div>
-              <div className="space-y-3">
+              <div className={queueFilter === "published" ? "space-y-2" : "space-y-3"}>
                 {groups.length === 0 ? (
                   <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-center text-sm text-zinc-400">
                     No posts found.
@@ -3139,6 +3203,102 @@ export default function DashboardClient() {
                       captionText.length > 140 ||
                       captionText.split("\n").length > 2;
                     const isExpanded = Boolean(expandedPostIds[group.key]);
+
+                    if (isPublishedGroup(group)) {
+                      const project = projectById.get(
+                        accountProjectMap.get(primary.accountId) || ""
+                      );
+                      const publishedAt =
+                        primary.publishedAt ||
+                        primary.scheduledTime ||
+                        primary.createdAt;
+                      const platforms = group.items.map((p) => {
+                        const k = postUrlKey(p.publicUrl);
+                        const live = k ? liveByUrl.get(k) : undefined;
+                        return {
+                          key: p.id,
+                          platform: p.platform,
+                          url: p.publicUrl,
+                          views: live?.views,
+                          label: p.accountFullname,
+                          thumbnail:
+                            live?.thumbnail ||
+                            (k?.startsWith("youtube:")
+                              ? `https://i.ytimg.com/vi/${k.slice(8)}/mqdefault.jpg`
+                              : null),
+                        };
+                      });
+                      const image = primary.mediaUrls?.find((u) =>
+                        /\.(jpe?g|png|webp|gif)(\?|$)/i.test(u)
+                      );
+                      return (
+                        <PublishedPostCard
+                          key={group.key}
+                          name={project?.name || uniqueAccountNames.join(" • ")}
+                          color={project?.color || "#6366f1"}
+                          title={String(displayTitle || captionText)}
+                          thumbnail={
+                            platforms.find(
+                              (p) => p.platform === "youtube" && p.thumbnail
+                            )?.thumbnail ||
+                            platforms.find((p) => p.thumbnail)?.thumbnail ||
+                            image ||
+                            null
+                          }
+                          time={new Date(publishedAt).toLocaleString(undefined, {
+                            day: "numeric",
+                            month: "short",
+                            hour: "numeric",
+                            minute: "2-digit",
+                          })}
+                          timeTitle={new Date(publishedAt).toLocaleString()}
+                          platforms={platforms}
+                          actions={
+                            <>
+                              <button
+                                type="button"
+                                aria-expanded={isExpanded}
+                                aria-label={isExpanded ? "Hide caption" : "Show caption"}
+                                onClick={() =>
+                                  setExpandedPostIds((prev) => ({
+                                    ...prev,
+                                    [group.key]: !prev[group.key],
+                                  }))
+                                }
+                                className="rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                              >
+                                <ChevronDown
+                                  className={`h-4 w-4 transition ${
+                                    isExpanded ? "rotate-180" : ""
+                                  }`}
+                                />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleDeleteGroup(group.items.map((p) => p.id))
+                                }
+                                aria-label="Delete"
+                                title={
+                                  isMulti
+                                    ? "Delete all platforms in this post"
+                                    : "Delete"
+                                }
+                                className="rounded-md p-1.5 text-zinc-400 transition hover:text-rose-400"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </>
+                          }
+                        >
+                          {isExpanded && (
+                            <p className="mt-2 whitespace-pre-wrap border-t border-zinc-800 px-1 pt-2 text-xs text-zinc-300">
+                              {captionText}
+                            </p>
+                          )}
+                        </PublishedPostCard>
+                      );
+                    }
 
                     return (
                       <div
