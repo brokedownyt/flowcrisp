@@ -182,6 +182,14 @@ export default function PrivacyPolicyPage() {
             your behalf. We do not sell, rent, or transfer Meta platform data to
             third-party data brokers.
           </p>
+          <p>
+            If you grant the Instagram insights permission, we also read the view
+            counts of your own recent Instagram posts and Reels. We use them only
+            to show you views, engagement rates, and top posts for the accounts
+            you connected, in your dashboard and through your own API key. We
+            request these numbers live from Meta when they are needed and do not
+            store them in our database.
+          </p>
         </section>
 
         <section id="data-deletion" className="space-y-3 scroll-mt-10">
