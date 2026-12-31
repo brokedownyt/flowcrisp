@@ -2,7 +2,14 @@
 
 Complete **Three.js / Coded Shorts Studio v0.6.1** promotional 9:16 Instagram Reel (`1080×1920`, `50.24s`) for the user's sister's **Free Online Mehendi Competition (`@gulafsha_hennaacademy`)**.
 
-## 0. Version 3 (30 Dec 2026): read this first
+## 0. Version 4 (31 Dec 2026): read this first
+Owner on v3: better, but not at the level of the Coded Shorts reference, scenes look low quality and not realistic. So every picture was built again in the studio; voice, word timings, music and length (51.3 s) are the same.
+- **Files in `show/`:** `sdf.js` (mesher), `hand.js` (real-size sculpted hand with poses), `henna.js` (bridal design as strokes, drawn onto the skin; also `motif()` for paper), `women.js` (five artists), `court.js` (haveli, stage, rug, lamps, day and evening), `sets.js` (cone, prizes, mixology table, calendar, gift box, phone, banner), `acts.js` (poses), `plan.js` (stations `AT`, cameras `SHOTS`, moments `HIT`), `fx.js` (confetti, petal wipe, fireworks, sparks), `show.js` (lens and shadow per station in `LENS`), `tex/` (own AI-made textures).
+- **Shots:** 0 macro of the cone on the hand; 2.45 Gulafsha and the artists, board, crane, banner 12.85; 15.62 macro of the finished hand; 17.5 prizes; 23.2 mixology; 29.58 calendar and gift box; 41.56 evening phone; 48.95 finale. Petal wipes at 15.62 / 23.2 / 29.58 / 41.56.
+- **Render:** the CPU of the Claude container, 4 browsers at the same time on 2 s parts (`node render_colab.mjs mehendi-competition --from a --to b --out part.mp4`, `ALLOW_CPU=1 RENDER_Q='s=1&sm=2048'`): about 1.5 s per frame together, 40 min for the film. Then concat and `scripts/finish.py` (sound + captions). Kaggle GPU queue did not start again.
+- The studio itself is a paid pack and is NOT in git; needed next to the show: `scripts/patch_engine.py <studio>`.
+
+## 0b. Version 3 (30 Dec 2026), replaced by v4 (the captions, voice and sound notes still count)
 Owner asked for more advanced SFX and visuals with the studio. Sections 2-5 below describe the OLD v2 reel; where they differ, this section wins.
 - **Length** 51.3 s, 1080x1920, 30 fps. Cuts: 15.62 / 29.58 / 41.56 (`show/plan.js`; every hit time is in `HIT`).
 - **New picture:** henna design draws itself in the opening macro, trophies/cash land on their words, petal wipe over each cut (`show/fx.js`), date boards get their own close-ups, mystery box above the boards, phone with Follow -> JOIN typed -> sent, evening finale with fireworks and confetti. Signs use the studio font and hand-drawn stars (no empty boxes). Friendly round eyes: `scripts/patch_engine.py <studio>` must run once on a fresh studio copy.

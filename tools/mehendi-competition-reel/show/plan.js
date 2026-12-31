@@ -19,128 +19,51 @@ export const T = {
   end: DUR,
 };
 
-export function groundH(x, z) {
-  return .45 * ss(26, 65, Math.hypot(x, z)) * (1 + .5 * Math.sin(x * .08) * Math.cos(z * .07));
-}
+export const groundH = () => 0;
+// stations of the set (m)
+export const AT = { macro: [0, 0, 3.7], prize: [-4.9, 0, .2], mix: [4.9, 0, .2], cal: [30, 0, 0], phone: [0, 0, 3.7] };
+const add = (p, keys) => keys.map(([t, x, y, z, a, b, c, f]) => [t, p[0] + x, p[1] + y, p[2] + z, p[0] + a, p[1] + b, p[2] + c, f]);
 
-export const SPOT = {
-  gulafsha: { p: [-0.48, 0.25], yaw: 1.38 },
-  gul_draw: { p: [-0.30, 0.62], yaw: 1.10 },
-  meera:    { p: [1.60, -0.20], yaw: 1.82 },
-  sana:     { p: [-2.15, -2.15], yaw: 1.32 },
-  ananya:   { p: [2.25, -2.20],  yaw: 1.84 },
-  zoya:     { p: [0.05, -2.55],  yaw: 1.57 },
-  // Scene 3 (Podium) — visibly flanking all 3 gleaming trophies!
-  gul_pod:  { p: [-2.95, -0.82], yaw: 1.86 },
-  mee_pod:  { p: [-5.45, -0.82], yaw: 1.24 },
-  // Scene 4 (Mixology) — cleanly framed behind/beside alchemy table!
-  gul_mix:  { p: [-7.95, -1.32], yaw: 1.78 },
-  mee_mix:  { p: [-9.55, -1.28], yaw: 1.32 },
-  // Scene 5 (Calendar & Mystery Theme) — visibly flanking 11 JAN / 12 JAN!
-  gul_cal:  { p: [3.72, -1.05],  yaw: 1.28 },
-  mee_cal:  { p: [6.38, -1.05],  yaw: 1.88 },
-  // Scene 6 (Finale CTA) — cleanly flanking the 3D Smartphone!
-  gul_fin:  { p: [-0.92, 0.30],  yaw: 1.38 },
-  mee_fin:  { p: [0.90, 0.30],   yaw: 1.78 },
-};
-
-export const THINGS = {
-  easel:    { p: [0.50, 0, 0.55],   yaw: -0.22 },
-  podium:   { p: [-4.20, 0, -0.35], yaw: 0.06 },
-  mixology: { p: [-8.75, 0, -0.85], yaw: 0.08 },
-  calendar: { p: [5.05, 0, -0.55],  yaw: -0.08 },
-};
-
-// a point on the art board of the easel (lx, ly from its middle, metres), off = distance in front of it
-export function boardPoint(lx, ly, off = .02) {
-  const a = .13, zf = .021 + off, y = 1.12 + ly * Math.cos(a) + zf * Math.sin(a), z = .13 - ly * Math.sin(a) + zf * Math.cos(a), c = Math.cos(THINGS.easel.yaw), s = Math.sin(THINGS.easel.yaw);
-  return [THINGS.easel.p[0] + lx * c + z * s, y, THINGS.easel.p[2] - lx * s + z * c];
-}
-// how far the henna design is drawn (0-1) and where the tip of the cone is on the board
-export const drawU = t => ss(.05, 3.1, t);
-export const drawTip = t => { const u = drawU(t), r = .03 + .15 * u, a = t * 5.2; return [r * Math.cos(a), -.045 + r * Math.sin(a)]; };
-
-export const ROLES = {
-  gulafsha: { name: 'Gulafsha', main: true },
-  meera:    { name: 'Meera',    main: true },
-  sana:     { name: 'Sana',     main: false },
-  ananya:   { name: 'Ananya',   main: false },
-  zoya:     { name: 'Zoya',     main: false },
-};
-
-export const CUT1 = 15.62;
-export const CUT2 = 29.58;
-export const CUT3 = 41.56;
-export const CUTS = [CUT1, CUT2, CUT3];
+export const ROLES = {};
+export const CUTS = [2.45, 15.62, 17.5, 23.2, 29.58, 41.56, 48.95];
+export const WIPES = [15.62, 23.2, 29.58, 41.56];
+export const DUSK = 41.56;
 
 // Moments of the voice (s): every pop, hit and sound sits on its word
 export const HIT = {
-  banner: 14.09, first: 18.22, second: 18.64, third: 19.02, cash: 19.34, cert: 20.38, free: 21.76,
+  unroll: 12.85,   banner: 14.09, first: 18.22, second: 18.64, third: 19.02, cash: 19.34, cert: 20.38, free: 21.76,
   top5: 24.54, mix: 27.14, seat: 28.92, b11: 29.80, b12: 30.15, jan11: 33.10, jan12: 35.28, theme: 36.98,
   india: 40.02, phone: 41.70, follow: 43.55, type: 47.20, join: 48.72, fire: 49.05,
 };
 
 export const SHOTS = [
-  { t0: 0, t1: CUT1,
-    sees: 'Macro on the hand while the henna design draws itself, pull back to Gulafsha and Meera, crane up over the whole courtyard and the banner',
-    keys: [
-      [0.00,  0.10, 1.13, 2.05,  0.40, 1.09, 0.68, 34],
-      [1.50,  0.20, 1.17, 2.25,  0.40, 1.10, 0.68, 34],
-      [3.30,  -0.05, 1.36, 4.95,  0.02, 1.02, 0.30, 34],
-      [6.40,  0.30, 1.44, 5.45,  0.05, 1.04, 0.00, 34],
-      [8.60,  1.10, 1.95, 7.60,  0.00, 1.60, -1.40, 36],
-      [11.60, 0.10, 2.35, 9.30, -0.15, 1.95, -2.20, 37],
-      [13.80, -0.60, 2.45, 8.90, -0.18, 2.10, -2.40, 37],
-      [CUT1,  -0.90, 2.60, 7.60, -0.20, 2.45, -2.80, 38],
-    ] },
-  { t0: CUT1, t1: CUT2,
-    sees: 'Low hero view of the podium, the three trophies land on their words, fast glide to the mixology table and a push to the bowl',
-    keys: [
-      [CUT1,  -3.10, 0.95, 6.30, -4.20, 1.35, -0.45, 38],
-      [18.10, -3.95, 1.10, 6.05, -4.20, 1.40, -0.45, 37],
-      [19.30, -4.35, 1.22, 6.35, -4.20, 1.36, -0.45, 38],
-      [22.20, -4.60, 1.45, 6.75, -4.22, 1.34, -0.50, 38],
-      [23.80, -8.10, 1.60, 6.10, -8.72, 1.45, -0.95, 37],
-      [26.40, -8.70, 1.55, 5.60, -8.75, 1.42, -0.95, 36],
-      [28.00, -8.95, 1.62, 4.60, -8.75, 1.38, -0.90, 36],
-      [CUT2,  -9.10, 1.70, 5.10, -8.75, 1.46, -0.95, 37],
-    ] },
-  { t0: CUT2, t1: CUT3,
-    sees: 'Both date boards drop in, close on 11 January, close on 12 January, pull back as the mystery theme bursts out above them',
-    keys: [
-      [CUT2,  4.70, 1.50, 7.20,  5.05, 1.45, -0.60, 38],
-      [31.30, 4.90, 1.55, 6.20,  5.00, 1.42, -0.60, 37],
-      [32.70, 4.42, 1.50, 3.60,  4.58, 1.38, -0.70, 34],
-      [34.00, 4.38, 1.52, 3.35,  4.58, 1.38, -0.70, 34],
-      [35.20, 5.66, 1.50, 3.50,  5.55, 1.38, -0.65, 34],
-      [36.10, 5.72, 1.52, 3.35,  5.55, 1.38, -0.65, 34],
-      [37.20, 5.10, 1.70, 6.60,  5.05, 1.72, -0.50, 38],
-      [CUT3,  4.75, 1.78, 6.10,  5.05, 1.76, -0.50, 38],
-    ] },
-  { t0: CUT3, t1: DUR,
-    sees: 'Evening: the phone rises, Follow is tapped, JOIN is typed and sent, the camera flies back under fireworks',
-    keys: [
-      [CUT3,  0.40, 1.45, 5.80,  0.02, 1.20, 0.60, 36],
-      [43.30, 0.12, 1.30, 4.25,  0.02, 1.05, 0.78, 34],
-      [45.60, -0.14, 1.28, 4.15, 0.02, 1.04, 0.78, 34],
-      [48.60, 0.04, 1.24, 4.00,  0.02, 1.02, 0.78, 34],
-      [49.05, 0.04, 1.28, 4.20,  0.02, 1.08, 0.70, 34],
-      [50.40, -0.15, 1.95, 7.90, -0.08, 2.35, -0.80, 40],
-      [DUR,   -0.20, 2.02, 8.25, -0.08, 2.42, -0.80, 40],
-    ] },
+  { t0: 0, t1: 2.45, zone: 'mac', sees: 'Macro: the cone draws the mandala on the hand', keys: add(AT.macro, [
+    [0, .12, .90, .44, .008, .535, .035, 32], [1.0, .085, .81, .34, .010, .528, .035, 32], [2.45, .045, .79, .32, .010, .525, .040, 32]]) },
+  { t0: 2.45, t1: 15.62, zone: 'main', sees: 'Gulafsha talks among the artists, name board, crane up, the cloth banner rolls down', keys: [
+    [2.45, .16, 1.02, 3.45, .05, .60, .20, 34], [4.35, .08, 1.02, 3.20, .05, .60, .20, 34], [4.95, .72, .95, 2.35, .74, .56, -.4, 34], [5.50, .75, .95, 2.32, .74, .56, -.4, 34], [6.15, .06, .97, 2.95, .02, .61, .30, 34], [8.30, -.03, .97, 2.55, .0, .62, .30, 34],
+    [9.00, -.40, 1.05, 3.25, -.30, .64, .0, 34], [10.30, -.46, 1.08, 3.10, -.32, .65, .0, 34], [12.50, .35, 1.75, 7.60, .0, 1.26, -1.2, 38], [13.60, .15, 1.80, 7.45, .0, 1.32, -1.4, 38], [15.62, -.10, 1.86, 6.90, .0, 1.40, -1.6, 38]] },
+  { t0: 15.62, t1: 17.5, zone: 'mac', sees: 'Macro of the finished design', keys: add(AT.macro, [
+    [15.62, -.16, .79, .27, .004, .512, .010, 30], [17.5, -.04, .80, .25, .010, .512, .040, 30]]) },
+  { t0: 17.5, t1: 23.2, zone: 'pr', sees: 'Three trophies, cash and certificate land on their words', keys: add(AT.prize, [
+    [17.5, .35, 1.10, 2.10, .0, .90, 0, 34], [18.4, .10, 1.12, 2.35, .0, .92, 0, 34], [19.2, -.05, 1.15, 2.75, .0, .92, 0, 34], [20.3, -.12, 1.18, 3.05, .0, 1.00, 0, 34], [21.6, -.05, 1.20, 3.10, .0, 1.02, 0, 34], [23.2, .12, 1.20, 2.90, .02, 1.02, 0, 34]]) },
+  { t0: 23.2, t1: 29.58, zone: 'mx', sees: 'Gulafsha stirs the henna, five medals, free seat', keys: add(AT.mix, [
+    [23.2, -.42, 1.40, 3.95, 0, 1.05, -.1, 36], [24.4, -.24, 1.34, 3.55, 0, 1.01, -.1, 36], [25.9, -.05, 1.32, 3.40, 0, .99, -.1, 36], [27.0, .22, 1.44, 2.35, .02, .80, 0, 36], [28.5, .26, 1.40, 2.25, .02, .80, 0, 36], [29.58, .10, 1.30, 2.75, 0, .90, 0, 36]]) },
+  { t0: 29.58, t1: 41.56, zone: 'cal', sees: 'Hand circles 11 and 12 January, the gift box opens on the theme card', keys: add(AT.cal, [
+    [29.58, -.35, 1.62, 2.75, 0, 1.55, 0, 34], [31.4, -.12, 1.62, 2.35, 0, 1.56, 0, 34], [32.7, -.15, 1.46, 1.42, -.165, 1.335, 0, 34], [34.3, -.13, 1.46, 1.32, -.165, 1.335, 0, 34], [35.1, .06, 1.46, 2.10, -.01, 1.34, 0, 34], [36.3, .06, 1.46, 2.04, -.01, 1.34, 0, 34],
+    [37.1, .10, 1.38, 2.10, .0, .98, .3, 36], [39.3, -.08, 1.36, 1.90, .0, 1.00, .3, 36], [40.0, .30, 1.36, 2.72, .235, .97, .3, 36], [41.56, .34, 1.36, 2.60, .24, .97, .3, 36]]) },
+  { t0: 41.56, t1: 48.95, zone: 'ph', sees: 'Evening: a hand with mehendi taps Follow, types JOIN and sends it', keys: add(AT.phone, [
+    [41.56, .20, .74, .72, 0, .505, .02, 30], [42.9, .06, .66, .50, 0, .497, .02, 30], [45.0, -.03, .65, .47, 0, .495, .02, 30], [46.8, .02, .63, .44, 0, .487, .02, 30], [48.95, .04, .63, .42, 0, .487, .02, 30]]) },
+  { t0: 48.95, t1: DUR, zone: 'main', sees: 'Evening finale: all cheer under fireworks', keys: [
+    [48.95, .25, 1.35, 5.2, 0, 1.55, -1.2, 42], [49.5, .2, 1.3, 6.6, 0, 2.5, -1.4, 50], [50.4, .05, 1.25, 8.2, 0, 3.5, -1.6, 56], [DUR, -.1, 1.25, 8.7, 0, 3.6, -1.6, 56]] },
 ];
-
-export const FOCUS = [
-  [0.00, 'easel'], [3.00, 'gulafsha'], [9.40, 'banner'], [15.62, 'podium'], [23.40, 'mixology'],
-  [29.58, 'calendar'], [36.98, 'mystery'], [41.56, 'phone'], [49.20, 'banner'],
-];
+export const shotAt = t => { let i = 0; while (i < SHOTS.length - 1 && t >= SHOTS[i + 1].t0) i++; return SHOTS[i]; };
 
 export const BEATS = [
   { t: [0.00, 8.55],   words: 'Assalamu Alaikum Mehendi Lovers! Yeh mauka miss mat karna!', who: 'gulafsha', do: 'draws the henna design, greets the camera' },
   { t: [8.55, 15.62],  words: 'Henna Academy by Gulafsha: FREE Online Mehendi Competition!', who: 'gulafsha', do: 'welcomes, the squad cheers' },
-  { t: [15.62, 23.20], words: '1st, 2nd, 3rd Cash Prize aur Certificate', who: 'podium', do: 'trophies land on their words' },
-  { t: [23.20, 29.58], words: 'Top 5: Mixology Class FREE Seat', who: 'mixology', do: 'Gulafsha stirs the bowl' },
-  { t: [29.58, 36.90], words: 'Last date 11 January, Competition 12 January', who: 'calendar', do: 'boards drop in, close on each date' },
-  { t: [36.90, 41.56], words: 'Theme usi din announce hogi, Indian participants', who: 'mystery', do: 'mystery box bursts out' },
-  { t: [41.56, 51.30], words: 'Follow karo, comment ya DM karo JOIN!', who: 'phone', do: 'follow tapped, JOIN sent, fireworks' },
+  { t: [15.62, 23.20], words: '1st, 2nd, 3rd Cash Prize aur Certificate', who: 'gulafsha', do: 'trophies land on their words' },
+  { t: [23.20, 29.58], words: 'Top 5: Mixology Class FREE Seat', who: 'gulafsha', do: 'Gulafsha stirs the bowl' },
+  { t: [29.58, 36.90], words: 'Last date 11 January, Competition 12 January', who: 'gulafsha', do: 'boards drop in, close on each date' },
+  { t: [36.90, 41.56], words: 'Theme usi din announce hogi, Indian participants', who: 'gulafsha', do: 'mystery box bursts out' },
+  { t: [41.56, 51.30], words: 'Follow karo, comment ya DM karo JOIN!', who: 'gulafsha', do: 'follow tapped, JOIN sent, fireworks' },
 ];
