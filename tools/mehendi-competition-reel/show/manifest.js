@@ -16,7 +16,7 @@ export const SHOW = {
     to: s.t1,
     t: (s.t0 + s.t1) / 2,
     join: i === 0 ? 'glide' : 'cut',
-    main: ['gulafsha', 'meera'],
+    main: [],
   })),
   empty: [
     {
