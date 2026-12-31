@@ -441,6 +441,8 @@ export async function ensureDb(): Promise<Client> {
   await safeAddColumn(db, "api_keys", "user_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "social_accounts", "user_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "social_accounts", "project_id TEXT");
+  // Set only when an existing account is connected again (updated_at also moves on token refresh and project changes)
+  await safeAddColumn(db, "social_accounts", "reconnected_at TEXT");
   await safeAddColumn(db, "media_assets", "user_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "posts", "user_id TEXT NOT NULL DEFAULT ''");
   try {

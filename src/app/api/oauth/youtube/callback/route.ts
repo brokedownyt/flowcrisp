@@ -100,7 +100,8 @@ async function handleGET(req: NextRequest) {
               access_token = excluded.access_token,
               refresh_token = COALESCE(excluded.refresh_token, social_accounts.refresh_token),
               token_expires_at = excluded.token_expires_at,
-              updated_at = excluded.updated_at`,
+              updated_at = excluded.updated_at,
+              reconnected_at = excluded.updated_at`,
       args: [
         crypto.randomUUID(),
         user.id,

@@ -226,7 +226,8 @@ async function handleGET(req: NextRequest) {
                   access_token = excluded.access_token,
                   token_expires_at = excluded.token_expires_at,
                   metadata = excluded.metadata,
-                  updated_at = excluded.updated_at`,
+                  updated_at = excluded.updated_at,
+                  reconnected_at = excluded.updated_at`,
           args: [
             crypto.randomUUID(),
             user.id,
@@ -399,7 +400,8 @@ async function handleGET(req: NextRequest) {
               access_token = excluded.access_token,
               token_expires_at = excluded.token_expires_at,
               metadata = excluded.metadata,
-              updated_at = excluded.updated_at`,
+              updated_at = excluded.updated_at,
+              reconnected_at = excluded.updated_at`,
       args: [
         crypto.randomUUID(),
         user.id,
