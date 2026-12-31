@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).resolve().parent.parent;A=R/'audio';S=A/'sfx_v2';pic,ou
 VO=[(f'l{i+1}',t) for i,t in enumerate([.15,8.55,15.70,23.22,29.60,41.68])]
 # (sound, start, gain, pan -1..1, [length]). Start = moment of the hit minus the lead-in of the sound
 FX=[('draw',0,.9,.1,2.4),('ghungroo',3.55,.40,-.3),('whoosh_soft',4.15,.32,.3),('whoosh_soft',5.35,.30,-.3),('ghungroo',9.69,.30,-.3),
-('whoosh_soft',10.6,.40,0),('riser',11.15,.35,0),('whoosh_big',12.45,.42,0),('gold_hit',12.95,.42,0),('cheer',13.05,.38,0),('gold_hit',14.05,.30,0),
+('whoosh_soft',10.6,.40,0),('riser',11.15,.18,0),('whoosh_big',12.30,.26,0),('gold_hit',12.80,.24,0),('gold_hit',14.05,.30,0),('cheer',14.15,.38,0),
 ('whoosh_big',15.15,.45,0),('ghungroo',16.55,.35,.2),('gold_hit',18.18,.48,0),('gold_hit',18.60,.30,-.5),('gold_hit',18.98,.30,.5),('coins',19.34,.6,0),('whoosh_soft',20.0,.35,0),('ghungroo',20.38,.35,.3),('cheer',21.75,.36,0),
 ('whoosh_soft',22.7,.65,-.4),('bubble',23.6,.42,.1),('ghungroo',24.54,.45,0),('whoosh_soft',26.1,.30,.2),('mystery',27.1,.40,0),('gold_hit',28.88,.34,0),('coins',28.95,.25,.2),
 ('whoosh_big',29.1,.45,0),('whoosh_soft',31.6,.35,-.2),('draw',32.62,.8,-.1,.75),('board',33.26,.6,-.2),('whoosh_soft',34.3,.35,.3),('draw',34.80,.8,0,.75),('board',35.44,.6,.2),('riser',35.25,.45,0),('mystery',36.95,.75,0),('whoosh_soft',39.5,.32,.4),('ghungroo',40.02,.38,.3),
