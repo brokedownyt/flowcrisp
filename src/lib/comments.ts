@@ -20,7 +20,6 @@ export interface SocialPostSummary {
   likeCount: number;
   commentCount: number;
   viewCount: number | null;
-  insightsError?: string;
 }
 
 export interface SocialCommentReply {
@@ -285,13 +284,12 @@ async function fetchInstagramMediaViews(
   mediaId: string,
   accessToken: string,
   mediaType?: string
-): Promise<{ views: number | null; error: string | null }> {
+): Promise<number | null> {
   const queries =
     mediaType === "VIDEO" || mediaType === "REELS"
       ? ["metric=views", "metric=views&period=lifetime", "metric=plays"]
       : ["metric=views", "metric=views&period=lifetime"];
 
-  const errs: string[] = [];
   for (const q of queries) {
     try {
       const url = `${graphBase}/${encodeURIComponent(
@@ -302,20 +300,14 @@ async function fetchInstagramMediaViews(
         data?: Array<{ values?: Array<{ value?: number }> }>;
         error?: { message?: string; code?: number };
       };
-      if (!res.ok || data.error) {
-        errs.push(`${q}: ${data.error?.message || `HTTP ${res.status}`}`);
-        continue;
-      }
+      if (!res.ok || data.error) continue;
       const val = data.data?.[0]?.values?.[0]?.value;
-      if (typeof val === "number" && Number.isFinite(val)) {
-        return { views: val, error: null };
-      }
-      errs.push(`${q}: empty data`);
-    } catch (err) {
-      errs.push(`${q}: ${err instanceof Error ? err.message : "network error"}`);
+      if (typeof val === "number" && Number.isFinite(val)) return val;
+    } catch {
+      // Try the next metric query
     }
   }
-  return { views: null, error: errs.join(" | ") || null };
+  return null;
 }
 
 async function listInstagramAccountPosts(
@@ -359,13 +351,12 @@ async function listInstagramAccountPosts(
     rawItems.map((m, idx) =>
       idx < 15
         ? fetchInstagramMediaViews(graphBase, String(m.id), account.access_token, m.media_type)
-        : Promise.resolve({ views: null, error: null })
+        : Promise.resolve(null)
     )
   );
 
   return rawItems.map((m, idx) => {
     const caption = m.caption || "";
-    const vr = viewResults[idx] || { views: null, error: null };
     return {
       id: String(m.id),
       platform: "instagram" as const,
@@ -379,8 +370,7 @@ async function listInstagramAccountPosts(
       publishedAt: m.timestamp || new Date().toISOString(),
       likeCount: Number(m.like_count || 0),
       commentCount: Number(m.comments_count || 0),
-      viewCount: vr.views,
-      ...(vr.views == null && idx === 0 && vr.error ? { insightsError: vr.error } : {}),
+      viewCount: viewResults[idx],
     };
   });
 }
@@ -577,8 +567,6 @@ export interface SocialAccountMetricsResult {
   platform: "instagram" | "facebook";
   username: string;
   posts: SocialPostSummary[];
-  configId?: string | null;
-  grantedScopes?: string[];
   error?: string;
 }
 
@@ -596,12 +584,6 @@ export async function listUserSocialMetrics(
 
   const settled = await Promise.all(
     rows.map(async (acc): Promise<SocialAccountMetricsResult> => {
-      let meta: { configId?: string; grantedScopes?: string[] } = {};
-      try {
-        meta = acc.metadata ? JSON.parse(acc.metadata) : {};
-      } catch {
-        // ignore
-      }
       try {
         const posts = await listAccountPosts(acc, clamped);
         return {
@@ -609,8 +591,6 @@ export async function listUserSocialMetrics(
           platform: acc.platform as "instagram" | "facebook",
           username: acc.username || acc.fullname || "",
           posts,
-          ...(meta.configId ? { configId: meta.configId } : {}),
-          ...(Array.isArray(meta.grantedScopes) ? { grantedScopes: meta.grantedScopes } : {}),
         };
       } catch (err) {
         return {
@@ -618,8 +598,6 @@ export async function listUserSocialMetrics(
           platform: acc.platform as "instagram" | "facebook",
           username: acc.username || acc.fullname || "",
           posts: [],
-          ...(meta.configId ? { configId: meta.configId } : {}),
-          ...(Array.isArray(meta.grantedScopes) ? { grantedScopes: meta.grantedScopes } : {}),
           error: err instanceof Error ? err.message : "Failed to fetch posts",
         };
       }
