@@ -18,11 +18,11 @@ export async function GET() {
     response_type: "code",
     access_type: "offline",
     prompt: "consent",
+    // Only scopes approved in Google Auth Platform > Data Access. Adding an
+    // unapproved one shows users the "unverified app" screen and uses up the 100-user cap.
     scope: [
       "https://www.googleapis.com/auth/youtube.upload",
       "https://www.googleapis.com/auth/youtube.readonly",
-      "https://www.googleapis.com/auth/youtube.force-ssl",
-      "https://www.googleapis.com/auth/yt-analytics.readonly",
     ].join(" "),
   });
 
