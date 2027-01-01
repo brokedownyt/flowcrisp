@@ -438,14 +438,14 @@ export function WhatsAppTeamChatView({
       <div className="lg:col-span-3 rounded-xl border border-zinc-800 bg-zinc-950/80 flex flex-col overflow-hidden">
         <div className="p-3 border-b border-zinc-800 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-white flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-zinc-100 flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5 text-emerald-400" />
               Inbox ({filteredContacts.length})
             </span>
             <button
               type="button"
               onClick={loadContacts}
-              className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:text-white"
+              className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:text-zinc-100"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingContacts ? "animate-spin" : ""}`} />
             </button>
@@ -465,10 +465,10 @@ export function WhatsAppTeamChatView({
                 key={id}
                 type="button"
                 onClick={() => setInboxFilter(id)}
-                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${
+                className={`rounded-md px-2 py-0.5 text-3xs font-semibold transition ${
                   inboxFilter === id
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                    : "bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-white"
+                    : "bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-100"
                 }`}
               >
                 {label}
@@ -482,7 +482,7 @@ export function WhatsAppTeamChatView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, phone, tag..."
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-8 pr-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
           </div>
           {allTags.length > 0 && (
@@ -490,7 +490,7 @@ export function WhatsAppTeamChatView({
               <button
                 type="button"
                 onClick={() => setTagFilter("")}
-                className={`rounded px-2 py-0.5 text-[10px] font-medium ${
+                className={`rounded px-2 py-0.5 text-3xs font-medium ${
                   !tagFilter ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-900 text-zinc-400"
                 }`}
               >
@@ -501,10 +501,10 @@ export function WhatsAppTeamChatView({
                   key={t}
                   type="button"
                   onClick={() => setTagFilter(t === tagFilter ? "" : t)}
-                  className={`rounded px-2 py-0.5 text-[10px] font-medium ${
+                  className={`rounded px-2 py-0.5 text-3xs font-medium ${
                     tagFilter === t
                       ? "bg-emerald-500/20 text-emerald-300"
-                      : "bg-zinc-900 text-zinc-400 hover:text-white"
+                      : "bg-zinc-900 text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
                   #{t}
@@ -532,38 +532,38 @@ export function WhatsAppTeamChatView({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-white truncate">
+                    <span className="text-xs font-semibold text-zinc-100 truncate">
                       {c.name || `+${c.phone}`}
                     </span>
                     <div className="flex items-center gap-1 shrink-0">
                       {c.aiPaused && (
-                        <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[8.5px] font-bold text-amber-300">
+                        <span className="rounded bg-amber-500/20 px-1 py-0.5 text-3xs font-bold text-amber-300">
                           HUMAN
                         </span>
                       )}
                       {c.optOut && (
-                        <span className="rounded bg-rose-500/20 px-1 py-0.5 text-[8.5px] font-bold text-rose-300">
+                        <span className="rounded bg-rose-500/20 px-1 py-0.5 text-3xs font-bold text-rose-300">
                           OPT-OUT
                         </span>
                       )}
                       {c.within24hWindow && !c.optOut && (
                         <span
                           title="24h Free Service Window Open"
-                          className="h-2 w-2 rounded-full bg-emerald-400"
+                          className="h-2 w-2 rounded-full bg-emerald-500"
                         />
                       )}
                     </div>
                   </div>
-                  <div className="text-[10px] text-zinc-500 font-mono">+{c.phone}</div>
+                  <div className="text-3xs text-zinc-500 font-mono">+{c.phone}</div>
                   {c.lastMessageBody && (
-                    <p className="mt-1 truncate text-[11px] text-zinc-400">{c.lastMessageBody}</p>
+                    <p className="mt-1 truncate text-2xs text-zinc-400">{c.lastMessageBody}</p>
                   )}
                   {c.tags.length > 0 && (
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {c.tags.map((t) => (
                         <span
                           key={t}
-                          className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] text-zinc-300"
+                          className="rounded bg-zinc-850 px-1.5 py-0.5 text-3xs text-zinc-300"
                         >
                           {t}
                         </span>
@@ -590,19 +590,19 @@ export function WhatsAppTeamChatView({
             <div className="border-b border-zinc-800 bg-zinc-900/60 p-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-2 text-sm font-bold text-white">
+                  <div className="flex items-center gap-2 text-sm font-bold text-zinc-100">
                     {activeContact.name || `+${activeContact.phone}`}
                     {activeContact.within24hWindow ? (
-                      <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-3xs font-semibold text-emerald-300">
                         24h Window Open (Free Replies)
                       </span>
                     ) : (
-                      <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                      <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-3xs font-semibold text-amber-300">
                         Outside 24h (Use Template)
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] font-mono text-zinc-400">+{activeContact.phone}</div>
+                  <div className="text-2xs font-mono text-zinc-400">+{activeContact.phone}</div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -610,7 +610,7 @@ export function WhatsAppTeamChatView({
                     type="button"
                     disabled={savingContact}
                     onClick={handleToggleAiPaused}
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-2xs font-semibold transition ${
                       activeContact.aiPaused
                         ? "border-amber-500/40 bg-amber-500/15 text-amber-200"
                         : "border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20"
@@ -623,10 +623,10 @@ export function WhatsAppTeamChatView({
                     type="button"
                     disabled={savingContact}
                     onClick={handleToggleOptOut}
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-2xs font-semibold transition ${
                       activeContact.optOut
                         ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
-                        : "border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white"
+                        : "border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-zinc-100"
                     }`}
                   >
                     <ShieldAlert className="h-3 w-3" />
@@ -635,7 +635,7 @@ export function WhatsAppTeamChatView({
                   <button
                     type="button"
                     onClick={loadThread}
-                    className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:text-white"
+                    className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 hover:text-zinc-100"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${loadingThread ? "animate-spin" : ""}`} />
                   </button>
@@ -649,13 +649,13 @@ export function WhatsAppTeamChatView({
                   value={editingTags}
                   onChange={(e) => setEditingTags(e.target.value)}
                   placeholder="Tags (comma-separated: VIP, Wholesale, Lead)"
-                  className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-[11px] text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                  className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-2xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={savingContact}
                   onClick={handleSaveTags}
-                  className="rounded-lg bg-zinc-800 px-3 py-1 text-[11px] font-semibold text-zinc-200 hover:bg-zinc-700"
+                  className="rounded-lg bg-zinc-850 px-3 py-1 text-2xs font-semibold text-zinc-200 hover:bg-zinc-700"
                 >
                   Save Tags
                 </button>
@@ -678,16 +678,16 @@ export function WhatsAppTeamChatView({
                       className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-xs ${
                         m.direction === "outbound"
                           ? "rounded-tr-none bg-emerald-600/20 border border-emerald-500/30 text-emerald-50"
-                          : "rounded-tl-none bg-zinc-800/90 text-zinc-100"
+                          : "rounded-tl-none bg-zinc-850/90 text-zinc-100"
                       }`}
                     >
                       {m.templateName && (
-                        <div className="mb-1 text-[10px] font-mono text-emerald-300">
+                        <div className="mb-1 text-3xs font-mono text-emerald-300">
                           Template: {m.templateName}
                         </div>
                       )}
                       <p className="whitespace-pre-wrap leading-relaxed">{m.body}</p>
-                      <div className="mt-1 flex items-center justify-end gap-1.5 text-[10px] text-zinc-400">
+                      <div className="mt-1 flex items-center justify-end gap-1.5 text-3xs text-zinc-400">
                         <span>{new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                         {m.direction === "outbound" && (
                           <span
@@ -710,7 +710,7 @@ export function WhatsAppTeamChatView({
                         )}
                       </div>
                       {m.error && (
-                        <p className="mt-1 text-[10px] text-rose-300">{m.error}</p>
+                        <p className="mt-1 text-3xs text-rose-300">{m.error}</p>
                       )}
                     </div>
                   </div>
@@ -736,10 +736,10 @@ export function WhatsAppTeamChatView({
                         key={mode.id}
                         type="button"
                         onClick={() => setReplyMode(mode.id)}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-2xs font-semibold transition ${
                           replyMode === mode.id
                             ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                            : "bg-zinc-950 text-zinc-400 border border-zinc-800 hover:text-white"
+                            : "bg-zinc-950 text-zinc-400 border border-zinc-800 hover:text-zinc-100"
                         }`}
                       >
                         <Icon className="h-3 w-3" /> {mode.label}
@@ -757,7 +757,7 @@ export function WhatsAppTeamChatView({
                         key={qr}
                         type="button"
                         onClick={() => setTextInput(qr)}
-                        className="rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-[10px] text-zinc-400 hover:text-white truncate max-w-[220px]"
+                        className="rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-3xs text-zinc-400 hover:text-zinc-100 truncate max-w-[220px]"
                       >
                         ⚡ {qr}
                       </button>
@@ -770,12 +770,12 @@ export function WhatsAppTeamChatView({
                       value={textInput}
                       onChange={(e) => setTextInput(e.target.value)}
                       placeholder="Type a reply (free inside 24h window)..."
-                      className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                      className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={sending}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                     >
                       {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                       Send
@@ -792,7 +792,7 @@ export function WhatsAppTeamChatView({
                     value={textInput}
                     onChange={(e) => setTextInput(e.target.value)}
                     placeholder="Interactive message body (e.g. Would you like our 2026 price sheet?)"
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <input
@@ -801,7 +801,7 @@ export function WhatsAppTeamChatView({
                       value={btn1}
                       onChange={(e) => setBtn1(e.target.value)}
                       placeholder="Button 1 (max 20 chars)"
-                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                     />
                     <input
                       type="text"
@@ -809,7 +809,7 @@ export function WhatsAppTeamChatView({
                       value={btn2}
                       onChange={(e) => setBtn2(e.target.value)}
                       placeholder="Button 2 (optional)"
-                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                     />
                     <input
                       type="text"
@@ -817,13 +817,13 @@ export function WhatsAppTeamChatView({
                       value={btn3}
                       onChange={(e) => setBtn3(e.target.value)}
                       placeholder="Button 3 (optional)"
-                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={sending}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
                     {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                     Send Interactive Buttons
@@ -840,7 +840,7 @@ export function WhatsAppTeamChatView({
                       value={textInput}
                       onChange={(e) => setTextInput(e.target.value)}
                       placeholder="Menu prompt (e.g. Tap below to browse our wholesale catalogue)"
-                      className="sm:col-span-2 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                      className="sm:col-span-2 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
                     />
                     <input
                       type="text"
@@ -848,7 +848,7 @@ export function WhatsAppTeamChatView({
                       value={listButtonText}
                       onChange={(e) => setListButtonText(e.target.value)}
                       placeholder="Button label (max 20)"
-                      className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                      className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                     />
                   </div>
                   <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
@@ -864,7 +864,7 @@ export function WhatsAppTeamChatView({
                             setListRows(next);
                           }}
                           placeholder={`Option ${idx + 1} title (max 24)`}
-                          className="col-span-4 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                          className="col-span-4 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                         />
                         <input
                           type="text"
@@ -876,7 +876,7 @@ export function WhatsAppTeamChatView({
                             setListRows(next);
                           }}
                           placeholder="Short description (optional, max 72)"
-                          className="col-span-7 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                          className="col-span-7 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                         />
                         <button
                           type="button"
@@ -900,7 +900,7 @@ export function WhatsAppTeamChatView({
                         onClick={() =>
                           setListRows((prev) => [...prev, { title: "", description: "" }])
                         }
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 hover:bg-zinc-800"
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-2xs font-semibold text-zinc-200 hover:bg-zinc-850"
                       >
                         <Plus className="h-3 w-3" /> Add Menu Row ({listRows.length}/10)
                       </button>
@@ -908,7 +908,7 @@ export function WhatsAppTeamChatView({
                     <button
                       type="submit"
                       disabled={sending}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                     >
                       {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                       Send Interactive List Menu
@@ -920,7 +920,7 @@ export function WhatsAppTeamChatView({
               {replyMode === "media" && (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 transition">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-2xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition">
                       {uploadingMedia ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
@@ -936,7 +936,7 @@ export function WhatsAppTeamChatView({
                       />
                     </label>
                     {mediaFilename && (
-                      <span className="text-[11px] text-emerald-300 truncate max-w-[260px]">
+                      <span className="text-2xs text-emerald-300 truncate max-w-[260px]">
                         Attached: {mediaFilename}
                       </span>
                     )}
@@ -945,7 +945,7 @@ export function WhatsAppTeamChatView({
                     <select
                       value={mediaType}
                       onChange={(e) => setMediaType(e.target.value as "image" | "document" | "video")}
-                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-2 text-xs text-white"
+                      className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-2 text-xs text-zinc-100"
                     >
                       <option value="image">Image</option>
                       <option value="document">PDF / Document</option>
@@ -957,7 +957,7 @@ export function WhatsAppTeamChatView({
                       value={mediaUrl}
                       onChange={(e) => setMediaUrl(e.target.value)}
                       placeholder="https://... public media URL (or upload above)"
-                      className="sm:col-span-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                      className="sm:col-span-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                     />
                   </div>
                   <div className="flex gap-2">
@@ -966,12 +966,12 @@ export function WhatsAppTeamChatView({
                       value={mediaCaption}
                       onChange={(e) => setMediaCaption(e.target.value)}
                       placeholder="Optional caption..."
-                      className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs text-white"
+                      className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-xs text-zinc-100"
                     />
                     <button
                       type="submit"
                       disabled={sending || uploadingMedia}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                     >
                       {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                       Send Media
@@ -987,13 +987,13 @@ export function WhatsAppTeamChatView({
       {/* Right Pane: CRM Profile Inspector (3 cols) */}
       <div className="lg:col-span-3 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3.5 flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-          <span className="text-xs font-bold text-white flex items-center gap-1.5">
+          <span className="text-xs font-bold text-zinc-100 flex items-center gap-1.5">
             <Tag className="h-3.5 w-3.5 text-indigo-400" />
             CRM Inspector
           </span>
           {activeContact && (
             <span
-              className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
+              className={`rounded-full px-2 py-0.5 text-3xs font-bold ${
                 activeContact.within24hWindow
                   ? "bg-emerald-500/15 text-emerald-300"
                   : "bg-amber-500/15 text-amber-300"
@@ -1005,23 +1005,23 @@ export function WhatsAppTeamChatView({
         </div>
 
         {!activeContact ? (
-          <div className="flex-1 flex items-center justify-center text-center text-[11px] text-zinc-500">
+          <div className="flex-1 flex items-center justify-center text-center text-2xs text-zinc-500">
             Select a contact to view &amp; edit their CRM profile, tags, and internal team notes.
           </div>
         ) : (
           <div className="space-y-3 flex-1 flex flex-col">
             <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/60 p-2.5 space-y-1">
-              <div className="text-[10px] uppercase text-zinc-500">Phone</div>
-              <div className="text-xs font-mono font-semibold text-white">
+              <div className="text-3xs uppercase text-zinc-500">Phone</div>
+              <div className="text-xs font-mono font-semibold text-zinc-100">
                 +{activeContact.phone}
               </div>
-              <div className="text-[10px] text-zinc-400">
+              <div className="text-3xs text-zinc-400">
                 {activeContact.messageCount} messages logged
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] uppercase text-zinc-500">
+              <label className="text-3xs uppercase text-zinc-500">
                 Contact Name
               </label>
               <input
@@ -1029,12 +1029,12 @@ export function WhatsAppTeamChatView({
                 value={editingName}
                 onChange={(e) => setEditingName(e.target.value)}
                 placeholder="Customer Name"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] uppercase text-zinc-500">
+              <label className="text-3xs uppercase text-zinc-500">
                 CRM Tags (comma-separated)
               </label>
               <input
@@ -1042,12 +1042,12 @@ export function WhatsAppTeamChatView({
                 value={editingTags}
                 onChange={(e) => setEditingTags(e.target.value)}
                 placeholder="B2B, VIP, Delhi"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div className="space-y-1 flex-1 flex flex-col">
-              <label className="text-[10px] uppercase text-zinc-500">
+              <label className="text-3xs uppercase text-zinc-500">
                 Internal Team Notes
               </label>
               <textarea
@@ -1055,7 +1055,7 @@ export function WhatsAppTeamChatView({
                 value={editingNotes}
                 onChange={(e) => setEditingNotes(e.target.value)}
                 placeholder="Order preferences, dealer discount tier, follow-up reminders..."
-                className="w-full flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none resize-none"
+                className="w-full flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none resize-none"
               />
             </div>
 
@@ -1063,7 +1063,7 @@ export function WhatsAppTeamChatView({
               type="button"
               onClick={handleSaveTags}
               disabled={savingContact}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition"
             >
               {savingContact ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1074,7 +1074,7 @@ export function WhatsAppTeamChatView({
             </button>
 
             <div className="border-t border-zinc-800 pt-2.5 space-y-1.5">
-              <div className="text-[10px] uppercase text-zinc-500">
+              <div className="text-3xs uppercase text-zinc-500">
                 Canned Quick Replies
               </div>
               <div className="flex flex-wrap gap-1">
@@ -1091,7 +1091,7 @@ export function WhatsAppTeamChatView({
                       setReplyMode("text");
                       setTextInput(qr.text);
                     }}
-                    className="rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] font-mono text-emerald-300 hover:border-emerald-500/50"
+                    className="rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-3xs font-mono text-emerald-300 hover:border-emerald-500/50"
                   >
                     {qr.label}
                   </button>
@@ -1307,16 +1307,16 @@ export function WhatsAppBroadcastsView({
           className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-5 space-y-3.5"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
               <Upload className="h-4 w-4 text-emerald-400" />
               Bulk CSV Contact Import
             </h3>
-            <label className="cursor-pointer rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-800">
+            <label className="cursor-pointer rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-2xs font-medium text-zinc-200 hover:bg-zinc-850">
               Upload .csv
               <input type="file" accept=".csv,.txt" onChange={handleCsvFile} className="hidden" />
             </label>
           </div>
-          <p className="text-[11px] text-zinc-400">
+          <p className="text-2xs text-zinc-400">
             Paste rows as <code className="text-emerald-300">phone,name,tags</code> (country code
             included). Existing OPT-OUT flags are always preserved.
           </p>
@@ -1326,7 +1326,7 @@ export function WhatsAppBroadcastsView({
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
             placeholder={`phone,name,tags\n919876543210,Aarav Sharma,Wholesale\n14155550192,Alex Rivera,VIP`}
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-[11px] text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 font-mono text-2xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
           />
           <div className="flex items-center gap-2">
             <input
@@ -1334,12 +1334,12 @@ export function WhatsAppBroadcastsView({
               value={defaultTags}
               onChange={(e) => setDefaultTags(e.target.value)}
               placeholder="Default tag (e.g. Wholesale)"
-              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
             />
             <button
               type="submit"
               disabled={importing}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
               {importing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
               Import Contacts
@@ -1352,25 +1352,25 @@ export function WhatsAppBroadcastsView({
           onSubmit={handleLaunchCampaign}
           className="lg:col-span-7 rounded-xl border border-emerald-500/30 bg-zinc-950/80 p-5 space-y-3.5"
         >
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+          <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
             <Megaphone className="h-4 w-4 text-emerald-400" />
             Launch Bulk Broadcast Campaign (0% Markup)
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] text-zinc-400 mb-1">Campaign Name</label>
+              <label className="block text-2xs text-zinc-400 mb-1">Campaign Name</label>
               <input
                 type="text"
                 required
                 value={campName}
                 onChange={(e) => setCampName(e.target.value)}
                 placeholder="December Wholesale Catalog Drop"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
               />
             </div>
             <div>
-              <label className="block text-[11px] text-zinc-400 mb-1">
+              <label className="block text-2xs text-zinc-400 mb-1">
                 Approved Meta Template
               </label>
               {approvedTemplates.length > 0 ? (
@@ -1382,7 +1382,7 @@ export function WhatsAppBroadcastsView({
                     setTemplateName(e.target.value);
                     if (tpl?.language) setTemplateLang(tpl.language);
                   }}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 >
                   <option value="">Select approved template...</option>
                   {approvedTemplates.map((t) => (
@@ -1398,7 +1398,7 @@ export function WhatsAppBroadcastsView({
                   value={templateName}
                   onChange={(e) => setTemplateName(e.target.value)}
                   placeholder="hello_world or template_name"
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 />
               )}
             </div>
@@ -1406,7 +1406,7 @@ export function WhatsAppBroadcastsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] text-zinc-400 mb-1">
+              <label className="block text-2xs text-zinc-400 mb-1">
                 Body Params (supports {"{{name}}"})
               </label>
               <input
@@ -1414,11 +1414,11 @@ export function WhatsAppBroadcastsView({
                 value={bodyParamsRaw}
                 onChange={(e) => setBodyParamsRaw(e.target.value)}
                 placeholder="{{name}}, 2026"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
               />
             </div>
             <div>
-              <label className="block text-[11px] text-zinc-400 mb-1">
+              <label className="block text-2xs text-zinc-400 mb-1">
                 Filter by CRM Tag (optional)
               </label>
               <input
@@ -1426,30 +1426,30 @@ export function WhatsAppBroadcastsView({
                 value={targetTag}
                 onChange={(e) => setTargetTag(e.target.value)}
                 placeholder="Blank = All Opted-In"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
               />
             </div>
             <div>
-              <label className="block text-[11px] text-zinc-400 mb-1">
+              <label className="block text-2xs text-zinc-400 mb-1">
                 Schedule Time (optional)
               </label>
               <input
                 type="datetime-local"
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
               />
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[11px] text-zinc-400">
+            <span className="text-2xs text-zinc-400">
               OPT-OUT contacts are automatically skipped. Rate-limited via 1-min cron.
             </span>
             <button
               type="submit"
               disabled={launching}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
               {launching ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1465,13 +1465,13 @@ export function WhatsAppBroadcastsView({
       {/* Live Campaign Analytics List */}
       <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-white">
+          <h3 className="text-sm font-bold text-zinc-100">
             Broadcast Campaigns &amp; Live Delivery Analytics ({campaigns.length})
           </h3>
           <button
             type="button"
             onClick={loadCampaigns}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 hover:text-zinc-100"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -1499,12 +1499,12 @@ export function WhatsAppBroadcastsView({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white">{c.name}</span>
-                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
+                        <span className="text-sm font-bold text-zinc-100">{c.name}</span>
+                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-3xs font-bold uppercase text-emerald-300">
                           {c.status}
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono text-zinc-400">
+                      <div className="text-2xs font-mono text-zinc-400">
                         Template: {c.templateName} ({c.templateLanguage})
                       </div>
                     </div>
@@ -1515,14 +1515,14 @@ export function WhatsAppBroadcastsView({
                           <button
                             type="button"
                             onClick={() => handleCampaignAction(c.id, "run_now")}
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-600/30"
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600/20 border border-emerald-500/40 px-2.5 py-1 text-2xs font-semibold text-emerald-200 hover:bg-emerald-600/30"
                           >
                             <Play className="h-3 w-3" /> Send Batch
                           </button>
                           <button
                             type="button"
                             onClick={() => handleCampaignAction(c.id, "pause")}
-                            className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-300 hover:text-white"
+                            className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-2xs text-zinc-300 hover:text-zinc-100"
                           >
                             <Pause className="h-3 w-3" /> Pause
                           </button>
@@ -1532,7 +1532,7 @@ export function WhatsAppBroadcastsView({
                         <button
                           type="button"
                           onClick={() => handleCampaignAction(c.id, "resume")}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-semibold text-emerald-200"
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600/20 border border-emerald-500/40 px-2.5 py-1 text-2xs font-semibold text-emerald-200"
                         >
                           <Play className="h-3 w-3" /> Resume
                         </button>
@@ -1550,7 +1550,7 @@ export function WhatsAppBroadcastsView({
                   {/* Progress Bar */}
                   <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-950">
                     <div
-                      className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
+                      className="h-full bg-emerald-500 transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -1565,23 +1565,23 @@ export function WhatsAppBroadcastsView({
                     const failPct = Math.min(100, Math.round((c.failedCount / Math.max(c.totalRecipients, 1)) * 100));
                     return (
                       <div className="space-y-2.5">
-                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-[11px]">
+                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center text-2xs">
                           {[
                             ["Sent", c.sentCount, `${c.totalRecipients} total`, "text-emerald-300", "bg-emerald-500"],
-                            ["Delivered ✓✓", c.deliveredCount, `${delPct}%`, "text-teal-300", "bg-teal-400"],
-                            ["Read ✓✓", c.readCount, `${readPct}%`, "text-sky-300", "bg-sky-400"],
-                            ["Replied", replied, `${repPct}% conv`, "text-indigo-300", "bg-indigo-400"],
-                            ["Opt-Out Skip", c.skippedOptOutCount, "protected", "text-amber-300", "bg-amber-400"],
-                            ["Failed", c.failedCount, `${failPct}%`, "text-rose-300", "bg-rose-400"],
+                            ["Delivered ✓✓", c.deliveredCount, `${delPct}%`, "text-teal-300", "bg-teal-500"],
+                            ["Read ✓✓", c.readCount, `${readPct}%`, "text-sky-300", "bg-sky-500"],
+                            ["Replied", replied, `${repPct}% conv`, "text-indigo-300", "bg-indigo-500"],
+                            ["Opt-Out Skip", c.skippedOptOutCount, "protected", "text-amber-300", "bg-amber-500"],
+                            ["Failed", c.failedCount, `${failPct}%`, "text-rose-300", "bg-rose-500"],
                           ].map(([label, val, sub, cls, barCls]) => (
                             <div
                               key={String(label)}
                               className="rounded-lg border border-zinc-800/80 bg-zinc-950/90 py-2 px-2 space-y-1"
                             >
                               <div className={`text-sm font-bold ${cls}`}>{val}</div>
-                              <div className="text-[10px] font-medium text-zinc-300">{label}</div>
-                              <div className="text-[9px] text-zinc-500">{sub}</div>
-                              <div className="h-1 w-full rounded-full bg-zinc-800 overflow-hidden">
+                              <div className="text-3xs font-medium text-zinc-300">{label}</div>
+                              <div className="text-3xs text-zinc-500">{sub}</div>
+                              <div className="h-1 w-full rounded-full bg-zinc-850 overflow-hidden">
                                 <div
                                   className={`h-full ${barCls}`}
                                   style={{
@@ -1609,7 +1609,7 @@ export function WhatsAppBroadcastsView({
 
                         {/* 1-Click Smart Retargeting Bar */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-zinc-800/70">
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mr-1">
+                          <span className="text-3xs font-semibold uppercase tracking-wider text-zinc-500 mr-1">
                             1-Click Smart Retarget:
                           </span>
                           {(
@@ -1643,7 +1643,7 @@ export function WhatsAppBroadcastsView({
                                 type="button"
                                 disabled={Boolean(retargetingKey)}
                                 onClick={() => handleRetargetCampaign(c, btn.seg)}
-                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-semibold transition disabled:opacity-50 ${btn.cls}`}
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-3xs font-semibold transition disabled:opacity-50 ${btn.cls}`}
                               >
                                 {busy ? (
                                   <Loader2 className="h-3 w-3 animate-spin" />

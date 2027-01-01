@@ -19,11 +19,11 @@ export default function RefundPolicyPage() {
               alt="FlowCrisp"
               className="h-8 w-8 rounded-lg object-cover"
             />
-            <span className="text-sm font-bold text-white">FlowCrisp</span>
+            <span className="font-display text-sm font-bold text-zinc-100">FlowCrisp</span>
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Home
@@ -36,7 +36,7 @@ export default function RefundPolicyPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
             Billing &amp; Compliance
           </p>
-          <h1 className="mt-1 text-3xl font-bold text-white">
+          <h1 className="mt-1 text-3xl font-bold text-zinc-100">
             Refund &amp; Cancellation Policy
           </h1>
           <p className="mt-2 text-xs text-zinc-400">
@@ -45,7 +45,7 @@ export default function RefundPolicyPage() {
         </div>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             1. Digital SaaS Delivery &amp; Subscription Access
           </h2>
           <p>
@@ -59,7 +59,7 @@ export default function RefundPolicyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             2. Cancellation Policy
           </h2>
           <ul className="list-disc pl-5 space-y-1.5">
@@ -87,7 +87,7 @@ export default function RefundPolicyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             3. Refund Eligibility &amp; Processing Timeline
           </h2>
           <ul className="list-disc pl-5 space-y-1.5">
@@ -112,7 +112,7 @@ export default function RefundPolicyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             4. How to Request a Refund or Billing Assistance
           </h2>
           <p>
@@ -132,13 +132,13 @@ export default function RefundPolicyPage() {
         <div className="border-t border-zinc-800 pt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
           <span>© {new Date().getFullYear()} FlowCrisp (https://flowcrisp.com)</span>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-white underline">
+            <Link href="/privacy" className="hover:text-zinc-100 underline">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-white underline">
+            <Link href="/terms" className="hover:text-zinc-100 underline">
               Terms of Service
             </Link>
-            <Link href="/support" className="hover:text-white underline">
+            <Link href="/support" className="hover:text-zinc-100 underline">
               Contact &amp; Support
             </Link>
           </div>

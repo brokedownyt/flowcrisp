@@ -142,10 +142,10 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className="mx-auto max-w-4xl text-4xl font-black tracking-tight text-white sm:text-6xl leading-[1.06]"
+            className="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-zinc-100 sm:text-6xl leading-[1.06]"
           >
             Publish Everywhere.{" "}
-            <span className="bg-gradient-to-r from-indigo-400 via-sky-300 to-violet-400 bg-clip-text text-transparent">
+            <span className="text-indigo-400">
               Explore Channels.
             </span>{" "}
             Read Every Comment.
@@ -170,14 +170,14 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           >
             <Link
               href={isLoggedIn ? "/app?tab=compose" : "/signup"}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-600/25 hover:bg-indigo-500 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-600/25 hover:bg-indigo-700 transition"
             >
               {isLoggedIn ? "Launch FlowCrisp Social" : "Start Free with Social"}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <a
               href="#features"
-              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 transition"
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-850 transition"
             >
               Scroll Through Features ↓
             </a>
@@ -193,7 +193,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             ].map((s) => (
               <StaggerItem key={s.label}>
                 <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-                  <div className="text-2xl font-black text-indigo-300">{s.value}</div>
+                  <div className="text-2xl font-extrabold text-indigo-300">{s.value}</div>
                   <div className="mt-1 text-xs text-zinc-400">{s.label}</div>
                 </div>
               </StaggerItem>
@@ -210,7 +210,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/35 bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-300">
               01 · MULTI-PLATFORM PUBLISHER
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Upload Once. Schedule &amp; Publish Everywhere Automatically.
             </h2>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -220,7 +220,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <button
               type="button"
               onClick={() => setPublishedNow((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 transition"
             >
               <Sparkles className="h-3.5 w-3.5" />
               {publishedNow ? "Reset Dispatch Preview" : "Simulate 1-Click Publish"}
@@ -260,14 +260,14 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                   className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-zinc-950/90 px-4 py-3.5"
                 >
                   <div>
-                    <div className="text-xs sm:text-sm font-bold text-white">{row.name}</div>
-                    <div className="text-[11px] text-zinc-500">{row.type}</div>
+                    <div className="text-xs sm:text-sm font-bold text-zinc-100">{row.name}</div>
+                    <div className="text-2xs text-zinc-500">{row.type}</div>
                   </div>
                   <span
-                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                    className={`rounded-full px-3 py-1 text-2xs font-bold ${
                       publishedNow
                         ? "bg-emerald-500/15 text-emerald-300"
-                        : "bg-zinc-800 text-zinc-300"
+                        : "bg-zinc-850 text-zinc-300"
                     }`}
                   >
                     {publishedNow ? row.done : row.queued}
@@ -307,12 +307,12 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                           >
                             {checked && <Check className="h-3 w-3" />}
                           </span>
-                          <span className="font-bold text-white">{c.author}</span>
-                          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300">
+                          <span className="font-bold text-zinc-100">{c.author}</span>
+                          <span className="rounded bg-zinc-850 px-1.5 py-0.5 text-3xs text-zinc-300">
                             {c.platform}
                           </span>
                         </div>
-                        <span className="text-[11px] text-zinc-400">{c.likes} likes</span>
+                        <span className="text-2xs text-zinc-400">{c.likes} likes</span>
                       </div>
                       <p className="mt-1.5 pl-6 text-xs text-zinc-300">{c.text}</p>
                     </button>
@@ -321,11 +321,11 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
               </div>
 
               <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-3.5">
-                <div className="flex items-center justify-between text-xs font-bold text-white">
+                <div className="flex items-center justify-between text-xs font-bold text-zinc-100">
                   <span>Live JSON Shoutout Export ({selectedComments.length} selected)</span>
                   <Download className="h-3.5 w-3.5 text-indigo-400" />
                 </div>
-                <pre className="mt-2 max-h-32 overflow-auto rounded-lg bg-black/60 p-2.5 text-[10px] text-emerald-300">
+                <pre className="mt-2 max-h-32 overflow-auto rounded-lg on-ink bg-ink p-2.5 text-3xs text-white">
                   {JSON.stringify(
                     DEMO_COMMENTS.filter((c) => selectedComments.includes(c.id)).map(
                       ({ platform, author, text }) => ({ platform, author, text })
@@ -342,7 +342,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/35 bg-violet-500/15 px-3 py-1 text-xs font-bold text-violet-300">
               02 · UNIFIED COMMENTS READER
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Read, Filter &amp; Export Viewer Comments Across YT, IG &amp; FB
             </h2>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -360,7 +360,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/35 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300">
               03 · YOUTUBE VIDEO &amp; CHANNEL EXPLORER
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Search Videos &amp; Inspect Official YouTube API Statistics
             </h2>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -378,7 +378,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                   className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition border ${
                     outlierFilter === f
                       ? "border-sky-500/60 bg-sky-500/15 text-sky-200"
-                      : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white"
+                      : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
                   {f}
@@ -396,13 +396,13 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
+                      <span className="rounded-full bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-2xs font-bold text-sky-300">
                         YouTube Data API v3
                       </span>
-                      <span className="text-[11px] text-zinc-500">{item.tag}</span>
+                      <span className="text-2xs text-zinc-500">{item.tag}</span>
                     </div>
-                    <h4 className="mt-2 text-sm font-bold text-white">{item.title}</h4>
-                    <p className="mt-0.5 text-[11px] text-zinc-400">
+                    <h4 className="mt-2 text-sm font-bold text-zinc-100">{item.title}</h4>
+                    <p className="mt-0.5 text-2xs text-zinc-400">
                       {item.channel} • {item.views} views • {item.subs} subscribers
                     </p>
                   </div>
@@ -421,7 +421,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
               Why Switch to FlowCrisp Social
             </p>
-            <h2 className="mt-1 text-3xl font-extrabold text-white">
+            <h2 className="mt-1 text-3xl font-bold text-zinc-100">
               Replace 3 Subscriptions with 1 AI-Native Tool
             </h2>
           </FadeInUp>
@@ -481,13 +481,13 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
 
       {/* MCP TOOLS + FAQ */}
       <section className="mx-auto max-w-6xl px-5 py-20 space-y-20">
-        <FadeInUp className="rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-600/15 via-zinc-900 to-zinc-950 p-8 sm:p-12">
+        <FadeInUp className="rounded-3xl on-ink bg-ink p-8 sm:p-12">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-xl">
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-300">
                 <Bot className="h-4 w-4" /> Built for Instagram &amp; Facebook Automation
               </p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-white">
+              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-zinc-100">
                 10 Live IG &amp; FB Social MCP Tools Ready Out of the Box
               </h2>
               <p className="mt-2 text-xs text-zinc-400">
@@ -498,7 +498,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 {SOCIAL_MCP_TOOLS.map((tool) => (
                   <code
                     key={tool}
-                    className="rounded-lg border border-indigo-500/25 bg-zinc-950/90 px-2.5 py-1 text-[11px] text-indigo-200"
+                    className="rounded-lg border border-indigo-500/25 bg-zinc-950/90 px-2.5 py-1 text-2xs text-indigo-200"
                   >
                     {tool}
                   </code>
@@ -508,7 +508,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="shrink-0">
               <Link
                 href={isLoggedIn ? "/app?tab=compose" : "/signup"}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-600/25 hover:bg-indigo-500 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-600/25 hover:bg-indigo-700 transition"
               >
                 {isLoggedIn ? "Open FlowCrisp Social" : "Create Free Account"}
                 <ArrowRight className="h-4 w-4" />
@@ -519,7 +519,7 @@ export function SocialLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
 
         <div className="mx-auto max-w-3xl">
           <FadeInUp className="mb-8 text-center">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-zinc-100">
               FlowCrisp Social FAQs
             </h2>
           </FadeInUp>

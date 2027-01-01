@@ -203,14 +203,14 @@ declare global {
 function PlatformBadge({ platform }: { platform: string }) {
   const styles: Record<string, string> = {
     instagram:
-      "bg-gradient-to-r from-pink-500/20 to-purple-500/20 text-pink-300 border-pink-500/30",
+      "bg-pink-500/12 text-pink-300 border-pink-500/30",
     facebook: "bg-blue-500/15 text-blue-300 border-blue-500/30",
     youtube: "bg-red-500/15 text-red-300 border-red-500/30",
   };
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
-        styles[platform] || "bg-zinc-800 text-zinc-300 border-zinc-700"
+        styles[platform] || "bg-zinc-850 text-zinc-300 border-zinc-700"
       }`}
     >
       {platform}
@@ -235,7 +235,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
-        styles[status] || "bg-zinc-800 text-zinc-300 border-zinc-700"
+        styles[status] || "bg-zinc-850 text-zinc-300 border-zinc-700"
       }`}
     >
       {status === "pending_approval" && <Shield className="h-3 w-3" />}
@@ -1460,7 +1460,7 @@ export default function DashboardClient() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 transition"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-200 hover:bg-zinc-850 transition"
             aria-label="Open side menu"
           >
             <Menu className="h-5 w-5" />
@@ -1477,15 +1477,15 @@ export default function DashboardClient() {
               className="h-8 w-8 shrink-0 rounded-lg object-cover shadow-md shadow-indigo-500/20"
             />
             <div className="min-w-0">
-              <p className="text-sm font-bold leading-tight text-white truncate">
+              <p className="font-display text-sm font-bold leading-tight text-zinc-100 truncate">
                 FlowCrisp
               </p>
-              <p className="text-[11px] text-zinc-400 truncate">{activeNavLabel}</p>
+              <p className="text-2xs text-zinc-400 truncate">{activeNavLabel}</p>
             </div>
           </button>
         </div>
         {user && (
-          <span className="shrink-0 rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-300 select-none">
+          <span className="shrink-0 rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-3xs font-semibold uppercase text-indigo-300 select-none">
             {user.plan}
           </span>
         )}
@@ -1524,10 +1524,10 @@ export default function DashboardClient() {
                 className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-lg shadow-indigo-500/20"
               />
               <div className="min-w-0">
-                <h1 className="text-base font-bold tracking-tight text-white">
+                <h1 className="font-display text-base font-bold tracking-tight text-zinc-100">
                   FlowCrisp
                 </h1>
-                <p className="text-[11px] text-zinc-400 truncate">
+                <p className="text-2xs text-zinc-400 truncate">
                   Social • WhatsApp
                 </p>
               </div>
@@ -1536,7 +1536,7 @@ export default function DashboardClient() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
+              className="md:hidden rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:bg-zinc-850 hover:text-zinc-100 transition"
               aria-label="Close side menu"
             >
               <X className="h-4 w-4" />
@@ -1545,7 +1545,7 @@ export default function DashboardClient() {
             <button
               type="button"
               onClick={() => setDesktopSidebarOpen(false)}
-              className="hidden md:inline-flex rounded-lg border border-zinc-800/80 p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
+              className="hidden md:inline-flex rounded-lg border border-zinc-800/80 p-1.5 text-zinc-400 hover:bg-zinc-850 hover:text-zinc-100 transition"
               title="Collapse side menu"
               aria-label="Collapse side menu"
             >
@@ -1560,7 +1560,7 @@ export default function DashboardClient() {
               className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                 activeTab === "overview"
                   ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
-                  : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 border border-transparent"
+                  : "text-zinc-400 hover:bg-zinc-850/70 hover:text-zinc-100 border border-transparent"
               }`}
             >
               <span className="flex items-center gap-3">
@@ -1569,7 +1569,7 @@ export default function DashboardClient() {
               </span>
             </button>
 
-            <p className="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="px-3 pt-3 pb-1 text-3xs font-semibold uppercase tracking-wider text-zinc-500">
               Apps
             </p>
 
@@ -1588,7 +1588,7 @@ export default function DashboardClient() {
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                   isSocialActive
                     ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
-                    : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 border border-transparent"
+                    : "text-zinc-400 hover:bg-zinc-850/70 hover:text-zinc-100 border border-transparent"
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -1612,7 +1612,7 @@ export default function DashboardClient() {
                       className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
                         activeTab === sub.id
                           ? "bg-indigo-500/15 text-indigo-200"
-                          : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100"
+                          : "text-zinc-400 hover:bg-zinc-850/60 hover:text-zinc-100"
                       }`}
                     >
                       {sub.icon}
@@ -1638,7 +1638,7 @@ export default function DashboardClient() {
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                   isWhatsAppActive
                     ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                    : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 border border-transparent"
+                    : "text-zinc-400 hover:bg-zinc-850/70 hover:text-zinc-100 border border-transparent"
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -1646,7 +1646,7 @@ export default function DashboardClient() {
                   WhatsApp
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                  <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.5 text-3xs font-bold text-emerald-300">
                     LIVE
                   </span>
                   {whatsappMenuOpen ? (
@@ -1670,7 +1670,7 @@ export default function DashboardClient() {
                       className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
                         isWhatsAppActive && whatsappSubTab === sub.id
                           ? "bg-emerald-500/15 text-emerald-200"
-                          : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100"
+                          : "text-zinc-400 hover:bg-zinc-850/60 hover:text-zinc-100"
                       }`}
                     >
                       {sub.icon}
@@ -1681,7 +1681,7 @@ export default function DashboardClient() {
               )}
             </div>
 
-            <p className="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="px-3 pt-3 pb-1 text-3xs font-semibold uppercase tracking-wider text-zinc-500">
               Workspace
             </p>
 
@@ -1693,7 +1693,7 @@ export default function DashboardClient() {
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                   activeTab === item.id
                     ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
-                    : "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 border border-transparent"
+                    : "text-zinc-400 hover:bg-zinc-850/70 hover:text-zinc-100 border border-transparent"
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -1710,16 +1710,16 @@ export default function DashboardClient() {
           <div className="mt-6 space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/90 p-3.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="truncate font-semibold text-white">{user.name}</p>
-                <p className="truncate text-[11px] text-zinc-400">{user.email}</p>
+                <p className="truncate font-semibold text-zinc-100">{user.name}</p>
+                <p className="truncate text-2xs text-zinc-400">{user.email}</p>
               </div>
-              <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-300">
+              <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 text-3xs font-semibold uppercase text-indigo-300">
                 {user.plan}
               </span>
             </div>
 
             {usage && (
-              <div className="space-y-1 text-[11px] text-zinc-400 border-t border-zinc-800 pt-2">
+              <div className="space-y-1 text-2xs text-zinc-400 border-t border-zinc-800 pt-2">
                 <div className="flex justify-between">
                   <span>Monthly Posts</span>
                   <span className="text-zinc-200">
@@ -1746,7 +1746,7 @@ export default function DashboardClient() {
 
             <button
               onClick={handleLogout}
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-800 py-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-800 py-1.5 text-zinc-400 hover:bg-zinc-850 hover:text-zinc-100 transition"
             >
               <LogOut className="h-3.5 w-3.5" /> Log out
             </button>
@@ -1761,7 +1761,7 @@ export default function DashboardClient() {
             <button
               type="button"
               onClick={() => setDesktopSidebarOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition"
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-850 transition"
             >
               <Menu className="h-4 w-4" />
               Open Menu
@@ -1792,19 +1792,19 @@ export default function DashboardClient() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <Send className="h-4 w-4 text-indigo-400" />
-                <span className="text-sm font-bold text-white">FlowCrisp Social</span>
-                <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-medium text-indigo-300">
+                <span className="text-sm font-bold text-zinc-100">FlowCrisp Social</span>
+                <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 text-3xs font-medium text-indigo-300">
                   Publishing • Comments • SEO
                 </span>
               </div>
             </div>
             {/* PROJECT SWITCHER */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Project</span>
+              <span className="mr-1 text-2xs font-semibold uppercase tracking-wide text-zinc-500">Project</span>
               <button
                 type="button"
                 onClick={() => setActiveProject("all")}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === "all" ? "border-indigo-500/60 bg-indigo-500/20 text-indigo-100" : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-white"}`}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === "all" ? "border-indigo-500/60 bg-indigo-500/20 text-indigo-100" : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-100"}`}
               >
                 All Projects ({accounts.length})
               </button>
@@ -1813,7 +1813,7 @@ export default function DashboardClient() {
                   key={pr.id}
                   type="button"
                   onClick={() => setActiveProject(pr.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === pr.id ? "bg-zinc-800 text-white" : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-white"}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === pr.id ? "bg-zinc-850 text-zinc-100" : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-100"}`}
                   style={activeProject === pr.id ? { borderColor: pr.color } : undefined}
                 >
                   <span className="h-2 w-2 rounded-full" style={{ background: pr.color }} />
@@ -1824,7 +1824,7 @@ export default function DashboardClient() {
                 <button
                   type="button"
                   onClick={() => setActiveProject("none")}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === "none" ? "border-zinc-500 bg-zinc-800 text-white" : "border-dashed border-zinc-700 text-zinc-500 hover:text-white"}`}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === "none" ? "border-zinc-500 bg-zinc-850 text-zinc-100" : "border-dashed border-zinc-700 text-zinc-500 hover:text-zinc-100"}`}
                 >
                   Unassigned ({unassignedCount})
                 </button>
@@ -1896,7 +1896,7 @@ export default function DashboardClient() {
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-white">Overview</h2>
+                <h2 className="text-2xl font-bold text-zinc-100">Overview</h2>
                 <p className="text-sm text-zinc-400">
                   Manage your social automation from here or let your AI control
                   it via MCP.
@@ -1912,7 +1912,7 @@ export default function DashboardClient() {
                 <button
                   onClick={handleRunScheduler}
                   disabled={runningCron}
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-sm font-medium text-zinc-100 hover:bg-zinc-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-850 px-3.5 py-2 text-sm font-medium text-zinc-100 hover:bg-zinc-700 disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${runningCron ? "animate-spin" : ""}`}
@@ -1921,7 +1921,7 @@ export default function DashboardClient() {
                 </button>
                 <button
                   onClick={() => selectTab("compose")}
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
                 >
                   <Plus className="h-4 w-4" /> New Post
                 </button>
@@ -1929,7 +1929,7 @@ export default function DashboardClient() {
             </div>
 
             {PUBLIC_BETA_FREE_MODE && user?.plan === "free" && (
-              <div className="rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-indigo-500/10 to-sky-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/8 p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <p className="text-sm font-semibold text-emerald-200">
                     🎉 Founding Creator Public Beta — All Apps Unlocked Free ($0/mo)
@@ -1938,7 +1938,7 @@ export default function DashboardClient() {
                     You have full access to FlowCrisp Social (10 accounts, 300 posts/mo), WhatsApp Cloud API (2 numbers, 0% markup), and all 30 MCP tools. Early creators lock 50% off forever when paid tiers launch.
                   </p>
                 </div>
-                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
+                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-2xs font-bold text-emerald-300">
                   FOUNDING BETA
                 </span>
               </div>
@@ -1981,16 +1981,16 @@ export default function DashboardClient() {
                 <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-white">
+                      <h3 className="text-sm font-bold text-zinc-100">
                         Quick Start Checklist ({completed}/{steps.length} complete)
                       </h3>
                       <p className="text-xs text-zinc-400">
                         Get your workspace live in under 3 minutes.
                       </p>
                     </div>
-                    <div className="h-2 w-36 overflow-hidden rounded-full bg-zinc-800">
+                    <div className="h-2 w-36 overflow-hidden rounded-full bg-zinc-850">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all"
+                        className="h-full rounded-full bg-indigo-500 transition-all"
                         style={{ width: `${(completed / steps.length) * 100}%` }}
                       />
                     </div>
@@ -2007,10 +2007,10 @@ export default function DashboardClient() {
                       >
                         <div className="flex items-start gap-2.5 min-w-0">
                           <span
-                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-2xs font-bold ${
                               st.done
                                 ? "bg-emerald-500/20 text-emerald-300"
-                                : "bg-zinc-800 text-zinc-400"
+                                : "bg-zinc-850 text-zinc-400"
                             }`}
                           >
                             {st.done ? "✓" : idx + 1}
@@ -2018,19 +2018,19 @@ export default function DashboardClient() {
                           <div className="min-w-0">
                             <p
                               className={`text-xs font-semibold ${
-                                st.done ? "text-emerald-300 line-through opacity-80" : "text-white"
+                                st.done ? "text-emerald-300 line-through opacity-80" : "text-zinc-100"
                               }`}
                             >
                               {st.title}
                             </p>
-                            <p className="text-[11px] text-zinc-400 mt-0.5">{st.desc}</p>
+                            <p className="text-2xs text-zinc-400 mt-0.5">{st.desc}</p>
                           </div>
                         </div>
                         {!st.done && (
                           <button
                             type="button"
                             onClick={st.onClick}
-                            className="shrink-0 rounded-md border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                            className="shrink-0 rounded-md border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-2xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
                           >
                             {st.actionLabel}
                           </button>
@@ -2117,14 +2117,14 @@ export default function DashboardClient() {
                           {stat.label}
                         </p>
                         {stat.highlight && (
-                          <span className="h-2 w-2 rounded-full bg-indigo-400 animate-pulse" />
+                          <span className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse" />
                         )}
                       </div>
                       <p className={`mt-2 text-3xl font-bold ${stat.accent}`}>
                         {loading ? "—" : stat.value}
                       </p>
                       {stat.sub && (
-                        <p className="mt-1 text-[11px] font-semibold text-indigo-300">
+                        <p className="mt-1 text-2xs font-semibold text-indigo-300">
                           {stat.sub}
                         </p>
                       )}
@@ -2142,7 +2142,7 @@ export default function DashboardClient() {
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-300">
                       <Send className="h-3.5 w-3.5" /> FlowCrisp Social
                     </span>
-                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-3xs font-semibold text-emerald-300">
                       LIVE
                     </span>
                   </div>
@@ -2164,7 +2164,7 @@ export default function DashboardClient() {
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
                       <MessageCircle className="h-3.5 w-3.5" /> FlowCrisp WhatsApp
                     </span>
-                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-3xs font-semibold text-emerald-300">
                       LIVE
                     </span>
                   </div>
@@ -2186,7 +2186,7 @@ export default function DashboardClient() {
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
                       <TrendingUp className="h-3.5 w-3.5" /> YouTube Explorer
                     </span>
-                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-3xs font-semibold text-emerald-300">
                       LIVE
                     </span>
                   </div>
@@ -2217,7 +2217,7 @@ export default function DashboardClient() {
               </div>
               <button
                 onClick={() => selectTab("ai")}
-                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
               >
                 Copy AI Setup Config →
               </button>
@@ -2225,7 +2225,7 @@ export default function DashboardClient() {
 
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
               <div className="border-b border-zinc-800 px-5 py-3.5 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-white">Recent Activity</h3>
+                <h3 className="text-sm font-semibold text-zinc-100">Recent Activity</h3>
                 <button
                   onClick={() => selectTab("queue")}
                   className="text-xs text-indigo-400 hover:text-indigo-300"
@@ -2243,10 +2243,10 @@ export default function DashboardClient() {
                   {posts.slice(0, 6).map((post) => (
                     <div
                       key={post.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                      className="flex flex-col gap-1.5 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 mb-1">
+                      <div className="min-w-0 sm:flex-1">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
                           <PlatformBadge platform={post.platform} />
                           <span className="text-xs font-medium text-zinc-300">
                             {post.accountFullname}
@@ -2300,7 +2300,7 @@ export default function DashboardClient() {
         {activeTab === "compose" && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-bold text-white">Compose & Schedule</h2>
+              <h2 className="text-2xl font-bold text-zinc-100">Compose & Schedule</h2>
               <p className="text-sm text-zinc-400">
                 Publish immediately or schedule across Instagram, Facebook, and YouTube.
               </p>
@@ -2374,7 +2374,7 @@ export default function DashboardClient() {
                           }`}
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-white">
+                            <p className="truncate text-sm font-medium text-zinc-100">
                               {acc.fullname}
                             </p>
                             <p className="truncate text-xs text-zinc-400">
@@ -2431,7 +2431,7 @@ export default function DashboardClient() {
                           className="rounded border-zinc-600 bg-zinc-950 text-indigo-500"
                         />
                         Use same title &amp; caption/description for all selected platforms
-                        <span className="ml-auto text-[11px] text-indigo-300/80">
+                        <span className="ml-auto text-2xs text-indigo-300/80">
                           {useSameText ? "Shared mode" : "Custom per platform"}
                         </span>
                       </label>
@@ -2475,7 +2475,7 @@ export default function DashboardClient() {
                         setMediaUrlInput("");
                       }
                     }}
-                    className="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-sm text-zinc-200 hover:bg-zinc-700"
+                    className="rounded-lg border border-zinc-700 bg-zinc-850 px-3.5 py-2 text-sm text-zinc-200 hover:bg-zinc-700"
                   >
                     Add URL
                   </button>
@@ -2495,7 +2495,7 @@ export default function DashboardClient() {
                 </div>
                 {mediaUrls.length > 0 && (
                   <div className="mt-3 space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                    <div className="flex items-center justify-between text-2xs text-zinc-400">
                       <span>
                         {mediaUrls.length} media file{mediaUrls.length > 1 ? "s" : ""} attached (click any thumbnail to preview full size)
                       </span>
@@ -2537,16 +2537,16 @@ export default function DashboardClient() {
                                   className="h-full w-full object-cover transition group-hover:scale-105"
                                 />
                               )}
-                              <span className="absolute top-1.5 left-1.5 rounded-full bg-black/75 border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white">
+                              <span className="absolute top-1.5 left-1.5 rounded-full bg-black/75 border border-white/15 px-2 py-0.5 text-3xs font-bold text-white">
                                 #{idx + 1}
                               </span>
                               {isVideo && (
-                                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/75 px-2 py-0.5 text-3xs font-semibold text-white">
                                   VIDEO
                                 </span>
                               )}
                             </button>
-                            <div className="flex items-center justify-between gap-1 border-t border-zinc-800 px-2 py-1.5 text-[10px]">
+                            <div className="flex items-center justify-between gap-1 border-t border-zinc-800 px-2 py-1.5 text-3xs">
                               <div className="flex items-center gap-1">
                                 <button
                                   type="button"
@@ -2558,7 +2558,7 @@ export default function DashboardClient() {
                                       return next;
                                     })
                                   }
-                                  className="rounded border border-zinc-800 px-1.5 py-0.5 text-zinc-400 hover:text-white disabled:opacity-30"
+                                  className="rounded border border-zinc-800 px-1.5 py-0.5 text-zinc-400 hover:text-zinc-100 disabled:opacity-30"
                                   title="Move left"
                                 >
                                   ←
@@ -2573,7 +2573,7 @@ export default function DashboardClient() {
                                       return next;
                                     })
                                   }
-                                  className="rounded border border-zinc-800 px-1.5 py-0.5 text-zinc-400 hover:text-white disabled:opacity-30"
+                                  className="rounded border border-zinc-800 px-1.5 py-0.5 text-zinc-400 hover:text-zinc-100 disabled:opacity-30"
                                   title="Move right"
                                 >
                                   →
@@ -2619,7 +2619,7 @@ export default function DashboardClient() {
                         <button
                           type="button"
                           onClick={() => setPreviewMediaUrl(null)}
-                          className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-zinc-300 hover:text-white"
+                          className="rounded-lg border border-zinc-700 bg-zinc-900 p-1.5 text-zinc-300 hover:text-zinc-100"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -2659,7 +2659,7 @@ export default function DashboardClient() {
                       <span className="text-xs font-semibold uppercase tracking-wider text-red-300">
                         YouTube Options
                       </span>
-                      <span className="text-[11px] text-zinc-400">
+                      <span className="text-2xs text-zinc-400">
                         Applies to selected YouTube channel(s)
                       </span>
                     </div>
@@ -2686,7 +2686,7 @@ export default function DashboardClient() {
                           <label className="text-xs font-medium text-zinc-300">
                             Video Title
                           </label>
-                          <span className="text-[11px] text-zinc-500">
+                          <span className="text-2xs text-zinc-500">
                             {ytTitle.length}/100
                           </span>
                         </div>
@@ -2705,7 +2705,7 @@ export default function DashboardClient() {
                           <label className="text-xs font-medium text-zinc-300">
                             Tags (comma-separated)
                           </label>
-                          <span className="text-[11px] text-zinc-500">
+                          <span className="text-2xs text-zinc-500">
                             {ytTags
                               .split(",")
                               .map((t) => t.trim())
@@ -2776,7 +2776,7 @@ export default function DashboardClient() {
                           placeholder="Paste thumbnail image URL or upload"
                           className="flex-1 min-w-[200px] rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100"
                         />
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-850 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700">
                           <Upload className="h-3.5 w-3.5" />
                           {uploadingThumb ? "Uploading..." : "Upload Thumbnail"}
                           <input
@@ -2791,7 +2791,7 @@ export default function DashboardClient() {
                           <button
                             type="button"
                             onClick={() => setYtThumbnailUrl("")}
-                            className="rounded-lg border border-zinc-800 px-2.5 py-2 text-xs text-rose-400 hover:bg-zinc-800"
+                            className="rounded-lg border border-zinc-800 px-2.5 py-2 text-xs text-rose-400 hover:bg-zinc-850"
                           >
                             Clear
                           </button>
@@ -2828,7 +2828,7 @@ export default function DashboardClient() {
                       <span className="text-xs font-semibold uppercase tracking-wider text-pink-300">
                         Instagram Options
                       </span>
-                      <span className="text-[11px] text-zinc-400">
+                      <span className="text-2xs text-zinc-400">
                         Applies to selected Instagram account(s)
                       </span>
                     </div>
@@ -2907,7 +2907,7 @@ export default function DashboardClient() {
                       <span className="text-xs font-semibold uppercase tracking-wider text-blue-300">
                         Facebook Page Options
                       </span>
-                      <span className="text-[11px] text-zinc-400">
+                      <span className="text-2xs text-zinc-400">
                         Applies to selected Facebook Page(s)
                       </span>
                     </div>
@@ -2997,7 +2997,7 @@ export default function DashboardClient() {
                 <button
                   type="submit"
                   disabled={submittingPost}
-                  className="ml-auto inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                  className="ml-auto inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                 >
                   <Send className="h-4 w-4" />
                   {submittingPost ? "Processing..." : scheduleMode === "later" ? "Schedule Post" : "Publish Now"}
@@ -3104,7 +3104,7 @@ export default function DashboardClient() {
           return (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-2xl font-bold text-white">Posts Queue</h2>
+                <h2 className="text-2xl font-bold text-zinc-100">Posts Queue</h2>
                 <div className="flex flex-wrap items-center gap-2">
                   {posts.some(
                     (p) => p.status === "scheduled" || p.status === "pending_approval"
@@ -3276,7 +3276,7 @@ export default function DashboardClient() {
                                     [group.key]: !prev[group.key],
                                   }))
                                 }
-                                className="rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                                className="rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-850 hover:text-zinc-100"
                               >
                                 <ChevronDown
                                   className={`h-4 w-4 transition ${
@@ -3332,14 +3332,14 @@ export default function DashboardClient() {
                                 />
                               ))}
                             </div>
-                            <span className="text-sm font-semibold text-white">
+                            <span className="text-sm font-semibold text-zinc-100">
                               {uniqueAccountNames.join(" • ")}
                             </span>
                             {activeProject === "all" && (() => {
                               const pr = projectById.get(accountProjectMap.get(primary.accountId) || "");
                               return pr ? (
                                 <span
-                                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold text-zinc-200"
+                                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-3xs font-semibold text-zinc-200"
                                   style={{ borderColor: pr.color }}
                                 >
                                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: pr.color }} />
@@ -3348,13 +3348,13 @@ export default function DashboardClient() {
                               ) : null;
                             })()}
                             {isMulti && (
-                              <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                              <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-3xs font-semibold text-indigo-300">
                                 {group.items.length} platforms
                               </span>
                             )}
                             <StatusBadge status={headerStatus} />
                             {primary.scheduledTime && (
-                              <span className="text-[11px] text-zinc-400">
+                              <span className="text-2xs text-zinc-400">
                                 • {new Date(primary.scheduledTime).toLocaleString()}
                               </span>
                             )}
@@ -3378,7 +3378,7 @@ export default function DashboardClient() {
                                     onClick={() =>
                                       handleApproveGroup(pendingItems, false)
                                     }
-                                    className="inline-flex items-center gap-1 rounded-md bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
+                                    className="inline-flex items-center gap-1 rounded-md bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
                                   >
                                     <Check className="h-3.5 w-3.5" />
                                     Approve &amp; Schedule
@@ -3389,7 +3389,7 @@ export default function DashboardClient() {
                                   onClick={() =>
                                     handleApproveGroup(pendingItems, true)
                                   }
-                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
+                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
                                 >
                                   <Play className="h-3 w-3" />
                                   Approve &amp; Publish Now
@@ -3405,7 +3405,7 @@ export default function DashboardClient() {
                                     initialPostId: editableItems[0].id,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-2.5 py-1 text-xs text-zinc-200 transition"
+                                className="inline-flex items-center gap-1 rounded-md border border-zinc-700 bg-zinc-850 hover:bg-zinc-700 px-2.5 py-1 text-xs text-zinc-200 transition"
                               >
                                 <CalendarClock className="h-3 w-3" />
                                 Edit
@@ -3460,7 +3460,7 @@ export default function DashboardClient() {
                               return (
                                 <div
                                   key={item.id}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950/60 px-2.5 py-1 text-[11px]"
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950/60 px-2.5 py-1 text-2xs"
                                 >
                                   <span className="capitalize font-semibold text-zinc-200">
                                     {item.platform}
@@ -3505,8 +3505,8 @@ export default function DashboardClient() {
                               <RefreshCw className="h-3.5 w-3.5 animate-spin shrink-0 text-sky-400" />
                               <span>{publishingMessage}</span>
                             </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-sky-950/60">
-                              <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-indigo-500 via-sky-400 to-indigo-500" />
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-sky-500/10">
+                              <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-indigo-500 via-indigo-300 to-indigo-500" />
                             </div>
                           </div>
                         )}
@@ -3519,7 +3519,7 @@ export default function DashboardClient() {
 
                         <div className="space-y-1">
                           {displayTitle && (
-                            <p className="text-xs font-semibold text-white">
+                            <p className="text-xs font-semibold text-zinc-100">
                               {String(displayTitle)}
                             </p>
                           )}
@@ -3578,17 +3578,17 @@ export default function DashboardClient() {
               user.role !== "admin" &&
               !user.has_all_access &&
               !(user.entitled_apps || []).includes("whatsapp") && (
-                <div className="rounded-2xl border border-emerald-500/40 bg-gradient-to-r from-emerald-500/15 via-zinc-900 to-indigo-500/10 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-emerald-500 px-2.5 py-0.5 text-[10px] font-bold text-zinc-950">
+                      <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-3xs font-bold text-white">
                         WHATSAPP PRO • 0% META MARKUP
                       </span>
                       <span className="text-xs font-semibold text-emerald-300">
                         ₹599/mo ($15 USD) standalone • ₹899/mo ($25) All-Access
                       </span>
                     </div>
-                    <h3 className="mt-2 text-base font-bold text-white">
+                    <h3 className="mt-2 text-base font-bold text-zinc-100">
                       Upgrade to Activate Live WhatsApp Cloud API, Broadcasts &amp; Team Chat
                     </h3>
                     <p className="mt-1 text-xs text-zinc-300">
@@ -3601,7 +3601,7 @@ export default function DashboardClient() {
                       setBillingInitialApps(["whatsapp"]);
                       setActiveTab("billing");
                     }}
-                    className="shrink-0 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-zinc-950 hover:bg-emerald-400 transition"
+                    className="shrink-0 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
                   >
                     Unlock WhatsApp Pro →
                   </button>
@@ -3689,7 +3689,7 @@ export default function DashboardClient() {
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-2xl font-bold text-white">Analytics &amp; YouTube SEO</h2>
+                  <h2 className="text-2xl font-bold text-zinc-100">Analytics &amp; YouTube SEO</h2>
                   <p className="text-sm text-zinc-400">
                     Live YouTube channel performance, recent video stats, and built-in Title &amp; Tag optimizer.
                   </p>
@@ -3698,7 +3698,7 @@ export default function DashboardClient() {
                   type="button"
                   onClick={loadAnalytics}
                   disabled={analyticsLoading}
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-850 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${analyticsLoading ? "animate-spin" : ""}`} />
                   {analyticsLoading ? "Refreshing..." : "Refresh Live Stats"}
@@ -3738,7 +3738,7 @@ export default function DashboardClient() {
                   <button
                     type="button"
                     onClick={() => setShowConnectModal(true)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                   >
                     <Plus className="h-3.5 w-3.5" /> Connect YouTube Channel
                   </button>
@@ -3775,10 +3775,10 @@ export default function DashboardClient() {
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                         <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
                           <p className="text-xs text-zinc-400">Subscribers</p>
-                          <p className="mt-1 text-2xl font-bold text-white">
+                          <p className="mt-1 text-2xl font-bold text-zinc-100">
                             {activeChannel.subscribers.toLocaleString()}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                          <p className="mt-0.5 text-2xs text-zinc-500">
                             @{activeChannel.handle}
                           </p>
                         </div>
@@ -3787,7 +3787,7 @@ export default function DashboardClient() {
                           <p className="mt-1 text-2xl font-bold text-indigo-300">
                             {activeChannel.totalViews.toLocaleString()}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                          <p className="mt-0.5 text-2xs text-zinc-500">
                             Lifetime views
                           </p>
                         </div>
@@ -3796,7 +3796,7 @@ export default function DashboardClient() {
                           <p className="mt-1 text-2xl font-bold text-emerald-300">
                             {activeChannel.videoCount.toLocaleString()}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                          <p className="mt-0.5 text-2xs text-zinc-500">
                             Showing latest {activeChannel.videos.length}
                           </p>
                         </div>
@@ -3805,7 +3805,7 @@ export default function DashboardClient() {
                           <p className="mt-1 text-2xl font-bold text-amber-300">
                             {activeChannel.avgEngagementRate}%
                           </p>
-                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                          <p className="mt-0.5 text-2xs text-zinc-500">
                             (Likes + Comments) / Views
                           </p>
                         </div>
@@ -3814,26 +3814,26 @@ export default function DashboardClient() {
                       {activeChannel.analytics28d && (
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                           <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
-                            <p className="text-[11px] text-indigo-300/80">28-Day Views</p>
-                            <p className="mt-0.5 text-lg font-bold text-white">
+                            <p className="text-2xs text-indigo-300/80">28-Day Views</p>
+                            <p className="mt-0.5 text-lg font-bold text-zinc-100">
                               {activeChannel.analytics28d.views28d.toLocaleString()}
                             </p>
                           </div>
                           <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
-                            <p className="text-[11px] text-indigo-300/80">Watch Time (28d)</p>
-                            <p className="mt-0.5 text-lg font-bold text-white">
+                            <p className="text-2xs text-indigo-300/80">Watch Time (28d)</p>
+                            <p className="mt-0.5 text-lg font-bold text-zinc-100">
                               {activeChannel.analytics28d.watchHours28d.toLocaleString()} hrs
                             </p>
                           </div>
                           <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
-                            <p className="text-[11px] text-indigo-300/80">Avg View Duration</p>
-                            <p className="mt-0.5 text-lg font-bold text-white">
+                            <p className="text-2xs text-indigo-300/80">Avg View Duration</p>
+                            <p className="mt-0.5 text-lg font-bold text-zinc-100">
                               {Math.floor(activeChannel.analytics28d.avgViewDurationSec / 60)}m{" "}
                               {activeChannel.analytics28d.avgViewDurationSec % 60}s
                             </p>
                           </div>
                           <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
-                            <p className="text-[11px] text-indigo-300/80">
+                            <p className="text-2xs text-indigo-300/80">
                               {activeChannel.analytics28d.estimatedRevenue28d != null
                                 ? "Est. Revenue (28d)"
                                 : "Subs Gained (28d)"}
@@ -3850,7 +3850,7 @@ export default function DashboardClient() {
                       {/* Recent Videos Table */}
                       <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
                         <div className="border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
-                          <h3 className="text-sm font-semibold text-white">
+                          <h3 className="text-sm font-semibold text-zinc-100">
                             Recent Videos Performance
                           </h3>
                           <span className="text-xs text-zinc-400">
@@ -3877,10 +3877,10 @@ export default function DashboardClient() {
                                     />
                                   )}
                                   <div className="min-w-0">
-                                    <p className="truncate text-sm font-medium text-white">
+                                    <p className="truncate text-sm font-medium text-zinc-100">
                                       {v.title}
                                     </p>
-                                    <p className="text-[11px] text-zinc-500 mt-0.5">
+                                    <p className="text-2xs text-zinc-500 mt-0.5">
                                       {v.publishedAt
                                         ? new Date(v.publishedAt).toLocaleDateString()
                                         : ""}
@@ -3893,7 +3893,7 @@ export default function DashboardClient() {
                                         {v.tags.slice(0, 4).map((t) => (
                                           <span
                                             key={t}
-                                            className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300"
+                                            className="rounded bg-zinc-850 px-1.5 py-0.5 text-3xs text-zinc-300"
                                           >
                                             #{t}
                                           </span>
@@ -3904,34 +3904,34 @@ export default function DashboardClient() {
                                 </div>
                                 <div className="flex items-center gap-4 shrink-0 text-xs">
                                   <div className="text-right">
-                                    <p className="font-semibold text-white">
+                                    <p className="font-semibold text-zinc-100">
                                       {v.views.toLocaleString()}
                                     </p>
-                                    <p className="text-[10px] text-zinc-500">Views</p>
+                                    <p className="text-3xs text-zinc-500">Views</p>
                                   </div>
                                   <div className="text-right">
                                     <p className="font-semibold text-emerald-300">
                                       {v.likes.toLocaleString()}
                                     </p>
-                                    <p className="text-[10px] text-zinc-500">Likes</p>
+                                    <p className="text-3xs text-zinc-500">Likes</p>
                                   </div>
                                   <div className="text-right">
                                     <p className="font-semibold text-indigo-300">
                                       {v.comments.toLocaleString()}
                                     </p>
-                                    <p className="text-[10px] text-zinc-500">Comments</p>
+                                    <p className="text-3xs text-zinc-500">Comments</p>
                                   </div>
                                   <div className="text-right">
                                     <p className="font-semibold text-amber-300">
                                       {v.engagementRate}%
                                     </p>
-                                    <p className="text-[10px] text-zinc-500">Eng.</p>
+                                    <p className="text-3xs text-zinc-500">Eng.</p>
                                   </div>
                                   <a
                                     href={v.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-700 inline-flex items-center gap-1"
+                                    className="rounded-lg border border-zinc-700 bg-zinc-850 px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-700 inline-flex items-center gap-1"
                                   >
                                     Watch <ExternalLink className="h-3 w-3" />
                                   </a>
@@ -3953,7 +3953,7 @@ export default function DashboardClient() {
                   <div className="space-y-4 pt-2 border-t border-zinc-800">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-lg font-bold text-white">
+                        <h3 className="text-lg font-bold text-zinc-100">
                           Instagram &amp; Facebook Live Analytics
                         </h3>
                         <p className="text-xs text-zinc-400">
@@ -3976,7 +3976,7 @@ export default function DashboardClient() {
                               : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
                           }`}
                         >
-                          <span className="uppercase text-[10px] mr-1.5 opacity-80">
+                          <span className="uppercase text-3xs mr-1.5 opacity-80">
                             {sa.platform === "instagram" ? "IG" : "FB"}
                           </span>
                           @{sa.username}
@@ -3994,12 +3994,12 @@ export default function DashboardClient() {
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                           <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
                             <p className="text-xs text-zinc-400">Recent Views (15 posts)</p>
-                            <p className="mt-1 text-2xl font-bold text-white">
+                            <p className="mt-1 text-2xl font-bold text-zinc-100">
                               {activeSocial.totalViews != null
                                 ? activeSocial.totalViews.toLocaleString()
                                 : "—"}
                             </p>
-                            <p className="mt-0.5 text-[11px] text-zinc-500 capitalize">
+                            <p className="mt-0.5 text-2xs text-zinc-500 capitalize">
                               {activeSocial.platform} • @{activeSocial.username}
                             </p>
                           </div>
@@ -4008,7 +4008,7 @@ export default function DashboardClient() {
                             <p className="mt-1 text-2xl font-bold text-pink-300">
                               {activeSocial.totalLikes.toLocaleString()}
                             </p>
-                            <p className="mt-0.5 text-[11px] text-zinc-500">
+                            <p className="mt-0.5 text-2xs text-zinc-500">
                               Across {activeSocial.posts.length} recent posts
                             </p>
                           </div>
@@ -4017,7 +4017,7 @@ export default function DashboardClient() {
                             <p className="mt-1 text-2xl font-bold text-indigo-300">
                               {activeSocial.totalComments.toLocaleString()}
                             </p>
-                            <p className="mt-0.5 text-[11px] text-zinc-500">
+                            <p className="mt-0.5 text-2xs text-zinc-500">
                               Live Meta Graph count
                             </p>
                           </div>
@@ -4026,7 +4026,7 @@ export default function DashboardClient() {
                             <p className="mt-1 text-2xl font-bold text-amber-300">
                               {activeSocial.avgEngagementRate}%
                             </p>
-                            <p className="mt-0.5 text-[11px] text-zinc-500">
+                            <p className="mt-0.5 text-2xs text-zinc-500">
                               (Likes + Comments) / Views
                             </p>
                           </div>
@@ -4034,7 +4034,7 @@ export default function DashboardClient() {
 
                         <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
                           <div className="border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
-                            <h4 className="text-sm font-semibold text-white capitalize">
+                            <h4 className="text-sm font-semibold text-zinc-100 capitalize">
                               Recent {activeSocial.platform} Reels &amp; Posts
                             </h4>
                             <span className="text-xs text-zinc-400">
@@ -4061,10 +4061,10 @@ export default function DashboardClient() {
                                       />
                                     )}
                                     <div className="min-w-0">
-                                      <p className="truncate text-sm font-medium text-white max-w-md">
+                                      <p className="truncate text-sm font-medium text-zinc-100 max-w-md">
                                         {p.title}
                                       </p>
-                                      <p className="text-[11px] text-zinc-500 mt-0.5">
+                                      <p className="text-2xs text-zinc-500 mt-0.5">
                                         {p.publishedAt
                                           ? new Date(p.publishedAt).toLocaleDateString()
                                           : ""}{" "}
@@ -4074,30 +4074,30 @@ export default function DashboardClient() {
                                   </div>
                                   <div className="flex items-center gap-4 shrink-0 text-xs">
                                     <div className="text-right">
-                                      <p className="font-semibold text-white">
+                                      <p className="font-semibold text-zinc-100">
                                         {p.viewCount != null
                                           ? p.viewCount.toLocaleString()
                                           : "—"}
                                       </p>
-                                      <p className="text-[10px] text-zinc-500">Views</p>
+                                      <p className="text-3xs text-zinc-500">Views</p>
                                     </div>
                                     <div className="text-right">
                                       <p className="font-semibold text-pink-300">
                                         {p.likeCount.toLocaleString()}
                                       </p>
-                                      <p className="text-[10px] text-zinc-500">Likes</p>
+                                      <p className="text-3xs text-zinc-500">Likes</p>
                                     </div>
                                     <div className="text-right">
                                       <p className="font-semibold text-indigo-300">
                                         {p.commentCount.toLocaleString()}
                                       </p>
-                                      <p className="text-[10px] text-zinc-500">Comments</p>
+                                      <p className="text-3xs text-zinc-500">Comments</p>
                                     </div>
                                     <a
                                       href={p.url}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-700 inline-flex items-center gap-1"
+                                      className="rounded-lg border border-zinc-700 bg-zinc-850 px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-700 inline-flex items-center gap-1"
                                     >
                                       Open <ExternalLink className="h-3 w-3" />
                                     </a>
@@ -4117,7 +4117,7 @@ export default function DashboardClient() {
               <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/[0.04] p-5 space-y-4">
                 <div className="flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-indigo-400" />
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-zinc-100">
                     YouTube Title SEO Checker &amp; Tag Generator
                   </h3>
                 </div>
@@ -4192,7 +4192,7 @@ export default function DashboardClient() {
                         {generatedTags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-200"
+                            className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-2xs text-zinc-200"
                           >
                             {tag}
                           </span>
@@ -4210,7 +4210,7 @@ export default function DashboardClient() {
                           selectTab("compose");
                           showToast("success", "Title & tags sent to Compose!");
                         }}
-                        className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                        className="w-full rounded-lg bg-indigo-600 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                       >
                         Apply Title &amp; Tags to Compose →
                       </button>
@@ -4228,12 +4228,12 @@ export default function DashboardClient() {
             {/* Compact Header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-zinc-100 tracking-tight">
                   Social Accounts
                 </h2>
                 {usage && (
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                    className={`rounded-full border px-2.5 py-0.5 text-2xs font-semibold ${
                       usage.plan.maxAccounts !== -1 &&
                       usage.accountsUsed > usage.plan.maxAccounts
                         ? "border-rose-500/40 bg-rose-500/15 text-rose-400"
@@ -4255,7 +4255,7 @@ export default function DashboardClient() {
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     projectsManagerOpen
                       ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200"
-                      : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700 hover:text-white"
+                      : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700 hover:text-zinc-100"
                   }`}
                 >
                   <Pencil className="h-3.5 w-3.5" />
@@ -4265,7 +4265,7 @@ export default function DashboardClient() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("billing")}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-white transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white transition"
                   >
                     <Crown className="h-3.5 w-3.5" /> Upgrade
                   </button>
@@ -4273,7 +4273,7 @@ export default function DashboardClient() {
                   <button
                     type="button"
                     onClick={() => setShowConnectModal(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-indigo-500/20 transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-indigo-500/20 transition"
                   >
                     <Plus className="h-3.5 w-3.5" /> Connect
                   </button>
@@ -4289,7 +4289,7 @@ export default function DashboardClient() {
                   <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
                     Manage Brand Projects ({projects.length})
                   </h3>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-2xs text-zinc-500">
                     Group IG, FB &amp; YouTube accounts by brand. Deleting a project never deletes accounts or posts.
                   </p>
                 </div>
@@ -4304,7 +4304,7 @@ export default function DashboardClient() {
                     }}
                     placeholder="New project name (e.g. Clues & Lies)"
                     maxLength={60}
-                    className="min-w-[200px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500"
+                    className="min-w-[200px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500"
                   />
                   <input
                     value={newProjectDesc}
@@ -4314,12 +4314,12 @@ export default function DashboardClient() {
                     }}
                     placeholder="Optional description (e.g. Riddle shorts brand)"
                     maxLength={200}
-                    className="min-w-[200px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-500"
+                    className="min-w-[200px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500"
                   />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-zinc-500 mr-1">Color:</span>
+                    <span className="text-2xs text-zinc-500 mr-1">Color:</span>
                     {PROJECT_COLORS.map((c) => (
                       <button
                         key={c}
@@ -4335,7 +4335,7 @@ export default function DashboardClient() {
                     type="button"
                     onClick={handleCreateProject}
                     disabled={creatingProject || !newProjectName.trim()}
-                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                   >
                     {creatingProject ? "Creating..." : "Create Project"}
                   </button>
@@ -4354,7 +4354,7 @@ export default function DashboardClient() {
                               onChange={(e) => setEditProjectName(e.target.value)}
                               placeholder="Project name"
                               maxLength={60}
-                              className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-sm text-white"
+                              className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-sm text-zinc-100"
                             />
                             <input
                               value={editProjectDesc}
@@ -4381,7 +4381,7 @@ export default function DashboardClient() {
                               <button
                                 type="button"
                                 onClick={() => setEditingProjectId(null)}
-                                className="rounded-md border border-zinc-800 px-2.5 py-1 text-xs text-zinc-400 hover:text-white"
+                                className="rounded-md border border-zinc-800 px-2.5 py-1 text-xs text-zinc-400 hover:text-zinc-100"
                               >
                                 Cancel
                               </button>
@@ -4396,7 +4396,7 @@ export default function DashboardClient() {
                                   });
                                   if (ok) setEditingProjectId(null);
                                 }}
-                                className="rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                                className="rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                               >
                                 {savingProject ? "Saving..." : "Save"}
                               </button>
@@ -4410,11 +4410,11 @@ export default function DashboardClient() {
                         <div className="flex min-w-0 items-start gap-2.5">
                           <span className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ background: pr.color }} />
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-white">{pr.name}</p>
+                            <p className="truncate text-sm font-medium text-zinc-100">{pr.name}</p>
                             {pr.description && (
                               <p className="truncate text-xs text-zinc-400">{pr.description}</p>
                             )}
-                            <p className="text-[11px] text-zinc-500 mt-0.5">
+                            <p className="text-2xs text-zinc-500 mt-0.5">
                               {pr.accountCount || 0} accounts
                               {(pr.platforms || []).length > 0 &&
                                 " • " +
@@ -4433,7 +4433,7 @@ export default function DashboardClient() {
                               setEditProjectDesc(pr.description || "");
                               setEditProjectColor(pr.color || PROJECT_COLORS[0]);
                             }}
-                            className="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:border-zinc-700 hover:text-white"
+                            className="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-2 py-1 text-2xs text-zinc-300 hover:border-zinc-700 hover:text-zinc-100"
                           >
                             <Pencil className="h-3 w-3" /> Edit
                           </button>
@@ -4471,7 +4471,7 @@ export default function DashboardClient() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("billing")}
-                    className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white transition"
+                    className="rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white transition"
                   >
                     View Plans &amp; Upgrade →
                   </button>
@@ -4484,13 +4484,13 @@ export default function DashboardClient() {
                 className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-5 space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-zinc-100">
                     Add Account via Manual Access Token
                   </h3>
                   <button
                     type="button"
                     onClick={() => setShowManualForm(false)}
-                    className="text-xs text-zinc-400 hover:text-white"
+                    className="text-xs text-zinc-400 hover:text-zinc-100"
                   >
                     Close
                   </button>
@@ -4562,7 +4562,7 @@ export default function DashboardClient() {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
                   <Users className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="text-base font-semibold text-zinc-100">
                   No social accounts connected yet
                 </h3>
                 <p className="text-sm text-zinc-400 max-w-md mx-auto">
@@ -4572,7 +4572,7 @@ export default function DashboardClient() {
                   <button
                     type="button"
                     onClick={() => setShowConnectModal(true)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition"
+                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition"
                   >
                     <Plus className="h-4 w-4" /> Connect Account
                   </button>
@@ -4615,7 +4615,7 @@ export default function DashboardClient() {
                           key={k}
                           type="button"
                           onClick={() => setAccountsPlatformFilter(k)}
-                          className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                          className={`rounded-md px-2.5 py-1 text-2xs font-semibold transition ${
                             accountsPlatformFilter === k
                               ? "bg-indigo-600 text-white"
                               : "text-zinc-400 hover:text-zinc-200"
@@ -4630,7 +4630,7 @@ export default function DashboardClient() {
                       value={accountsQuery}
                       onChange={(e) => setAccountsQuery(e.target.value)}
                       placeholder="Search accounts..."
-                      className="w-full sm:w-56 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+                      className="w-full sm:w-56 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
 
@@ -4646,16 +4646,16 @@ export default function DashboardClient() {
                         const initial = (acc.fullname || acc.username || "?").slice(0, 1).toUpperCase();
                         const platDot =
                           acc.platform === "youtube"
-                            ? "bg-red-500 text-white"
+                            ? "bg-red-600 text-white"
                             : acc.platform === "instagram"
                             ? "bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white"
                             : "bg-blue-600 text-white";
                         const platGrad =
                           acc.platform === "youtube"
-                            ? "from-red-500/30 to-rose-900/40 text-red-200"
+                            ? "from-red-500/30 to-rose-500/10 text-red-200"
                             : acc.platform === "instagram"
-                            ? "from-pink-500/30 to-purple-900/40 text-pink-200"
-                            : "from-blue-500/30 to-indigo-900/40 text-blue-200";
+                            ? "from-pink-500/30 to-purple-500/10 text-pink-200"
+                            : "from-blue-500/30 to-indigo-500/10 text-blue-200";
                         const platCode =
                           acc.platform === "youtube"
                             ? "YT"
@@ -4697,17 +4697,17 @@ export default function DashboardClient() {
                                   </div>
                                 )}
                                 <span
-                                  className={`absolute -bottom-0.5 -right-0.5 h-4 min-w-[16px] px-1 rounded-full ${platDot} ring-2 ring-zinc-900 flex items-center justify-center text-[8px] font-extrabold tracking-tight`}
+                                  className={`absolute -bottom-0.5 -right-0.5 h-4 min-w-[16px] px-1 rounded-full ${platDot} ring-2 ring-zinc-900 flex items-center justify-center text-3xs font-bold tracking-tight`}
                                 >
                                   {platCode}
                                 </span>
                               </div>
 
                               <div className="min-w-0 flex-1">
-                                <p className="text-sm font-semibold text-white truncate leading-tight">
+                                <p className="text-sm font-semibold text-zinc-100 truncate leading-tight">
                                   {acc.fullname}
                                 </p>
-                                <p className="text-[11px] text-zinc-400 truncate mt-0.5">
+                                <p className="text-2xs text-zinc-400 truncate mt-0.5">
                                   @{acc.username.replace(/^@+/, "")}
                                 </p>
                               </div>
@@ -4716,7 +4716,7 @@ export default function DashboardClient() {
                                 <a
                                   href={reconnectHref}
                                   title="Reconnect to refresh token & permissions"
-                                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/20 transition"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-2xs font-semibold text-indigo-200 hover:bg-indigo-500/20 transition"
                                 >
                                   <RefreshCw className="h-3 w-3" />
                                   <span className="hidden sm:inline">Reconnect</span>
@@ -4732,7 +4732,7 @@ export default function DashboardClient() {
                               </div>
                             </div>
 
-                            <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-zinc-500">
+                            <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-2xs text-zinc-500">
                               <span>Connected {formatConnectTime(acc.createdAt)}</span>
                               {acc.reconnectedAt && (
                                 <span className="text-zinc-300">
@@ -4751,7 +4751,7 @@ export default function DashboardClient() {
                                 <select
                                   value={acc.projectId || ""}
                                   onChange={(e) => handleMoveAccount(acc.id, e.target.value)}
-                                  className="max-w-[155px] truncate rounded-md border border-zinc-800/90 bg-zinc-950/80 px-2 py-0.5 text-[11px] text-zinc-300 focus:border-indigo-500 focus:outline-none"
+                                  className="max-w-[155px] truncate rounded-md border border-zinc-800/90 bg-zinc-950/80 px-2 py-0.5 text-2xs text-zinc-300 focus:border-indigo-500 focus:outline-none"
                                   title="Assign to brand project"
                                 >
                                   <option value="">Unassigned</option>
@@ -4767,7 +4767,7 @@ export default function DashboardClient() {
                                 type="button"
                                 onClick={() => copyText(acc.id, acc.id)}
                                 title={`Copy Account ID: ${acc.id}`}
-                                className="inline-flex items-center gap-1 rounded-md border border-zinc-800/90 bg-zinc-950/70 px-2 py-0.5 text-[10px] font-mono text-zinc-400 hover:text-indigo-300 hover:border-indigo-500/40 transition shrink-0"
+                                className="inline-flex items-center gap-1 rounded-md border border-zinc-800/90 bg-zinc-950/70 px-2 py-0.5 text-3xs font-mono text-zinc-400 hover:text-indigo-300 hover:border-indigo-500/40 transition shrink-0"
                               >
                                 {copiedId === acc.id ? (
                                   <>
@@ -4797,7 +4797,7 @@ export default function DashboardClient() {
         {activeTab === "ai" && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-bold text-white">
+              <h2 className="text-2xl font-bold text-zinc-100">
                 Connect Your AI (MCP, ChatGPT & REST API)
               </h2>
               <p className="text-sm text-zinc-400">
@@ -4824,7 +4824,7 @@ export default function DashboardClient() {
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
                 >
                   <Plus className="h-4 w-4" /> Generate Key
                 </button>
@@ -4836,14 +4836,14 @@ export default function DashboardClient() {
                     key={k.id}
                     className="flex flex-wrap items-center justify-between gap-3 p-4"
                   >
-                    <div>
-                      <p className="text-sm font-semibold text-white">{k.name}</p>
-                      <code className="text-xs text-indigo-300">{k.keyValue}</code>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-zinc-100">{k.name}</p>
+                      <code className="break-all text-xs text-indigo-300">{k.keyValue}</code>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => copyText(k.keyValue, k.id)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-850 px-3 py-1.5 text-xs text-zinc-200"
                       >
                         {copiedId === k.id ? "Copied" : "Copy Key"}
                       </button>
@@ -4861,37 +4861,37 @@ export default function DashboardClient() {
 
             {/* MCP Config */}
             <div className="rounded-xl border border-indigo-500/30 bg-zinc-900/70 p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-white">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold text-zinc-100">
                   1. Claude Desktop / Cursor / Antigravity MCP Config
                 </h3>
                 <button
                   onClick={() => copyText(mcpSnippet, "mcp-json")}
-                  className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-medium text-white"
+                  className="shrink-0 whitespace-nowrap rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
                 >
                   {copiedId === "mcp-json" ? "Copied!" : "Copy MCP JSON"}
                 </button>
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs text-zinc-300">
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 on-ink bg-ink p-4 text-xs text-zinc-300">
                 {mcpSnippet}
               </pre>
             </div>
 
             {/* ChatGPT Custom GPT Actions */}
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-2.5 text-xs">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-zinc-100">
                 2. ChatGPT Custom GPT Actions (OpenAPI 3.1)
               </h3>
               <p className="text-zinc-400">
                 In ChatGPT → Create GPT → Actions → Import from URL:
               </p>
-              <div className="flex items-center justify-between rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
-                <code className="text-emerald-300">{baseUrl}/api/openapi.json</code>
+              <div className="flex items-center justify-between gap-3 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
+                <code className="min-w-0 break-all text-emerald-300">{baseUrl}/api/openapi.json</code>
                 <button
                   onClick={() =>
                     copyText(`${baseUrl}/api/openapi.json`, "openapi-url")
                   }
-                  className="text-zinc-300 hover:text-white"
+                  className="text-zinc-300 hover:text-zinc-100"
                 >
                   {copiedId === "openapi-url" ? "Copied" : "Copy"}
                 </button>
@@ -4903,10 +4903,10 @@ export default function DashboardClient() {
 
             {/* FlowCrisp v2 REST API */}
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-2.5 text-xs">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-zinc-100">
                 3. FlowCrisp v2 REST API (n8n / Scripts / Other Projects)
               </h3>
-              <pre className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-zinc-300">
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 on-ink bg-ink p-4 text-zinc-300">
 {`curl -X POST "${baseUrl}/v2/posts" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer ${primaryKey}" \\
@@ -4943,7 +4943,7 @@ export default function DashboardClient() {
           return (
             <div className="space-y-8">
               <div>
-                <h2 className="text-2xl font-bold text-white">Plans &amp; Billing</h2>
+                <h2 className="text-2xl font-bold text-zinc-100">Plans &amp; Billing</h2>
                 <p className="text-sm text-zinc-400 mt-1">
                   Review your active subscription, live usage quotas, and upgrade anytime.
                 </p>
@@ -4958,7 +4958,7 @@ export default function DashboardClient() {
                         Your Active Plan
                       </span>
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                        className={`rounded-full border px-2.5 py-0.5 text-3xs font-bold uppercase tracking-wide ${
                           isFreePlan
                             ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
                             : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
@@ -4967,17 +4967,17 @@ export default function DashboardClient() {
                         {isFreePlan ? "FREE TIER" : "ACTIVE PAID PLAN"}
                       </span>
                       {user?.has_all_access && (
-                        <span className="rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2.5 py-0.5 text-[10px] font-bold text-indigo-300">
+                        <span className="rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2.5 py-0.5 text-3xs font-bold text-indigo-300">
                           ALL-ACCESS
                         </span>
                       )}
                       {isOverAccountLimit && (
-                        <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-bold text-rose-300">
+                        <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-3xs font-bold text-rose-300">
                           OVER ACCOUNT LIMIT
                         </span>
                       )}
                     </div>
-                    <h3 className="text-2xl font-extrabold text-white">
+                    <h3 className="text-2xl font-bold text-zinc-100">
                       {activePlan.name}
                     </h3>
                     <p className="text-xs text-zinc-400">
@@ -4992,14 +4992,14 @@ export default function DashboardClient() {
                   </div>
 
                   <div className="text-left sm:text-right">
-                    <div className="text-2xl font-extrabold text-white">
+                    <div className="text-2xl font-bold text-zinc-100">
                       {isFreePlan
                         ? "₹0 / mo"
                         : billingCurrency === "INR"
                         ? `₹${activePlan.priceInr.toLocaleString("en-IN")} / mo`
                         : `$${activePlan.priceUsd} / mo`}
                     </div>
-                    <p className="text-[11px] text-zinc-400 mt-0.5">
+                    <p className="text-2xs text-zinc-400 mt-0.5">
                       {isFreePlan ? "No active subscription" : "30-day billing cycle"}
                     </p>
                   </div>
@@ -5019,13 +5019,13 @@ export default function DashboardClient() {
                       <span className="font-medium text-zinc-400">Social Accounts</span>
                       <span
                         className={`font-bold ${
-                          isOverAccountLimit ? "text-rose-400" : "text-white"
+                          isOverAccountLimit ? "text-rose-400" : "text-zinc-100"
                         }`}
                       >
                         {accountsUsed} / {accountsMax === -1 ? "∞" : accountsMax}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-zinc-850 overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
                           isOverAccountLimit ? "bg-rose-500" : "bg-indigo-500"
@@ -5036,7 +5036,7 @@ export default function DashboardClient() {
                       />
                     </div>
                     {isOverAccountLimit && (
-                      <p className="text-[10px] font-medium text-rose-300">
+                      <p className="text-3xs font-medium text-rose-300">
                         Exceeds {activePlan.name} limit. Upgrade or disconnect extra accounts.
                       </p>
                     )}
@@ -5046,11 +5046,11 @@ export default function DashboardClient() {
                   <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-zinc-400">Monthly Posts</span>
-                      <span className="font-bold text-white">
+                      <span className="font-bold text-zinc-100">
                         {postsUsed} / {postsMax}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-zinc-850 overflow-hidden">
                       <div
                         className="h-full rounded-full bg-indigo-500"
                         style={{ width: `${meterPct(postsUsed, postsMax)}%` }}
@@ -5062,11 +5062,11 @@ export default function DashboardClient() {
                   <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-zinc-400">YT Research / Day</span>
-                      <span className="font-bold text-white">
+                      <span className="font-bold text-zinc-100">
                         {researchUsed} / {researchMax}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-zinc-850 overflow-hidden">
                       <div
                         className="h-full rounded-full bg-sky-500"
                         style={{ width: `${meterPct(researchUsed, researchMax)}%` }}
@@ -5078,13 +5078,13 @@ export default function DashboardClient() {
                   <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-zinc-400">WhatsApp Numbers</span>
-                      <span className="font-bold text-white">
+                      <span className="font-bold text-zinc-100">
                         {waMax === 0
                           ? "Paid Only"
                           : `${waUsed} / ${waMax === -1 ? "∞" : waMax}`}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-zinc-850 overflow-hidden">
                       <div
                         className="h-full rounded-full bg-emerald-500"
                         style={{
@@ -5097,7 +5097,7 @@ export default function DashboardClient() {
 
                 {/* App Entitlements Row */}
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mr-1">
+                  <span className="text-2xs font-semibold uppercase tracking-wider text-zinc-400 mr-1">
                     App Access:
                   </span>
                   {(Object.keys(APPS) as Array<keyof typeof APPS>).map((appKey) => {
@@ -5132,7 +5132,7 @@ export default function DashboardClient() {
               {/* UPGRADE / CUSTOMIZE SECTION */}
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-lg font-bold text-white">
+                  <h3 className="text-lg font-bold text-zinc-100">
                     {isFreePlan ? "Upgrade Your Plan" : "Change or Expand Your Plan"}
                   </h3>
                   <p className="text-xs text-zinc-400 mt-0.5">
@@ -5161,7 +5161,7 @@ export default function DashboardClient() {
         {activeTab === "admin" && user?.role === "admin" && (
           <div className="space-y-8">
             <div>
-              <h2 className="text-2xl font-bold text-white">
+              <h2 className="text-2xl font-bold text-zinc-100">
                 Platform Admin Panel
               </h2>
               <p className="text-sm text-zinc-400">
@@ -5174,7 +5174,7 @@ export default function DashboardClient() {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
                   <p className="text-xs text-zinc-400">Total Users</p>
-                  <p className="mt-1 text-2xl font-bold text-white">
+                  <p className="mt-1 text-2xl font-bold text-zinc-100">
                     {adminStats.totalUsers}
                   </p>
                 </div>
@@ -5201,7 +5201,7 @@ export default function DashboardClient() {
 
             {/* Users Table */}
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-x-auto">
-              <div className="border-b border-zinc-800 px-5 py-3.5 text-sm font-semibold text-white">
+              <div className="border-b border-zinc-800 px-5 py-3.5 text-sm font-semibold text-zinc-100">
                 Registered Users
               </div>
               <table className="w-full text-left text-xs">
@@ -5219,9 +5219,9 @@ export default function DashboardClient() {
                     <tr key={u.id} className={u.isSuspended ? "bg-rose-500/5" : ""}>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <p className="font-semibold text-white">{u.name}</p>
+                          <p className="font-semibold text-zinc-100">{u.name}</p>
                           {u.isSuspended && (
-                            <span className="rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                            <span className="rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-3xs font-bold text-rose-300">
                               SUSPENDED
                             </span>
                           )}
@@ -5265,7 +5265,7 @@ export default function DashboardClient() {
                             {u.isSuspended ? "Unsuspend" : "Suspend"}
                           </button>
                         ) : (
-                          <span className="text-[11px] text-zinc-500">Admin</span>
+                          <span className="text-2xs text-zinc-500">Admin</span>
                         )}
                       </td>
                     </tr>
@@ -5280,17 +5280,17 @@ export default function DashboardClient() {
               className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="text-sm font-semibold text-zinc-100">
                   Global Platform Credentials (OAuth, Razorpay, Stripe, AI Bot, Cron)
                 </h3>
-                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                <div className="flex flex-wrap items-center gap-1.5 text-3xs font-bold">
                   <span
                     className={`rounded-full px-2.5 py-0.5 ${
                       settings.razorpayKeyId.startsWith("rzp_live_")
                         ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
                         : settings.razorpayKeyId
                         ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                        : "bg-zinc-800 text-zinc-400"
+                        : "bg-zinc-850 text-zinc-400"
                     }`}
                   >
                     Razorpay:{" "}
@@ -5306,7 +5306,7 @@ export default function DashboardClient() {
                         ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
                         : settings.stripeSecretKey
                         ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                        : "bg-zinc-800 text-zinc-400"
+                        : "bg-zinc-850 text-zinc-400"
                     }`}
                   >
                     Stripe:{" "}
@@ -5320,7 +5320,7 @@ export default function DashboardClient() {
                     className={`rounded-full px-2.5 py-0.5 ${
                       settings.openaiApiKey || settings.geminiApiKey
                         ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"
-                        : "bg-zinc-800 text-zinc-400"
+                        : "bg-zinc-850 text-zinc-400"
                     }`}
                   >
                     AI Chatbot LLM:{" "}
@@ -5383,7 +5383,7 @@ export default function DashboardClient() {
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                  className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {savingSettings ? "Saving..." : "Save Global Settings"}
                 </button>
@@ -5404,7 +5404,7 @@ export default function DashboardClient() {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-zinc-100">
                   Connect a Social Account
                 </h3>
                 <p className="text-xs text-zinc-400 mt-1">
@@ -5414,7 +5414,7 @@ export default function DashboardClient() {
               <button
                 type="button"
                 onClick={() => setShowConnectModal(false)}
-                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-900 transition"
+                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
@@ -5436,7 +5436,7 @@ export default function DashboardClient() {
                     </svg>
                   </div>
                   <div className="min-w-0">
-                    <div className="font-semibold text-white text-sm">
+                    <div className="font-semibold text-zinc-100 text-sm">
                       Instagram
                     </div>
                     <p className="text-xs text-zinc-400 truncate">
@@ -5459,7 +5459,7 @@ export default function DashboardClient() {
                     </svg>
                   </div>
                   <div className="min-w-0">
-                    <div className="font-semibold text-white text-sm">
+                    <div className="font-semibold text-zinc-100 text-sm">
                       Facebook Page
                     </div>
                     <p className="text-xs text-zinc-400 truncate">
@@ -5482,7 +5482,7 @@ export default function DashboardClient() {
                     </svg>
                   </div>
                   <div className="min-w-0">
-                    <div className="font-semibold text-white text-sm">
+                    <div className="font-semibold text-zinc-100 text-sm">
                       YouTube
                     </div>
                     <p className="text-xs text-zinc-400 truncate">
@@ -5504,7 +5504,7 @@ export default function DashboardClient() {
                 className="group w-full text-left flex items-center justify-between gap-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 hover:border-zinc-600 hover:bg-zinc-900 transition"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-zinc-300 border border-zinc-700">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-zinc-850 text-zinc-300 border border-zinc-700">
                     <KeyRound className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">

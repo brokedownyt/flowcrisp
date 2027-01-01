@@ -52,10 +52,10 @@ export default function SignupPage() {
             alt="FlowCrisp"
             className="h-9 w-9 rounded-xl object-cover shadow-md shadow-indigo-500/20"
           />
-          <span className="text-lg font-bold text-white">FlowCrisp</span>
+          <span className="font-display text-lg font-bold text-zinc-100">FlowCrisp</span>
         </Link>
 
-        <h1 className="text-center text-xl font-bold text-white">
+        <h1 className="text-center text-xl font-bold text-zinc-100">
           Create your free account
         </h1>
         <p className="mt-1 text-center text-xs text-zinc-400">
@@ -112,7 +112,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+            className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
           >
             {loading ? "Creating account..." : "Create Account"}
           </button>
@@ -124,7 +124,7 @@ export default function SignupPage() {
             Log in
           </Link>
         </p>
-        <p className="mt-3 text-center text-[11px] text-zinc-500">
+        <p className="mt-3 text-center text-2xs text-zinc-500">
           By signing up, you agree to our{" "}
           <Link href="/terms" className="hover:text-zinc-300 underline">
             Terms

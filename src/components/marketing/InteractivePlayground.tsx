@@ -191,7 +191,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-300">
             <Sparkles className="h-3.5 w-3.5" /> Try Interactive Preview — No Signup Needed
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+          <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100">
             Experience FlowCrisp Before You Sign Up
           </h2>
           <p className="mx-auto max-w-2xl text-sm text-zinc-400">
@@ -230,7 +230,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                     tab === t.id
                       ? "border-indigo-500/60 bg-indigo-500/20 text-indigo-100"
-                      : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:text-white"
+                      : "border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
                   {t.icon}
@@ -240,7 +240,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
             </div>
             <Link
               href={isLoggedIn ? "/app" : "/signup"}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition"
             >
               {isLoggedIn ? "Open Live Dashboard" : "Launch Free Beta"}{" "}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -252,7 +252,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500 mr-1">
+                  <span className="text-2xs font-semibold uppercase tracking-wide text-zinc-500 mr-1">
                     Project:
                   </span>
                   <button
@@ -261,7 +261,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                     className={`rounded-full border px-3 py-1 text-xs font-medium ${
                       brandFilter === "all"
                         ? "border-indigo-500/60 bg-indigo-500/20 text-indigo-100"
-                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white"
+                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100"
                     }`}
                   >
                     All Brands (4)
@@ -271,11 +271,11 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                     onClick={() => setBrandFilter("clues")}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
                       brandFilter === "clues"
-                        ? "border-amber-500 bg-zinc-800 text-white"
-                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white"
+                        ? "border-amber-500 bg-zinc-850 text-zinc-100"
+                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100"
                     }`}
                   >
-                    <span className="h-2 w-2 rounded-full bg-amber-400" />
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
                     Clues &amp; Lies (2)
                   </button>
                   <button
@@ -283,11 +283,11 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                     onClick={() => setBrandFilter("tech")}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
                       brandFilter === "tech"
-                        ? "border-emerald-500 bg-zinc-800 text-white"
-                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white"
+                        ? "border-emerald-500 bg-zinc-850 text-zinc-100"
+                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100"
                     }`}
                   >
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
                     Tech Breakdown (2)
                   </button>
                 </div>
@@ -307,7 +307,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                         setDemoPosts(INITIAL_POSTS);
                         setShiftedCount(0);
                       }}
-                      className="rounded-lg border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-white"
+                      className="rounded-lg border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-100"
                     >
                       Reset
                     </button>
@@ -324,14 +324,14 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                         key={dayName}
                         className="min-h-[150px] rounded-xl border border-zinc-800/90 bg-zinc-950/70 p-2 space-y-2"
                       >
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-400">
+                        <div className="flex items-center justify-between text-2xs font-semibold text-zinc-400">
                           <span>{dayName}</span>
                           <span className="text-zinc-600">{idx + 12}</span>
                         </div>
                         {dayItems.map((item) => (
                           <div
                             key={item.id}
-                            className={`rounded-lg border p-2 text-[11px] space-y-1 transition-all ${
+                            className={`rounded-lg border p-2 text-2xs space-y-1 transition-all ${
                               item.status === "published"
                                 ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-100"
                                 : "border-amber-500/40 bg-amber-500/10 text-amber-100"
@@ -341,20 +341,20 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                               <span
                                 className={`h-1.5 w-1.5 rounded-full ${
                                   item.brand === "clues"
-                                    ? "bg-amber-400"
-                                    : "bg-emerald-400"
+                                    ? "bg-amber-500"
+                                    : "bg-emerald-500"
                                 }`}
                               />
                               <span className="font-semibold">{item.time}</span>
                             </div>
-                            <p className="font-medium leading-snug text-white">
+                            <p className="font-medium leading-snug text-zinc-100">
                               {item.title}
                             </p>
                             <div className="flex flex-wrap gap-1">
                               {item.platforms.map((pl) => (
                                 <span
                                   key={pl}
-                                  className="rounded bg-black/40 px-1 py-0.5 text-[9px] font-bold"
+                                  className="rounded bg-zinc-850 text-zinc-300 px-1 py-0.5 text-3xs font-bold"
                                 >
                                   {pl}
                                 </span>
@@ -367,7 +367,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                   })}
                 </div>
               </div>
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-2xs text-zinc-500">
                 Tip: Click &ldquo;Shift Scheduled +1 Day&rdquo; — published posts stay locked while scheduled multi-platform posts move together!
               </p>
             </div>
@@ -425,7 +425,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <button
                   type="button"
                   onClick={() => setDemoScheduled(true)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition"
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition"
                 >
                   <Send className="h-3.5 w-3.5" /> Simulate Schedule to{" "}
                   {demoPlatforms.length} Platform{demoPlatforms.length > 1 ? "s" : ""}
@@ -434,9 +434,9 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
 
               <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">Live Queue Card Preview</span>
+                  <span className="text-xs font-bold text-zinc-100">Live Queue Card Preview</span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                    className={`rounded-full border px-2 py-0.5 text-3xs font-bold ${
                       demoScheduled
                         ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                         : "border-amber-500/40 bg-amber-500/15 text-amber-300"
@@ -449,7 +449,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                   {demoPlatforms.map((pl) => (
                     <span
                       key={pl}
-                      className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] font-bold text-zinc-200"
+                      className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-3xs font-bold text-zinc-200"
                     >
                       {pl === "IG" ? "Instagram" : pl === "FB" ? "Facebook Page" : "YouTube"}
                     </span>
@@ -458,7 +458,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <p className="whitespace-pre-wrap text-xs text-zinc-300 leading-relaxed">
                   {demoCaption || "(Empty caption)"}
                 </p>
-                <div className="pt-2 border-t border-zinc-800/80 text-[11px] text-zinc-500">
+                <div className="pt-2 border-t border-zinc-800/80 text-2xs text-zinc-500">
                   Supports chunked video uploads, custom YouTube thumbnails, auto tag sanitization &amp; 1-click multi-platform rescheduling.
                 </div>
               </div>
@@ -481,7 +481,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                       className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                         mcpClient === c
                           ? "border-indigo-500/60 bg-indigo-500/20 text-indigo-100"
-                          : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white"
+                          : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100"
                       }`}
                     >
                       {MCP_CONFIGS[c].label}
@@ -491,7 +491,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <button
                   type="button"
                   onClick={handleCopyMcp}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700 transition"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-850 px-3 py-1.5 text-xs font-semibold text-zinc-100 hover:bg-zinc-700 transition"
                 >
                   {copied ? (
                     <>
@@ -505,10 +505,10 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                 </button>
               </div>
               <p className="text-xs text-zinc-400">{MCP_CONFIGS[mcpClient].hint}</p>
-              <pre className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs text-indigo-200 font-mono leading-relaxed">
+              <pre className="overflow-x-auto rounded-xl border border-zinc-800 on-ink bg-ink p-4 text-xs text-indigo-200 font-mono leading-relaxed">
                 {MCP_CONFIGS[mcpClient].snippet}
               </pre>
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-2xs text-zinc-500">
                 26 live MCP tools (10 IG &amp; FB Social + 11 WhatsApp Cloud API + 5 Suite). YouTube features remain strictly web-dashboard-only inside <code className="text-zinc-300">flowcrisp.com/app</code>.
               </p>
             </div>

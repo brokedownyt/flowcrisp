@@ -37,7 +37,7 @@ function PlatformPill({ item }: { item: PublishedPlatform }) {
       <span className="text-zinc-400">{style.short}</span>
       {item.views !== undefined ? (
         <>
-          <span className="font-semibold text-white">
+          <span className="font-semibold text-zinc-100">
             {formatViews(item.views)}
           </span>
           <Eye className="h-3 w-3 text-zinc-500" />
@@ -48,7 +48,7 @@ function PlatformPill({ item }: { item: PublishedPlatform }) {
     </>
   );
   const base =
-    "inline-flex items-center gap-1 rounded-md bg-zinc-800/70 px-1.5 py-0.5 text-[11px] leading-4";
+    "inline-flex items-center gap-1 rounded-md bg-zinc-850/70 px-1.5 py-0.5 text-2xs leading-4";
   return item.url ? (
     <a
       href={item.url}
@@ -95,7 +95,7 @@ export default function PublishedPostCard({
   return (
     <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/60 p-2 transition hover:border-zinc-700">
       <div className="flex items-center gap-2.5">
-        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-800">
+        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-850">
           <Play className="h-4 w-4 text-zinc-500" />
           {thumbnail && (
             <img
@@ -111,14 +111,14 @@ export default function PublishedPostCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1">
-            <p className="min-w-0 flex-1 truncate text-[13px] font-semibold leading-5 text-white">
+            <p className="min-w-0 flex-1 truncate text-xs font-semibold leading-5 text-zinc-100">
               {title}
             </p>
             {actions && (
               <div className="-my-1 flex shrink-0 items-center">{actions}</div>
             )}
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] leading-4 text-zinc-400">
+          <div className="flex items-center gap-1.5 text-2xs leading-4 text-zinc-400">
             <span
               className="h-1.5 w-1.5 shrink-0 rounded-full"
               style={{ backgroundColor: color }}

@@ -907,10 +907,10 @@ export default function WhatsAppPanel({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-white flex items-center gap-2">
+          <h1 className="text-xl font-bold text-zinc-100 flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-emerald-400" />
             FlowCrisp WhatsApp
-            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-3xs font-semibold text-emerald-300">
               Cloud API v27.0 + Coexistence
             </span>
           </h1>
@@ -928,7 +928,7 @@ export default function WhatsAppPanel({
               setSelectedAccountId(nextId);
               applyAccountForwardDefaults(accounts.find((a) => a.id === nextId));
             }}
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 focus:border-emerald-500 focus:outline-none"
           >
             {accounts.map((acc) => (
               <option key={acc.id} value={acc.id}>
@@ -941,20 +941,20 @@ export default function WhatsAppPanel({
 
       {/* Executive Live Meta v27.0 Health Bar */}
       {selectedAccount && (
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 rounded-xl border border-zinc-800/90 bg-gradient-to-r from-zinc-900/90 via-zinc-900/70 to-emerald-950/20 p-3">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 rounded-xl border border-zinc-800/90 bg-zinc-900 p-3">
           <div className="flex flex-col justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+            <span className="text-3xs uppercase tracking-wider text-zinc-500">
               API Status
             </span>
             <div className="mt-1 flex items-center gap-1.5">
               <span
                 className={`h-2 w-2 rounded-full ${
                   (accountHealth?.apiStatus || selectedAccount.status) === "active"
-                    ? "bg-emerald-400 animate-pulse"
-                    : "bg-amber-400"
+                    ? "bg-emerald-500 animate-pulse"
+                    : "bg-amber-500"
                 }`}
               />
-              <span className="text-xs font-bold text-white">
+              <span className="text-xs font-bold text-zinc-100">
                 {(accountHealth?.apiStatus || selectedAccount.status) === "active"
                   ? "LIVE"
                   : (accountHealth?.apiStatus || selectedAccount.status).toUpperCase()}
@@ -963,19 +963,19 @@ export default function WhatsAppPanel({
           </div>
 
           <div className="flex flex-col justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+            <span className="text-3xs uppercase tracking-wider text-zinc-500">
               Quality Rating
             </span>
             <div className="mt-1">
               <span
-                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                className={`inline-flex items-center rounded-full px-2 py-0.5 text-3xs font-bold ${
                   (accountHealth?.qualityRating || "UNKNOWN").toUpperCase() === "GREEN"
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
                     : (accountHealth?.qualityRating || "").toUpperCase() === "YELLOW"
                     ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
                     : (accountHealth?.qualityRating || "").toUpperCase() === "RED"
                     ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
-                    : "bg-zinc-800 text-zinc-300 border border-zinc-700"
+                    : "bg-zinc-850 text-zinc-300 border border-zinc-700"
                 }`}
               >
                 {(accountHealth?.qualityRating || "CHECKING").toUpperCase()}
@@ -984,7 +984,7 @@ export default function WhatsAppPanel({
           </div>
 
           <div className="flex flex-col justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+            <span className="text-3xs uppercase tracking-wider text-zinc-500">
               Messaging Tier
             </span>
             <span className="mt-1 text-xs font-bold text-indigo-300 truncate">
@@ -993,12 +993,12 @@ export default function WhatsAppPanel({
           </div>
 
           <div className="flex flex-col justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+            <span className="text-3xs uppercase tracking-wider text-zinc-500">
               24h Active Chats
             </span>
-            <span className="mt-1 text-xs font-bold text-white">
+            <span className="mt-1 text-xs font-bold text-zinc-100">
               {accountHealth?.activeChats24h ?? 0}{" "}
-              <span className="text-[10px] font-normal text-zinc-500">
+              <span className="text-3xs font-normal text-zinc-500">
                 / {accountHealth?.totalContacts ?? 0} CRM
               </span>
             </span>
@@ -1006,7 +1006,7 @@ export default function WhatsAppPanel({
 
           <div className="flex items-center justify-between gap-2 col-span-2 sm:col-span-1">
             <div>
-              <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
+              <span className="text-3xs uppercase tracking-wider text-zinc-500 block">
                 Delivery Rate
               </span>
               <span className="mt-1 text-xs font-bold text-emerald-300 block">
@@ -1018,7 +1018,7 @@ export default function WhatsAppPanel({
               onClick={() => loadAccountHealth(selectedAccount.id, true)}
               disabled={loadingHealth}
               title="Refresh live Meta v27.0 quality & messaging limit"
-              className="rounded-lg border border-zinc-700/80 bg-zinc-950/80 p-1.5 text-zinc-300 hover:bg-zinc-800 hover:text-white disabled:opacity-50 transition"
+              className="rounded-lg border border-zinc-700/80 bg-zinc-950/80 p-1.5 text-zinc-300 hover:bg-zinc-850 hover:text-zinc-100 disabled:opacity-50 transition"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loadingHealth ? "animate-spin" : ""}`}
@@ -1048,7 +1048,7 @@ export default function WhatsAppPanel({
           <button
             type="button"
             onClick={() => setNotice(null)}
-            className="opacity-70 hover:opacity-100 text-[11px]"
+            className="opacity-70 hover:opacity-100 text-2xs"
           >
             Dismiss
           </button>
@@ -1077,7 +1077,7 @@ export default function WhatsAppPanel({
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
                 subTab === t.id
                   ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                  : "bg-zinc-900/70 text-zinc-400 border border-zinc-800 hover:text-white"
+                  : "bg-zinc-900/70 text-zinc-400 border border-zinc-800 hover:text-zinc-100"
               }`}
             >
               {t.icon}
@@ -1097,7 +1097,7 @@ export default function WhatsAppPanel({
             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-white">
+                  <h2 className="text-sm font-semibold text-zinc-100">
                     1-Click Meta Embedded Signup (Coexistence)
                   </h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
@@ -1105,7 +1105,7 @@ export default function WhatsAppPanel({
                     Cloud API v27.0 simultaneously.
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                <span className="shrink-0 rounded-full bg-emerald-500/20 px-2 py-0.5 text-3xs font-semibold text-emerald-300">
                   OFFICIAL
                 </span>
               </div>
@@ -1113,7 +1113,7 @@ export default function WhatsAppPanel({
                 type="button"
                 onClick={handleEmbeddedSignup}
                 disabled={launchingEmbedded}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition"
               >
                 {launchingEmbedded ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1123,7 +1123,7 @@ export default function WhatsAppPanel({
                 Connect with Meta WhatsApp Embedded Signup
               </button>
               {(!metaAppId || !whatsappConfigId) && (
-                <p className="text-[11px] text-amber-300/90">
+                <p className="text-2xs text-amber-300/90">
                   Admin note: Set <code className="text-amber-200">META_APP_ID</code> &amp;{" "}
                   <code className="text-amber-200">WHATSAPP_CONFIG_ID</code> in Admin
                   Panel → Settings to activate 1-click Embedded Signup, or use Manual
@@ -1137,7 +1137,7 @@ export default function WhatsAppPanel({
               onSubmit={handleManualConnect}
               className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
             >
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="text-sm font-semibold text-zinc-100">
                 Manual Connect (Immediate Testing / System User Token)
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1148,7 +1148,7 @@ export default function WhatsAppPanel({
                   onChange={(e) =>
                     setManualForm({ ...manualForm, displayName: e.target.value })
                   }
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500"
                 />
                 <input
                   type="text"
@@ -1157,7 +1157,7 @@ export default function WhatsAppPanel({
                   onChange={(e) =>
                     setManualForm({ ...manualForm, phoneNumber: e.target.value })
                   }
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500"
                 />
                 <input
                   type="text"
@@ -1167,7 +1167,7 @@ export default function WhatsAppPanel({
                   onChange={(e) =>
                     setManualForm({ ...manualForm, phoneNumberId: e.target.value })
                   }
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500"
                 />
                 <input
                   type="text"
@@ -1176,7 +1176,7 @@ export default function WhatsAppPanel({
                   onChange={(e) =>
                     setManualForm({ ...manualForm, wabaId: e.target.value })
                   }
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500"
                 />
               </div>
               <input
@@ -1187,7 +1187,7 @@ export default function WhatsAppPanel({
                 onChange={(e) =>
                   setManualForm({ ...manualForm, accessToken: e.target.value })
                 }
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder:text-zinc-500"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500"
               />
               <label className="flex items-center gap-2 text-xs text-zinc-300">
                 <input
@@ -1203,7 +1203,7 @@ export default function WhatsAppPanel({
               <button
                 type="submit"
                 disabled={savingAccount}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition"
               >
                 {savingAccount ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1218,22 +1218,22 @@ export default function WhatsAppPanel({
           {/* Right: Live Webhook Config + Connected Numbers */}
           <div className="lg:col-span-5 space-y-4">
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
-              <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
                 <Webhook className="h-4 w-4 text-indigo-400" />
                 Meta Cloud API Webhook Setup
               </h2>
               <div className="space-y-1.5">
-                <label className="text-[11px] text-zinc-400">
+                <label className="text-2xs text-zinc-400">
                   Callback URL (Paste in Meta App Dashboard → WhatsApp → Configuration)
                 </label>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 truncate rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-[11px] text-emerald-300">
+                  <code className="flex-1 truncate rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-2xs text-emerald-300">
                     {webhookUrl}
                   </code>
                   <button
                     type="button"
                     onClick={() => copyText("webhook", webhookUrl)}
-                    className="rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-zinc-300 hover:text-white"
+                    className="rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-zinc-300 hover:text-zinc-100"
                     title="Copy Webhook URL"
                   >
                     {copiedKey === "webhook" ? (
@@ -1247,11 +1247,11 @@ export default function WhatsAppPanel({
 
               {isAdmin && (
                 <div className="space-y-1.5">
-                  <label className="text-[11px] text-zinc-400">
+                  <label className="text-2xs text-zinc-400">
                     Verify Token (from Admin Panel → Settings)
                   </label>
                   <div className="flex items-center gap-2">
-                    <code className="flex-1 truncate rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-[11px] text-indigo-300">
+                    <code className="flex-1 truncate rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-2xs text-indigo-300">
                       {whatsappWebhookVerifyToken ||
                         "(Not set yet — configure in Admin Panel)"}
                     </code>
@@ -1261,7 +1261,7 @@ export default function WhatsAppPanel({
                         onClick={() =>
                           copyText("verify", whatsappWebhookVerifyToken)
                         }
-                        className="rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-zinc-300 hover:text-white"
+                        className="rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-zinc-300 hover:text-zinc-100"
                         title="Copy Verify Token"
                       >
                         {copiedKey === "verify" ? (
@@ -1274,7 +1274,7 @@ export default function WhatsAppPanel({
                   </div>
                 </div>
               )}
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-2xs text-zinc-500">
                 Subscribe to webhook field <code className="text-zinc-300">messages</code>.
                 Inbound messages &amp; delivery statuses route automatically by{" "}
                 <code className="text-zinc-300">phone_number_id</code>.
@@ -1284,13 +1284,13 @@ export default function WhatsAppPanel({
             {/* Connected Numbers */}
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-white">
+                <h2 className="text-sm font-semibold text-zinc-100">
                   Connected Numbers ({accounts.length})
                 </h2>
                 <button
                   type="button"
                   onClick={loadAccounts}
-                  className="text-xs text-zinc-400 hover:text-white inline-flex items-center gap-1"
+                  className="text-xs text-zinc-400 hover:text-zinc-100 inline-flex items-center gap-1"
                 >
                   <RefreshCw
                     className={`h-3 w-3 ${loadingAccounts ? "animate-spin" : ""}`}
@@ -1311,19 +1311,19 @@ export default function WhatsAppPanel({
                     >
                       <div className="min-w-0 space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-semibold text-white truncate">
+                          <span className="text-xs font-semibold text-zinc-100 truncate">
                             {acc.displayName || "WhatsApp Account"}
                           </span>
                           {acc.coexistence && (
-                            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300">
+                            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-3xs font-semibold text-emerald-300">
                               COEXISTENCE
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-zinc-400">
+                        <p className="text-2xs text-zinc-400">
                           {acc.phoneNumber || "—"} • ID: {acc.phoneNumberId}
                         </p>
-                        <p className="text-[10px] text-zinc-500">
+                        <p className="text-3xs text-zinc-500">
                           WABA: {acc.wabaId || "—"} • Token: {acc.tokenPreview}
                         </p>
                       </div>
@@ -1350,18 +1350,18 @@ export default function WhatsAppPanel({
       {subTab === "templates" && (
         <div className="space-y-5">
           {/* 5-Second AI Template Generator Banner */}
-          <div className="rounded-xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/40 via-zinc-900/80 to-emerald-950/20 p-4 space-y-3">
+          <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/8 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
+                <h2 className="text-sm font-bold text-zinc-100 flex items-center gap-1.5">
                   <Sparkles className="h-4 w-4 text-indigo-400" />
                   5-Second AI Template Studio
                 </h2>
-                <p className="text-[11px] text-zinc-400">
+                <p className="text-2xs text-zinc-400">
                   Describe your campaign in plain English or Hinglish — FlowCrisp builds a Meta-compliant template with variables, opt-out footer, and 1-tap COPY_CODE coupon buttons.
                 </p>
               </div>
-              <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-300">
+              <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-0.5 text-3xs font-semibold text-indigo-300">
                 META v27.0 READY
               </span>
             </div>
@@ -1374,7 +1374,7 @@ export default function WhatsAppPanel({
                 onChange={(e) =>
                   setAiTplForm({ ...aiTplForm, prompt: e.target.value })
                 }
-                className="sm:col-span-5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                className="sm:col-span-5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-indigo-500 focus:outline-none"
               />
               <select
                 value={aiTplForm.language}
@@ -1384,7 +1384,7 @@ export default function WhatsAppPanel({
                     language: e.target.value as "en_US" | "hi" | "hinglish",
                   })
                 }
-                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
+                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-zinc-100"
               >
                 <option value="en_US">English</option>
                 <option value="hinglish">Hinglish</option>
@@ -1402,7 +1402,7 @@ export default function WhatsAppPanel({
                       | "festive",
                   })
                 }
-                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white"
+                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-zinc-100"
               >
                 <option value="friendly">Friendly</option>
                 <option value="professional">Professional</option>
@@ -1416,13 +1416,13 @@ export default function WhatsAppPanel({
                 onChange={(e) =>
                   setAiTplForm({ ...aiTplForm, couponCode: e.target.value })
                 }
-                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-white uppercase"
+                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-xs text-zinc-100 uppercase"
               />
               <button
                 type="button"
                 onClick={handleGenerateAiTemplate}
                 disabled={generatingAiTpl}
-                className="sm:col-span-1 inline-flex items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 transition"
+                className="sm:col-span-1 inline-flex items-center justify-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition"
               >
                 {generatingAiTpl ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1438,7 +1438,7 @@ export default function WhatsAppPanel({
                 {aiTplTips.map((tip, i) => (
                   <span
                     key={i}
-                    className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-300"
+                    className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-3xs text-emerald-300"
                   >
                     <Check className="h-3 w-3 shrink-0" />
                     {tip}
@@ -1456,13 +1456,13 @@ export default function WhatsAppPanel({
                 className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-white">
+                  <h2 className="text-sm font-semibold text-zinc-100">
                     Template Editor &amp; Interactive Buttons
                   </h2>
                   <button
                     type="button"
                     onClick={() => setShowStarterPack((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300 hover:bg-indigo-500/20 transition"
+                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-1 text-2xs font-medium text-indigo-300 hover:bg-indigo-500/20 transition"
                   >
                     <Sparkles className="h-3 w-3" />
                     B2B Starter Pack
@@ -1471,7 +1471,7 @@ export default function WhatsAppPanel({
 
                 {showStarterPack && (
                   <div className="rounded-lg border border-indigo-500/30 bg-zinc-950 p-3 space-y-2">
-                    <p className="text-[11px] text-zinc-400">
+                    <p className="text-2xs text-zinc-400">
                       Click any preset to pre-fill the template form below:
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1483,14 +1483,14 @@ export default function WhatsAppPanel({
                           className="text-left rounded-lg border border-zinc-800 bg-zinc-900/80 p-2.5 hover:border-indigo-500/50 transition"
                         >
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-[11px] font-semibold text-white truncate">
+                            <span className="text-2xs font-semibold text-zinc-100 truncate">
                               {p.name}
                             </span>
-                            <span className="text-[9px] uppercase text-indigo-300">
+                            <span className="text-3xs uppercase text-indigo-300">
                               {p.category}
                             </span>
                           </div>
-                          <p className="text-[10px] text-zinc-400 line-clamp-2 mt-1">
+                          <p className="text-3xs text-zinc-400 line-clamp-2 mt-1">
                             {p.bodyText}
                           </p>
                         </button>
@@ -1508,7 +1508,7 @@ export default function WhatsAppPanel({
                     onChange={(e) =>
                       setTplForm({ ...tplForm, name: e.target.value })
                     }
-                    className="sm:col-span-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="sm:col-span-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   />
                   <select
                     value={tplForm.category}
@@ -1521,7 +1521,7 @@ export default function WhatsAppPanel({
                           | "AUTHENTICATION",
                       })
                     }
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   >
                     <option value="UTILITY">UTILITY</option>
                     <option value="MARKETING">MARKETING</option>
@@ -1534,7 +1534,7 @@ export default function WhatsAppPanel({
                     onChange={(e) =>
                       setTplForm({ ...tplForm, language: e.target.value })
                     }
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   />
                 </div>
                 <input
@@ -1544,7 +1544,7 @@ export default function WhatsAppPanel({
                   onChange={(e) =>
                     setTplForm({ ...tplForm, headerText: e.target.value })
                   }
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                 />
                 <textarea
                   rows={4}
@@ -1554,7 +1554,7 @@ export default function WhatsAppPanel({
                   onChange={(e) =>
                     setTplForm({ ...tplForm, bodyText: e.target.value })
                   }
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
@@ -1564,7 +1564,7 @@ export default function WhatsAppPanel({
                     onChange={(e) =>
                       setTplForm({ ...tplForm, footerText: e.target.value })
                     }
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   />
                   <input
                     type="text"
@@ -1576,14 +1576,14 @@ export default function WhatsAppPanel({
                         bodyExamplesCsv: e.target.value,
                       })
                     }
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   />
                 </div>
 
                 {/* Interactive Buttons Builder */}
                 <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-zinc-300">
+                    <span className="text-2xs font-semibold text-zinc-300">
                       Interactive Buttons ({tplButtons.length}/6)
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -1619,7 +1619,7 @@ export default function WhatsAppPanel({
                                 : { type: "QUICK_REPLY", text: "Interested" },
                             ])
                           }
-                          className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-[10px] font-medium text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-300 disabled:opacity-40"
+                          className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-3xs font-medium text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-300 disabled:opacity-40"
                         >
                           {b.label}
                         </button>
@@ -1634,7 +1634,7 @@ export default function WhatsAppPanel({
                           key={idx}
                           className="flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 p-2"
                         >
-                          <span className="shrink-0 rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                          <span className="shrink-0 rounded bg-zinc-850 px-1.5 py-0.5 text-3xs font-bold text-emerald-300">
                             {btn.type}
                           </span>
                           {btn.type === "COPY_CODE" ? (
@@ -1651,7 +1651,7 @@ export default function WhatsAppPanel({
                                   )
                                 )
                               }
-                              className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-white uppercase"
+                              className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-2xs text-zinc-100 uppercase"
                             />
                           ) : (
                             <>
@@ -1668,7 +1668,7 @@ export default function WhatsAppPanel({
                                     )
                                   )
                                 }
-                                className="flex-1 min-w-[110px] rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-white"
+                                className="flex-1 min-w-[110px] rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-2xs text-zinc-100"
                               />
                               {btn.type === "URL" && (
                                 <input
@@ -1684,7 +1684,7 @@ export default function WhatsAppPanel({
                                       )
                                     )
                                   }
-                                  className="flex-1 min-w-[140px] rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-white"
+                                  className="flex-1 min-w-[140px] rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-2xs text-zinc-100"
                                 />
                               )}
                               {btn.type === "PHONE_NUMBER" && (
@@ -1704,7 +1704,7 @@ export default function WhatsAppPanel({
                                       )
                                     )
                                   }
-                                  className="flex-1 min-w-[120px] rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-white"
+                                  className="flex-1 min-w-[120px] rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-2xs text-zinc-100"
                                 />
                               )}
                             </>
@@ -1729,7 +1729,7 @@ export default function WhatsAppPanel({
                 <button
                   type="submit"
                   disabled={creatingTemplate || !selectedAccountId}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition"
                 >
                   {creatingTemplate ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1746,35 +1746,35 @@ export default function WhatsAppPanel({
               {/* Live iPhone Mockup */}
               <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-semibold text-zinc-300">
+                  <span className="text-2xs font-semibold text-zinc-300">
                     Live WhatsApp Preview
                   </span>
-                  <span className="text-[10px] text-emerald-400">
+                  <span className="text-3xs text-emerald-400">
                     {tplForm.category} • {tplForm.language}
                   </span>
                 </div>
-                <div className="mx-auto max-w-[300px] rounded-[26px] border-4 border-zinc-800 bg-[#0b141a] overflow-hidden shadow-xl">
+                <div className="mx-auto max-w-[300px] rounded-[26px] on-ink border-4 border-zinc-800 bg-[#0b141a] overflow-hidden shadow-xl">
                   <div className="bg-[#1f2c34] px-3.5 py-2.5 flex items-center gap-2">
-                    <div className="h-7 w-7 rounded-full bg-emerald-600/30 border border-emerald-500/40 flex items-center justify-center text-[11px] font-bold text-emerald-300">
+                    <div className="h-7 w-7 rounded-full bg-emerald-600/30 border border-emerald-500/40 flex items-center justify-center text-2xs font-bold text-emerald-300">
                       {(selectedAccount?.displayName || "FC").slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-white truncate">
+                      <p className="text-2xs font-semibold text-zinc-100 truncate">
                         {selectedAccount?.displayName || "Your Business"}
                       </p>
-                      <p className="text-[9px] text-emerald-400">
+                      <p className="text-3xs text-emerald-400">
                         Official Business Account
                       </p>
                     </div>
                   </div>
                   <div className="p-3 min-h-[170px] bg-[radial-gradient(#1f2c34_1px,transparent_1px)] [background-size:12px_12px]">
-                    <div className="rounded-xl rounded-tl-none bg-[#1f2c34] p-2.5 shadow text-[11px] text-zinc-100 space-y-1.5">
+                    <div className="rounded-xl rounded-tl-none bg-[#1f2c34] p-2.5 shadow text-2xs text-zinc-100 space-y-1.5">
                       {tplForm.headerText && (
-                        <p className="font-bold text-white text-xs">
+                        <p className="font-bold text-zinc-100 text-xs">
                           {tplForm.headerText}
                         </p>
                       )}
-                      <p className="whitespace-pre-wrap leading-relaxed text-[11px] text-zinc-200">
+                      <p className="whitespace-pre-wrap leading-relaxed text-2xs text-zinc-200">
                         {(() => {
                           const samples = tplForm.bodyExamplesCsv
                             .split(",")
@@ -1790,11 +1790,11 @@ export default function WhatsAppPanel({
                         })()}
                       </p>
                       {tplForm.footerText && (
-                        <p className="text-[9.5px] text-zinc-400 pt-0.5">
+                        <p className="text-3xs text-zinc-400 pt-0.5">
                           {tplForm.footerText}
                         </p>
                       )}
-                      <div className="text-right text-[9px] text-zinc-500">
+                      <div className="text-right text-3xs text-zinc-500">
                         12:04 PM
                       </div>
                       {tplButtons.length > 0 && (
@@ -1802,7 +1802,7 @@ export default function WhatsAppPanel({
                           {tplButtons.map((b, i) => (
                             <div
                               key={i}
-                              className="w-full rounded-md bg-zinc-800/70 py-1.5 text-center text-[10.5px] font-semibold text-sky-400"
+                              className="w-full rounded-md bg-zinc-850/70 py-1.5 text-center text-2xs font-semibold text-sky-400"
                             >
                               {b.type === "COPY_CODE"
                                 ? `Copy code: ${b.couponCode || "COUPON"}`
@@ -1823,14 +1823,14 @@ export default function WhatsAppPanel({
               {/* Synced Meta Templates */}
               <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-white">
+                  <h2 className="text-sm font-semibold text-zinc-100">
                     Meta Templates ({templates.length})
                   </h2>
                   <button
                     type="button"
                     onClick={() => syncTemplates(selectedAccountId)}
                     disabled={loadingTemplates || !selectedAccountId}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-850 disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`h-3.5 w-3.5 ${loadingTemplates ? "animate-spin" : ""}`}
@@ -1851,15 +1851,15 @@ export default function WhatsAppPanel({
                         className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-2.5 space-y-1"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-white truncate">
+                          <span className="text-xs font-semibold text-zinc-100 truncate">
                             {t.name}
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[10px] text-zinc-400">
+                            <span className="text-3xs text-zinc-400">
                               {t.language} • {t.category}
                             </span>
                             <span
-                              className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                              className={`rounded px-1.5 py-0.5 text-3xs font-semibold ${
                                 t.status === "APPROVED"
                                   ? "bg-emerald-500/15 text-emerald-300"
                                   : t.status === "REJECTED"
@@ -1890,7 +1890,7 @@ export default function WhatsAppPanel({
             onSubmit={handleSendTest}
             className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3 self-start"
           >
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
               <Send className="h-4 w-4 text-emerald-400" />
               Test Message Sender
             </h2>
@@ -1900,7 +1900,7 @@ export default function WhatsAppPanel({
               placeholder="Recipient Phone (E.164 digits, e.g. 919876543210)"
               value={sendForm.to}
               onChange={(e) => setSendForm({ ...sendForm, to: e.target.value })}
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
             />
             <div className="grid grid-cols-2 gap-2">
               <select
@@ -1915,7 +1915,7 @@ export default function WhatsAppPanel({
                       | "document",
                   })
                 }
-                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
               >
                 <option value="text">Free Text (24h window)</option>
                 <option value="template">Approved Template</option>
@@ -1930,7 +1930,7 @@ export default function WhatsAppPanel({
                     category: e.target.value as "UTILITY" | "MARKETING",
                   })
                 }
-                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
               >
                 <option value="UTILITY">UTILITY</option>
                 <option value="MARKETING">MARKETING</option>
@@ -1946,7 +1946,7 @@ export default function WhatsAppPanel({
                 onChange={(e) =>
                   setSendForm({ ...sendForm, text: e.target.value })
                 }
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
               />
             )}
 
@@ -1983,7 +1983,7 @@ export default function WhatsAppPanel({
                             : "UTILITY",
                       });
                     }}
-                    className="flex-1 min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="flex-1 min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   >
                     <option value="__custom__">
                       {templates.length > 0
@@ -2004,7 +2004,7 @@ export default function WhatsAppPanel({
                     onClick={() => syncTemplates()}
                     disabled={loadingTemplates || !selectedAccountId}
                     title="Sync Meta Templates"
-                    className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-2 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
+                    className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-850 px-2.5 py-2 text-2xs font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`h-3.5 w-3.5 ${
@@ -2028,7 +2028,7 @@ export default function WhatsAppPanel({
                     onChange={(e) =>
                       setSendForm({ ...sendForm, templateName: e.target.value })
                     }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   />
                 )}
 
@@ -2040,7 +2040,7 @@ export default function WhatsAppPanel({
                     onChange={(e) =>
                       setSendForm({ ...sendForm, languageCode: e.target.value })
                     }
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   />
                   <input
                     type="text"
@@ -2052,7 +2052,7 @@ export default function WhatsAppPanel({
                         bodyParamsCsv: e.target.value,
                       })
                     }
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   />
                 </div>
               </div>
@@ -2068,7 +2068,7 @@ export default function WhatsAppPanel({
                   onChange={(e) =>
                     setSendForm({ ...sendForm, mediaUrl: e.target.value })
                   }
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                 />
                 {sendForm.type === "document" && (
                   <input
@@ -2078,7 +2078,7 @@ export default function WhatsAppPanel({
                     onChange={(e) =>
                       setSendForm({ ...sendForm, filename: e.target.value })
                     }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                   />
                 )}
                 <input
@@ -2088,7 +2088,7 @@ export default function WhatsAppPanel({
                   onChange={(e) =>
                     setSendForm({ ...sendForm, caption: e.target.value })
                   }
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
                 />
               </div>
             )}
@@ -2096,7 +2096,7 @@ export default function WhatsAppPanel({
             <button
               type="submit"
               disabled={sendingMsg || !selectedAccountId}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition"
             >
               {sendingMsg ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -2110,7 +2110,7 @@ export default function WhatsAppPanel({
           {/* Live Inbox / Logs */}
           <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="text-sm font-semibold text-zinc-100">
                 Live Inbox &amp; Delivery Logs ({messages.length})
               </h2>
               <div className="flex items-center gap-2">
@@ -2119,12 +2119,12 @@ export default function WhatsAppPanel({
                   placeholder="Filter phone..."
                   value={phoneFilter}
                   onChange={(e) => setPhoneFilter(e.target.value)}
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white w-36"
+                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 w-36"
                 />
                 <button
                   type="button"
                   onClick={() => loadMessages(selectedAccountId, phoneFilter)}
-                  className="rounded-lg border border-zinc-700 bg-zinc-950 p-1.5 text-zinc-300 hover:text-white"
+                  className="rounded-lg border border-zinc-700 bg-zinc-950 p-1.5 text-zinc-300 hover:text-zinc-100"
                   title="Refresh messages"
                 >
                   <RefreshCw
@@ -2145,9 +2145,9 @@ export default function WhatsAppPanel({
                     key={m.id}
                     className="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3 space-y-1.5"
                   >
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-1.5 text-2xs">
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                        className={`rounded px-1.5 py-0.5 text-3xs font-semibold uppercase ${
                           m.direction === "inbound"
                             ? "bg-sky-500/15 text-sky-300"
                             : "bg-indigo-500/15 text-indigo-300"
@@ -2155,23 +2155,23 @@ export default function WhatsAppPanel({
                       >
                         {m.direction}
                       </span>
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-zinc-100">
                         {m.contactName ? `${m.contactName} (${m.phone})` : m.phone}
                       </span>
                       {m.contactOptOut && (
-                        <span className="rounded bg-rose-500/20 border border-rose-500/30 px-1.5 py-0.5 text-[9px] font-bold text-rose-300">
+                        <span className="rounded bg-rose-500/20 border border-rose-500/30 px-1.5 py-0.5 text-3xs font-bold text-rose-300">
                           OPT-OUT
                         </span>
                       )}
                       <span
-                        className={`ml-auto rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                        className={`ml-auto rounded px-1.5 py-0.5 text-3xs font-semibold uppercase ${
                           m.status === "read"
                             ? "bg-emerald-500/20 text-emerald-300"
                             : m.status === "delivered"
                             ? "bg-teal-500/15 text-teal-300"
                             : m.status === "failed"
                             ? "bg-rose-500/20 text-rose-300"
-                            : "bg-zinc-800 text-zinc-300"
+                            : "bg-zinc-850 text-zinc-300"
                         }`}
                       >
                         {m.status}
@@ -2181,9 +2181,9 @@ export default function WhatsAppPanel({
                       {m.body}
                     </p>
                     {m.error && (
-                      <p className="text-[11px] text-rose-400">Error: {m.error}</p>
+                      <p className="text-2xs text-rose-400">Error: {m.error}</p>
                     )}
-                    <p className="text-[10px] text-zinc-500">
+                    <p className="text-3xs text-zinc-500">
                       {new Date(m.createdAt).toLocaleString()} • {m.type}
                     </p>
                   </div>
@@ -2204,7 +2204,7 @@ export default function WhatsAppPanel({
             onSubmit={handleSaveForwarder}
             className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3 self-start"
           >
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
               <Settings2 className="h-4 w-4 text-indigo-400" />
               CRM Webhook Forwarder (Google Sheets / n8n)
             </h2>
@@ -2235,7 +2235,7 @@ export default function WhatsAppPanel({
                   forwardWebhookUrl: e.target.value,
                 })
               }
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
             />
             <input
               type="password"
@@ -2251,13 +2251,13 @@ export default function WhatsAppPanel({
                   forwardWebhookSecret: e.target.value,
                 })
               }
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
             />
             <div className="flex flex-wrap gap-2">
               <button
                 type="submit"
                 disabled={savingForward || !selectedAccountId}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
                 {savingForward && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Save Forwarder
@@ -2270,7 +2270,7 @@ export default function WhatsAppPanel({
                   !selectedAccountId ||
                   !selectedAccount?.forwardWebhookUrl
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-850 disabled:opacity-50"
               >
                 {testingForward && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Test Forward
@@ -2280,7 +2280,7 @@ export default function WhatsAppPanel({
 
           {/* Keyword Auto-Reply Rules */}
           <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-4">
-            <h2 className="text-sm font-semibold text-white">
+            <h2 className="text-sm font-semibold text-zinc-100">
               Keyword Auto-Reply Rules ({rules.length})
             </h2>
             <form onSubmit={handleAddRule} className="space-y-2.5">
@@ -2292,7 +2292,7 @@ export default function WhatsAppPanel({
                 onChange={(e) =>
                   setRuleForm({ ...ruleForm, keyword: e.target.value })
                 }
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
               />
               <textarea
                 rows={3}
@@ -2302,12 +2302,12 @@ export default function WhatsAppPanel({
                 onChange={(e) =>
                   setRuleForm({ ...ruleForm, replyText: e.target.value })
                 }
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
               />
               <button
                 type="submit"
                 disabled={savingRule || !selectedAccountId}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
                 {savingRule ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2334,7 +2334,7 @@ export default function WhatsAppPanel({
                         {r.keyword.split(",").map((k) => (
                           <span
                             key={k}
-                            className="rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 text-[10px] font-medium text-indigo-300"
+                            className="rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 text-3xs font-medium text-indigo-300"
                           >
                             {k.trim()}
                           </span>
