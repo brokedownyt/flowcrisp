@@ -362,7 +362,7 @@ export default function ContentCalendar({
         title={`${label}\n${g.items
           .map((i) => `${PLATFORM_PILL[i.platform]?.short || i.platform} @${i.accountUsername}`)
           .join(", ")}`}
-        className={`cursor-pointer rounded-md border px-1.5 py-1 text-[11px] leading-tight transition hover:brightness-125 ${
+        className={`cursor-pointer rounded-md border px-1.5 py-1 text-2xs leading-tight transition hover:brightness-125 ${
           st.bar
         } ${draggable ? "active:cursor-grabbing" : ""} ${isDragging ? "opacity-40" : ""}`}
       >
@@ -384,7 +384,7 @@ export default function ContentCalendar({
               />
             )}
             {video && (
-              <span className="absolute right-1 top-1 inline-flex items-center gap-0.5 rounded bg-black/75 px-1 py-0.5 text-[9px] font-semibold text-white">
+              <span className="absolute right-1 top-1 inline-flex items-center gap-0.5 rounded bg-black/75 px-1 py-0.5 text-3xs font-semibold text-white">
                 <Film className="h-2.5 w-2.5" /> Video
               </span>
             )}
@@ -406,12 +406,12 @@ export default function ContentCalendar({
           {g.items.map((i) => {
             const p = PLATFORM_PILL[i.platform] || {
               short: i.platform.slice(0, 2).toUpperCase(),
-              cls: "bg-zinc-800 text-zinc-300 border-zinc-700",
+              cls: "bg-zinc-850 text-zinc-300 border-zinc-700",
             };
             return (
               <span
                 key={i.id}
-                className={`rounded border px-1 py-0 text-[9px] font-bold ${p.cls}`}
+                className={`rounded border px-1 py-0 text-3xs font-bold ${p.cls}`}
               >
                 {p.short}
               </span>
@@ -429,7 +429,7 @@ export default function ContentCalendar({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-zinc-100 flex items-center gap-2">
             <CalendarDays className="h-6 w-6 text-indigo-400" />
             Content Calendar
           </h2>
@@ -468,7 +468,7 @@ export default function ContentCalendar({
                 className={`px-3 py-1.5 text-xs font-medium capitalize transition ${
                   view === v
                     ? "bg-indigo-500/20 text-indigo-200"
-                    : "bg-zinc-900 text-zinc-400 hover:text-white"
+                    : "bg-zinc-900 text-zinc-400 hover:text-zinc-100"
                 }`}
               >
                 {v}
@@ -483,7 +483,7 @@ export default function ContentCalendar({
           <button
             type="button"
             onClick={() => move(-1)}
-            className="rounded-lg border border-zinc-800 p-1.5 text-zinc-300 hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-800 p-1.5 text-zinc-300 hover:bg-zinc-850"
             aria-label="Previous"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -491,7 +491,7 @@ export default function ContentCalendar({
           <button
             type="button"
             onClick={() => move(1)}
-            className="rounded-lg border border-zinc-800 p-1.5 text-zinc-300 hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-800 p-1.5 text-zinc-300 hover:bg-zinc-850"
             aria-label="Next"
           >
             <ChevronRight className="h-4 w-4" />
@@ -499,11 +499,11 @@ export default function ContentCalendar({
           <button
             type="button"
             onClick={() => setCursor(startOfDay(new Date()))}
-            className="rounded-lg border border-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-850"
           >
             Today
           </button>
-          <span className="ml-2 text-lg font-semibold text-white">{title}</span>
+          <span className="ml-2 text-lg font-semibold text-zinc-100">{title}</span>
           {loading && <span className="text-xs text-zinc-500">Loading…</span>}
         </div>
         <div className="flex flex-wrap gap-3 text-xs">
@@ -520,7 +520,7 @@ export default function ContentCalendar({
             {DAY_NAMES.map((d) => (
               <div
                 key={d}
-                className="px-2 py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-zinc-400"
+                className="px-2 py-2 text-center text-2xs font-semibold uppercase tracking-wide text-zinc-400"
               >
                 {d}
               </div>
@@ -556,7 +556,7 @@ export default function ContentCalendar({
                 >
                   <div className="mb-1 flex items-center justify-between">
                     <span
-                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-semibold ${
+                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-2xs font-semibold ${
                         isToday ? "bg-indigo-600 text-white" : "text-zinc-400"
                       }`}
                     >
@@ -566,7 +566,7 @@ export default function ContentCalendar({
                       <button
                         type="button"
                         onClick={() => onCreateOnDate(d)}
-                        className="rounded p-0.5 text-zinc-500 opacity-0 transition hover:bg-zinc-800 hover:text-white group-hover:opacity-100"
+                        className="rounded p-0.5 text-zinc-500 opacity-0 transition hover:bg-zinc-850 hover:text-zinc-100 group-hover:opacity-100"
                         title="Create post on this day"
                       >
                         <Plus className="h-3.5 w-3.5" />
@@ -582,7 +582,7 @@ export default function ContentCalendar({
                           setCursor(d);
                           setView("week");
                         }}
-                        className="w-full text-left text-[10px] font-medium text-indigo-300 hover:underline"
+                        className="w-full text-left text-3xs font-medium text-indigo-300 hover:underline"
                       >
                         +{list.length - maxShow} more
                       </button>
@@ -607,7 +607,7 @@ export default function ContentCalendar({
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-white">Published Post Details</h3>
+                <h3 className="text-base font-bold text-zinc-100">Published Post Details</h3>
                 <p className="text-xs text-zinc-400">
                   {previewGroup.date.toLocaleString()}
                 </p>
@@ -615,7 +615,7 @@ export default function ContentCalendar({
               <button
                 type="button"
                 onClick={() => setPreviewGroup(null)}
-                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-white"
+                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-zinc-100"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -650,10 +650,10 @@ export default function ContentCalendar({
 
             {previewGroup.items[0]?.target?.title && (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                <p className="text-2xs font-semibold uppercase tracking-wide text-zinc-500">
                   Title
                 </p>
-                <p className="text-sm font-semibold text-white">
+                <p className="text-sm font-semibold text-zinc-100">
                   {String(previewGroup.items[0].target.title)}
                 </p>
               </div>
@@ -661,7 +661,7 @@ export default function ContentCalendar({
 
             {previewGroup.items[0]?.text && (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                <p className="text-2xs font-semibold uppercase tracking-wide text-zinc-500">
                   Caption / Description
                 </p>
                 <p className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded-lg border border-zinc-800 bg-zinc-900/60 p-2.5 text-xs text-zinc-200">
@@ -671,13 +671,13 @@ export default function ContentCalendar({
             )}
 
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+              <p className="text-2xs font-semibold uppercase tracking-wide text-zinc-500">
                 Platforms ({previewGroup.items.length})
               </p>
               {previewGroup.items.map((item) => {
                 const p = PLATFORM_PILL[item.platform] || {
                   short: item.platform,
-                  cls: "bg-zinc-800 text-zinc-300 border-zinc-700",
+                  cls: "bg-zinc-850 text-zinc-300 border-zinc-700",
                 };
                 const st = STATUS_STYLE[item.status] || STATUS_STYLE.published;
                 return (
@@ -686,13 +686,13 @@ export default function ContentCalendar({
                     className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-xs"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${p.cls}`}>
+                      <span className={`rounded border px-1.5 py-0.5 text-3xs font-bold ${p.cls}`}>
                         {p.short}
                       </span>
-                      <span className="truncate font-medium text-white">
+                      <span className="truncate font-medium text-zinc-100">
                         {item.accountFullname}
                       </span>
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${st.badge}`}>
+                      <span className={`rounded-full border px-2 py-0.5 text-3xs font-medium ${st.badge}`}>
                         {st.label}
                       </span>
                     </div>

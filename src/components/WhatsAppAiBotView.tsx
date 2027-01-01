@@ -187,10 +187,10 @@ export function WhatsAppAiBotView({
               <Bot className="h-5 w-5 text-indigo-400" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-bold text-zinc-100">
                 AI Smart Chatbot (24h Free Service Window)
               </h3>
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-2xs text-zinc-400">
                 Runs automatically when no keyword rule matches — 0% Meta charge on service replies.
               </p>
             </div>
@@ -217,7 +217,7 @@ export function WhatsAppAiBotView({
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                   LLM Provider
                 </label>
                 <select
@@ -227,14 +227,14 @@ export function WhatsAppAiBotView({
                     setProvider(p);
                     setModel(p === "gemini" ? "gemini-2.0-flash" : "gpt-4o-mini");
                   }}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 >
                   <option value="openai">OpenAI (GPT-4o-mini / GPT-4.1-mini)</option>
                   <option value="gemini">Google Gemini (Gemini 2.0 / 2.5 Flash)</option>
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                   Model Name
                 </label>
                 <input
@@ -242,17 +242,17 @@ export function WhatsAppAiBotView({
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   placeholder={provider === "gemini" ? "gemini-2.0-flash" : "gpt-4o-mini"}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-semibold text-zinc-300">
+                <label className="text-2xs font-semibold text-zinc-300">
                   API Key (Optional BYOK — leave blank to use workspace key)
                 </label>
-                <span className="text-[10px] text-emerald-400">
+                <span className="text-3xs text-emerald-400">
                   {config?.hasAccountApiKey
                     ? "✓ Account key saved"
                     : config?.hasGlobalApiKey
@@ -271,19 +271,19 @@ export function WhatsAppAiBotView({
                     ? "AIza... (optional)"
                     : "sk-... (optional)"
                 }
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder-zinc-500"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between gap-2 mb-1">
-                <label className="text-[11px] font-semibold text-zinc-300">
+                <label className="text-2xs font-semibold text-zinc-300">
                   Business Knowledge Base, FAQ &amp; Catalogue Prompt
                 </label>
                 <button
                   type="button"
                   onClick={() => setSystemPrompt(B2B_STARTER_PROMPT)}
-                  className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-300 hover:bg-indigo-500/20"
+                  className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-3xs font-semibold text-indigo-300 hover:bg-indigo-500/20"
                 >
                   <Sparkles className="h-3 w-3" /> Load B2B Wholesale Starter
                 </button>
@@ -293,13 +293,13 @@ export function WhatsAppAiBotView({
                 value={systemPrompt}
                 onChange={(e) => setSystemPrompt(e.target.value)}
                 placeholder="Paste your product catalogue, pricing, MOQ, business hours, delivery policy, and FAQs..."
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none leading-relaxed"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-xs text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none leading-relaxed"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                   Human Handoff Trigger Keywords
                 </label>
                 <input
@@ -307,21 +307,21 @@ export function WhatsAppAiBotView({
                   value={handoffKeywords}
                   onChange={(e) => setHandoffKeywords(e.target.value)}
                   placeholder="agent,human,support,manager,call me"
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 />
-                <p className="mt-1 text-[10px] text-zinc-500">
+                <p className="mt-1 text-3xs text-zinc-500">
                   When matched, AI auto-pauses for that contact &amp; adds #human-handoff tag.
                 </p>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                   Human Handoff Auto-Reply
                 </label>
                 <input
                   type="text"
                   value={handoffMessage}
                   onChange={(e) => setHandoffMessage(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 />
               </div>
             </div>
@@ -329,7 +329,7 @@ export function WhatsAppAiBotView({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50 transition"
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -347,7 +347,7 @@ export function WhatsAppAiBotView({
         <div className="rounded-2xl border border-zinc-800 bg-zinc-950/80 p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Play className="h-4 w-4 text-emerald-400" />
-            <h4 className="text-sm font-bold text-white">
+            <h4 className="text-sm font-bold text-zinc-100">
               Live Chatbot &amp; Handoff Simulator
             </h4>
           </div>
@@ -366,7 +366,7 @@ export function WhatsAppAiBotView({
                   key={sample}
                   type="button"
                   onClick={() => setSimMessage(sample)}
-                  className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-[10px] text-zinc-300 hover:border-zinc-700 hover:text-white"
+                  className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-3xs text-zinc-300 hover:border-zinc-700 hover:text-zinc-100"
                 >
                   {sample}
                 </button>
@@ -378,13 +378,13 @@ export function WhatsAppAiBotView({
               value={simMessage}
               onChange={(e) => setSimMessage(e.target.value)}
               placeholder="Type a simulated customer WhatsApp message..."
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 p-3 text-xs text-zinc-100 placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
 
             <button
               type="submit"
               disabled={simLoading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition"
             >
               {simLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -397,7 +397,7 @@ export function WhatsAppAiBotView({
 
           {simResult && (
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/90 p-4 space-y-2">
-              <div className="flex items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center justify-between gap-2 text-2xs">
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold ${
                     simResult.action === "handoff"
@@ -416,7 +416,7 @@ export function WhatsAppAiBotView({
                   )}
                 </span>
                 {simResult.providerUsed && (
-                  <span className="font-mono text-[10px] text-zinc-400">
+                  <span className="font-mono text-3xs text-zinc-400">
                     {simResult.providerUsed}
                   </span>
                 )}
@@ -428,7 +428,7 @@ export function WhatsAppAiBotView({
           )}
         </div>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 text-[11px] text-zinc-400 space-y-1.5">
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 text-2xs text-zinc-400 space-y-1.5">
           <p className="font-semibold text-zinc-200 flex items-center gap-1.5">
             <ShieldAlert className="h-3.5 w-3.5 text-emerald-400" />
             Reply Priority Order (Built-In Safety)

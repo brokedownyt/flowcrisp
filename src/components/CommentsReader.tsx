@@ -365,7 +365,7 @@ export default function CommentsReader({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-white flex items-center gap-2">
+          <h1 className="text-xl font-bold text-zinc-100 flex items-center gap-2">
             <MessageSquare className="h-5 w-5 text-violet-400" />
             Comments Reader
           </h1>
@@ -377,7 +377,7 @@ export default function CommentsReader({
         <button
           type="button"
           onClick={onOpenConnect}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800 transition self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-850 transition self-start sm:self-auto"
         >
           + Connect / Reconnect Account
         </button>
@@ -396,14 +396,14 @@ export default function CommentsReader({
                 if (e.key === "Enter") loadDirectYouTubeComments();
               }}
               placeholder="Quick YouTube lookup: paste any YouTube Video / Shorts URL or 11-char ID..."
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 pl-9 pr-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 pl-9 pr-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
             />
           </div>
           <button
             type="button"
             onClick={() => loadDirectYouTubeComments()}
             disabled={!youtubeUrl.trim() || loadingComments}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-500 disabled:opacity-50 transition"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 transition"
           >
             {loadingComments && !selectedPostId ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -428,7 +428,7 @@ export default function CommentsReader({
                 type="button"
                 onClick={() => loadPosts(selectedAccountId)}
                 disabled={loadingPosts}
-                className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white transition"
+                className="inline-flex items-center gap-1 text-2xs text-zinc-400 hover:text-zinc-100 transition"
               >
                 <RefreshCw
                   className={`h-3 w-3 ${loadingPosts ? "animate-spin" : ""}`}
@@ -446,7 +446,7 @@ export default function CommentsReader({
               <button
                 type="button"
                 onClick={onOpenConnect}
-                className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-500 transition"
+                className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 transition"
               >
                 Connect Account
               </button>
@@ -456,7 +456,7 @@ export default function CommentsReader({
               <select
                 value={selectedAccountId}
                 onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-violet-500 focus:outline-none"
               >
                 {supportedAccounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -509,20 +509,20 @@ export default function CommentsReader({
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded border ${platformBadge(
+                              className={`text-3xs font-semibold uppercase px-1.5 py-0.5 rounded border ${platformBadge(
                                 post.platform
                               )}`}
                             >
                               {post.platform}
                             </span>
-                            <span className="text-[10px] text-zinc-500">
+                            <span className="text-3xs text-zinc-500">
                               {formatDate(post.publishedAt)}
                             </span>
                           </div>
                           <p className="text-xs font-medium text-zinc-100 line-clamp-2">
                             {post.title}
                           </p>
-                          <div className="flex items-center gap-3 text-[11px] text-zinc-400">
+                          <div className="flex items-center gap-3 text-2xs text-zinc-400">
                             {post.viewCount != null && (
                               <span className="inline-flex items-center gap-1 text-zinc-200 font-medium">
                                 {post.viewCount.toLocaleString()}
@@ -542,7 +542,7 @@ export default function CommentsReader({
                               target="_blank"
                               rel="noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="ml-auto text-zinc-500 hover:text-white"
+                              className="ml-auto text-zinc-500 hover:text-zinc-100"
                               title="Open original post"
                             >
                               <ExternalLink className="h-3 w-3" />
@@ -562,7 +562,7 @@ export default function CommentsReader({
         <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex flex-col space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="text-sm font-semibold text-zinc-100">
                 Viewer Comments{" "}
                 {comments.length > 0 && (
                   <span className="text-xs font-normal text-zinc-400">
@@ -571,7 +571,7 @@ export default function CommentsReader({
                 )}
               </h2>
               {activeSourceLabel && (
-                <p className="text-[11px] text-zinc-400 truncate max-w-md">
+                <p className="text-2xs text-zinc-400 truncate max-w-md">
                   {activeSourceLabel}
                 </p>
               )}
@@ -582,7 +582,7 @@ export default function CommentsReader({
                 <button
                   type="button"
                   onClick={() => copySelectedAs("text")}
-                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:bg-zinc-800 transition"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-2xs font-medium text-zinc-200 hover:bg-zinc-850 transition"
                 >
                   {copiedBulk === "text" ? (
                     <Check className="h-3 w-3 text-emerald-400" />
@@ -596,7 +596,7 @@ export default function CommentsReader({
                 <button
                   type="button"
                   onClick={() => copySelectedAs("json")}
-                  className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-violet-500 transition"
+                  className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1.5 text-2xs font-semibold text-white hover:bg-violet-700 transition"
                 >
                   {copiedBulk === "json" ? (
                     <Check className="h-3 w-3 text-emerald-200" />
@@ -620,7 +620,7 @@ export default function CommentsReader({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search comments or @username..."
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 pl-8 pr-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
               />
             </div>
             <div className="sm:col-span-3">
@@ -631,7 +631,7 @@ export default function CommentsReader({
                     e.target.value === "newest" ? "newest" : "top";
                   setSort(nextSort);
                 }}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-violet-500 focus:outline-none"
               >
                 <option value="top">Sort: Most Liked</option>
                 <option value="newest">Sort: Newest</option>
@@ -646,7 +646,7 @@ export default function CommentsReader({
                   setMinLikes(Math.max(0, Number(e.target.value) || 0))
                 }
                 placeholder="Min likes"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
               />
             </div>
           </div>
@@ -670,7 +670,7 @@ export default function CommentsReader({
                   ? "No comments match your search/like filter."
                   : "Select any post on the left or paste a YouTube URL above."}
               </p>
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-2xs text-zinc-500">
                 Tip: Check multiple comments and click Export JSON to feed viewer
                 shoutouts directly into your video pipeline.
               </p>
@@ -709,25 +709,25 @@ export default function CommentsReader({
                           className="h-8 w-8 rounded-full object-cover shrink-0 bg-zinc-900"
                         />
                       ) : (
-                        <div className="h-8 w-8 rounded-full bg-zinc-800 flex items-center justify-center text-xs font-semibold text-zinc-300 shrink-0">
+                        <div className="h-8 w-8 rounded-full bg-zinc-850 flex items-center justify-center text-xs font-semibold text-zinc-300 shrink-0">
                           {(c.authorName || "?").slice(0, 1).toUpperCase()}
                         </div>
                       )}
 
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-semibold text-white">
+                          <span className="text-xs font-semibold text-zinc-100">
                             {c.authorName}
                           </span>
                           {c.authorHandle && (
-                            <span className="text-[11px] text-zinc-400">
+                            <span className="text-2xs text-zinc-400">
                               {c.authorHandle}
                             </span>
                           )}
-                          <span className="text-[10px] text-zinc-500">
+                          <span className="text-3xs text-zinc-500">
                             {formatDate(c.publishedAt)}
                           </span>
-                          <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-zinc-400">
+                          <span className="ml-auto inline-flex items-center gap-1 text-2xs text-zinc-400">
                             <ThumbsUp className="h-3 w-3 text-violet-400" />
                             {c.likeCount.toLocaleString()}
                           </span>
@@ -745,7 +745,7 @@ export default function CommentsReader({
                                   setReplyError("");
                                 }
                               }}
-                              className="inline-flex items-center gap-1 rounded border border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:bg-zinc-800 transition"
+                              className="inline-flex items-center gap-1 rounded border border-zinc-800 px-1.5 py-0.5 text-3xs text-zinc-300 hover:bg-zinc-850 transition"
                             >
                               <Reply className="h-2.5 w-2.5" />
                               Reply
@@ -754,7 +754,7 @@ export default function CommentsReader({
                           <button
                             type="button"
                             onClick={() => copySingleComment(c)}
-                            className="inline-flex items-center gap-1 rounded border border-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:bg-zinc-800 transition"
+                            className="inline-flex items-center gap-1 rounded border border-zinc-800 px-1.5 py-0.5 text-3xs text-zinc-300 hover:bg-zinc-850 transition"
                           >
                             {copiedId === c.id ? (
                               <>
@@ -788,13 +788,13 @@ export default function CommentsReader({
                                   }
                                 }}
                                 placeholder={`Reply to ${c.authorName}...`}
-                                className="flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
+                                className="flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
                               />
                               <button
                                 type="button"
                                 disabled={replySending || !replyDraft.trim()}
                                 onClick={() => handleSendReply(c)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
                               >
                                 {replySending ? (
                                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -805,7 +805,7 @@ export default function CommentsReader({
                               </button>
                             </div>
                             {replyError && (
-                              <p className="text-[11px] text-red-400">{replyError}</p>
+                              <p className="text-2xs text-red-400">{replyError}</p>
                             )}
                           </div>
                         )}
@@ -813,7 +813,7 @@ export default function CommentsReader({
                         {c.replies && c.replies.length > 0 && (
                           <div className="mt-2 pl-3 border-l border-zinc-800 space-y-1.5">
                             {c.replies.slice(0, 3).map((r) => (
-                              <div key={r.id} className="text-[11px] text-zinc-400">
+                              <div key={r.id} className="text-2xs text-zinc-400">
                                 <span className="font-semibold text-zinc-300">
                                   {r.authorName}:
                                 </span>{" "}

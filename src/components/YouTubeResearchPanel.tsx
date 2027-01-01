@@ -203,7 +203,7 @@ export default function YouTubeResearchPanel({
             href={v.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-semibold text-white hover:text-indigo-300 line-clamp-2"
+            className="text-sm font-semibold text-zinc-100 hover:text-indigo-300 line-clamp-2"
           >
             {v.title}
           </a>
@@ -211,7 +211,7 @@ export default function YouTubeResearchPanel({
             href={v.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 text-zinc-500 hover:text-white"
+            className="shrink-0 text-zinc-500 hover:text-zinc-100"
             title="Watch on YouTube"
           >
             <ExternalLink className="h-3.5 w-3.5" />
@@ -244,7 +244,7 @@ export default function YouTubeResearchPanel({
             {v.tags.slice(0, 6).map((t) => (
               <span
                 key={t}
-                className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-400"
+                className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-2xs text-zinc-400"
               >
                 <Tag className="h-2.5 w-2.5" /> {t}
               </span>
@@ -256,7 +256,7 @@ export default function YouTubeResearchPanel({
           <button
             type="button"
             onClick={() => onApplyToCompose(v.title, v.tags)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/25"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-2xs font-medium text-indigo-200 hover:bg-indigo-500/25"
           >
             <Send className="h-3 w-3" /> Use in Compose
           </button>
@@ -264,7 +264,7 @@ export default function YouTubeResearchPanel({
             <button
               type="button"
               onClick={() => copyText(v.tags.join(", "), "Tags")}
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-300 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-2xs text-zinc-300 hover:text-zinc-100"
             >
               <Copy className="h-3 w-3" /> Copy Tags
             </button>
@@ -278,7 +278,7 @@ export default function YouTubeResearchPanel({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-lg font-bold text-zinc-100">
             YouTube Video &amp; Channel Explorer
           </h3>
           <p className="text-xs text-zinc-400">
@@ -292,7 +292,7 @@ export default function YouTubeResearchPanel({
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
               mode === "videos"
                 ? "bg-indigo-600 text-white"
-                : "text-zinc-400 hover:text-white"
+                : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
             <Search className="h-3.5 w-3.5" /> Video Search
@@ -303,7 +303,7 @@ export default function YouTubeResearchPanel({
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
               mode === "channel"
                 ? "bg-indigo-600 text-white"
-                : "text-zinc-400 hover:text-white"
+                : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
             <Users className="h-3.5 w-3.5" /> Channel Explorer
@@ -314,7 +314,7 @@ export default function YouTubeResearchPanel({
       {/* Recent Searches */}
       {history.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500">
+          <span className="inline-flex items-center gap-1 text-2xs font-medium text-zinc-500">
             <Clock className="h-3 w-3" /> Recent:
           </span>
           {history.slice(0, 8).map((item) => (
@@ -322,7 +322,7 @@ export default function YouTubeResearchPanel({
               key={item.id}
               type="button"
               onClick={() => openHistoryItem(item)}
-              className="group inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-300 hover:border-indigo-500/40 hover:text-white"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-2xs text-zinc-300 hover:border-indigo-500/40 hover:text-zinc-100"
             >
               <span>{item.query}</span>
               <span className="text-zinc-500">({item.summaryLabel})</span>
@@ -347,12 +347,12 @@ export default function YouTubeResearchPanel({
                 value={videoQuery}
                 onChange={(e) => setVideoQuery(e.target.value)}
                 placeholder="Search YouTube videos (e.g. personal finance, cooking tutorials)..."
-                className="flex-1 min-w-[220px] rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                className="flex-1 min-w-[220px] rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={videoLoading || !videoQuery.trim()}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
                 <Search className="h-4 w-4" />
                 {videoLoading ? "Searching..." : "Search Videos"}
@@ -412,7 +412,7 @@ export default function YouTubeResearchPanel({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
                 <span>
-                  Showing <strong className="text-white">{videoResult.videos.length}</strong> official YouTube Data API v3 results for &ldquo;{videoResult.query}&rdquo;
+                  Showing <strong className="text-zinc-100">{videoResult.videos.length}</strong> official YouTube Data API v3 results for &ldquo;{videoResult.query}&rdquo;
                 </span>
                 {videoResult.meta && (
                   <span>
@@ -447,12 +447,12 @@ export default function YouTubeResearchPanel({
               value={channelQuery}
               onChange={(e) => setChannelQuery(e.target.value)}
               placeholder="Enter YouTube @handle, Channel URL, or Channel ID (UC...)..."
-              className="flex-1 min-w-[220px] rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+              className="flex-1 min-w-[220px] rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
             />
             <button
               type="submit"
               disabled={channelLoading || !channelQuery.trim()}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               <Users className="h-4 w-4" />
               {channelLoading ? "Loading..." : "Inspect Channel"}
@@ -471,7 +471,7 @@ export default function YouTubeResearchPanel({
                     />
                   )}
                   <div>
-                    <h4 className="text-base font-bold text-white">
+                    <h4 className="text-base font-bold text-zinc-100">
                       {channelResult.channel.title}
                     </h4>
                     <p className="text-xs text-zinc-400">
@@ -482,19 +482,19 @@ export default function YouTubeResearchPanel({
                 <div className="flex flex-wrap gap-4 text-xs">
                   <div>
                     <p className="text-zinc-500">Subscribers</p>
-                    <p className="text-sm font-bold text-white">
+                    <p className="text-sm font-bold text-zinc-100">
                       {channelResult.channel.subscribers.toLocaleString()}
                     </p>
                   </div>
                   <div>
                     <p className="text-zinc-500">Total Views</p>
-                    <p className="text-sm font-bold text-white">
+                    <p className="text-sm font-bold text-zinc-100">
                       {channelResult.channel.totalViews.toLocaleString()}
                     </p>
                   </div>
                   <div>
                     <p className="text-zinc-500">Videos</p>
-                    <p className="text-sm font-bold text-white">
+                    <p className="text-sm font-bold text-zinc-100">
                       {channelResult.channel.videoCount.toLocaleString()}
                     </p>
                   </div>

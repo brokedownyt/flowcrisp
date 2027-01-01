@@ -729,15 +729,15 @@ export default function SocialDashboardPanel({
   return (
     <div className="space-y-6">
       {/* HERO COMMAND HEADER */}
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/50 via-zinc-900/90 to-zinc-950 p-5 sm:p-6">
+      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/25 bg-zinc-900 p-5 sm:p-6">
         <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-indigo-500/15 blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-2xs font-semibold text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Live Multi-Platform Command Center · 0 Credits
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100">
               Social Dashboard
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400">
@@ -750,7 +750,7 @@ export default function SocialDashboardPanel({
               type="button"
               onClick={onRefreshLive}
               disabled={analyticsLoading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900/90 px-3.5 py-2 text-xs font-medium text-zinc-100 hover:bg-zinc-800 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900/90 px-3.5 py-2 text-xs font-medium text-zinc-100 hover:bg-zinc-850 disabled:opacity-50 transition"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${analyticsLoading ? "animate-spin text-indigo-400" : ""}`}
@@ -767,7 +767,7 @@ export default function SocialDashboardPanel({
             <button
               type="button"
               onClick={() => onNavigateTab("compose")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 transition"
             >
               <Send className="h-3.5 w-3.5" /> New Post
             </button>
@@ -777,49 +777,49 @@ export default function SocialDashboardPanel({
         {/* Hero KPI Row */}
         <div className="relative mt-5 grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur">
-            <p className="text-[11px] font-medium text-zinc-400 flex items-center gap-1">
+            <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
               <Eye className="h-3.5 w-3.5 text-indigo-400" /> Recent Live Views
             </p>
-            <p className="mt-1 text-2xl font-bold text-white tabular-nums">
+            <p className="mt-1 text-2xl font-bold text-zinc-100 tabular-nums">
               {vfmt(platformTotals.grandViews)}
             </p>
-            <p className="mt-0.5 text-[11px] text-zinc-500">
+            <p className="mt-0.5 text-2xs text-zinc-500">
               YT {vfmt(platformTotals.yt.views)} · FB {vfmt(platformTotals.fb.views)} · IG {vfmt(platformTotals.ig.views)}
             </p>
           </div>
 
           <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur">
-            <p className="text-[11px] font-medium text-zinc-400 flex items-center gap-1">
+            <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
               <Heart className="h-3.5 w-3.5 text-pink-400" /> Engagement (Recent)
             </p>
             <p className="mt-1 text-2xl font-bold text-pink-300 tabular-nums">
               {vfmt(platformTotals.grandLikes)}
             </p>
-            <p className="mt-0.5 text-[11px] text-zinc-500">
+            <p className="mt-0.5 text-2xs text-zinc-500">
               Likes · {vfmt(platformTotals.grandComments)} comments
             </p>
           </div>
 
           <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur">
-            <p className="text-[11px] font-medium text-zinc-400 flex items-center gap-1">
+            <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
               <Zap className="h-3.5 w-3.5 text-emerald-400" /> Published (7d)
             </p>
             <p className="mt-1 text-2xl font-bold text-emerald-300 tabular-nums">
               {published7d.length}
             </p>
-            <p className="mt-0.5 text-[11px] text-zinc-500">
+            <p className="mt-0.5 text-2xs text-zinc-500">
               {total14Uploads} in last 14 days
             </p>
           </div>
 
           <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur">
-            <p className="text-[11px] font-medium text-zinc-400 flex items-center gap-1">
+            <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
               <CalendarClock className="h-3.5 w-3.5 text-sky-400" /> Scheduled Queue
             </p>
             <p className="mt-1 text-2xl font-bold text-sky-300 tabular-nums">
               {scheduledUpcoming.length}
             </p>
-            <p className="mt-0.5 text-[11px] text-zinc-500">
+            <p className="mt-0.5 text-2xs text-zinc-500">
               {scheduledUpcoming[0]?.scheduledTime
                 ? `Next ${untilEn(scheduledUpcoming[0].scheduledTime)}`
                 : "Queue empty"}
@@ -833,7 +833,7 @@ export default function SocialDashboardPanel({
                 : "border-white/10 bg-zinc-950/60"
             }`}
           >
-            <p className="text-[11px] font-medium text-zinc-300 flex items-center gap-1">
+            <p className="text-2xs font-medium text-zinc-300 flex items-center gap-1">
               <AlertTriangle
                 className={`h-3.5 w-3.5 ${
                   pendingApproval.length + failedRecent.length > 0
@@ -852,7 +852,7 @@ export default function SocialDashboardPanel({
             >
               {pendingApproval.length + failedRecent.length}
             </p>
-            <p className="mt-0.5 text-[11px] text-zinc-400">
+            <p className="mt-0.5 text-2xs text-zinc-400">
               {pendingApproval.length} approve · {failedRecent.length} failed
             </p>
           </div>
@@ -861,14 +861,14 @@ export default function SocialDashboardPanel({
 
       {/* 1-CLICK ACTION CENTER (INLINE APPROVE & RETRY) */}
       {(pendingApproval.length > 0 || failedRecent.length > 0) && (
-        <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/[0.08] via-zinc-900/90 to-red-500/[0.06] p-4 space-y-3">
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/8 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-amber-400" />
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-bold text-zinc-100">
                 1-Click Action Center
               </h3>
-              <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+              <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-3xs font-bold text-amber-200">
                 {pendingApproval.length + failedRecent.length} pending
               </span>
             </div>
@@ -894,17 +894,17 @@ export default function SocialDashboardPanel({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${platBadge(
+                        className={`rounded-full border px-1.5 py-0.5 text-3xs font-semibold ${platBadge(
                           p.platform
                         )}`}
                       >
                         {platShort(p.platform)}
                       </span>
-                      <span className="text-xs font-semibold text-white truncate">
+                      <span className="text-xs font-semibold text-zinc-100 truncate">
                         {proj?.name || acc?.fullname || acc?.username || "Account"}
                       </span>
                       {p.scheduledTime && (
-                        <span className="text-[10px] text-amber-300/80 shrink-0">
+                        <span className="text-3xs text-amber-300 shrink-0">
                           · {untilEn(p.scheduledTime)}
                         </span>
                       )}
@@ -918,7 +918,7 @@ export default function SocialDashboardPanel({
                       type="button"
                       disabled={busy}
                       onClick={() => onApprovePost(p.id, false, p.platform)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-2xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                     >
                       {busy ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -931,7 +931,7 @@ export default function SocialDashboardPanel({
                       type="button"
                       disabled={busy}
                       onClick={() => onApprovePost(p.id, true, p.platform)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-2xs font-semibold text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-50"
                     >
                       <Play className="h-2.5 w-2.5" />
                       Now
@@ -952,10 +952,10 @@ export default function SocialDashboardPanel({
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded-full bg-red-500/20 border border-red-500/30 px-1.5 py-0.5 text-[10px] font-semibold text-red-300">
+                      <span className="rounded-full bg-red-500/20 border border-red-500/30 px-1.5 py-0.5 text-3xs font-semibold text-red-300">
                         FAILED · {platShort(p.platform)}
                       </span>
-                      <span className="text-xs font-semibold text-white truncate">
+                      <span className="text-xs font-semibold text-zinc-100 truncate">
                         {proj?.name || acc?.fullname || acc?.username || "Account"}
                       </span>
                     </div>
@@ -963,7 +963,7 @@ export default function SocialDashboardPanel({
                       {p.target?.title || p.text}
                     </p>
                     {p.errorMessage && (
-                      <p className="text-[10px] text-red-400/90 truncate mt-0.5">
+                      <p className="text-3xs text-red-400/90 truncate mt-0.5">
                         {p.errorMessage}
                       </p>
                     )}
@@ -972,7 +972,7 @@ export default function SocialDashboardPanel({
                     type="button"
                     disabled={busy}
                     onClick={() => onRetryPost(p.id, p.platform)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-red-600/85 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-red-500 disabled:opacity-50 shrink-0"
+                    className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-2xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 shrink-0"
                   >
                     {busy ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -993,7 +993,7 @@ export default function SocialDashboardPanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Flame className="h-4 w-4 text-orange-400" />
-            <h3 className="text-sm font-bold text-white">
+            <h3 className="text-sm font-bold text-zinc-100">
               Top Performers Across Platforms
             </h3>
           </div>
@@ -1010,7 +1010,7 @@ export default function SocialDashboardPanel({
                 key={k}
                 type="button"
                 onClick={() => setViralFilter(k)}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-md px-2.5 py-1 text-2xs font-semibold transition ${
                   viralFilter === k
                     ? "bg-indigo-600 text-white"
                     : "text-zinc-400 hover:text-zinc-200"
@@ -1050,13 +1050,13 @@ export default function SocialDashboardPanel({
                       <Play className="h-8 w-8" />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
                   <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                    <span className="rounded-md bg-black/70 backdrop-blur px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                    <span className="rounded-md bg-black/70 backdrop-blur px-1.5 py-0.5 text-3xs font-bold text-white">
                       #{idx + 1}
                     </span>
                     <span
-                      className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold backdrop-blur ${platBadge(
+                      className={`rounded-md border px-1.5 py-0.5 text-3xs font-bold backdrop-blur ${platBadge(
                         item.platform
                       )}`}
                     >
@@ -1068,7 +1068,7 @@ export default function SocialDashboardPanel({
                       {vfmt(item.views)}
                       <Eye className="h-3 w-3 text-sky-400" />
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] text-zinc-200 bg-black/60 backdrop-blur rounded-full px-2 py-0.5">
+                    <div className="flex items-center gap-2 text-2xs text-white bg-black/60 backdrop-blur rounded-full px-2 py-0.5">
                       <span className="inline-flex items-center gap-0.5">
                         <Heart className="h-2.5 w-2.5 text-pink-400" />
                         {vfmt(item.likes)}
@@ -1082,18 +1082,18 @@ export default function SocialDashboardPanel({
                 </div>
                 <div className="p-3 space-y-1 flex-1 flex flex-col justify-between">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white truncate">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-100 truncate">
                       <span
                         className="h-2 w-2 rounded-full shrink-0"
                         style={{ backgroundColor: item.groupColor }}
                       />
                       {item.groupName}
                     </span>
-                    <span className="text-[10px] text-zinc-500 shrink-0">
+                    <span className="text-3xs text-zinc-500 shrink-0">
                       {agoEn(item.publishedAt)}
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-300 line-clamp-2 leading-snug group-hover:text-white transition">
+                  <p className="text-xs text-zinc-300 line-clamp-2 leading-snug group-hover:text-zinc-100 transition">
                     {item.title}
                   </p>
                 </div>
@@ -1108,11 +1108,11 @@ export default function SocialDashboardPanel({
         {/* Platform Views Breakdown */}
         <div className="lg:col-span-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-indigo-400" />
               Platform Reach Breakdown
             </h3>
-            <span className="text-[11px] text-zinc-400 tabular-nums">
+            <span className="text-2xs text-zinc-400 tabular-nums">
               {vfmt(platformTotals.grandViews)} total
             </span>
           </div>
@@ -1144,7 +1144,7 @@ export default function SocialDashboardPanel({
                 />
               </>
             ) : (
-              <div className="w-full bg-zinc-800/60" />
+              <div className="w-full bg-zinc-850/60" />
             )}
           </div>
 
@@ -1188,13 +1188,13 @@ export default function SocialDashboardPanel({
                     <span className="font-semibold text-zinc-200 flex items-center gap-2">
                       <span className={`h-2.5 w-2.5 rounded-full ${row.bar}`} />
                       {row.name}
-                      <span className="text-[10px] text-zinc-500 font-normal">
+                      <span className="text-3xs text-zinc-500 font-normal">
                         ({row.extra})
                       </span>
                     </span>
-                    <span className="font-bold text-white tabular-nums">
+                    <span className="font-bold text-zinc-100 tabular-nums">
                       {vfmt(row.views)}{" "}
-                      <span className="text-[10px] text-zinc-400 font-normal">
+                      <span className="text-3xs text-zinc-400 font-normal">
                         ({pct}%)
                       </span>
                     </span>
@@ -1205,7 +1205,7 @@ export default function SocialDashboardPanel({
                       style={{ width: `${Math.max(pct, row.views > 0 ? 2 : 0)}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-zinc-500">
+                  <div className="flex items-center justify-between text-3xs text-zinc-500">
                     <span>{row.likes.toLocaleString()} likes</span>
                     <span>{row.comments.toLocaleString()} comments</span>
                   </div>
@@ -1219,16 +1219,16 @@ export default function SocialDashboardPanel({
         <div className="lg:col-span-7 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 flex flex-col justify-between space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-bold text-zinc-100">
                 14-Day Upload Consistency &amp; Reach
               </h3>
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-2xs text-zinc-400">
                 {hoveredDay != null && daily14[hoveredDay]
                   ? `${daily14[hoveredDay].label}: ${daily14[hoveredDay].uploads} upload(s) · ${vfmt(daily14[hoveredDay].views)} views`
                   : `${total14Uploads} uploads · ${vfmt(total14Views)} views in last 14 days`}
               </p>
             </div>
-            <span className="text-[10px] text-zinc-500">
+            <span className="text-3xs text-zinc-500">
               Hover any bar for details
             </span>
           </div>
@@ -1248,9 +1248,9 @@ export default function SocialDashboardPanel({
                   className="flex-1 min-w-0 flex flex-col items-center gap-1 h-full cursor-pointer"
                 >
                   <span
-                    className={`h-4 leading-4 text-[10px] tabular-nums transition ${
+                    className={`h-4 leading-4 text-3xs tabular-nums transition ${
                       isHover
-                        ? "text-white font-bold"
+                        ? "text-zinc-100 font-bold"
                         : d.uploads > 0
                         ? "text-zinc-400"
                         : "text-transparent"
@@ -1263,14 +1263,14 @@ export default function SocialDashboardPanel({
                       style={{ height: `${hPct}%` }}
                       className={`w-full rounded-t-md transition-all ${
                         d.uploads === 0
-                          ? "bg-zinc-800/60"
+                          ? "bg-zinc-850/60"
                           : isHover
-                          ? "bg-indigo-400 shadow-lg shadow-indigo-500/30"
-                          : "bg-gradient-to-t from-indigo-600 to-sky-400"
+                          ? "bg-indigo-500 shadow-lg shadow-indigo-500/30"
+                          : "bg-indigo-500"
                       }`}
                     />
                   </div>
-                  <span className="h-4 leading-4 text-[10px] text-zinc-500 tabular-nums truncate w-full text-center">
+                  <span className="h-4 leading-4 text-3xs text-zinc-500 tabular-nums truncate w-full text-center">
                     {idx % 2 === 0 || idx === 13 ? d.dayNum : ""}
                   </span>
                 </div>
@@ -1285,7 +1285,7 @@ export default function SocialDashboardPanel({
         <div className="border-b border-zinc-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FolderKanban className="h-4 w-4 text-indigo-400" />
-            <h3 className="text-sm font-bold text-white">
+            <h3 className="text-sm font-bold text-zinc-100">
               Projects Health Scorecard ({projectCards.length})
             </h3>
           </div>
@@ -1307,7 +1307,7 @@ export default function SocialDashboardPanel({
             <button
               type="button"
               onClick={onOpenConnect}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
             >
               <Plus className="h-3.5 w-3.5" /> Connect Your First Account
             </button>
@@ -1337,17 +1337,17 @@ export default function SocialDashboardPanel({
                           style={{ backgroundColor: pc.color }}
                         />
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-white truncate">
+                          <p className="text-sm font-bold text-zinc-100 truncate">
                             {pc.name}
                           </p>
                           {pc.ytSubs > 0 && (
-                            <p className="text-[10px] text-zinc-500">
+                            <p className="text-3xs text-zinc-500">
                               {vfmt(pc.ytSubs)} subs
                             </p>
                           )}
                         </div>
                       </div>
-                      <span className={`text-[11px] font-semibold shrink-0 ${gapCls}`}>
+                      <span className={`text-2xs font-semibold shrink-0 ${gapCls}`}>
                         {pc.lastUpload ? agoEn(pc.lastUpload) : "Never"}
                       </span>
                     </div>
@@ -1357,7 +1357,7 @@ export default function SocialDashboardPanel({
                         {pc.accounts.map((a) => (
                           <span
                             key={a.id}
-                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${platBadge(
+                            className={`rounded-full border px-2 py-0.5 text-3xs font-semibold ${platBadge(
                               a.platform
                             )}`}
                           >
@@ -1370,7 +1370,7 @@ export default function SocialDashboardPanel({
                           <span
                             key={i}
                             className={`h-2.5 w-2.5 rounded-sm ${
-                              hit ? "bg-emerald-400" : "bg-zinc-800"
+                              hit ? "bg-emerald-500" : "bg-zinc-850"
                             }`}
                           />
                         ))}
@@ -1379,11 +1379,11 @@ export default function SocialDashboardPanel({
 
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-xs tabular-nums">
-                        <span className="inline-flex items-center gap-1 font-bold text-white">
+                        <span className="inline-flex items-center gap-1 font-bold text-zinc-100">
                           {vfmt(pc.combinedViews)}
                           <Eye className="h-3 w-3 text-zinc-400" />
                         </span>
-                        <span className="text-[11px] text-zinc-400">
+                        <span className="text-2xs text-zinc-400">
                           {[
                             pc.ytViews > 0 ? `YT ${vfmt(pc.ytViews)}` : "",
                             pc.fbViews != null ? `FB ${vfmt(pc.fbViews)}` : "",
@@ -1403,7 +1403,7 @@ export default function SocialDashboardPanel({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <div className="flex items-center justify-between gap-2 text-2xs">
                       <div className="truncate">
                         {pc.nextPost?.scheduledTime ? (
                           <span className="text-sky-300 font-medium">
@@ -1413,12 +1413,12 @@ export default function SocialDashboardPanel({
                           <span className="text-zinc-500">Nothing scheduled</span>
                         )}
                         {pc.approvalCount > 0 && (
-                          <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                          <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-3xs font-bold text-amber-300">
                             {pc.approvalCount} approve
                           </span>
                         )}
                         {pc.failCount > 0 && (
-                          <span className="ml-1.5 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
+                          <span className="ml-1.5 rounded bg-red-500/20 px-1.5 py-0.5 text-3xs font-bold text-red-300">
                             {pc.failCount} fail
                           </span>
                         )}
@@ -1430,7 +1430,7 @@ export default function SocialDashboardPanel({
                             onSelectProject(pc.id);
                             onNavigateTab("compose");
                           }}
-                          className="shrink-0 rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-200"
+                          className="shrink-0 rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-2.5 py-1 text-2xs font-semibold text-indigo-200"
                         >
                           Post →
                         </button>
@@ -1444,7 +1444,7 @@ export default function SocialDashboardPanel({
             {/* Desktop Scorecard Table */}
             <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[760px]">
-              <thead className="border-b border-zinc-800/80 bg-zinc-950/50 text-[11px] text-zinc-400">
+              <thead className="border-b border-zinc-800/80 bg-zinc-950/50 text-2xs text-zinc-400">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Project / Brand</th>
                   <th className="px-3 py-2.5 font-semibold">Platforms</th>
@@ -1480,11 +1480,11 @@ export default function SocialDashboardPanel({
                             style={{ backgroundColor: pc.color }}
                           />
                           <div className="min-w-0">
-                            <p className="font-bold text-white truncate max-w-[170px]">
+                            <p className="font-bold text-zinc-100 truncate max-w-[170px]">
                               {pc.name}
                             </p>
                             {pc.ytSubs > 0 && (
-                              <p className="text-[10px] text-zinc-500">
+                              <p className="text-3xs text-zinc-500">
                                 {vfmt(pc.ytSubs)} subs
                               </p>
                             )}
@@ -1497,7 +1497,7 @@ export default function SocialDashboardPanel({
                             <span
                               key={a.id}
                               title={`@${a.username || a.fullname}`}
-                              className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${platBadge(
+                              className={`rounded-full border px-1.5 py-0.5 text-3xs font-semibold ${platBadge(
                                 a.platform
                               )}`}
                             >
@@ -1509,11 +1509,11 @@ export default function SocialDashboardPanel({
                       <td className="px-3 py-3">
                         <div className="space-y-1 min-w-[130px]">
                           <div className="flex items-center gap-1.5 tabular-nums">
-                            <span className="font-bold text-white">
+                            <span className="font-bold text-zinc-100">
                               {vfmt(pc.combinedViews)}
                             </span>
                             <Eye className="h-3 w-3 text-zinc-400" />
-                            <span className="text-[10px] text-zinc-500">
+                            <span className="text-3xs text-zinc-500">
                               {[
                                 pc.ytViews > 0 ? `YT ${vfmt(pc.ytViews)}` : "",
                                 pc.fbViews != null ? `FB ${vfmt(pc.fbViews)}` : "",
@@ -1541,8 +1541,8 @@ export default function SocialDashboardPanel({
                               key={i}
                               className={`h-2.5 w-2.5 rounded-sm ${
                                 hit
-                                  ? "bg-emerald-400 shadow-sm shadow-emerald-500/40"
-                                  : "bg-zinc-800"
+                                  ? "bg-emerald-500 shadow-sm shadow-emerald-500/40"
+                                  : "bg-zinc-850"
                               }`}
                             />
                           ))}
@@ -1560,12 +1560,12 @@ export default function SocialDashboardPanel({
                           <span className="text-zinc-500">None</span>
                         )}
                         {pc.approvalCount > 0 && (
-                          <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                          <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-3xs font-bold text-amber-300">
                             {pc.approvalCount} approve
                           </span>
                         )}
                         {pc.failCount > 0 && (
-                          <span className="ml-1.5 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-300">
+                          <span className="ml-1.5 rounded bg-red-500/20 px-1.5 py-0.5 text-3xs font-bold text-red-300">
                             {pc.failCount} fail
                           </span>
                         )}
@@ -1578,7 +1578,7 @@ export default function SocialDashboardPanel({
                               onSelectProject(pc.id);
                               onNavigateTab("compose");
                             }}
-                            className="rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                            className="rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-2.5 py-1 text-2xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
                           >
                             Post →
                           </button>
@@ -1632,7 +1632,7 @@ export default function SocialDashboardPanel({
               Scheduled ({scheduledUpcoming.length})
             </button>
           </div>
-          <span className="text-[11px] text-zinc-500">
+          <span className="text-2xs text-zinc-500">
             {analyticsLoading
               ? "Updating live views..."
               : "Live YT + IG + FB views (0 credits)"}
@@ -1677,11 +1677,11 @@ export default function SocialDashboardPanel({
                       className="h-2.5 w-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: g.color }}
                     />
-                    <p className="text-sm font-semibold text-white truncate">
+                    <p className="text-sm font-semibold text-zinc-100 truncate">
                       {g.name}
                     </p>
                   </div>
-                  <p className="text-[11px] text-zinc-400 mt-0.5">
+                  <p className="text-2xs text-zinc-400 mt-0.5">
                     Last upload: {g.lastUpload ? agoEn(g.lastUpload) : "Never"} ·{" "}
                     {g.nextPost?.scheduledTime
                       ? `Next ${untilEn(g.nextPost.scheduledTime)}`
@@ -1731,7 +1731,7 @@ export default function SocialDashboardPanel({
                       <p className="text-xs font-bold text-indigo-300 leading-tight">
                         {p.scheduledTime ? timeShort(p.scheduledTime) : "—"}
                       </p>
-                      <p className="text-[10px] text-indigo-400/70">
+                      <p className="text-3xs text-indigo-400/70">
                         {p.scheduledTime
                           ? dayLabel(p.scheduledTime).split("·")[0].trim()
                           : ""}
@@ -1739,10 +1739,10 @@ export default function SocialDashboardPanel({
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-sm font-bold text-white truncate">
+                        <span className="text-sm font-bold text-zinc-100 truncate">
                           {proj?.name || acc?.fullname || acc?.username || "Account"}
                         </span>
-                        <span className="text-[11px] text-zinc-400 shrink-0 inline-flex items-center gap-1">
+                        <span className="text-2xs text-zinc-400 shrink-0 inline-flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {untilEn(p.scheduledTime)}
                         </span>
@@ -1752,7 +1752,7 @@ export default function SocialDashboardPanel({
                       </p>
                       <div className="flex items-center gap-2">
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${platBadge(
+                          className={`rounded-full border px-2 py-0.5 text-3xs font-semibold ${platBadge(
                             p.platform
                           )}`}
                         >
@@ -1763,7 +1763,7 @@ export default function SocialDashboardPanel({
                             type="button"
                             disabled={busy}
                             onClick={() => onApprovePost(p.id, false, p.platform)}
-                            className="inline-flex items-center gap-1 rounded-full bg-emerald-600/90 px-2.5 py-0.5 text-[10px] font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-3xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                           >
                             {busy ? (
                               <Loader2 className="h-2.5 w-2.5 animate-spin" />
@@ -1773,7 +1773,7 @@ export default function SocialDashboardPanel({
                             Approve Now
                           </button>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400">
+                          <span className="inline-flex items-center gap-1 text-3xs text-emerald-400">
                             <CheckCircle2 className="h-3 w-3" /> Ready
                           </span>
                         )}

@@ -1,206 +1,156 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+/* ============================================================================
+   FlowCrisp design tokens — single source of truth for colour, type and shadow.
+
+   The app is light. Class names follow an INVERTED ramp, so low numbers are
+   dark ink and high numbers are surfaces:
+     zinc   950 canvas · 900 card · 850 soft fill · 800/700 borders · 600-50 text
+     accent 50-400 text on light/tinted surfaces · 500 tints and dots (use /10-/20)
+            600/700 solid fills that carry white text
+   `text-white` is only for solid 600/700 fills and dark photo overlays. Ordinary
+   headings use `text-zinc-100`. Put `on-ink` on any dark panel: it flips the
+   ramps back so the same classes stay readable inside it.
+   ============================================================================ */
+@theme {
+  /* Brand: violet taken from the logo; neutrals carry a trace of the same hue */
+  --color-ink: #17122b;
+
+  --color-zinc-950: #f8f7fc;
+  --color-zinc-900: #ffffff;
+  --color-zinc-850: #f1eff8;
+  --color-zinc-800: #e5e2ef;
+  --color-zinc-700: #cfcadf;
+  --color-zinc-600: #716b88;
+  --color-zinc-500: #676180;
+  --color-zinc-400: #504a66;
+  --color-zinc-300: #3a3453;
+  --color-zinc-200: #28223e;
+  --color-zinc-100: #17122b;
+  --color-zinc-50: #0e0a1f;
+
+  --color-indigo-50: #1e0f5c; --color-indigo-100: #2b1580; --color-indigo-200: #371ba3; --color-indigo-300: #4a25d0; --color-indigo-400: #5b34eb; --color-indigo-500: #7c5cff; --color-indigo-600: #5b34eb; --color-indigo-700: #4a25d0;
+  --color-violet-50: #2a1065; --color-violet-100: #3a1688; --color-violet-200: #4a1fa8; --color-violet-300: #6a33dc; --color-violet-400: #7a42f0; --color-violet-500: #935fff; --color-violet-600: #7a42f0; --color-violet-700: #6530d4;
+  --color-purple-50: #2e1065; --color-purple-100: #421789; --color-purple-200: #5620ab; --color-purple-300: #7430d6; --color-purple-400: #8540e8; --color-purple-500: #9b5cf6; --color-purple-600: #8540e8; --color-purple-700: #6c2bc8;
+  --color-emerald-50: #02291d; --color-emerald-100: #033d2b; --color-emerald-200: #045039; --color-emerald-300: #066b4e; --color-emerald-400: #08805d; --color-emerald-500: #12a87b; --color-emerald-600: #08805d; --color-emerald-700: #066b4e;
+  --color-green-50: #02291d; --color-green-100: #033d2b; --color-green-200: #045039; --color-green-300: #066b4e; --color-green-400: #08805d; --color-green-500: #12a87b; --color-green-600: #08805d; --color-green-700: #066b4e;
+  --color-teal-50: #042f2e; --color-teal-100: #06403e; --color-teal-200: #0a5552; --color-teal-300: #0f6f6a; --color-teal-400: #0f7f79; --color-teal-500: #14a69d; --color-teal-600: #0f7f79; --color-teal-700: #0c625e;
+  --color-cyan-50: #06303c; --color-cyan-100: #0a4352; --color-cyan-200: #0c5668; --color-cyan-300: #0e7088; --color-cyan-400: #0e7f9b; --color-cyan-500: #16a3c4; --color-cyan-600: #0e7f9b; --color-cyan-700: #0c6379;
+  --color-sky-50: #0a2a4d; --color-sky-100: #0e3a69; --color-sky-200: #124a86; --color-sky-300: #165fae; --color-sky-400: #1a6fca; --color-sky-500: #3490f2; --color-sky-600: #1a6fca; --color-sky-700: #165fae;
+  --color-blue-50: #0c2461; --color-blue-100: #123285; --color-blue-200: #1740a6; --color-blue-300: #1d52d2; --color-blue-400: #2461e8; --color-blue-500: #3f7ff5; --color-blue-600: #2461e8; --color-blue-700: #1d4ed8;
+  --color-amber-50: #3d2003; --color-amber-100: #552d04; --color-amber-200: #6e3b05; --color-amber-300: #8c4c06; --color-amber-400: #a35a08; --color-amber-500: #fbb416; --color-amber-600: #b3640a; --color-amber-700: #8c4c06;
+  --color-rose-50: #4c0519; --color-rose-100: #6b0a25; --color-rose-200: #880f31; --color-rose-300: #ad1741; --color-rose-400: #cc1f4e; --color-rose-500: #f0446e; --color-rose-600: #d12452; --color-rose-700: #ad1741;
+  --color-red-50: #450a0a; --color-red-100: #641010; --color-red-200: #821616; --color-red-300: #a81d1d; --color-red-400: #c92525; --color-red-500: #ec4343; --color-red-600: #d12b2b; --color-red-700: #a81d1d;
+  --color-pink-50: #4a0a2b; --color-pink-100: #680f3d; --color-pink-200: #85144f; --color-pink-300: #ab1c67; --color-pink-400: #c8257b; --color-pink-500: #e8479a; --color-pink-600: #c8257b; --color-pink-700: #a61b63;
+  --color-fuchsia-50: #430a4a; --color-fuchsia-100: #5c0f66; --color-fuchsia-200: #751482; --color-fuchsia-300: #941da4; --color-fuchsia-400: #ab27bd; --color-fuchsia-500: #cb4bdc; --color-fuchsia-600: #ab27bd; --color-fuchsia-700: #8a1b99;
+
+  /* Type: nothing in the UI goes below 11px */
+  --text-3xs: 0.6875rem;
+  --text-3xs--line-height: 1rem;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.125rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75rem;
+
+  /* Soft, violet-tinted elevation */
+  --shadow-md: 0 2px 8px -2px rgb(35 20 90 / 0.1);
+  --shadow-lg: 0 6px 16px -6px rgb(35 20 90 / 0.14);
+  --shadow-xl: 0 12px 28px -10px rgb(35 20 90 / 0.16);
+  --shadow-2xl: 0 24px 56px -20px rgb(35 20 90 / 0.2);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-zinc-950);
+    color: var(--color-zinc-100);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-bricolage), var(--font-figtree), ui-sans-serif, sans-serif;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-variant-ligatures: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-zinc-600);
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+/* Form controls: white fields, visible edge; 16px on phones so iOS doesn't zoom */
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+textarea,
+select {
+  background-color: var(--color-zinc-900);
+  color: var(--color-zinc-100);
+  border-color: var(--color-zinc-700);
+}
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 1rem;
+  }
 }
 
-/* ============================================================================
-   FlowCrisp Professional Light SaaS Theme (Stripe / Linear-Light / Notion style)
-   Clean cool-slate canvas (#f8fafc), pure white cards (#ffffff), hairline
-   borders (#e2e8f0), razor-sharp dark ink (#0f172a), rich accessible accents.
-   ============================================================================ */
-html.light-saas {
-  --color-zinc-950: #f8fafc;
-  --color-zinc-900: #ffffff;
-  --color-zinc-800: #e2e8f0;
-  --color-zinc-700: #cbd5e1;
-  --color-zinc-600: #94a3b8;
-  --color-zinc-500: #64748b;
-  --color-zinc-400: #475569;
-  --color-zinc-300: #334155;
-  --color-zinc-200: #1e293b;
-  --color-zinc-100: #0f172a;
-  --color-zinc-50: #020617;
-}
-
-/* Make secondary surfaces (bg-zinc-800) soft slate-100 rather than border gray */
-html.light-saas .bg-zinc-800 {
-  background-color: #f1f5f9 !important;
-}
-html.light-saas .hover\:bg-zinc-800:hover,
-html.light-saas .hover\:bg-zinc-800\/70:hover,
-html.light-saas .hover\:bg-zinc-800\/60:hover,
-html.light-saas .hover\:bg-zinc-700:hover {
-  background-color: #e2e8f0 !important;
-}
-
-/* Crisp subtle elevation on white cards */
-html.light-saas [class*="bg-zinc-900"][class*="border-zinc-800"],
-html.light-saas [class*="bg-zinc-900/"][class*="border-zinc-800"] {
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-/* Keep sidebar crisp pure white with subtle hairline right border */
-html.light-saas aside {
-  background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
-}
-
-/* Primary headings/text that used text-white in dark mode -> razor-sharp dark ink on light */
-html.light-saas .text-white {
-  color: #0f172a;
-}
-html.light-saas .hover\:text-white:hover {
-  color: #0f172a;
-}
-
-/* Preserve PURE WHITE text ONLY on solid colored buttons/badges (never on /10 /15 /20 tinted cards!) */
-html.light-saas [class*="bg-indigo-600"]:not([class*="bg-indigo-600/"]),
-html.light-saas [class*="bg-indigo-700"]:not([class*="bg-indigo-700/"]),
-html.light-saas [class*="bg-emerald-600"]:not([class*="bg-emerald-600/"]),
-html.light-saas [class*="bg-emerald-700"]:not([class*="bg-emerald-700/"]),
-html.light-saas [class*="bg-green-600"]:not([class*="bg-green-600/"]),
-html.light-saas [class*="bg-rose-600"]:not([class*="bg-rose-600/"]),
-html.light-saas [class*="bg-red-600"]:not([class*="bg-red-600/"]),
-html.light-saas [class*="bg-fuchsia-600"]:not([class*="bg-fuchsia-600/"]),
-html.light-saas [class*="bg-violet-600"]:not([class*="bg-violet-600/"]),
-html.light-saas [class*="bg-purple-600"]:not([class*="bg-purple-600/"]),
-html.light-saas [class*="bg-blue-600"]:not([class*="bg-blue-600/"]),
-html.light-saas [class*="bg-sky-600"]:not([class*="bg-sky-600/"]),
-html.light-saas [class*="bg-amber-600"]:not([class*="bg-amber-600/"]),
-html.light-saas [class*="from-indigo-600"][class*="to-violet-600"],
-html.light-saas [class*="from-indigo-500"][class*="to-fuchsia-600"],
-html.light-saas [class*="from-amber-500"][class*="to-fuchsia-600"],
-html.light-saas .keep-white-text {
-  color: #ffffff !important;
-}
-
-html.light-saas [class*="bg-indigo-600"]:not([class*="bg-indigo-600/"]) .text-white,
-html.light-saas [class*="bg-emerald-600"]:not([class*="bg-emerald-600/"]) .text-white,
-html.light-saas [class*="bg-green-600"]:not([class*="bg-green-600/"]) .text-white,
-html.light-saas [class*="bg-rose-600"]:not([class*="bg-rose-600/"]) .text-white,
-html.light-saas [class*="bg-red-600"]:not([class*="bg-red-600/"]) .text-white,
-html.light-saas [class*="bg-fuchsia-600"]:not([class*="bg-fuchsia-600/"]) .text-white,
-html.light-saas [class*="bg-violet-600"]:not([class*="bg-violet-600/"]) .text-white,
-html.light-saas [class*="from-indigo-600"][class*="to-violet-600"] .text-white,
-html.light-saas .keep-white-text .text-white {
-  color: #ffffff !important;
-}
-
-/* Soften dark-mode 950 tinted gradients on marketing feature cards */
-html.light-saas [class*="from-indigo-950/"] {
-  --tw-gradient-from: rgba(79, 70, 229, 0.08) !important;
-}
-html.light-saas [class*="from-emerald-950/"] {
-  --tw-gradient-from: rgba(5, 150, 105, 0.08) !important;
-}
-html.light-saas [class*="from-fuchsia-950/"] {
-  --tw-gradient-from: rgba(192, 38, 211, 0.08) !important;
-}
-
-/* Marketing hero gradient-text headings use deeper vibrant shades on light canvas */
-html.light-saas .bg-clip-text.text-transparent {
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-  --tw-gradient-from: #4338ca;
-  --tw-gradient-via: #059669;
-  --tw-gradient-to: #a21caf;
-}
-
-/* High-contrast accessible accent text shades for light surfaces */
-html.light-saas .text-indigo-200,
-html.light-saas .text-indigo-300 {
-  color: #4338ca !important;
-}
-html.light-saas .text-indigo-400 {
-  color: #4f46e5 !important;
-}
-html.light-saas .text-emerald-200,
-html.light-saas .text-emerald-300 {
-  color: #047857 !important;
-}
-html.light-saas .text-emerald-400 {
-  color: #059669 !important;
-}
-html.light-saas .text-fuchsia-200,
-html.light-saas .text-fuchsia-300 {
-  color: #a21caf !important;
-}
-html.light-saas .text-fuchsia-400 {
-  color: #c026d3 !important;
-}
-html.light-saas .text-amber-200,
-html.light-saas .text-amber-300 {
-  color: #b45309 !important;
-}
-html.light-saas .text-amber-400 {
-  color: #d97706 !important;
-}
-html.light-saas .text-rose-200,
-html.light-saas .text-rose-300 {
-  color: #be123c !important;
-}
-html.light-saas .text-rose-400 {
-  color: #e11d48 !important;
-}
-html.light-saas .text-sky-200,
-html.light-saas .text-sky-300 {
-  color: #0369a1 !important;
-}
-html.light-saas .text-cyan-200,
-html.light-saas .text-cyan-300 {
-  color: #0e7490 !important;
-}
-html.light-saas .text-violet-200,
-html.light-saas .text-violet-300,
-html.light-saas .text-purple-200,
-html.light-saas .text-purple-300 {
-  color: #6d28d9 !important;
-}
-html.light-saas .text-pink-200,
-html.light-saas .text-pink-300 {
-  color: #be185d !important;
-}
-
-/* Crisp form controls on light surfaces */
-html.light-saas input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
-html.light-saas textarea,
-html.light-saas select {
-  background-color: #ffffff;
-  color: #0f172a;
-  border-color: #cbd5e1;
-}
-html.light-saas input::placeholder,
-html.light-saas textarea::placeholder {
-  color: #94a3b8;
-}
-
-/* Clean subtle light grid pattern for marketing hero sections */
-.bg-grid-pattern {
-  background-size: 48px 48px;
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-}
-
-.mask-radial-fade {
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 25%, #000 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 25%, #000 40%, transparent 100%);
+/* Dark panels (footer, closing CTA, code, phone mockups) */
+@utility on-ink {
+  --color-zinc-950: #17122b;
+  --color-zinc-900: #221b3d;
+  --color-zinc-850: #2c244c;
+  --color-zinc-800: #352c58;
+  --color-zinc-700: #4a4072;
+  --color-zinc-600: #8f87ad;
+  --color-zinc-500: #a39bc0;
+  --color-zinc-400: #bcb5d4;
+  --color-zinc-300: #d6d1e6;
+  --color-zinc-200: #e8e5f2;
+  --color-zinc-100: #ffffff;
+  --color-zinc-50: #ffffff;
+  --color-indigo-100: #ece7ff;
+  --color-indigo-200: #d9cfff;
+  --color-indigo-300: #c5b6ff;
+  --color-indigo-400: #ab96ff;
+  --color-emerald-100: #d3f8e9;
+  --color-emerald-200: #a8efd3;
+  --color-emerald-300: #7ee5bd;
+  --color-emerald-400: #4fd6a3;
+  --color-sky-300: #9acbff;
+  --color-sky-400: #6fb4fb;
+  --color-amber-200: #ffe0a8;
+  --color-amber-300: #ffd07a;
+  --color-amber-400: #f9bb4b;
+  --color-rose-300: #ffa9be;
+  --color-rose-400: #ff82a0;
 }
 
 @keyframes flowcrisp-marquee {

@@ -82,11 +82,6 @@ export function HomeLandingClient({
       <section className="relative overflow-hidden border-b border-zinc-800/80">
         <AmbientOrbs variant="suite" />
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-1/2 h-[380px] w-[780px] -translate-x-1/2 rounded-full bg-gradient-to-b from-indigo-500/20 via-violet-500/10 to-transparent blur-3xl"
-        />
-
         <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-20 md:pt-24 md:pb-24">
           <div className="text-center">
             <motion.div
@@ -96,8 +91,8 @@ export function HomeLandingClient({
               className="mx-auto mb-6 inline-flex items-center gap-2.5 rounded-full border border-zinc-700/80 bg-zinc-900/80 px-4 py-1.5 text-xs font-medium text-zinc-200 shadow-lg backdrop-blur-md"
             >
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
               2 Live AI Apps • 30 Unified MCP Tools • 0% WhatsApp Markup
             </motion.div>
@@ -106,10 +101,10 @@ export function HomeLandingClient({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.08 }}
-              className="mx-auto max-w-5xl text-4xl font-black tracking-tight text-white sm:text-6xl lg:text-7xl leading-[1.04]"
+              className="mx-auto max-w-5xl text-4xl font-extrabold tracking-tight text-zinc-100 sm:text-6xl lg:text-7xl leading-[1.04]"
             >
               Your All-in-One AI Suite for{" "}
-              <span className="bg-gradient-to-r from-indigo-400 via-emerald-300 to-sky-400 bg-clip-text text-transparent">
+              <span className="text-indigo-400">
                 Social &amp; WhatsApp
               </span>
             </motion.h1>
@@ -135,14 +130,14 @@ export function HomeLandingClient({
             >
               <Link
                 href={isLoggedIn ? "/app" : "/signup"}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-zinc-950 shadow-xl shadow-white/10 hover:bg-zinc-200 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-700 transition"
               >
                 {isLoggedIn ? "Open FlowCrisp Workspace" : "Start for FREE"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#apps"
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700/90 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-800 transition backdrop-blur-sm"
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700/90 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-850 transition backdrop-blur-sm"
               >
                 Explore Live Apps ↓
               </a>
@@ -179,18 +174,18 @@ export function HomeLandingClient({
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-14 rounded-3xl border border-zinc-800/90 bg-zinc-900/70 p-3 sm:p-4 shadow-[0_24px_90px_rgba(0,0,0,0.65)] backdrop-blur-2xl"
+            className="mt-14 rounded-3xl border border-zinc-800/90 bg-zinc-900/70 p-3 sm:p-4 shadow-2xl backdrop-blur-2xl"
           >
             <div className="mb-3 flex items-center justify-between px-2 text-xs text-zinc-400">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-500/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-                <span className="ml-2 font-mono text-[11px] text-zinc-400">
+                <span className="ml-2 font-mono text-2xs text-zinc-400">
                   flowcrisp.com — Live Unified Suite
                 </span>
               </div>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-3xs font-bold text-emerald-300">
                 30 MCP TOOLS ONLINE
               </span>
             </div>
@@ -198,18 +193,18 @@ export function HomeLandingClient({
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <Link
                 href="/social"
-                className="group rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-500/12 to-zinc-950 p-4 transition hover:border-indigo-400/70"
+                className="group rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-4 transition hover:border-indigo-400/70"
               >
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-zinc-100">
                     <Send className="h-4 w-4 text-indigo-400" /> FlowCrisp Social
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-indigo-300 group-hover:translate-x-0.5 transition" />
                 </div>
-                <p className="mt-2 text-[11px] text-zinc-400">
+                <p className="mt-2 text-2xs text-zinc-400">
                   IG Reels + FB + YT Shorts (Dashboard) • Comments Reader • YouTube Explorer
                 </p>
-                <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
+                <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-2xs">
                   <span className="text-zinc-300">YT: Web Dashboard Only</span>
                   <span className="font-semibold text-indigo-300">10 IG/FB MCP Tools</span>
                 </div>
@@ -217,18 +212,18 @@ export function HomeLandingClient({
 
               <Link
                 href="/whatsapp"
-                className="group rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/12 to-zinc-950 p-4 transition hover:border-emerald-400/70"
+                className="group rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 transition hover:border-emerald-400/70"
               >
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-zinc-100">
                     <MessageCircle className="h-4 w-4 text-emerald-400" /> FlowCrisp WhatsApp
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition" />
                 </div>
-                <p className="mt-2 text-[11px] text-zinc-400">
+                <p className="mt-2 text-2xs text-zinc-400">
                   Cloud API v27.0 + Coexistence • 24h Auto-Replies • CRM Forwarder
                 </p>
-                <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-[11px]">
+                <div className="mt-3 flex items-center justify-between rounded-lg bg-zinc-900/90 px-3 py-2 text-2xs">
                   <span className="text-emerald-300 font-semibold">0% Message Markup</span>
                   <span className="text-zinc-400">15 MCP Tools</span>
                 </div>
@@ -247,7 +242,7 @@ export function HomeLandingClient({
                 key={`${item}-${idx}`}
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-950/90 px-4 py-1.5 text-xs font-medium text-zinc-300"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
                 {item}
               </span>
             ))}
@@ -260,14 +255,14 @@ export function HomeLandingClient({
         <div className="mx-auto max-w-6xl">
           <StaggerContainer className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {[
-              { value: "2 Live", label: "Flagship AI SaaS Apps", color: "text-indigo-400" },
-              { value: "0%", label: "WhatsApp Per-Message Markup", color: "text-emerald-400" },
-              { value: "30 Tools", label: "Unified MCP Server (/api/mcp)", color: "text-fuchsia-400" },
-              { value: "80%+", label: "Saved vs Separate Tools", color: "text-sky-400" },
+              { value: "2 Live", label: "Flagship AI SaaS Apps" },
+              { value: "0%", label: "WhatsApp Per-Message Markup" },
+              { value: "30 Tools", label: "Unified MCP Server (/api/mcp)" },
+              { value: "80%+", label: "Saved vs Separate Tools" },
             ].map((stat) => (
               <StaggerItem key={stat.label}>
                 <div className="rounded-2xl border border-zinc-800/90 bg-zinc-900/40 p-5 text-center">
-                  <div className={`text-3xl sm:text-4xl font-black ${stat.color}`}>
+                  <div className="font-display text-3xl sm:text-4xl font-bold text-zinc-100">
                     {stat.value}
                   </div>
                   <div className="mt-1.5 text-xs text-zinc-400">{stat.label}</div>
@@ -287,7 +282,7 @@ export function HomeLandingClient({
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
             Scroll to Explore the Entire FlowCrisp Suite
           </p>
-          <h2 className="mt-2 text-3xl sm:text-5xl font-extrabold text-white leading-tight">
+          <h2 className="mt-2 text-3xl sm:text-5xl font-bold text-zinc-100 leading-tight">
             Every App Live Today. Zero Coming Soon.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-zinc-400">
@@ -302,7 +297,7 @@ export function HomeLandingClient({
             <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/35 bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-300">
               01 · FLOWCRISP SOCIAL
             </div>
-            <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h3 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Publish Everywhere. Explore Channels. Read Every Comment.
             </h3>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -328,13 +323,13 @@ export function HomeLandingClient({
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
                 href="/social"
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 transition"
               >
                 Explore FlowCrisp Social <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href={isLoggedIn ? "/app?tab=compose" : "/signup"}
-                className="text-xs font-semibold text-zinc-300 hover:text-white transition"
+                className="text-xs font-semibold text-zinc-300 hover:text-zinc-100 transition"
               >
                 Launch App →
               </Link>
@@ -343,12 +338,12 @@ export function HomeLandingClient({
 
           {/* Animated Social Visual */}
           <FadeInUp delay={0.12} className="lg:col-span-7">
-            <div className="rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-950/50 via-zinc-900/90 to-zinc-950 p-5 sm:p-6 shadow-2xl space-y-4">
+            <div className="rounded-3xl border border-indigo-500/30 bg-indigo-500/10 p-5 sm:p-6 shadow-2xl space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-white">Multi-Platform Queue</span>
-                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                    <span className="font-bold text-zinc-100">Multi-Platform Queue</span>
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-3xs font-bold text-emerald-300">
                       LIVE
                     </span>
                   </div>
@@ -371,7 +366,7 @@ export function HomeLandingClient({
 
                 <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-white">YouTube Data API v3</span>
+                    <span className="font-bold text-zinc-100">YouTube Data API v3</span>
                     <TrendingUp className="h-4 w-4 text-sky-400" />
                   </div>
                   <div className="mt-3 space-y-2 text-xs">
@@ -395,7 +390,7 @@ export function HomeLandingClient({
               <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/10 p-4 flex items-start gap-3">
                 <MessageSquare className="h-5 w-5 text-indigo-300 shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <div className="font-bold text-white">
+                  <div className="font-bold text-zinc-100">
                     Unified Comments Reader — YT + IG + FB
                   </div>
                   <p className="mt-0.5 text-zinc-300">
@@ -412,22 +407,22 @@ export function HomeLandingClient({
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
           {/* Animated WhatsApp Visual */}
           <FadeInUp delay={0.12} className="lg:col-span-7 order-2 lg:order-1">
-            <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/50 via-zinc-900/90 to-zinc-950 p-5 sm:p-6 shadow-2xl space-y-4">
+            <div className="rounded-3xl border border-emerald-500/30 bg-emerald-500/10 p-5 sm:p-6 shadow-2xl space-y-4">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3.5">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-500/40 bg-emerald-500/20 text-emerald-300">
                     <MessageCircle className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-white">
+                    <div className="text-xs font-bold text-zinc-100">
                       Official Meta Cloud API v27.0 + Coexistence
                     </div>
-                    <div className="text-[11px] text-zinc-400">
+                    <div className="text-2xs text-zinc-400">
                       WhatsApp Business App + API on Same Number
                     </div>
                   </div>
                 </div>
-                <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-3xs font-bold text-emerald-300">
                   0% MARKUP
                 </span>
               </div>
@@ -438,7 +433,7 @@ export function HomeLandingClient({
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4 }}
-                  className="w-fit max-w-[85%] rounded-2xl rounded-tl-none bg-zinc-800 px-4 py-2.5 text-zinc-100"
+                  className="w-fit max-w-[85%] rounded-2xl rounded-tl-none bg-zinc-850 px-4 py-2.5 text-zinc-100"
                 >
                   Customer: &ldquo;Hi! Send me your wholesale catalog and pricing.&rdquo;
                 </motion.div>
@@ -455,7 +450,7 @@ export function HomeLandingClient({
                 </motion.div>
               </div>
 
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-3.5 font-mono text-[11px] space-y-1">
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-3.5 font-mono text-2xs space-y-1">
                 <div className="flex items-center justify-between text-emerald-400">
                   <span className="flex items-center gap-1.5">
                     <Webhook className="h-3.5 w-3.5" /> X-Hub-Signature-256 verified ✓
@@ -476,7 +471,7 @@ export function HomeLandingClient({
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
               02 · FLOWCRISP WHATSAPP
             </div>
-            <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h3 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Official WhatsApp Cloud API with Zero Per-Message Markup
             </h3>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -501,13 +496,13 @@ export function HomeLandingClient({
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
                 href="/whatsapp"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700 transition"
               >
                 Explore FlowCrisp WhatsApp <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href={isLoggedIn ? "/app?tab=whatsapp" : "/signup"}
-                className="text-xs font-semibold text-zinc-300 hover:text-white transition"
+                className="text-xs font-semibold text-zinc-300 hover:text-zinc-100 transition"
               >
                 Connect Free →
               </Link>
@@ -518,16 +513,16 @@ export function HomeLandingClient({
         {/* ROW 03: UNIFIED 26-TOOL MCP SERVER */}
         <div id="ai-control" className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
           <FadeInUp delay={0.12} className="lg:col-span-7 order-2 lg:order-1 space-y-4">
-            <div className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6 shadow-2xl">
+            <div className="on-ink rounded-3xl bg-ink p-5 sm:p-6 shadow-2xl">
               <div className="mb-3.5 flex items-center justify-between text-xs">
-                <span className="flex items-center gap-2 font-bold text-white">
+                <span className="flex items-center gap-2 font-bold text-zinc-100">
                   <Terminal className="h-4 w-4 text-indigo-400" />
                   Streamable MCP Server (https://flowcrisp.com/api/mcp)
                 </span>
                 <button
                   type="button"
                   onClick={copyMcp}
-                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:text-white transition"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-2xs font-semibold text-zinc-300 hover:text-zinc-100 transition"
                 >
                   {copied ? (
                     <>
@@ -540,10 +535,10 @@ export function HomeLandingClient({
                   )}
                 </button>
               </div>
-              <pre className="overflow-x-auto rounded-2xl border border-zinc-800/80 bg-black/60 p-4 text-xs leading-relaxed text-zinc-200">
+              <pre className="overflow-x-auto rounded-2xl border border-zinc-800 bg-black/25 p-4 text-xs leading-relaxed text-white">
                 {mcpSnippet}
               </pre>
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center text-2xs">
                 {[
                   ["10 Tools", "IG & FB Social", "text-indigo-300"],
                   ["11 Tools", "WhatsApp API", "text-emerald-300"],
@@ -554,7 +549,7 @@ export function HomeLandingClient({
                     className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-2.5 py-2"
                   >
                     <div className={`font-bold ${color}`}>{count}</div>
-                    <div className="text-[10px] text-zinc-400">{label}</div>
+                    <div className="text-3xs text-zinc-400">{label}</div>
                   </div>
                 ))}
               </div>
@@ -565,7 +560,7 @@ export function HomeLandingClient({
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/35 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300">
               03 · AI-NATIVE MCP &amp; REST HUB
             </div>
-            <h3 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h3 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Run Instagram, Facebook &amp; WhatsApp from Claude or Cursor
             </h3>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -582,13 +577,13 @@ export function HomeLandingClient({
             <div className="flex flex-wrap gap-2 text-xs">
               <Link
                 href="/llms.txt"
-                className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-zinc-300 hover:text-white transition"
+                className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-zinc-300 hover:text-zinc-100 transition"
               >
                 /llms.txt
               </Link>
               <Link
                 href="/api/openapi.json"
-                className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-zinc-300 hover:text-white transition"
+                className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-zinc-300 hover:text-zinc-100 transition"
               >
                 /api/openapi.json
               </Link>
@@ -607,7 +602,7 @@ export function HomeLandingClient({
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
               Replace 4 Disconnected Subscriptions
             </p>
-            <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
+            <h2 className="mt-1 text-3xl sm:text-4xl font-bold text-zinc-100">
               One Login. One Bill. Zero Message Markup.
             </h2>
           </FadeInUp>
@@ -640,11 +635,11 @@ export function HomeLandingClient({
 
             <FadeInUp
               delay={0.08}
-              className="rounded-2xl border border-indigo-500/50 bg-gradient-to-br from-indigo-600/15 via-zinc-950 to-emerald-600/10 p-6 flex flex-col justify-between"
+              className="rounded-2xl border border-indigo-500/50 bg-indigo-500/8 p-6 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
-                  <span className="text-sm font-bold text-white">FlowCrisp All-Access Suite</span>
+                  <span className="text-sm font-bold text-zinc-100">FlowCrisp All-Access Suite</span>
                   <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-3 py-1 text-xs font-bold text-emerald-300">
                     $23 / mo (₹849)
                   </span>
@@ -667,7 +662,7 @@ export function HomeLandingClient({
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   href={isLoggedIn ? "/app?tab=billing" : "/signup"}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-500 transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-700 transition"
                 >
                   {isLoggedIn ? "Upgrade to All-Access" : "Start Free Today"}
                   <ArrowRight className="h-4 w-4" />
@@ -686,7 +681,7 @@ export function HomeLandingClient({
             <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
               Built With Our Users
             </p>
-            <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
+            <h2 className="mt-1 text-3xl sm:text-4xl font-bold text-zinc-100">
               Need Support? Want a Feature or Brand-New Tool?
             </h2>
           </div>
@@ -745,11 +740,11 @@ export function HomeLandingClient({
                       >
                         <Icon className="h-5 w-5" />
                       </div>
-                      <span className="rounded-full bg-zinc-950 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-zinc-400">
+                      <span className="rounded-full bg-zinc-950 px-2.5 py-0.5 text-3xs font-bold tracking-wider text-zinc-400">
                         {card.badge}
                       </span>
                     </div>
-                    <h3 className="text-lg font-bold text-white">{card.title}</h3>
+                    <h3 className="text-lg font-bold text-zinc-100">{card.title}</h3>
                     <p className="mt-2 text-xs leading-relaxed text-zinc-400">{card.desc}</p>
                   </div>
                   <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold">
@@ -769,7 +764,7 @@ export function HomeLandingClient({
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
               Honest Stack Comparison
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100">
               Replace 3 Separate Subscriptions With One AI-Native Suite
             </h2>
             <p className="mx-auto max-w-2xl text-sm text-zinc-400">
@@ -829,7 +824,7 @@ export function HomeLandingClient({
                   ],
                 ].map(([cap, fc, buf, blo, wati]) => (
                   <tr key={cap} className="hover:bg-zinc-900/60">
-                    <td className="px-5 py-3.5 font-medium text-white">{cap}</td>
+                    <td className="px-5 py-3.5 font-medium text-zinc-100">{cap}</td>
                     <td className="px-4 py-3.5 font-semibold text-emerald-300 bg-indigo-500/5">
                       {fc}
                     </td>
@@ -841,7 +836,7 @@ export function HomeLandingClient({
               </tbody>
             </table>
           </div>
-          <p className="text-center text-[11px] text-zinc-500">
+          <p className="text-center text-2xs text-zinc-500">
             Based on publicly listed pricing and feature pages as of December 2026. All product names and trademarks belong to their respective owners.
           </p>
         </div>
@@ -857,7 +852,7 @@ export function HomeLandingClient({
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
               Transparent Post-Beta Pricing • Early Creators Lock 50% Off Forever
             </p>
-            <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
+            <h2 className="mt-1 text-3xl sm:text-4xl font-bold text-zinc-100">
               Start Free in Public Beta — Pay Only When You Scale
             </h2>
             <p className="mx-auto mt-2 max-w-2xl text-sm text-zinc-400">
@@ -878,8 +873,8 @@ export function HomeLandingClient({
       {/* FINAL CTA */}
       <section className="px-5 py-20">
         <FadeInUp className="mx-auto max-w-6xl">
-          <div className="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-600/20 via-zinc-900 to-emerald-600/15 p-8 sm:p-14 text-center">
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
+          <div className="relative overflow-hidden rounded-3xl on-ink bg-ink p-8 sm:p-14 text-center">
+            <h2 className="text-2xl sm:text-4xl font-bold text-zinc-100">
               Ready to Run Your Growth Stack on FlowCrisp?
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-zinc-300">
@@ -896,7 +891,7 @@ export function HomeLandingClient({
               </Link>
               <Link
                 href="/support"
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950/70 px-6 py-3 text-sm font-semibold text-white hover:bg-zinc-900 transition"
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950/70 px-6 py-3 text-sm font-semibold text-zinc-100 hover:bg-zinc-900 transition"
               >
                 <Sparkles className="h-4 w-4 text-sky-400" />
                 Request a Feature or Tool

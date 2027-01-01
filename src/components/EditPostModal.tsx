@@ -261,7 +261,7 @@ export default function EditPostModal({
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-800 bg-zinc-950/95 backdrop-blur px-5 py-4">
           <div>
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <h3 className="text-lg font-bold text-zinc-100 flex items-center gap-2">
               <CalendarClock className="h-5 w-5 text-indigo-400" />
               Complete Post Editor
             </h3>
@@ -272,7 +272,7 @@ export default function EditPostModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-white"
+            className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -281,7 +281,7 @@ export default function EditPostModal({
         {/* Multi-Platform Switcher Tabs (when grouped) */}
         {editablePosts.length > 1 && (
           <div className="border-b border-zinc-800 bg-zinc-900/50 px-5 py-3 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mr-1">
+            <span className="text-2xs font-semibold uppercase tracking-wider text-zinc-400 mr-1">
               Platform:
             </span>
             {editablePosts.map((p) => (
@@ -292,7 +292,7 @@ export default function EditPostModal({
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
                   activeId === p.id
                     ? "bg-indigo-600 text-white"
-                    : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white"
+                    : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-zinc-100"
                 }`}
               >
                 {p.platform} • {p.accountFullname}
@@ -318,7 +318,7 @@ export default function EditPostModal({
               <select
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
               >
                 {platformAccounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -337,20 +337,20 @@ export default function EditPostModal({
                   type="datetime-local"
                   value={scheduledTime}
                   onChange={(e) => setScheduledTime(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 />
                 {scheduledTime && (
                   <button
                     type="button"
                     onClick={() => setScheduledTime("")}
-                    className="shrink-0 rounded-lg border border-zinc-800 px-2.5 py-2 text-xs text-zinc-400 hover:text-white"
+                    className="shrink-0 rounded-lg border border-zinc-800 px-2.5 py-2 text-xs text-zinc-400 hover:text-zinc-100"
                   >
                     Clear
                   </button>
                 )}
               </div>
               {editablePosts.length > 1 && (
-                <label className="mt-2 inline-flex items-center gap-2 text-[11px] text-zinc-400 cursor-pointer">
+                <label className="mt-2 inline-flex items-center gap-2 text-2xs text-zinc-400 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={syncScheduleToGroup}
@@ -377,7 +377,7 @@ export default function EditPostModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Enter video title..."
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-sm text-white"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-sm text-zinc-100"
               />
             </div>
           )}
@@ -394,7 +394,7 @@ export default function EditPostModal({
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Write caption or description..."
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white"
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100"
             />
           </div>
 
@@ -464,7 +464,7 @@ export default function EditPostModal({
                 value={newMediaUrl}
                 onChange={(e) => setNewMediaUrl(e.target.value)}
                 placeholder="Or paste public image/video URL..."
-                className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-white"
+                className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-100"
               />
               <button
                 type="button"
@@ -476,7 +476,7 @@ export default function EditPostModal({
                   );
                   setNewMediaUrl("");
                 }}
-                className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700"
+                className="rounded-lg border border-zinc-700 bg-zinc-850 px-3 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-700"
               >
                 Add URL
               </button>
@@ -492,7 +492,7 @@ export default function EditPostModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                  <label className="block text-2xs font-semibold text-zinc-400 mb-1">
                     Privacy Status
                   </label>
                   <select
@@ -502,7 +502,7 @@ export default function EditPostModal({
                         e.target.value as "public" | "unlisted" | "private"
                       )
                     }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                   >
                     <option value="public">Public</option>
                     <option value="unlisted">Unlisted</option>
@@ -511,13 +511,13 @@ export default function EditPostModal({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                  <label className="block text-2xs font-semibold text-zinc-400 mb-1">
                     Category
                   </label>
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                   >
                     {YT_CATEGORIES.map(([id, name]) => (
                       <option key={id} value={id}>
@@ -528,13 +528,13 @@ export default function EditPostModal({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                  <label className="block text-2xs font-semibold text-zinc-400 mb-1">
                     Made for Kids (COPPA)
                   </label>
                   <select
                     value={isMadeForKids ? "yes" : "no"}
                     onChange={(e) => setIsMadeForKids(e.target.value === "yes")}
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                   >
                     <option value="no">No — Not made for kids</option>
                     <option value="yes">Yes — Made for kids</option>
@@ -543,7 +543,7 @@ export default function EditPostModal({
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                <label className="block text-2xs font-semibold text-zinc-400 mb-1">
                   SEO Tags (comma-separated)
                 </label>
                 <input
@@ -551,16 +551,16 @@ export default function EditPostModal({
                   value={tagsText}
                   onChange={(e) => setTagsText(e.target.value)}
                   placeholder="tag1, tag2, tag3..."
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 />
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-[11px] font-semibold text-zinc-400">
+                  <label className="text-2xs font-semibold text-zinc-400">
                     Custom Thumbnail URL
                   </label>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-850 px-2.5 py-1 text-2xs font-medium text-zinc-200 hover:bg-zinc-700">
                     {uploadingThumb ? (
                       <RefreshCw className="h-3 w-3 animate-spin" />
                     ) : (
@@ -585,7 +585,7 @@ export default function EditPostModal({
                   value={thumbnailUrl}
                   onChange={(e) => setThumbnailUrl(e.target.value)}
                   placeholder="https://flowcrisp.com/api/media/file/..."
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 />
                 {thumbnailUrl && (
                   <img
@@ -606,7 +606,7 @@ export default function EditPostModal({
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                  <label className="block text-2xs font-semibold text-zinc-400 mb-1">
                     Format
                   </label>
                   <select
@@ -614,7 +614,7 @@ export default function EditPostModal({
                     onChange={(e) =>
                       setMediaType(e.target.value as "post" | "reel" | "story")
                     }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                   >
                     <option value="reel">Reel</option>
                     <option value="post">Feed Post / Carousel</option>
@@ -633,7 +633,7 @@ export default function EditPostModal({
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                <label className="block text-2xs font-semibold text-zinc-400 mb-1">
                   Alt Text (Accessibility)
                 </label>
                 <input
@@ -641,7 +641,7 @@ export default function EditPostModal({
                   value={altText}
                   onChange={(e) => setAltText(e.target.value)}
                   placeholder="Describe image for screen readers..."
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 />
               </div>
             </div>
@@ -654,7 +654,7 @@ export default function EditPostModal({
                 Facebook Page Settings
               </p>
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-400 mb-1">
+                <label className="block text-2xs font-semibold text-zinc-400 mb-1">
                   Link Attachment URL (optional — for text posts)
                 </label>
                 <input
@@ -662,7 +662,7 @@ export default function EditPostModal({
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
                   placeholder="https://..."
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
                 />
               </div>
             </div>
@@ -674,7 +674,7 @@ export default function EditPostModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-zinc-800 px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white"
+            className="rounded-lg border border-zinc-800 px-4 py-2 text-xs font-medium text-zinc-300 hover:text-zinc-100"
           >
             Close
           </button>
@@ -682,7 +682,7 @@ export default function EditPostModal({
             type="button"
             disabled={saving || uploadingMedia || uploadingThumb}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-5 py-2 text-xs font-bold text-white transition"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-5 py-2 text-xs font-bold text-white transition"
           >
             {saving ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />

@@ -19,11 +19,11 @@ export default function TermsOfServicePage() {
               alt="FlowCrisp"
               className="h-8 w-8 rounded-lg object-cover"
             />
-            <span className="text-sm font-bold text-white">FlowCrisp</span>
+            <span className="font-display text-sm font-bold text-zinc-100">FlowCrisp</span>
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Home
@@ -36,7 +36,7 @@ export default function TermsOfServicePage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
             Legal & Compliance
           </p>
-          <h1 className="mt-1 text-3xl font-bold text-white">
+          <h1 className="mt-1 text-3xl font-bold text-zinc-100">
             Terms of Service
           </h1>
           <p className="mt-2 text-xs text-zinc-400">
@@ -45,7 +45,7 @@ export default function TermsOfServicePage() {
         </div>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             1. Acceptance of Terms
           </h2>
           <p>
@@ -80,7 +80,7 @@ export default function TermsOfServicePage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             2. Accounts &amp; API Security
           </h2>
           <p>
@@ -92,7 +92,7 @@ export default function TermsOfServicePage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             3. Plans, Billing &amp; Subscriptions
           </h2>
           <ul className="list-disc pl-5 space-y-1.5">
@@ -116,7 +116,7 @@ export default function TermsOfServicePage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             4. Cancellation &amp; Refund Policy
           </h2>
           <p>
@@ -137,7 +137,7 @@ export default function TermsOfServicePage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             5. Acceptable Use &amp; Third-Party Platform Policies
           </h2>
           <p>
@@ -168,7 +168,7 @@ export default function TermsOfServicePage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             6. Service Availability &amp; Limitation of Liability
           </h2>
           <p>
@@ -182,7 +182,7 @@ export default function TermsOfServicePage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">7. Contact</h2>
+          <h2 className="text-lg font-semibold text-zinc-100">7. Contact</h2>
           <p>
             Questions about these Terms? Contact{" "}
             <a

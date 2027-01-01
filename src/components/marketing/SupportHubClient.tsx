@@ -54,7 +54,7 @@ const REQUEST_TYPES: Array<{
 ];
 
 const STATUS_BADGE: Record<SupportStatus, string> = {
-  open: "bg-zinc-800 text-zinc-300 border-zinc-700",
+  open: "bg-zinc-850 text-zinc-300 border-zinc-700",
   in_review: "bg-amber-500/15 text-amber-300 border-amber-500/30",
   planned: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
   resolved: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
@@ -205,10 +205,10 @@ export function SupportHubClient({
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.06 }}
-              className="mx-auto max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-tight"
+              className="mx-auto max-w-3xl text-3xl font-bold tracking-tight text-zinc-100 sm:text-5xl leading-tight"
             >
               Need Help or Want Us to Build a{" "}
-              <span className="bg-gradient-to-r from-indigo-400 via-sky-300 to-fuchsia-400 bg-clip-text text-transparent">
+              <span className="text-indigo-400">
                 New Feature or Tool?
               </span>
             </motion.h1>
@@ -235,7 +235,7 @@ export function SupportHubClient({
                       : "border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-700"
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 font-bold text-sm text-white">
+                  <div className="flex items-center gap-2.5 font-bold text-sm text-zinc-100">
                     <Icon className="h-4 w-4 shrink-0" />
                     {item.label}
                   </div>
@@ -249,7 +249,7 @@ export function SupportHubClient({
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
             {/* Submission Form */}
             <FadeInUp className="lg:col-span-5 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-6 shadow-2xl backdrop-blur-xl">
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-lg font-bold text-zinc-100">
                 {type === "support"
                   ? "Open a Support Ticket"
                   : type === "feature_request"
@@ -265,7 +265,7 @@ export function SupportHubClient({
               <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                    <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                       Your Name
                     </label>
                     <input
@@ -274,11 +274,11 @@ export function SupportHubClient({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Alex Rivera"
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                    <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                       Email Address
                     </label>
                     <input
@@ -287,20 +287,20 @@ export function SupportHubClient({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@company.com"
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                    <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                       Related App
                     </label>
                     <select
                       value={appScope}
                       onChange={(e) => setAppScope(e.target.value as SupportAppScope)}
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-zinc-100 focus:border-indigo-500 focus:outline-none"
                     >
                       <option value="suite">FlowCrisp Suite / General</option>
                       <option value="social">FlowCrisp Social</option>
@@ -309,13 +309,13 @@ export function SupportHubClient({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                    <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                       Priority
                     </label>
                     <select
                       value={priority}
                       onChange={(e) => setPriority(e.target.value as "normal" | "high")}
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-zinc-100 focus:border-indigo-500 focus:outline-none"
                     >
                       <option value="normal">Normal</option>
                       <option value="high">High / Urgent</option>
@@ -324,7 +324,7 @@ export function SupportHubClient({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                  <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                     {type === "new_tool" ? "Tool / App Name Idea" : "Subject"}
                   </label>
                   <input
@@ -339,12 +339,12 @@ export function SupportHubClient({
                         ? "e.g., Bulk CSV scheduler for WhatsApp broadcasts"
                         : "e.g., AI LinkedIn Lead Finder & Outreach App"
                     }
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                  <label className="block text-2xs font-semibold text-zinc-300 mb-1">
                     Details
                   </label>
                   <textarea
@@ -353,7 +353,7 @@ export function SupportHubClient({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Explain your use-case, problem, or exact workflow you want FlowCrisp to solve..."
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
 
@@ -372,7 +372,7 @@ export function SupportHubClient({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 disabled:opacity-60 transition"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-700 disabled:opacity-60 transition"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -401,7 +401,7 @@ export function SupportHubClient({
                     className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
                       boardTab === "community"
                         ? "bg-indigo-600 text-white"
-                        : "bg-zinc-950 text-zinc-400 hover:text-white"
+                        : "bg-zinc-950 text-zinc-400 hover:text-zinc-100"
                     }`}
                   >
                     Community Demands ({community.length})
@@ -413,7 +413,7 @@ export function SupportHubClient({
                       className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
                         boardTab === "mine"
                           ? "bg-indigo-600 text-white"
-                          : "bg-zinc-950 text-zinc-400 hover:text-white"
+                          : "bg-zinc-950 text-zinc-400 hover:text-zinc-100"
                       }`}
                     >
                       {isAdmin
@@ -424,7 +424,7 @@ export function SupportHubClient({
                 </div>
 
                 {boardTab === "community" && (
-                  <div className="flex items-center gap-1.5 text-[11px]">
+                  <div className="flex items-center gap-1.5 text-2xs">
                     {(
                       [
                         { id: "all", label: "All" },
@@ -438,8 +438,8 @@ export function SupportHubClient({
                         onClick={() => setFilterType(f.id)}
                         className={`rounded-lg px-2.5 py-1 font-medium transition ${
                           filterType === f.id
-                            ? "bg-zinc-800 text-white"
-                            : "text-zinc-400 hover:text-white"
+                            ? "bg-zinc-850 text-zinc-100"
+                            : "text-zinc-400 hover:text-zinc-100"
                         }`}
                       >
                         {f.label}
@@ -454,7 +454,7 @@ export function SupportHubClient({
                   filteredCommunity.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-950/60 p-8 text-center">
                       <Rocket className="mx-auto h-7 w-7 text-indigo-400" />
-                      <p className="mt-3 text-sm font-semibold text-white">
+                      <p className="mt-3 text-sm font-semibold text-zinc-100">
                         Be the first to demand a feature or new tool!
                       </p>
                       <p className="mt-1 text-xs text-zinc-400">
@@ -486,7 +486,7 @@ export function SupportHubClient({
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                className={`rounded-full px-2 py-0.5 text-3xs font-semibold ${
                                   item.type === "new_tool"
                                     ? "bg-fuchsia-500/15 text-fuchsia-300"
                                     : "bg-indigo-500/15 text-indigo-300"
@@ -495,18 +495,18 @@ export function SupportHubClient({
                                 {item.type === "new_tool" ? "NEW TOOL DEMAND" : "FEATURE REQUEST"}
                               </span>
                               <span
-                                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                                className={`rounded-full border px-2 py-0.5 text-3xs font-semibold uppercase ${
                                   STATUS_BADGE[item.status]
                                 }`}
                               >
                                 {item.status.replace("_", " ")}
                               </span>
-                              <span className="text-[11px] text-zinc-500">
+                              <span className="text-2xs text-zinc-500">
                                 by {item.name}
                               </span>
                             </div>
 
-                            <h3 className="mt-1.5 text-sm font-bold text-white">
+                            <h3 className="mt-1.5 text-sm font-bold text-zinc-100">
                               {item.subject}
                             </h3>
                             <p className="mt-1 text-xs leading-relaxed text-zinc-400">
@@ -514,7 +514,7 @@ export function SupportHubClient({
                             </p>
 
                             {isAdmin && (
-                              <div className="mt-3 flex items-center gap-2 border-t border-zinc-800/70 pt-2.5 text-[11px]">
+                              <div className="mt-3 flex items-center gap-2 border-t border-zinc-800/70 pt-2.5 text-2xs">
                                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
                                 <span className="text-zinc-400">Admin Status:</span>
                                 {(["open", "in_review", "planned", "resolved"] as const).map(
@@ -526,7 +526,7 @@ export function SupportHubClient({
                                       className={`rounded px-2 py-0.5 font-medium ${
                                         item.status === st
                                           ? "bg-indigo-600 text-white"
-                                          : "bg-zinc-900 text-zinc-400 hover:text-white"
+                                          : "bg-zinc-900 text-zinc-400 hover:text-zinc-100"
                                       }`}
                                     >
                                       {st.replace("_", " ")}
@@ -552,23 +552,23 @@ export function SupportHubClient({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-300">
+                          <span className="rounded-full bg-zinc-850 px-2 py-0.5 text-3xs font-semibold uppercase text-zinc-300">
                             {item.type.replace("_", " ")}
                           </span>
                           <span
-                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                            className={`rounded-full border px-2 py-0.5 text-3xs font-semibold uppercase ${
                               STATUS_BADGE[item.status]
                             }`}
                           >
                             {item.status.replace("_", " ")}
                           </span>
                         </div>
-                        <span className="font-mono text-[10px] text-zinc-500">{item.id}</span>
+                        <span className="font-mono text-3xs text-zinc-500">{item.id}</span>
                       </div>
-                      <h3 className="mt-2 text-sm font-bold text-white">{item.subject}</h3>
+                      <h3 className="mt-2 text-sm font-bold text-zinc-100">{item.subject}</h3>
                       <p className="mt-1 text-xs text-zinc-400">{item.description}</p>
                       {isAdmin && (
-                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/70 pt-2 text-[11px] text-zinc-400">
+                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/70 pt-2 text-2xs text-zinc-400">
                           <span>
                             From: <strong className="text-zinc-200">{item.name}</strong> (
                             {item.email})
@@ -582,7 +582,7 @@ export function SupportHubClient({
                                 className={`rounded px-2 py-0.5 font-medium ${
                                   item.status === st
                                     ? "bg-indigo-600 text-white"
-                                    : "bg-zinc-900 text-zinc-400 hover:text-white"
+                                    : "bg-zinc-900 text-zinc-400 hover:text-zinc-100"
                                 }`}
                               >
                                 {st.replace("_", " ")}

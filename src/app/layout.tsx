@@ -1,8 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, Figtree, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const figtree = Figtree({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-figtree",
+});
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-bricolage",
+});
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   title: "FlowCrisp — AI-Native SaaS Suite for Social & WhatsApp",
@@ -16,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#f8f7fc",
   colorScheme: "light",
 };
 
@@ -26,10 +38,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="light-saas">
-      <body
-        className={`${inter.className} bg-slate-50 text-slate-900 antialiased selection:bg-indigo-600/15 selection:text-indigo-900`}
-      >
+    <html
+      lang="en"
+      className={`${figtree.variable} ${bricolage.variable} ${jetbrains.variable}`}
+    >
+      <body className="font-sans antialiased selection:bg-indigo-600/15">
         {children}
       </body>
     </html>

@@ -100,74 +100,27 @@ export function GlowCard({
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 320, damping: 24 }}
-      className={`rounded-2xl border border-zinc-800/90 bg-zinc-900/60 backdrop-blur-sm shadow-xl shadow-black/20 transition-colors ${accentRing} ${className}`}
+      className={`rounded-2xl border border-zinc-800/90 bg-zinc-900/60 backdrop-blur-sm shadow-xl  transition-colors ${accentRing} ${className}`}
     >
       {children}
     </motion.div>
   );
 }
 
+/** One quiet brand-coloured wash behind a hero. */
 export function AmbientOrbs({
   variant = "suite",
 }: {
-  variant?: "suite" | "social" | "whatsapp" | "carousel";
+  variant?: "suite" | "social" | "whatsapp";
 }) {
-  const palettes = {
-    suite: {
-      first: "bg-indigo-600/20",
-      second: "bg-fuchsia-600/15",
-      third: "bg-emerald-500/10",
-    },
-    social: {
-      first: "bg-indigo-600/22",
-      second: "bg-sky-500/15",
-      third: "bg-violet-600/15",
-    },
-    whatsapp: {
-      first: "bg-emerald-500/20",
-      second: "bg-teal-500/15",
-      third: "bg-cyan-500/12",
-    },
-    carousel: {
-      first: "bg-fuchsia-600/22",
-      second: "bg-amber-500/15",
-      third: "bg-purple-600/18",
-    },
-  }[variant];
+  const wash =
+    variant === "whatsapp" ? "from-emerald-500/16" : "from-indigo-500/16";
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-    >
-      <div className="bg-grid-pattern mask-radial-fade absolute inset-0 opacity-70" />
-      <motion.div
-        animate={{
-          x: [0, 32, -18, 0],
-          y: [0, -24, 16, 0],
-          scale: [1, 1.08, 0.96, 1],
-        }}
-        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-        className={`absolute -top-28 left-1/4 h-[420px] w-[420px] rounded-full blur-[120px] ${palettes.first}`}
-      />
-      <motion.div
-        animate={{
-          x: [0, -28, 22, 0],
-          y: [0, 20, -18, 0],
-          scale: [1, 0.95, 1.06, 1],
-        }}
-        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-        className={`absolute top-12 right-1/5 h-[360px] w-[360px] rounded-full blur-[120px] ${palettes.second}`}
-      />
-      <motion.div
-        animate={{
-          x: [0, 18, -24, 0],
-          y: [0, 14, -12, 0],
-        }}
-        transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-        className={`absolute bottom-0 left-1/2 h-[300px] w-[300px] -translate-x-1/2 rounded-full blur-[110px] ${palettes.third}`}
-      />
-    </div>
+      className={`pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-gradient-to-b ${wash} to-transparent`}
+    />
   );
 }
 
@@ -190,7 +143,7 @@ export function FaqAccordion({
             <button
               type="button"
               onClick={() => setOpenIdx(open ? null : idx)}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-white"
+              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-zinc-100"
             >
               <span>{item.q}</span>
               <span

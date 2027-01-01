@@ -37,7 +37,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 select-none shrink-0">
@@ -46,7 +46,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
             alt="FlowCrisp"
             className="h-9 w-9 rounded-xl object-cover shadow-lg shadow-indigo-500/20"
           />
-          <span className="text-base font-bold tracking-tight text-white">
+          <span className="font-display text-base font-bold tracking-tight text-zinc-100">
             FlowCrisp
           </span>
         </Link>
@@ -64,8 +64,8 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
               onClick={() => setProductsOpen((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 transition ${
                 pathname === "/social" || pathname === "/whatsapp"
-                  ? "text-white font-medium bg-zinc-900"
-                  : "hover:text-white hover:bg-zinc-900/60"
+                  ? "text-zinc-100 font-medium bg-zinc-900"
+                  : "hover:text-zinc-100 hover:bg-zinc-900/60"
               }`}
             >
               Apps
@@ -85,7 +85,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
                   transition={{ duration: 0.16 }}
                   className="absolute left-0 top-full pt-2 w-80 z-50"
                 >
-                  <div className="rounded-2xl border border-zinc-800 bg-zinc-950/95 p-2 shadow-2xl shadow-black/60 backdrop-blur-xl">
+                  <div className="rounded-2xl border border-zinc-800 bg-zinc-950/95 p-2 shadow-2xl  backdrop-blur-xl">
                     {PRODUCT_LINKS.map((item) => {
                       const Icon = item.icon;
                       const active = pathname === item.href;
@@ -96,7 +96,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
                           onClick={() => setProductsOpen(false)}
                           className={`flex items-start gap-3 rounded-xl p-2.5 transition ${
                             active
-                              ? "bg-zinc-900 text-white"
+                              ? "bg-zinc-900 text-zinc-100"
                               : "hover:bg-zinc-900/80 text-zinc-300"
                           }`}
                         >
@@ -106,10 +106,10 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
                             <Icon className="h-4 w-4" />
                           </div>
                           <div>
-                            <div className="text-xs font-semibold text-white">
+                            <div className="text-xs font-semibold text-zinc-100">
                               {item.name}
                             </div>
-                            <div className="mt-0.5 text-[11px] leading-snug text-zinc-400">
+                            <div className="mt-0.5 text-2xs leading-snug text-zinc-400">
                               {item.desc}
                             </div>
                           </div>
@@ -127,7 +127,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
             className={`rounded-lg px-3 py-2 transition ${
               pathname === "/social"
                 ? "text-indigo-300 font-medium bg-indigo-500/10"
-                : "hover:text-white hover:bg-zinc-900/60"
+                : "hover:text-zinc-100 hover:bg-zinc-900/60"
             }`}
           >
             Social
@@ -137,20 +137,20 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
             className={`rounded-lg px-3 py-2 transition ${
               pathname === "/whatsapp"
                 ? "text-emerald-300 font-medium bg-emerald-500/10"
-                : "hover:text-white hover:bg-zinc-900/60"
+                : "hover:text-zinc-100 hover:bg-zinc-900/60"
             }`}
           >
             WhatsApp
           </Link>
           <Link
             href="/#ai-control"
-            className="rounded-lg px-3 py-2 hover:text-white hover:bg-zinc-900/60 transition"
+            className="rounded-lg px-3 py-2 hover:text-zinc-100 hover:bg-zinc-900/60 transition"
           >
             MCP &amp; AI
           </Link>
           <Link
             href="/#pricing"
-            className="rounded-lg px-3 py-2 hover:text-white hover:bg-zinc-900/60 transition"
+            className="rounded-lg px-3 py-2 hover:text-zinc-100 hover:bg-zinc-900/60 transition"
           >
             Pricing
           </Link>
@@ -159,7 +159,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
             className={`rounded-lg px-3 py-2 transition ${
               pathname === "/support"
                 ? "text-sky-300 font-medium bg-sky-500/10"
-                : "hover:text-white hover:bg-zinc-900/60"
+                : "hover:text-zinc-100 hover:bg-zinc-900/60"
             }`}
           >
             Support
@@ -171,7 +171,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
           {isLoggedIn ? (
             <Link
               href="/app"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 transition"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 transition"
             >
               Open Dashboard <ArrowRight className="h-4 w-4" />
             </Link>
@@ -179,13 +179,13 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
             <>
               <Link
                 href="/login"
-                className="hidden sm:inline-block rounded-lg px-3 py-2 text-sm font-medium text-zinc-300 hover:text-white transition"
+                className="hidden sm:inline-block rounded-lg px-3 py-2 text-sm font-medium text-zinc-300 hover:text-zinc-100 transition"
               >
                 Log in
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 transition"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 transition"
               >
                 Start Free <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -196,7 +196,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
             type="button"
             aria-label="Toggle Menu"
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white"
+            className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-zinc-100"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -214,7 +214,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
             className="md:hidden overflow-hidden border-t border-zinc-800 bg-zinc-950/98"
           >
             <div className="space-y-1 px-5 py-4">
-              <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              <p className="px-2 pb-1 text-3xs font-semibold uppercase tracking-wider text-zinc-500">
                 FlowCrisp Apps
               </p>
               {PRODUCT_LINKS.map((item) => {
@@ -232,8 +232,8 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
                       <Icon className="h-4 w-4" />
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-white">{item.name}</div>
-                      <div className="text-[11px] text-zinc-400">{item.desc}</div>
+                      <div className="text-sm font-semibold text-zinc-100">{item.name}</div>
+                      <div className="text-2xs text-zinc-400">{item.desc}</div>
                     </div>
                   </Link>
                 );

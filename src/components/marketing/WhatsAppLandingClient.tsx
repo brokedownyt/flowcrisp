@@ -148,10 +148,10 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className="mx-auto max-w-4xl text-4xl font-black tracking-tight text-white sm:text-6xl leading-[1.06]"
+            className="mx-auto max-w-4xl text-4xl font-extrabold tracking-tight text-zinc-100 sm:text-6xl leading-[1.06]"
           >
             Official WhatsApp API.{" "}
-            <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+            <span className="text-emerald-400">
               Zero Per-Message Markup.
             </span>
           </motion.h1>
@@ -177,14 +177,14 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           >
             <Link
               href={isLoggedIn ? "/app?tab=whatsapp" : "/signup"}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-emerald-600/25 hover:bg-emerald-500 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-emerald-600/25 hover:bg-emerald-700 transition"
             >
               {isLoggedIn ? "Open FlowCrisp WhatsApp" : "Connect WhatsApp Free"}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <a
               href="#features"
-              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-800 transition"
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/80 px-6 py-3.5 text-sm font-semibold text-zinc-200 hover:bg-zinc-850 transition"
             >
               Scroll Through Features ↓
             </a>
@@ -200,7 +200,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             ].map((s) => (
               <StaggerItem key={s.label}>
                 <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-                  <div className="text-2xl font-black text-emerald-300">{s.value}</div>
+                  <div className="text-2xl font-extrabold text-emerald-300">{s.value}</div>
                   <div className="mt-1 text-xs text-zinc-400">{s.label}</div>
                 </div>
               </StaggerItem>
@@ -217,7 +217,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
               01 · COEXISTENCE &amp; EMBEDDED SIGNUP
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Keep Your WhatsApp Business App AND Unlock Cloud API
             </h2>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -243,23 +243,23 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="rounded-3xl border border-emerald-500/30 bg-zinc-900/70 p-6 shadow-2xl grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
                 <Smartphone className="h-6 w-6 text-emerald-400" />
-                <h3 className="mt-3 text-sm font-bold text-white">WhatsApp Business Mobile App</h3>
+                <h3 className="mt-3 text-sm font-bold text-zinc-100">WhatsApp Business Mobile App</h3>
                 <p className="mt-1.5 text-xs text-zinc-400">
                   Keep chatting 1:1 with VIP clients, sending voice notes &amp; checking status on
                   your existing phone.
                 </p>
-                <span className="mt-4 inline-block rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                <span className="mt-4 inline-block rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-3xs font-bold text-emerald-300">
                   SYNCED LIVE ✓
                 </span>
               </div>
               <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5">
                 <Bot className="h-6 w-6 text-emerald-300" />
-                <h3 className="mt-3 text-sm font-bold text-white">FlowCrisp Cloud API v27.0</h3>
+                <h3 className="mt-3 text-sm font-bold text-zinc-100">FlowCrisp Cloud API v27.0</h3>
                 <p className="mt-1.5 text-xs text-zinc-300">
                   Simultaneously fire approved templates, 24h auto-replies, CRM webhooks &amp; MCP
                   agent actions on the exact same number.
                 </p>
-                <span className="mt-4 inline-block rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
+                <span className="mt-4 inline-block rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-3xs font-bold text-emerald-200">
                   0% MARKUP ACTIVE ✓
                 </span>
               </div>
@@ -276,20 +276,20 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
                     <MessageCircle className="h-4 w-4" />
                   </div>
-                  <div className="text-xs font-bold text-white flex items-center gap-2">
+                  <div className="text-xs font-bold text-zinc-100 flex items-center gap-2">
                     Live Inbox Simulator
                     {optedOut ? (
-                      <span className="rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-[10px] text-rose-300">
+                      <span className="rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-3xs text-rose-300">
                         OPT-OUT
                       </span>
                     ) : (
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-3xs text-emerald-300">
                         24h Window Open
                       </span>
                     )}
                   </div>
                 </div>
-                <span className="font-mono text-[10px] text-zinc-500">Click below to test</span>
+                <span className="font-mono text-3xs text-zinc-500">Click below to test</span>
               </div>
 
               <div className="mt-4 max-h-56 space-y-2.5 overflow-y-auto pr-1">
@@ -308,19 +308,19 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                       }`}
                     >
                       {m.from === "system" ? (
-                        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-[11px] text-rose-200">
+                        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-2xs text-rose-200">
                           {m.text}
                         </div>
                       ) : (
                         <div
                           className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-xs ${
                             m.from === "customer"
-                              ? "rounded-tl-none bg-zinc-800 text-zinc-100"
+                              ? "rounded-tl-none bg-zinc-850 text-zinc-100"
                               : "rounded-tr-none bg-emerald-600/25 border border-emerald-500/35 text-emerald-50"
                           }`}
                         >
                           <p>{m.text}</p>
-                          <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-zinc-400">
+                          <div className="mt-1 flex items-center justify-end gap-1 text-3xs text-zinc-400">
                             <span>{m.time}</span>
                             {m.from === "bot" && <CheckCheck className="h-3 w-3 text-sky-400" />}
                           </div>
@@ -361,7 +361,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/35 bg-teal-500/15 px-3 py-1 text-xs font-bold text-teal-300">
               02 · 24H AUTO-REPLIES &amp; OPT-OUT GUARD
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Instant Keyword Auto-Replies &amp; Automatic STOP Compliance
             </h2>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -379,7 +379,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/35 bg-cyan-500/15 px-3 py-1 text-xs font-bold text-cyan-300">
               03 · LIVE META TEMPLATES &amp; STARTER PACK
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Sync, Create &amp; Dispatch Approved Templates in Seconds
             </h2>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -415,16 +415,16 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                   key={tpl.name}
                   className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4"
                 >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 font-mono font-bold text-white">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="flex items-center gap-2 font-mono font-bold text-zinc-100">
                       <FileText className="h-3.5 w-3.5 text-emerald-400" />
                       {tpl.name}
                     </span>
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
+                      <span className="rounded bg-zinc-850 px-2 py-0.5 text-3xs text-zinc-300">
                         {tpl.cat}
                       </span>
-                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-3xs font-bold text-emerald-300">
                         {tpl.status}
                       </span>
                     </div>
@@ -441,15 +441,15 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           <FadeInUp delay={0.1} className="lg:col-span-7 order-2 lg:order-1">
             <div className="rounded-3xl border border-zinc-800 bg-zinc-950 p-5 sm:p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                <span className="flex items-center gap-2 text-xs font-bold text-white">
+                <span className="flex items-center gap-2 text-xs font-bold text-zinc-100">
                   <Webhook className="h-4 w-4 text-emerald-400" />
                   Live Webhook &amp; CRM Forwarder Pipeline
                 </span>
-                <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-3xs text-emerald-300">
                   302-SAFE
                 </span>
               </div>
-              <div className="mt-4 space-y-2 font-mono text-[11px]">
+              <div className="mt-4 space-y-2 font-mono text-2xs">
                 {webhookEvents.map((ev, idx) => (
                   <div
                     key={`${ev}-${idx}`}
@@ -467,7 +467,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
               04 · CRM WEBHOOK FORWARDER &amp; MCP
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 leading-tight">
               Push Every Inbound Lead Straight to Google Sheets or Your CRM
             </h2>
             <p className="text-sm leading-relaxed text-zinc-400">
@@ -487,7 +487,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
               Go Live in Minutes
             </p>
-            <h2 className="mt-1 text-3xl font-extrabold text-white">
+            <h2 className="mt-1 text-3xl font-bold text-zinc-100">
               4 Simple Steps to Official WhatsApp Cloud API
             </h2>
           </FadeInUp>
@@ -504,7 +504,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 font-mono text-xs font-bold text-emerald-300 border border-emerald-500/30">
                     {num}
                   </span>
-                  <h3 className="mt-4 text-base font-bold text-white">{title}</h3>
+                  <h3 className="mt-4 text-base font-bold text-zinc-100">{title}</h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{desc}</p>
                 </div>
               </StaggerItem>
@@ -519,7 +519,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
             Simple, Transparent WhatsApp Pricing
           </p>
-          <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white">
+          <h2 className="mt-1 text-3xl sm:text-4xl font-bold text-zinc-100">
             40%–75% Cheaper Than WATI &amp; AiSensy — With 0% Meta Markup
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-zinc-400">
@@ -581,26 +581,26 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
               <div
                 className={`flex h-full flex-col justify-between rounded-2xl border p-6 ${
                   tier.highlight
-                    ? "border-emerald-500 bg-gradient-to-b from-emerald-500/15 to-zinc-950 shadow-xl shadow-emerald-500/10"
+                    ? "border-emerald-500 bg-zinc-900 shadow-xl shadow-emerald-500/10"
                     : "border-zinc-800 bg-zinc-900/60"
                 }`}
               >
                 <div>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide ${
+                    className={`rounded-full px-2.5 py-0.5 text-3xs font-bold tracking-wide ${
                       tier.highlight
-                        ? "bg-emerald-500 text-zinc-950"
-                        : "bg-zinc-800 text-zinc-300"
+                        ? "bg-emerald-600 text-white"
+                        : "bg-zinc-850 text-zinc-300"
                     }`}
                   >
                     {tier.badge}
                   </span>
-                  <h3 className="mt-3 text-xl font-extrabold text-white">{tier.name}</h3>
+                  <h3 className="mt-3 text-xl font-bold text-zinc-100">{tier.name}</h3>
                   <div className="mt-3 flex items-baseline gap-2">
-                    <span className="text-3xl font-extrabold text-white">{tier.priceInr}</span>
+                    <span className="text-3xl font-bold text-zinc-100">{tier.priceInr}</span>
                     <span className="text-xs text-zinc-400">/ mo ({tier.priceUsd} USD)</span>
                   </div>
-                  <p className="mt-1 text-[11px] font-medium text-emerald-400">{tier.compare}</p>
+                  <p className="mt-1 text-2xs font-medium text-emerald-400">{tier.compare}</p>
                   <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
                     {tier.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
@@ -614,8 +614,8 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                   href={tier.href}
                   className={`mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-bold transition ${
                     tier.highlight
-                      ? "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
-                      : "border border-zinc-700 bg-zinc-800 text-white hover:bg-zinc-700"
+                      ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                      : "border border-zinc-700 bg-zinc-850 text-zinc-100 hover:bg-zinc-700"
                   }`}
                 >
                   Get {tier.name}
@@ -633,7 +633,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
             Transparent Cost Advantage
           </p>
-          <h2 className="mt-1 text-3xl font-extrabold text-white">
+          <h2 className="mt-1 text-3xl font-bold text-zinc-100">
             FlowCrisp WhatsApp vs Legacy BSPs
           </h2>
         </FadeInUp>
@@ -693,20 +693,20 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
 
       {/* MCP TOOLS + FAQ */}
       <section className="mx-auto max-w-6xl px-5 pb-20 space-y-20">
-        <FadeInUp className="rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-600/15 via-zinc-900 to-zinc-950 p-8 sm:p-12">
+        <FadeInUp className="rounded-3xl on-ink bg-ink p-8 sm:p-12">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-xl">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
                 AI-Native Messaging
               </p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-extrabold text-white">
+              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-zinc-100">
                 9 WhatsApp MCP Tools Ready for Your AI Agents
               </h2>
               <div className="mt-5 flex flex-wrap gap-2">
                 {WA_MCP_TOOLS.map((tool) => (
                   <code
                     key={tool}
-                    className="rounded-lg border border-emerald-500/25 bg-zinc-950/90 px-2.5 py-1 text-[11px] text-emerald-200"
+                    className="rounded-lg border border-emerald-500/25 bg-zinc-950/90 px-2.5 py-1 text-2xs text-emerald-200"
                   >
                     {tool}
                   </code>
@@ -716,7 +716,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             <div className="shrink-0">
               <Link
                 href={isLoggedIn ? "/app?tab=billing&apps=whatsapp" : "/signup?apps=whatsapp"}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-emerald-600/25 hover:bg-emerald-500 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-emerald-600/25 hover:bg-emerald-700 transition"
               >
                 {isLoggedIn ? "Get WhatsApp Pro (₹599/mo)" : "Launch WhatsApp Pro"}
                 <ArrowRight className="h-4 w-4" />
@@ -727,7 +727,7 @@ export function WhatsAppLandingClient({ isLoggedIn }: { isLoggedIn: boolean }) {
 
         <div className="mx-auto max-w-3xl">
           <FadeInUp className="mb-8 text-center">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-zinc-100">
               WhatsApp Cloud API FAQs
             </h2>
           </FadeInUp>

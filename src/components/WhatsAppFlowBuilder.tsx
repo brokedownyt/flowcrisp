@@ -374,11 +374,11 @@ export function WhatsAppFlowBuilder({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
+            <h2 className="text-sm font-bold text-zinc-100 flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-emerald-400" />
               1-Click Visual Chatbot Templates
             </h2>
-            <span className="text-[10px] text-zinc-400">
+            <span className="text-3xs text-zinc-400">
               Click any template to load onto canvas
             </span>
           </div>
@@ -390,11 +390,11 @@ export function WhatsAppFlowBuilder({
                 onClick={() => applyStarterTemplate(t)}
                 className="text-left rounded-lg border border-zinc-800 bg-zinc-950/80 p-2.5 hover:border-emerald-500/50 transition space-y-1"
               >
-                <div className="text-xs font-semibold text-white">{t.name}</div>
-                <p className="text-[10px] text-zinc-400 line-clamp-2">
+                <div className="text-xs font-semibold text-zinc-100">{t.name}</div>
+                <p className="text-3xs text-zinc-400 line-clamp-2">
                   {t.description}
                 </p>
-                <div className="text-[9px] text-emerald-400 font-mono">
+                <div className="text-3xs text-emerald-400 font-mono">
                   Triggers: {t.triggerKeywords.slice(0, 3).join(", ")}
                 </div>
               </button>
@@ -404,13 +404,13 @@ export function WhatsAppFlowBuilder({
 
         <div className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-white">
+            <h2 className="text-sm font-bold text-zinc-100">
               Saved Flows ({flows.length})
             </h2>
             {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-400" />}
           </div>
           {flows.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-zinc-800 p-4 text-center text-[11px] text-zinc-500">
+            <div className="rounded-lg border border-dashed border-zinc-800 p-4 text-center text-2xs text-zinc-500">
               No saved flows yet. Customize a template below and click Save &amp; Activate!
             </div>
           ) : (
@@ -429,18 +429,18 @@ export function WhatsAppFlowBuilder({
                     onClick={() => loadIntoEditor(f)}
                     className="text-left min-w-0 flex-1"
                   >
-                    <div className="font-semibold text-white truncate">{f.name}</div>
-                    <div className="text-[10px] text-zinc-400 truncate">
+                    <div className="font-semibold text-zinc-100 truncate">{f.name}</div>
+                    <div className="text-3xs text-zinc-400 truncate">
                       {f.runsCount} runs • {f.nodes.length} nodes
                     </div>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleToggleFlow(f)}
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-3xs font-bold ${
                       f.active
                         ? "bg-emerald-500/20 text-emerald-300"
-                        : "bg-zinc-800 text-zinc-400"
+                        : "bg-zinc-850 text-zinc-400"
                     }`}
                   >
                     {f.active ? "LIVE" : "PAUSED"}
@@ -467,7 +467,7 @@ export function WhatsAppFlowBuilder({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Flow Name"
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white min-w-[180px]"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-zinc-100 min-w-[180px]"
           />
           <input
             type="text"
@@ -501,7 +501,7 @@ export function WhatsAppFlowBuilder({
               key={t}
               type="button"
               onClick={() => handleAddNode(t)}
-              className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-300 transition"
+              className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-2xs font-medium text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-300 transition"
             >
               {lbl}
             </button>
@@ -510,7 +510,7 @@ export function WhatsAppFlowBuilder({
             type="button"
             onClick={handleSaveFlow}
             disabled={saving || !accountId}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 transition"
           >
             {saving ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -529,7 +529,7 @@ export function WhatsAppFlowBuilder({
           onPointerMove={handlePointerMove}
           onPointerUp={() => setDragging(null)}
           onPointerLeave={() => setDragging(null)}
-          className="lg:col-span-8 relative h-[480px] overflow-auto rounded-xl border border-zinc-800 bg-[#090d12] bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:18px_18px] select-none"
+          className="lg:col-span-8 relative h-[480px] overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 bg-[radial-gradient(var(--color-zinc-700)_1px,transparent_1px)] [background-size:18px_18px] select-none"
         >
           <div className="relative w-[1120px] h-[460px]">
             {/* SVG Bezier Connections */}
@@ -551,11 +551,11 @@ export function WhatsAppFlowBuilder({
                     <path
                       d={path}
                       fill="none"
-                      stroke="#10b981"
+                      stroke="#12a87b"
                       strokeOpacity="0.65"
                       strokeWidth="2.2"
                     />
-                    <circle cx={x2} cy={y2} r="3.5" fill="#34d399" />
+                    <circle cx={x2} cy={y2} r="3.5" fill="#12a87b" />
                     {edge.condition && (
                       <g>
                         <rect
@@ -564,16 +564,16 @@ export function WhatsAppFlowBuilder({
                           width="96"
                           height="20"
                           rx="6"
-                          fill="#111827"
-                          stroke="#374151"
+                          fill="#ffffff"
+                          stroke="#cfcadf"
                           strokeWidth="1"
                         />
                         <text
                           x={midX}
                           y={midY + 3}
                           textAnchor="middle"
-                          fill="#a5b4fc"
-                          fontSize="9.5"
+                          fill="#4a25d0"
+                          fontSize="11"
                           fontWeight="600"
                         >
                           {edge.condition.slice(0, 14)}
@@ -609,15 +609,15 @@ export function WhatsAppFlowBuilder({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-white truncate">
+                    <span className="inline-flex items-center gap-1.5 text-2xs font-bold text-zinc-100 truncate">
                       {st.icon}
                       {node.label}
                     </span>
-                    <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${st.badge}`}>
+                    <span className={`rounded px-1.5 py-0.5 text-3xs font-bold uppercase ${st.badge}`}>
                       {node.type.replace("_", " ")}
                     </span>
                   </div>
-                  <p className="text-[10px] text-zinc-400 line-clamp-2 leading-snug">
+                  <p className="text-3xs text-zinc-400 line-clamp-2 leading-snug">
                     {node.type === "trigger"
                       ? `Keywords: ${(node.data.keywords || []).join(", ") || triggerCsv}`
                       : node.type === "tag"
@@ -633,7 +633,7 @@ export function WhatsAppFlowBuilder({
                       {node.data.buttons.map((b, i) => (
                         <span
                           key={i}
-                          className="rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 text-[9px] text-indigo-200"
+                          className="rounded bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 text-3xs text-indigo-200"
                         >
                           {b.title}
                         </span>
@@ -656,14 +656,14 @@ export function WhatsAppFlowBuilder({
           ) : (
             <>
               <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-bold text-zinc-100">
                   Node Inspector ({selectedNode.type})
                 </span>
                 {selectedNode.type !== "trigger" && (
                   <button
                     type="button"
                     onClick={() => handleDeleteNode(selectedNode.id)}
-                    className="inline-flex items-center gap-1 rounded border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] text-rose-300 hover:bg-rose-500/20"
+                    className="inline-flex items-center gap-1 rounded border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-3xs text-rose-300 hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3 w-3" /> Delete
                   </button>
@@ -671,25 +671,25 @@ export function WhatsAppFlowBuilder({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] uppercase text-zinc-500">Node Label</label>
+                <label className="text-3xs uppercase text-zinc-500">Node Label</label>
                 <input
                   type="text"
                   value={selectedNode.label}
                   onChange={(e) => updateSelectedNode({ label: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                 />
               </div>
 
               {(selectedNode.type === "message" || selectedNode.type === "buttons") && (
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase text-zinc-500">
+                  <label className="text-3xs uppercase text-zinc-500">
                     WhatsApp Message Text
                   </label>
                   <textarea
                     rows={3}
                     value={selectedNode.data.text || ""}
                     onChange={(e) => updateSelectedNodeData({ text: e.target.value })}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                   />
                 </div>
               )}
@@ -697,7 +697,7 @@ export function WhatsAppFlowBuilder({
               {selectedNode.type === "buttons" && (
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] uppercase text-zinc-500">
+                    <label className="text-3xs uppercase text-zinc-500">
                       Reply Buttons (max 3)
                     </label>
                     {(selectedNode.data.buttons || []).length < 3 && (
@@ -714,7 +714,7 @@ export function WhatsAppFlowBuilder({
                             ],
                           })
                         }
-                        className="text-[10px] text-emerald-400 hover:underline inline-flex items-center gap-0.5"
+                        className="text-3xs text-emerald-400 hover:underline inline-flex items-center gap-0.5"
                       >
                         <Plus className="h-3 w-3" /> Add Button
                       </button>
@@ -730,7 +730,7 @@ export function WhatsAppFlowBuilder({
                           next[idx] = { ...b, title: e.target.value.slice(0, 20) };
                           updateSelectedNodeData({ buttons: next });
                         }}
-                        className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-white"
+                        className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-100"
                       />
                       <button
                         type="button"
@@ -752,7 +752,7 @@ export function WhatsAppFlowBuilder({
 
               {selectedNode.type === "tag" && (
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase text-zinc-500">
+                  <label className="text-3xs uppercase text-zinc-500">
                     CRM Tag to Apply
                   </label>
                   <input
@@ -760,14 +760,14 @@ export function WhatsAppFlowBuilder({
                     value={selectedNode.data.tag || ""}
                     onChange={(e) => updateSelectedNodeData({ tag: e.target.value })}
                     placeholder="e.g. B2B-Lead"
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                   />
                 </div>
               )}
 
               {selectedNode.type === "webhook" && (
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase text-zinc-500">
+                  <label className="text-3xs uppercase text-zinc-500">
                     POST Webhook URL
                   </label>
                   <input
@@ -777,14 +777,14 @@ export function WhatsAppFlowBuilder({
                       updateSelectedNodeData({ webhookUrl: e.target.value })
                     }
                     placeholder="https://hooks.zapier.com/..."
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                   />
                 </div>
               )}
 
               {selectedNode.type === "ai_handoff" && (
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase text-zinc-500">
+                  <label className="text-3xs uppercase text-zinc-500">
                     Handoff Message (optional)
                   </label>
                   <input
@@ -792,14 +792,14 @@ export function WhatsAppFlowBuilder({
                     value={selectedNode.data.note || ""}
                     onChange={(e) => updateSelectedNodeData({ note: e.target.value })}
                     placeholder="Connecting you to our specialist..."
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100"
                   />
                 </div>
               )}
 
               {/* Outgoing Connections */}
               <div className="border-t border-zinc-800 pt-3 space-y-2">
-                <label className="text-[10px] uppercase text-zinc-500 block">
+                <label className="text-3xs uppercase text-zinc-500 block">
                   Outgoing Connections
                 </label>
                 {edges
@@ -809,7 +809,7 @@ export function WhatsAppFlowBuilder({
                     return (
                       <div
                         key={edge.id}
-                        className="flex items-center justify-between gap-2 rounded bg-zinc-950 border border-zinc-800 px-2 py-1.5 text-[11px]"
+                        className="flex items-center justify-between gap-2 rounded bg-zinc-950 border border-zinc-800 px-2 py-1.5 text-2xs"
                       >
                         <span className="truncate text-zinc-200">
                           → {target?.label || edge.target}
@@ -836,7 +836,7 @@ export function WhatsAppFlowBuilder({
                   <select
                     value={connectTargetId}
                     onChange={(e) => setConnectTargetId(e.target.value)}
-                    className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-[11px] text-white"
+                    className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-2xs text-zinc-100"
                   >
                     <option value="">Connect to next node...</option>
                     {nodes
@@ -853,7 +853,7 @@ export function WhatsAppFlowBuilder({
                       value={connectCondition}
                       onChange={(e) => setConnectCondition(e.target.value)}
                       placeholder="Condition (button label, optional)"
-                      className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-white"
+                      className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-2xs text-zinc-100"
                     />
                     <button
                       type="button"
@@ -872,7 +872,7 @@ export function WhatsAppFlowBuilder({
                         setConnectTargetId("");
                         setConnectCondition("");
                       }}
-                      className="rounded bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500 disabled:opacity-40"
+                      className="rounded bg-indigo-600 px-2.5 py-1 text-2xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
                     >
                       Link
                     </button>

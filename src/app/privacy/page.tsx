@@ -19,11 +19,11 @@ export default function PrivacyPolicyPage() {
               alt="FlowCrisp"
               className="h-8 w-8 rounded-lg object-cover"
             />
-            <span className="text-sm font-bold text-white">FlowCrisp</span>
+            <span className="font-display text-sm font-bold text-zinc-100">FlowCrisp</span>
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Home
@@ -36,14 +36,14 @@ export default function PrivacyPolicyPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
             Legal &amp; Compliance
           </p>
-          <h1 className="mt-1 text-3xl font-bold text-white">Privacy Policy</h1>
+          <h1 className="mt-1 text-3xl font-bold text-zinc-100">Privacy Policy</h1>
           <p className="mt-2 text-xs text-zinc-400">
             Effective Date: December 15, 2026 • Domain: https://flowcrisp.com
           </p>
         </div>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">1. Overview</h2>
+          <h2 className="text-lg font-semibold text-zinc-100">1. Overview</h2>
           <p>
             FlowCrisp (&ldquo;FlowCrisp&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or
             &ldquo;us&rdquo;) operates the multi-app AI &amp; social platform at{" "}
@@ -58,7 +58,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             2. Information We Collect
           </h2>
           <ul className="list-disc pl-5 space-y-1.5">
@@ -95,7 +95,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             3. Google API Services User Data Policy (YouTube Integration)
           </h2>
           <p>
@@ -171,7 +171,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             4. Meta Platform Data (Instagram, Facebook &amp; WhatsApp)
           </h2>
           <p>
@@ -193,7 +193,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section id="data-deletion" className="space-y-3 scroll-mt-10">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-zinc-100">
             5. Data Retention &amp; Deletion Instructions
           </h2>
           <p>
@@ -251,7 +251,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">6. Security</h2>
+          <h2 className="text-lg font-semibold text-zinc-100">6. Security</h2>
           <p>
             We protect your data using HTTPS/TLS encryption in transit,
             HTTP-only signed session cookies, cryptographic password hashing,
@@ -261,7 +261,7 @@ export default function PrivacyPolicyPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">7. Contact Us</h2>
+          <h2 className="text-lg font-semibold text-zinc-100">7. Contact Us</h2>
           <p>
             For privacy questions or data deletion requests, contact us at{" "}
             <a
