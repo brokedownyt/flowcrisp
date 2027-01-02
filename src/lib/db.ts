@@ -550,6 +550,8 @@ export async function ensureDb(): Promise<Client> {
   await safeAddColumn(db, "wa_accounts", "health_checked_at TEXT");
   await safeAddColumn(db, "wa_contacts", "notes TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "wa_contacts", "attributes_json TEXT NOT NULL DEFAULT '{}'");
+  await safeAddColumn(db, "board_requests", "answer_in TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "board_requests", "answer_url TEXT NOT NULL DEFAULT ''");
 
   initialized = true;
   return db;

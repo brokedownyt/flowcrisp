@@ -107,6 +107,8 @@ function toRequest(r: Row): BoardRequest {
     title: str(r.title),
     detail: str(r.detail),
     linkUrl: str(r.link_url),
+    answerIn: str(r.answer_in),
+    answerUrl: str(r.answer_url),
     status: str(r.status) as RequestStatus,
     responseNote: str(r.response_note),
     createdAt: str(r.created_at),
@@ -401,6 +403,8 @@ export async function createRequest(
     title?: unknown;
     detail?: unknown;
     linkUrl?: unknown;
+    answerIn?: unknown;
+    answerUrl?: unknown;
     happenedAt?: unknown;
   },
   actor: Actor
@@ -415,30 +419,44 @@ export async function createRequest(
     throw new BoardError("Kind must be approval or todo.");
   }
 
+  const detail = str(input.detail).trim().slice(0, 3000);
+  const linkUrl = cleanUrl(input.linkUrl);
+  const answerIn = str(input.answerIn).trim().slice(0, 80);
+  const answerUrl = cleanUrl(input.answerUrl);
+
   const db = await ensureDb();
   const open = await db.execute({
     sql: "SELECT id, project_id, title, COALESCE(card_id, '') AS card_id FROM board_requests WHERE user_id = ? AND status = 'open'",
     args: [userId],
   });
-  // Asking the same thing twice returns the request that is already open
+  // Asking the same thing twice updates the request that is already open
   const same = open.rows.find(
     (r) =>
       str(r.project_id) === projectId &&
       str(r.title) === title &&
       str(r.card_id) === (card?.id || "")
   );
-  if (same) return getRequest(userId, str(same.id));
+  if (same) {
+    // Only what was sent changes; an empty field keeps the earlier text
+    await db.execute({
+      sql: `UPDATE board_requests SET detail = COALESCE(NULLIF(?, ''), detail), link_url = COALESCE(NULLIF(?, ''), link_url),
+              answer_in = COALESCE(NULLIF(?, ''), answer_in), answer_url = COALESCE(NULLIF(?, ''), answer_url)
+            WHERE id = ? AND user_id = ?`,
+      args: [detail, linkUrl, answerIn, answerUrl, str(same.id), userId],
+    });
+    return getRequest(userId, str(same.id));
+  }
   if (open.rows.length >= MAX_OPEN_REQUESTS) {
     throw new BoardError("Too many open requests. Answer or remove some first.", 429);
   }
 
   const id = crypto.randomUUID();
   await db.execute({
-    sql: `INSERT INTO board_requests (id, user_id, project_id, card_id, kind, title, detail, link_url, status, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
+    sql: `INSERT INTO board_requests (id, user_id, project_id, card_id, kind, title, detail, link_url, answer_in, answer_url, status, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
     args: [
       id, userId, projectId, card?.id || null, kind, title,
-      str(input.detail).trim().slice(0, 3000), cleanUrl(input.linkUrl), now,
+      detail, linkUrl, answerIn, answerUrl, now,
     ],
   });
   await log(userId, projectId, card?.id || null, actor,
@@ -492,8 +510,10 @@ export async function answerRequest(
   actor: Actor
 ): Promise<BoardRequest> {
   const req = await getRequest(userId, id);
+  // An answer given here would never reach a chat that does not read FlowCrisp
+  const answeredElsewhere = Boolean(req.answerIn || req.answerUrl);
   const allowed: RequestStatus[] =
-    actor === "user"
+    actor === "user" && !answeredElsewhere
       ? req.kind === "approval"
         ? ["approved", "changes", "dismissed"]
         : ["done", "dismissed"]

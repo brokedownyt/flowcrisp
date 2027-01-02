@@ -42,7 +42,7 @@ ${toolLines}
 - GET /v2/board?project=... (Content board: paused switch and the owner's instructions, cards, requests. Read it before any work; if paused is true, do nothing for that project)
 - POST /v2/board/cards (Add or update a card: project, externalKey, title, stage idea|script|making|review|scheduled|published, stageNote, notes, format, linkUrl, dueAt; happenedAt with a past date only for records brought over from another tool)
 - PATCH/DELETE /v2/board/cards/:id
-- GET/POST /v2/board/requests (Ask the owner for an approval or to-do: project or cardId, kind approval|todo, title, detail, linkUrl; only the owner answers, in the dashboard)
+- GET/POST /v2/board/requests (Ask the owner for an approval or to-do: project or cardId, kind approval|todo, title, detail, linkUrl; only the owner answers, in the dashboard. If you cannot read the answer here later, send answerIn (name) and answerUrl (link) of the chat where you wait for it. Asking again with the same title updates the open request)
 - DELETE /v2/board/requests/:id (Take back an open request that no longer needs an answer)
 - GET /v2/comments?action=posts|comments&accountId=...&postId=... (Instagram & Facebook Pages only)
 

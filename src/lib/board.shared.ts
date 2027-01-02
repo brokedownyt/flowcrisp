@@ -15,6 +15,10 @@ export const BOARD_STAGE_IDS = BOARD_STAGES.map((s) => s.id) as BoardStage[];
 export const BOARD_HAPPENED_AT_HELP =
   "When this really happened (ISO-8601, in the past). Only for records you bring over from another tool, so that the project's last work date stays true. Default: now.";
 
+export const BOARD_ANSWER_IN_HELP =
+  "Name of the chat where the owner has to answer. Send answerIn or answerUrl only if you cannot read the answer from FlowCrisp later: the request then shows that place instead of Approve or Done.";
+export const BOARD_ANSWER_URL_HELP = "Link to that chat, for the 'Answer in chat' button.";
+
 export const POSTING_GOALS = [
   { id: "daily", label: "Every day", days: 1 },
   { id: "3_per_week", label: "3 times a week", days: 7 / 3 },
@@ -58,6 +62,9 @@ export interface BoardRequest {
   title: string;
   detail: string;
   linkUrl: string;
+  /** Set when the one who asked cannot read answers here: the owner answers in that chat. */
+  answerIn: string;
+  answerUrl: string;
   status: RequestStatus;
   responseNote: string;
   createdAt: string;

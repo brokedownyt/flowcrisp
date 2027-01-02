@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getAllSettings } from "@/lib/settings";
-import { BOARD_HAPPENED_AT_HELP, BOARD_STAGE_IDS } from "@/lib/board.shared";
+import {
+  BOARD_ANSWER_IN_HELP,
+  BOARD_ANSWER_URL_HELP,
+  BOARD_HAPPENED_AT_HELP,
+  BOARD_STAGE_IDS,
+} from "@/lib/board.shared";
 
 export async function GET() {
   const settings = await getAllSettings();
@@ -292,6 +297,8 @@ export async function GET() {
                     title: { type: "string" },
                     detail: { type: "string" },
                     linkUrl: { type: "string" },
+                    answerIn: { type: "string", description: BOARD_ANSWER_IN_HELP },
+                    answerUrl: { type: "string", description: BOARD_ANSWER_URL_HELP },
                     happenedAt: { type: "string", format: "date-time", description: BOARD_HAPPENED_AT_HELP },
                   },
                 },
