@@ -62,7 +62,7 @@ export default function ChannelAlerts({
           <p className="text-2xs text-zinc-500">
             {attention.length === 0
               ? `All ${channels.length} channels are on track.`
-              : `${attention.length} of ${channels.length} channels need a look.`}
+              : `${attention.length} of ${channels.length} channels ${attention.length === 1 ? "needs" : "need"} a look.`}
           </p>
         </div>
         {channels.length > attention.length && (

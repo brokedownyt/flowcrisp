@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2);font-weight:200 800}
+@font-face{font-family:F;src:url(/node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2);font-weight:300 900}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#000;position:relative}canvas{position:absolute;inset:0;width:1080px;height:1920px}#ov{position:absolute;inset:0}
+</style><canvas id="c"></canvas><div id="ov"></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+const q=new URLSearchParams(location.search);const f=await import(`/films/${q.get("film")}/film.js`);
+window.film=await f.make(document.getElementById("c"),document.getElementById("ov"),q.get("lang")||"en");await document.fonts.load("800 90px B");await document.fonts.load("700 40px F");window.ready=true;
+</script>
