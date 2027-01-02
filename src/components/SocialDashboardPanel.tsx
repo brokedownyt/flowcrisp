@@ -69,6 +69,8 @@ interface YtChannelMetric {
   handle: string;
   subscribers: number;
   totalViews: number;
+  /** Set when YouTube could not be read, so the counts above are not real zeros. */
+  error?: string;
   videos: Array<{
     id: string;
     title: string;
@@ -307,6 +309,63 @@ function TopPostCard({ item, rank }: { item: TopPost; rank: number }) {
   );
 }
 
+/** One line per platform. YouTube counts stay per channel and are never summed. */
+function ProjectViews({
+  project,
+}: {
+  project: {
+    ytChannels: YtChannelMetric[];
+    igViews: number | null;
+    fbViews: number | null;
+  };
+}) {
+  const rows = [
+    ...project.ytChannels.filter((ch) => !ch.error).map((ch) => ({
+      key: ch.accountId,
+      platform: "youtube",
+      views: ch.totalViews || 0,
+      hint: `${ch.title}: lifetime views on YouTube`,
+    })),
+    ...(project.fbViews != null
+      ? [
+          {
+            key: "facebook",
+            platform: "facebook",
+            views: project.fbViews,
+            hint: "Views on recent Facebook posts",
+          },
+        ]
+      : []),
+    ...(project.igViews != null
+      ? [
+          {
+            key: "instagram",
+            platform: "instagram",
+            views: project.igViews,
+            hint: "Views on recent Instagram posts",
+          },
+        ]
+      : []),
+  ];
+  if (rows.length === 0) {
+    return <span className="text-2xs text-zinc-500">No views yet</span>;
+  }
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums">
+      {rows.map((row) => (
+        <span
+          key={row.key}
+          title={row.hint}
+          className="inline-flex items-baseline gap-1"
+        >
+          <span className="text-3xs text-zinc-500">{platShort(row.platform)}</span>
+          <span className="font-bold text-zinc-100">{vfmt(row.views)}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function SocialDashboardPanel({
   projects,
   accounts,
@@ -418,47 +477,35 @@ export default function SocialDashboardPanel({
     [posts]
   );
 
-  // Cross-platform live views breakdown (recent synced posts)
-  const platformTotals = useMemo(() => {
-    let ytViews = 0;
-    let ytLikes = 0;
-    let ytComments = 0;
-    let ytSubs = 0;
-    for (const ch of youtubeChannels) {
-      ytSubs += ch.subscribers || 0;
-      for (const v of ch.videos || []) {
-        ytViews += v.views || 0;
-        ytLikes += v.likes || 0;
-        ytComments += v.comments || 0;
-      }
-    }
-    let igViews = 0;
-    let igLikes = 0;
-    let igComments = 0;
-    let fbViews = 0;
-    let fbLikes = 0;
-    let fbComments = 0;
+  // Instagram and Facebook totals (recent synced posts). YouTube is never
+  // added in: its API policies do not allow summed or calculated numbers.
+  const metaTotals = useMemo(() => {
+    const ig = { views: 0, likes: 0, comments: 0 };
+    const fb = { views: 0, likes: 0, comments: 0 };
     for (const sa of socialAnalytics) {
-      if (sa.platform === "instagram") {
-        igViews += sa.totalViews || 0;
-        igLikes += sa.totalLikes || 0;
-        igComments += sa.totalComments || 0;
-      } else if (sa.platform === "facebook") {
-        fbViews += sa.totalViews || 0;
-        fbLikes += sa.totalLikes || 0;
-        fbComments += sa.totalComments || 0;
-      }
+      const bucket = sa.platform === "instagram" ? ig : fb;
+      bucket.views += sa.totalViews || 0;
+      bucket.likes += sa.totalLikes || 0;
+      bucket.comments += sa.totalComments || 0;
     }
-    const grandViews = ytViews + igViews + fbViews;
     return {
-      yt: { views: ytViews, likes: ytLikes, comments: ytComments, subs: ytSubs },
-      ig: { views: igViews, likes: igLikes, comments: igComments },
-      fb: { views: fbViews, likes: fbLikes, comments: fbComments },
-      grandViews,
-      grandLikes: ytLikes + igLikes + fbLikes,
-      grandComments: ytComments + igComments + fbComments,
+      ig,
+      fb,
+      views: ig.views + fb.views,
+      likes: ig.likes + fb.likes,
+      comments: ig.comments + fb.comments,
     };
-  }, [youtubeChannels, socialAnalytics]);
+  }, [socialAnalytics]);
+
+  // YouTube channels as YouTube reports them, most viewed first
+  const ytChannelsByViews = useMemo(
+    () =>
+      [...youtubeChannels].sort(
+        (a, b) => (b.totalViews || 0) - (a.totalViews || 0)
+      ),
+    [youtubeChannels]
+  );
+  const topYtChannel = ytChannelsByViews.find((ch) => !ch.error);
 
   // Top Performers / Viral Strip across YT + IG + FB (with thumbnails!)
   const viralGroups = useMemo(() => {
@@ -558,7 +605,8 @@ export default function SocialDashboardPanel({
       }
     };
     for (const ch of youtubeChannels) {
-      for (const v of ch.videos || []) track(`yt-${v.id}`, v.publishedAt, v.views);
+      // Uploads only: YouTube views are not added to the other platforms
+      for (const v of ch.videos || []) track(`yt-${v.id}`, v.publishedAt, 0);
     }
     for (const sa of socialAnalytics) {
       for (const p of sa.posts || [])
@@ -675,16 +723,12 @@ export default function SocialDashboardPanel({
             7 * 86400000
       ).length;
 
-      let ytViews = 0;
-      let ytSubs = 0;
+      const ytChannels: YtChannelMetric[] = [];
       let igViews: number | null = null;
       let fbViews: number | null = null;
       for (const a of g.accounts) {
         const yt = ytByAccId.get(a.id);
-        if (yt) {
-          ytViews += yt.totalViews || 0;
-          ytSubs += yt.subscribers || 0;
-        }
+        if (yt) ytChannels.push(yt);
         const sa = socByAccId.get(a.id);
         if (sa && sa.totalViews != null) {
           if (sa.platform === "instagram")
@@ -693,7 +737,6 @@ export default function SocialDashboardPanel({
             fbViews = (fbViews || 0) + sa.totalViews;
         }
       }
-      const combinedViews = ytViews + (igViews || 0) + (fbViews || 0);
 
       return {
         ...g,
@@ -704,19 +747,12 @@ export default function SocialDashboardPanel({
         schedCount,
         approvalCount,
         failCount,
-        ytViews,
-        ytSubs,
+        ytChannels,
         igViews,
         fbViews,
-        combinedViews,
       };
     });
   }, [projects, accounts, posts, projectById, ytByAccId, socByAccId, last7Keys]);
-
-  const maxProjectViews = useMemo(
-    () => Math.max(1, ...projectCards.map((p) => p.combinedViews)),
-    [projectCards]
-  );
 
   // "Uploaded" feed: one row per video, with every platform it went to
   const recentUploads = useMemo(() => {
@@ -906,25 +942,27 @@ export default function SocialDashboardPanel({
         <div className="relative mt-5 grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur">
             <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
-              <Eye className="h-3.5 w-3.5 text-indigo-400" /> Recent Live Views
+              <Eye className="h-3.5 w-3.5 shrink-0 text-indigo-400" /> Insta + FB Views
             </p>
             <p className="mt-1 text-2xl font-bold text-zinc-100 tabular-nums">
-              {vfmt(platformTotals.grandViews)}
+              {vfmt(metaTotals.views)}
             </p>
             <p className="mt-0.5 text-2xs text-zinc-500">
-              YT {vfmt(platformTotals.yt.views)} · FB {vfmt(platformTotals.fb.views)} · IG {vfmt(platformTotals.ig.views)}
+              Recent posts · {vfmt(metaTotals.likes)} likes
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur">
+          <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur min-w-0">
             <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
-              <Heart className="h-3.5 w-3.5 text-pink-400" /> Engagement (Recent)
+              <Play className="h-3.5 w-3.5 shrink-0 text-red-400" /> Top YT Channel
             </p>
-            <p className="mt-1 text-2xl font-bold text-pink-300 tabular-nums">
-              {vfmt(platformTotals.grandLikes)}
+            <p className="mt-1 text-2xl font-bold text-zinc-100 tabular-nums">
+              {topYtChannel ? vfmt(topYtChannel.totalViews || 0) : "–"}
             </p>
-            <p className="mt-0.5 text-2xs text-zinc-500">
-              Likes · {vfmt(platformTotals.grandComments)} comments
+            <p className="mt-0.5 text-2xs text-zinc-500 truncate">
+              {topYtChannel
+                ? `Lifetime views · ${topYtChannel.title}`
+                : "No channel data yet"}
             </p>
           </div>
 
@@ -1188,80 +1226,34 @@ export default function SocialDashboardPanel({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Platform Views Breakdown */}
         <div className="lg:col-span-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-indigo-400" />
-              Platform Reach Breakdown
+              Insta &amp; FB Views
             </h3>
             <span className="text-2xs text-zinc-400 tabular-nums">
-              {vfmt(platformTotals.grandViews)} total
+              {vfmt(metaTotals.views)} on recent posts
             </span>
-          </div>
-
-          {/* Stacked Bar */}
-          <div className="h-3 w-full rounded-full bg-zinc-950 overflow-hidden flex border border-zinc-800">
-            {platformTotals.grandViews > 0 ? (
-              <>
-                <div
-                  style={{
-                    width: `${(platformTotals.yt.views / platformTotals.grandViews) * 100}%`,
-                  }}
-                  className="bg-red-500 transition-all"
-                  title={`YouTube: ${platformTotals.yt.views.toLocaleString()}`}
-                />
-                <div
-                  style={{
-                    width: `${(platformTotals.fb.views / platformTotals.grandViews) * 100}%`,
-                  }}
-                  className="bg-blue-500 transition-all"
-                  title={`Facebook: ${platformTotals.fb.views.toLocaleString()}`}
-                />
-                <div
-                  style={{
-                    width: `${(platformTotals.ig.views / platformTotals.grandViews) * 100}%`,
-                  }}
-                  className="bg-pink-500 transition-all"
-                  title={`Instagram: ${platformTotals.ig.views.toLocaleString()}`}
-                />
-              </>
-            ) : (
-              <div className="w-full bg-zinc-850/60" />
-            )}
           </div>
 
           <div className="space-y-3">
             {[
               {
-                name: "YouTube",
-                short: "YT",
-                bar: "bg-red-500",
-                views: platformTotals.yt.views,
-                likes: platformTotals.yt.likes,
-                comments: platformTotals.yt.comments,
-                extra: `${vfmt(platformTotals.yt.subs)} subs`,
-              },
-              {
                 name: "Facebook",
-                short: "FB",
                 bar: "bg-blue-500",
-                views: platformTotals.fb.views,
-                likes: platformTotals.fb.likes,
-                comments: platformTotals.fb.comments,
+                ...metaTotals.fb,
                 extra: `${fbCount} pages`,
               },
               {
                 name: "Instagram",
-                short: "Insta",
                 bar: "bg-pink-500",
-                views: platformTotals.ig.views,
-                likes: platformTotals.ig.likes,
-                comments: platformTotals.ig.comments,
+                ...metaTotals.ig,
                 extra: `${igCount} accounts`,
               },
             ].map((row) => {
               const pct =
-                platformTotals.grandViews > 0
-                  ? Math.round((row.views / platformTotals.grandViews) * 100)
+                metaTotals.views > 0
+                  ? Math.round((row.views / metaTotals.views) * 100)
                   : 0;
               return (
                 <div key={row.name} className="space-y-1">
@@ -1294,6 +1286,53 @@ export default function SocialDashboardPanel({
               );
             })}
           </div>
+
+          <div className="space-y-2 border-t border-zinc-800 pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
+                <Play className="h-4 w-4 text-red-400" />
+                YouTube Channels
+              </h3>
+              <span className="text-2xs text-zinc-400">Lifetime views</span>
+            </div>
+            {ytChannelsByViews.length === 0 ? (
+              <p className="text-xs text-zinc-500">
+                {ytCount > 0
+                  ? "Click Refresh Live to load your channels."
+                  : "No YouTube channel connected yet."}
+              </p>
+            ) : (
+              <ul className="max-h-44 overflow-y-auto divide-y divide-zinc-800/70">
+                {ytChannelsByViews.map((ch) => (
+                  <li
+                    key={ch.accountId}
+                    className="flex items-center justify-between gap-3 py-1.5 text-xs"
+                  >
+                    <span className="min-w-0 truncate font-semibold text-zinc-200">
+                      {ch.title}
+                    </span>
+                    {ch.error ? (
+                      <span
+                        title={ch.error}
+                        className="shrink-0 text-2xs text-amber-300"
+                      >
+                        Could not load
+                      </span>
+                    ) : (
+                      <span className="shrink-0 tabular-nums">
+                        <span className="text-3xs text-zinc-500">
+                          {vfmt(ch.subscribers || 0)} subs
+                        </span>{" "}
+                        <span className="ml-1.5 font-bold text-zinc-100">
+                          {vfmt(ch.totalViews || 0)}
+                        </span>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
         {/* 14-Day Posting & Views Activity Bar Chart */}
@@ -1305,8 +1344,8 @@ export default function SocialDashboardPanel({
               </h3>
               <p className="text-2xs text-zinc-400">
                 {hoveredDay != null && daily14[hoveredDay]
-                  ? `${daily14[hoveredDay].label}: ${daily14[hoveredDay].uploads} upload(s) · ${vfmt(daily14[hoveredDay].views)} views`
-                  : `${total14Uploads} uploads · ${vfmt(total14Views)} views in last 14 days`}
+                  ? `${daily14[hoveredDay].label}: ${daily14[hoveredDay].uploads} upload(s) · ${vfmt(daily14[hoveredDay].views)} Insta + FB views`
+                  : `${total14Uploads} uploads · ${vfmt(total14Views)} Insta + FB views in last 14 days`}
               </p>
             </div>
             <span className="text-3xs text-zinc-500">
@@ -1406,9 +1445,6 @@ export default function SocialDashboardPanel({
                     : pc.gapDays < 4
                     ? "text-amber-300"
                     : "text-red-400";
-                const barW = Math.round(
-                  (pc.combinedViews / maxProjectViews) * 100
-                );
                 return (
                   <div key={pc.id} className="p-3.5 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
@@ -1421,9 +1457,9 @@ export default function SocialDashboardPanel({
                           <p className="text-sm font-bold text-zinc-100 truncate">
                             {pc.name}
                           </p>
-                          {pc.ytSubs > 0 && (
+                          {pc.ytChannels.length === 1 && !pc.ytChannels[0].error && (
                             <p className="text-3xs text-zinc-500">
-                              {vfmt(pc.ytSubs)} subs
+                              {vfmt(pc.ytChannels[0].subscribers || 0)} subs
                             </p>
                           )}
                         </div>
@@ -1458,31 +1494,7 @@ export default function SocialDashboardPanel({
                       </div>
                     </div>
 
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between text-xs tabular-nums">
-                        <span className="inline-flex items-center gap-1 font-bold text-zinc-100">
-                          {vfmt(pc.combinedViews)}
-                          <Eye className="h-3 w-3 text-zinc-400" />
-                        </span>
-                        <span className="text-2xs text-zinc-400">
-                          {[
-                            pc.ytViews > 0 ? `YT ${vfmt(pc.ytViews)}` : "",
-                            pc.fbViews != null ? `FB ${vfmt(pc.fbViews)}` : "",
-                            pc.igViews != null ? `IG ${vfmt(pc.igViews)}` : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ") || "No views yet"}
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-zinc-950 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-indigo-500"
-                          style={{
-                            width: `${Math.max(barW, pc.combinedViews > 0 ? 4 : 0)}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
+                    <ProjectViews project={pc} />
 
                     <div className="flex items-center justify-between gap-2 text-2xs">
                       <div className="truncate">
@@ -1529,7 +1541,7 @@ export default function SocialDashboardPanel({
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Project / Brand</th>
                   <th className="px-3 py-2.5 font-semibold">Platforms</th>
-                  <th className="px-3 py-2.5 font-semibold">Live Views</th>
+                  <th className="px-3 py-2.5 font-semibold">Views by Platform</th>
                   <th className="px-3 py-2.5 font-semibold">7-Day Streak</th>
                   <th className="px-3 py-2.5 font-semibold">Last Upload</th>
                   <th className="px-3 py-2.5 font-semibold">Next Scheduled</th>
@@ -1546,9 +1558,6 @@ export default function SocialDashboardPanel({
                       : pc.gapDays < 4
                       ? "text-amber-300"
                       : "text-red-400";
-                  const barW = Math.round(
-                    (pc.combinedViews / maxProjectViews) * 100
-                  );
                   return (
                     <tr
                       key={pc.id}
@@ -1564,9 +1573,9 @@ export default function SocialDashboardPanel({
                             <p className="font-bold text-zinc-100 truncate max-w-[170px]">
                               {pc.name}
                             </p>
-                            {pc.ytSubs > 0 && (
+                            {pc.ytChannels.length === 1 && !pc.ytChannels[0].error && (
                               <p className="text-3xs text-zinc-500">
-                                {vfmt(pc.ytSubs)} subs
+                                {vfmt(pc.ytChannels[0].subscribers || 0)} subs
                               </p>
                             )}
                           </div>
@@ -1588,29 +1597,7 @@ export default function SocialDashboardPanel({
                         </div>
                       </td>
                       <td className="px-3 py-3">
-                        <div className="space-y-1 min-w-[130px]">
-                          <div className="flex items-center gap-1.5 tabular-nums">
-                            <span className="font-bold text-zinc-100">
-                              {vfmt(pc.combinedViews)}
-                            </span>
-                            <Eye className="h-3 w-3 text-zinc-400" />
-                            <span className="text-3xs text-zinc-500">
-                              {[
-                                pc.ytViews > 0 ? `YT ${vfmt(pc.ytViews)}` : "",
-                                pc.fbViews != null ? `FB ${vfmt(pc.fbViews)}` : "",
-                                pc.igViews != null ? `IG ${vfmt(pc.igViews)}` : "",
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-28 rounded-full bg-zinc-950 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-indigo-500"
-                              style={{ width: `${Math.max(barW, pc.combinedViews > 0 ? 4 : 0)}%` }}
-                            />
-                          </div>
-                        </div>
+                        <ProjectViews project={pc} />
                       </td>
                       <td className="px-3 py-3">
                         <div

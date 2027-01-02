@@ -614,7 +614,6 @@ export default function DashboardClient() {
       subscribers: number;
       totalViews: number;
       videoCount: number;
-      avgEngagementRate: number;
       analytics28d?: {
         views28d: number;
         watchHours28d: number;
@@ -631,7 +630,6 @@ export default function DashboardClient() {
         views: number;
         likes: number;
         comments: number;
-        engagementRate: number;
         tags: string[];
         url: string;
       }>;
@@ -3753,6 +3751,11 @@ export default function DashboardClient() {
         {/* ANALYTICS & SEO */}
         {activeTab === "analytics" && (() => {
           const activeChannel = analyticsChannels[selectedAnalyticsIdx] || null;
+          const latestUpload = (activeChannel?.videos || [])
+            .map((v) => v.publishedAt)
+            .filter(Boolean)
+            .sort()
+            .pop();
           const cleanTopic = seoInput.trim();
           const words = cleanTopic
             .toLowerCase()
@@ -3918,12 +3921,17 @@ export default function DashboardClient() {
                           </p>
                         </div>
                         <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
-                          <p className="text-xs text-zinc-400">Avg Engagement Rate</p>
+                          <p className="text-xs text-zinc-400">Latest Upload</p>
                           <p className="mt-1 text-2xl font-bold text-amber-300">
-                            {activeChannel.avgEngagementRate}%
+                            {latestUpload
+                              ? new Date(latestUpload).toLocaleDateString(
+                                  undefined,
+                                  { day: "numeric", month: "short" }
+                                )
+                              : "None yet"}
                           </p>
                           <p className="mt-0.5 text-2xs text-zinc-500">
-                            (Likes + Comments) / Views
+                            Newest video on the channel
                           </p>
                         </div>
                       </div>
@@ -4037,12 +4045,6 @@ export default function DashboardClient() {
                                       {v.comments.toLocaleString()}
                                     </p>
                                     <p className="text-3xs text-zinc-500">Comments</p>
-                                  </div>
-                                  <div className="text-right">
-                                    <p className="font-semibold text-amber-300">
-                                      {v.engagementRate}%
-                                    </p>
-                                    <p className="text-3xs text-zinc-500">Eng.</p>
                                   </div>
                                   <a
                                     href={v.url}
