@@ -11,6 +11,10 @@ export const BOARD_STAGES = [
 export type BoardStage = (typeof BOARD_STAGES)[number]["id"];
 export const BOARD_STAGE_IDS = BOARD_STAGES.map((s) => s.id) as BoardStage[];
 
+/** API help text for the optional date of an imported card or request. */
+export const BOARD_HAPPENED_AT_HELP =
+  "When this really happened (ISO-8601, in the past). Only for records you bring over from another tool, so that the project's last work date stays true. Default: now.";
+
 export const POSTING_GOALS = [
   { id: "daily", label: "Every day", days: 1 },
   { id: "3_per_week", label: "3 times a week", days: 7 / 3 },

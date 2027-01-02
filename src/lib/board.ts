@@ -56,6 +56,13 @@ function cleanDate(v: unknown): string | null {
   return d.toISOString();
 }
 
+/** When work really happened, for records brought over from another tool. Never in the future. */
+function workTime(v: unknown): string {
+  const now = new Date().toISOString();
+  const at = cleanDate(v);
+  return at && at < now ? at : now;
+}
+
 function cleanStage(v: unknown): BoardStage {
   const s = str(v).trim().toLowerCase() as BoardStage;
   if (!BOARD_STAGE_IDS.includes(s)) {
@@ -149,19 +156,19 @@ async function log(
   projectId: string,
   cardId: string | null,
   actor: Actor,
-  text: string
+  text: string,
+  at = new Date().toISOString()
 ) {
   const db = await ensureDb();
-  const now = new Date().toISOString();
   await db.execute({
     sql: `INSERT INTO board_activity (id, user_id, project_id, card_id, actor, text, created_at)
           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    args: [crypto.randomUUID(), userId, projectId, cardId, actor, text.slice(0, 300), now],
+    args: [crypto.randomUUID(), userId, projectId, cardId, actor, text.slice(0, 300), at],
   });
   if (actor !== "system") {
     await db.execute({
-      sql: "UPDATE social_projects SET last_work_at = ? WHERE id = ? AND user_id = ?",
-      args: [now, projectId, userId],
+      sql: "UPDATE social_projects SET last_work_at = ? WHERE id = ? AND user_id = ? AND COALESCE(last_work_at, '') < ?",
+      args: [at, projectId, userId, at],
     });
   }
 }
@@ -183,6 +190,7 @@ export interface CardInput {
   format?: unknown;
   linkUrl?: unknown;
   dueAt?: unknown;
+  happenedAt?: unknown;
 }
 
 /** Creates a card, or updates the one named by `cardId` or by `project` + `externalKey`. */
@@ -192,7 +200,7 @@ export async function saveCard(
   actor: Actor
 ): Promise<{ card: BoardCard; created: boolean }> {
   const db = await ensureDb();
-  const now = new Date().toISOString();
+  const now = workTime(input.happenedAt);
   const externalKey = str(input.externalKey).trim().slice(0, 120) || null;
 
   let existing: BoardCard | null = null;
@@ -261,7 +269,7 @@ export async function saveCard(
       : next.stageNote && next.stageNote !== existing.stageNote
         ? `"${next.title}": ${next.stageNote}`
         : `Updated "${next.title}"`;
-    await log(userId, projectId, existing.id, actor, text);
+    await log(userId, projectId, existing.id, actor, text, now);
     return { card: await getCard(userId, existing.id), created: false };
   }
 
@@ -282,7 +290,7 @@ export async function saveCard(
       next.notes, next.format, next.linkUrl, next.dueAt, publishedAt, now, now,
     ],
   });
-  await log(userId, projectId, id, actor, `Added "${next.title}" to ${stageLabel(next.stage)}`);
+  await log(userId, projectId, id, actor, `Added "${next.title}" to ${stageLabel(next.stage)}`, now);
   return { card: await getCard(userId, id), created: true };
 }
 
@@ -393,9 +401,11 @@ export async function createRequest(
     title?: unknown;
     detail?: unknown;
     linkUrl?: unknown;
+    happenedAt?: unknown;
   },
   actor: Actor
 ): Promise<BoardRequest> {
+  const now = workTime(input.happenedAt);
   const card = input.cardId ? await getCard(userId, str(input.cardId)) : null;
   const projectId = card ? card.projectId : await requireProject(userId, input.project);
   const title = str(input.title).trim().slice(0, 200);
@@ -428,11 +438,11 @@ export async function createRequest(
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
     args: [
       id, userId, projectId, card?.id || null, kind, title,
-      str(input.detail).trim().slice(0, 3000), cleanUrl(input.linkUrl), new Date().toISOString(),
+      str(input.detail).trim().slice(0, 3000), cleanUrl(input.linkUrl), now,
     ],
   });
   await log(userId, projectId, card?.id || null, actor,
-    kind === "approval" ? `Asked for approval: ${title}` : `Added a to-do: ${title}`);
+    kind === "approval" ? `Asked for approval: ${title}` : `Added a to-do: ${title}`, now);
   return getRequest(userId, id);
 }
 
