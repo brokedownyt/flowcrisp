@@ -49,6 +49,7 @@ export function CompactPicker({
   last,
   onNew,
   showNote = true,
+  keepOrder = false,
   disabled,
   id,
   className = "",
@@ -68,6 +69,8 @@ export function CompactPicker({
   onNew?: { label: string; run: () => void };
   /** Show the note of the chosen row on the button too. */
   showNote?: boolean;
+  /** Keep the given order instead of A to Z, for a short list with its own order. */
+  keepOrder?: boolean;
   disabled?: boolean;
   id?: string;
   className?: string;
@@ -80,9 +83,9 @@ export function CompactPicker({
 
   const long = items.length > LONG_LIST;
   const q = query.trim().toLowerCase();
-  const sorted = [...items].sort((a, b) =>
-    a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true })
-  );
+  const sorted = keepOrder
+    ? items
+    : [...items].sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true }));
   const found = q ? sorted.filter((r) => r.label.toLowerCase().includes(q)) : sorted;
   const two = long && found.length > 1;
   const current = [first, ...sorted, last].find((r) => r?.value === value);

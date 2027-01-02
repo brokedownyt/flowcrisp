@@ -124,6 +124,14 @@ select {
   }
 }
 
+/* Rows that scroll sideways on phones */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Dark panels (footer, closing CTA, code, phone mockups) */
 @utility on-ink {
   --color-zinc-950: #17140f;

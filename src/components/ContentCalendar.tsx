@@ -1,8 +1,9 @@
 "use client";
 
+import { CompactPicker } from "@/components/CompactPicker";
+import { ScreenHead } from "@/components/ScreenParts";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -362,7 +363,7 @@ export default function ContentCalendar({
         title={`${label}\n${g.items
           .map((i) => `${PLATFORM_PILL[i.platform]?.short || i.platform} @${i.accountUsername}`)
           .join(", ")}`}
-        className={`cursor-pointer rounded-md border px-1.5 py-1 text-2xs leading-tight transition hover:brightness-125 ${
+        className={`cursor-pointer rounded-md border px-1 py-0.5 text-2xs leading-tight sm:px-1.5 sm:py-1 transition hover:brightness-125 ${
           st.bar
         } ${draggable ? "active:cursor-grabbing" : ""} ${isDragging ? "opacity-40" : ""}`}
       >
@@ -390,8 +391,8 @@ export default function ContentCalendar({
             )}
           </div>
         )}
-        <div className="flex items-center gap-1">
-          {draggable && <GripVertical className="h-2.5 w-2.5 shrink-0 opacity-50" />}
+        <div className={`items-center gap-1 ${withThumb ? "flex" : "hidden sm:flex"}`}>
+          {draggable && <GripVertical className="hidden h-2.5 w-2.5 shrink-0 opacity-50 sm:block" />}
           {proj && (
             <span
               className="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -402,7 +403,7 @@ export default function ContentCalendar({
           <span className="shrink-0 font-semibold">{fmtTime(g.date)}</span>
           <span className="truncate">{label}</span>
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-1">
+        <div className={`flex flex-wrap items-center gap-0.5 sm:mt-1 sm:gap-1 ${withThumb ? "mt-1" : ""}`}>
           {g.items.map((i) => {
             const p = PLATFORM_PILL[i.platform] || {
               short: i.platform.slice(0, 2).toUpperCase(),
@@ -411,14 +412,14 @@ export default function ContentCalendar({
             return (
               <span
                 key={i.id}
-                className={`rounded border px-1 py-0 text-3xs font-bold ${p.cls}`}
+                className={`rounded border px-0.5 py-0 text-3xs font-bold sm:px-1 ${p.cls}`}
               >
                 {p.short}
               </span>
             );
           })}
           {!withThumb && video && (
-            <Film className="ml-auto h-2.5 w-2.5 shrink-0 opacity-70" />
+            <Film className="ml-auto hidden h-2.5 w-2.5 shrink-0 opacity-70 sm:block" />
           )}
         </div>
       </div>
@@ -427,38 +428,39 @@ export default function ContentCalendar({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold text-zinc-100 flex items-center gap-2">
-            <CalendarDays className="h-6 w-6 text-indigo-400" />
-            Content Calendar
-          </h2>
-          <p className="text-sm text-zinc-400">
-            Drag &amp; drop scheduled posts onto another day to reschedule. Time of day and linked platforms stay synced.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select
+      <ScreenHead
+        title="Content Calendar"
+        text="Drag a scheduled post to another day to move it. Its time and platforms stay the same."
+      >
+          <CompactPicker
+            label="Platform"
+            noun="platforms"
+            keepOrder
+            items={[
+              { value: "all", label: "All platforms" },
+              { value: "instagram", label: "Instagram" },
+              { value: "facebook", label: "Facebook" },
+              { value: "youtube", label: "YouTube" },
+            ]}
             value={platformFilter}
-            onChange={(e) => setPlatformFilter(e.target.value)}
-            className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200"
-          >
-            <option value="all">All platforms</option>
-            <option value="instagram">Instagram</option>
-            <option value="facebook">Facebook</option>
-            <option value="youtube">YouTube</option>
-          </select>
-          <select
+            onChange={setPlatformFilter}
+            className="flex-1 px-2.5 py-1.5 text-xs sm:flex-none"
+          />
+          <CompactPicker
+            label="Status"
+            noun="statuses"
+            keepOrder
+            items={[
+              { value: "all", label: "All statuses" },
+              { value: "scheduled", label: "Scheduled" },
+              { value: "published", label: "Published" },
+              { value: "pending_approval", label: "Pending approval" },
+              { value: "failed", label: "Failed" },
+            ]}
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200"
-          >
-            <option value="all">All statuses</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="published">Published</option>
-            <option value="pending_approval">Pending approval</option>
-            <option value="failed">Failed</option>
-          </select>
+            onChange={setStatusFilter}
+            className="flex-1 px-2.5 py-1.5 text-xs sm:flex-none"
+          />
           <div className="flex overflow-hidden rounded-lg border border-zinc-800">
             {(["month", "week"] as const).map((v) => (
               <button
@@ -475,10 +477,9 @@ export default function ContentCalendar({
               </button>
             ))}
           </div>
-        </div>
-      </div>
+      </ScreenHead>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -503,10 +504,10 @@ export default function ContentCalendar({
           >
             Today
           </button>
-          <span className="ml-2 text-lg font-semibold text-zinc-100">{title}</span>
+          <span className="ml-1 text-sm font-bold text-zinc-100 sm:ml-2 sm:text-lg">{title}</span>
           {loading && <span className="text-xs text-zinc-500">Loading…</span>}
         </div>
-        <div className="flex flex-wrap gap-3 text-xs">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-2xs sm:text-xs">
           <span className="text-amber-300">● {summary.scheduled} scheduled</span>
           <span className="text-emerald-300">● {summary.published} published</span>
           <span className="text-blue-300">● {summary.pending_approval} pending</span>
@@ -515,18 +516,21 @@ export default function ContentCalendar({
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/40">
-        <div className="min-w-[720px]">
-          <div className="grid grid-cols-7 border-b border-zinc-800 bg-zinc-900/80">
+        <div className="sm:min-w-[720px]">
+          {/* Phones: the month as small marks, the week as a list of days */}
+          <div
+            className={`grid-cols-7 border-b border-zinc-800 bg-zinc-900/80 ${view === "week" ? "hidden sm:grid" : "grid"}`}
+          >
             {DAY_NAMES.map((d) => (
               <div
                 key={d}
-                className="px-2 py-2 text-center text-2xs font-semibold uppercase tracking-wide text-zinc-400"
+                className="py-1.5 text-center text-3xs font-semibold text-zinc-500 sm:px-2 sm:py-2 sm:text-2xs"
               >
                 {d}
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7">
+          <div className={`grid sm:grid-cols-7 ${view === "week" ? "grid-cols-1" : "grid-cols-7"}`}>
             {days.map((d) => {
               const k = dayKey(d);
               const list = byDay.get(k) || [];
@@ -548,8 +552,8 @@ export default function ContentCalendar({
                     e.preventDefault();
                     handleDrop(d);
                   }}
-                  className={`group relative border-b border-r border-zinc-800/70 p-1.5 transition ${
-                    view === "week" ? "min-h-[340px]" : "min-h-[118px]"
+                  className={`group relative min-w-0 border-b border-r border-zinc-800/70 p-1 transition sm:p-1.5 ${
+                    view === "week" ? "sm:min-h-[340px]" : "min-h-16 sm:min-h-[118px]"
                   } ${inMonth ? "" : "bg-zinc-950/50 opacity-60"} ${
                     overDay === k ? "bg-indigo-500/10 ring-1 ring-inset ring-indigo-500/50" : ""
                   }`}
@@ -561,6 +565,11 @@ export default function ContentCalendar({
                       }`}
                     >
                       {d.getDate()}
+                      {view === "week" && (
+                        <span className="pl-1 sm:hidden">
+                          {d.toLocaleDateString(undefined, { weekday: "short" })}
+                        </span>
+                      )}
                     </span>
                     {!isPast && (
                       <button

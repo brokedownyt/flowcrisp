@@ -25,7 +25,6 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
-  Sparkles,
   LogOut,
   X,
   ChevronRight,
@@ -33,7 +32,6 @@ import {
   KeyRound,
   BarChart3,
   TrendingUp,
-  Layers,
   MessageSquare,
   MessageCircle,
   Menu,
@@ -59,6 +57,7 @@ import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 import CommentsReader from "@/components/CommentsReader";
 import IgMessagesPanel from "@/components/IgMessagesPanel";
 import PublishedPostCard from "@/components/PublishedPostCard";
+import { ChipRow, MediaRow, ScreenHead, shortCount, shortWhen, StatStrip } from "@/components/ScreenParts";
 import { CompactPicker, ProjectPicker, platformTag } from "@/components/CompactPicker";
 import { groupUploads, postUrlKey } from "@/lib/uploadGroups";
 import SocialDashboardPanel from "@/components/SocialDashboardPanel";
@@ -131,6 +130,9 @@ interface UsageInfo {
   canAddAccount: boolean;
   canCreatePost: boolean;
 }
+
+const shortDay = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
 function formatConnectTime(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {
@@ -678,6 +680,7 @@ export default function DashboardClient() {
   const [analyticsSocialId, setAnalyticsSocialId] = useState("");
   const [seoInput, setSeoInput] = useState("");
 
+  const [allTargets, setAllTargets] = useState(false);
   const [queueFilter, setQueueFilter] = useState<string>("all");
   const [showBulkReschedule, setShowBulkReschedule] = useState(false);
   const [showConnectModal, setShowConnectModal] = useState(false);
@@ -1848,7 +1851,7 @@ export default function DashboardClient() {
 
         {/* FLOWCRISP SOCIAL PROJECT SWITCHER (Navigation lives cleanly in the left sidebar) */}
         {isSocialActive && (
-          <div className="mb-4 space-y-2.5 border-b border-zinc-800/80 pb-3">
+          <div className="mb-3 space-y-2.5 sm:mb-4 sm:border-b sm:border-zinc-800/80 sm:pb-3">
             <div className="flex items-center justify-between gap-3">
               <div className="hidden items-center gap-2.5 sm:flex">
                 <Send className="h-4 w-4 text-indigo-400" />
@@ -1989,40 +1992,29 @@ export default function DashboardClient() {
 
         {/* OVERVIEW */}
         {activeTab === "overview" && (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-bold text-zinc-100">Overview</h2>
-                <p className="text-sm text-zinc-400">
-                  Manage your social automation from here or let your AI control
-                  it via MCP.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  onClick={() => setShowConnectModal(true)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 text-sm font-medium text-indigo-200 hover:bg-indigo-500/25 transition"
-                >
-                  <Plus className="h-4 w-4" /> Connect Account
-                </button>
-                <button
-                  onClick={handleRunScheduler}
-                  disabled={runningCron}
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-850 px-3.5 py-2 text-sm font-medium text-zinc-100 hover:bg-zinc-700 disabled:opacity-50"
-                >
-                  <RefreshCw
-                    className={`h-4 w-4 ${runningCron ? "animate-spin" : ""}`}
-                  />
-                  Run Scheduler
-                </button>
-                <button
-                  onClick={() => selectTab("compose")}
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-                >
-                  <Plus className="h-4 w-4" /> New Post
-                </button>
-              </div>
-            </div>
+          <div className="space-y-4 sm:space-y-5">
+            <ScreenHead title="Overview" text="Run your channels from here, or let your AI do it.">
+              <button
+                onClick={() => selectTab("compose")}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 sm:flex-none"
+              >
+                <Plus className="h-3.5 w-3.5" /> New post
+              </button>
+              <button
+                onClick={() => setShowConnectModal(true)}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-850 sm:flex-none"
+              >
+                <Users className="h-3.5 w-3.5" /> Connect
+              </button>
+              <button
+                onClick={handleRunScheduler}
+                disabled={runningCron}
+                title="Publish the posts that are due now"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-850 disabled:opacity-50 sm:flex-none"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${runningCron ? "animate-spin" : ""}`} /> Scheduler
+              </button>
+            </ScreenHead>
 
             {PUBLIC_BETA_FREE_MODE && user?.plan === "free" && (
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/8 p-4 flex flex-wrap items-center justify-between gap-3">
@@ -2142,186 +2134,65 @@ export default function DashboardClient() {
               const pendingApprovalCount = posts.filter(
                 (p) => p.status === "pending_approval"
               ).length;
-              const stats = [
-                {
-                  label: "Pending Approval",
-                  value: pendingApprovalCount,
-                  accent:
-                    pendingApprovalCount > 0
-                      ? "text-indigo-400"
-                      : "text-zinc-400",
-                  highlight: pendingApprovalCount > 0,
-                  sub: pendingApprovalCount > 0 ? "Tap to Review →" : undefined,
-                  onClick: () => {
-                    setQueueFilter("pending_approval");
-                    selectTab("queue");
-                  },
-                },
-                {
-                  label: "Connected Accounts",
-                  value: accounts.length,
-                  accent: "text-indigo-400",
-                  highlight: false,
-                  onClick: () => selectTab("accounts"),
-                },
-                {
-                  label: "Scheduled",
-                  value: scheduledCount,
-                  accent: "text-amber-400",
-                  highlight: false,
-                  onClick: () => {
-                    setQueueFilter("scheduled");
-                    selectTab("queue");
-                  },
-                },
-                {
-                  label: "Published",
-                  value: publishedCount,
-                  accent: "text-emerald-400",
-                  highlight: false,
-                  onClick: () => {
-                    setQueueFilter("published");
-                    selectTab("queue");
-                  },
-                },
-                {
-                  label: "Failed",
-                  value: failedCount,
-                  accent: "text-rose-400",
-                  highlight: false,
-                  onClick: () => {
-                    setQueueFilter("failed");
-                    selectTab("queue");
-                  },
-                },
-              ];
+              const openQueue = (filter: string) => () => {
+                setQueueFilter(filter);
+                selectTab("queue");
+              };
+              const shown = (n: number) => (loading ? "–" : n);
               return (
-                <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-                  {stats.map((stat) => (
-                    <button
-                      type="button"
-                      key={stat.label}
-                      onClick={stat.onClick}
-                      className={`text-left rounded-xl border p-5 transition hover:border-indigo-500/50 ${
-                        stat.highlight
-                          ? "col-span-2 lg:col-span-1 border-indigo-500/50 bg-indigo-500/10"
-                          : "border-zinc-800 bg-zinc-900/60"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-medium text-zinc-400">
-                          {stat.label}
-                        </p>
-                        {stat.highlight && (
-                          <span className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse" />
-                        )}
-                      </div>
-                      <p className={`mt-2 text-3xl font-bold ${stat.accent}`}>
-                        {loading ? "—" : stat.value}
-                      </p>
-                      {stat.sub && (
-                        <p className="mt-1 text-2xs font-semibold text-indigo-300">
-                          {stat.sub}
-                        </p>
-                      )}
-                    </button>
-                  ))}
-                </div>
+                <StatStrip
+                  items={[
+                    {
+                      label: "To approve",
+                      value: shown(pendingApprovalCount),
+                      tone: pendingApprovalCount > 0 ? "text-sky-300" : undefined,
+                      onClick: openQueue("pending_approval"),
+                    },
+                    { label: "Scheduled", value: shown(scheduledCount), onClick: openQueue("scheduled") },
+                    { label: "Published", value: shown(publishedCount), onClick: openQueue("published") },
+                    {
+                      label: "Failed",
+                      value: shown(failedCount),
+                      tone: failedCount > 0 ? "text-rose-400" : undefined,
+                      onClick: openQueue("failed"),
+                    },
+                    { label: "Accounts", value: shown(accounts.length), onClick: () => selectTab("accounts") },
+                  ]}
+                />
               );
             })()}
 
-            {/* FlowCrisp Suite — Live Apps & Tools Launcher */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 flex flex-col justify-between gap-3">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-300">
-                      <Send className="h-3.5 w-3.5" /> FlowCrisp Social
-                    </span>
-                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-3xs font-semibold text-emerald-300">
-                      LIVE
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs text-zinc-400">
-                    Schedule &amp; publish Reels, Shorts &amp; Posts to Instagram, Facebook Pages, and YouTube (Web Dashboard).
-                  </p>
-                </div>
+            {/* Where to go next */}
+            <div className="grid gap-px overflow-hidden rounded-xl border border-zinc-800 bg-zinc-800 md:grid-cols-2">
+              {(
+                [
+                  ["social-dashboard", "Social", "Reels, Shorts and posts for Instagram, Facebook and YouTube", Send],
+                  ["whatsapp", "WhatsApp", "Official Cloud API: chats, broadcasts and AI bot, 0% markup", MessageCircle],
+                  ["analytics", "YouTube Explorer", "Search videos and channels with official YouTube numbers", TrendingUp],
+                  ["ai", "Connect your AI", "Claude, ChatGPT, Cursor or n8n can run FlowCrisp for you", Bot],
+                ] as const
+              ).map(([tab, name, about, Icon]) => (
                 <button
-                  onClick={() => selectTab("social-dashboard")}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-300 hover:text-indigo-200"
+                  key={tab}
+                  type="button"
+                  onClick={() => selectTab(tab)}
+                  className="flex min-w-0 items-center gap-3 bg-zinc-900 px-3 py-2.5 text-left transition hover:bg-zinc-850 sm:px-4 sm:py-3"
                 >
-                  Open Social Dashboard <ChevronRight className="h-3.5 w-3.5" />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-850 text-indigo-300">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold text-zinc-100">{name}</span>
+                    <span className="block truncate text-2xs text-zinc-500">{about}</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500" />
                 </button>
-              </div>
-
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 flex flex-col justify-between gap-3">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
-                      <MessageCircle className="h-3.5 w-3.5" /> FlowCrisp WhatsApp
-                    </span>
-                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-3xs font-semibold text-emerald-300">
-                      LIVE
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs text-zinc-400">
-                    Official Meta WhatsApp Cloud API v27.0 + Coexistence with 0% Meta markup, 2-way chat, broadcasts &amp; AI bot.
-                  </p>
-                </div>
-                <button
-                  onClick={() => selectTab("whatsapp")}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200"
-                >
-                  Open WhatsApp Studio <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 flex flex-col justify-between gap-3">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
-                      <TrendingUp className="h-3.5 w-3.5" /> YouTube Explorer
-                    </span>
-                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-3xs font-semibold text-emerald-300">
-                      LIVE
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs text-zinc-400">
-                    Search videos, view official YouTube Data API v3 statistics (views, likes, comments, subscribers), and inspect channels.
-                  </p>
-                </div>
-                <button
-                  onClick={() => selectTab("analytics")}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:text-amber-200"
-                >
-                  Open YouTube Explorer <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* AI Control Banner */}
-            <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-5 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h3 className="text-sm font-semibold text-indigo-300 flex items-center gap-2">
-                  <Bot className="h-4 w-4" />
-                  Control FlowCrisp Social from Claude, ChatGPT, Cursor or Antigravity
-                </h3>
-                <p className="mt-1 text-xs text-zinc-400">
-                  MCP Endpoint: <code className="text-indigo-300">{baseUrl}/api/mcp</code>{" "}
-                  • OpenAPI: <code className="text-indigo-300">{baseUrl}/api/openapi.json</code>
-                </p>
-              </div>
-              <button
-                onClick={() => selectTab("ai")}
-                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-              >
-                Copy AI Setup Config →
-              </button>
+              ))}
             </div>
 
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
-              <div className="border-b border-zinc-800 px-5 py-3.5 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-zinc-100">Recent Activity</h3>
+              <div className="border-b border-zinc-800 px-3 py-2.5 sm:px-4 flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-zinc-100">Recent activity</h3>
                 <button
                   onClick={() => selectTab("queue")}
                   className="text-xs text-indigo-400 hover:text-indigo-300"
@@ -2337,27 +2208,17 @@ export default function DashboardClient() {
               ) : (
                 <div className="divide-y divide-zinc-800/80">
                   {posts.slice(0, 6).map((post) => (
-                    <div
-                      key={post.id}
-                      className="flex flex-col gap-1.5 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
-                    >
-                      <div className="min-w-0 sm:flex-1">
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <PlatformBadge platform={post.platform} />
-                          <span className="text-xs font-medium text-zinc-300">
-                            {post.accountFullname}
-                          </span>
-                          <StatusBadge status={post.status} />
-                        </div>
-                        <p className="truncate text-sm text-zinc-300">
-                          {post.text || "(No caption)"}
+                    <div key={post.id} className="flex items-center gap-2.5 px-3 py-2 sm:px-4">
+                      <PlatformBadge platform={post.platform} small />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-medium text-zinc-200">
+                          {post.target?.title ? String(post.target.title) : post.text || "No caption"}
+                        </p>
+                        <p className="truncate text-2xs text-zinc-500">
+                          {post.accountFullname} · {shortWhen(post.scheduledTime || post.createdAt)}
                         </p>
                       </div>
-                      <div className="text-xs text-zinc-500">
-                        {post.scheduledTime
-                          ? new Date(post.scheduledTime).toLocaleString()
-                          : new Date(post.createdAt).toLocaleString()}
-                      </div>
+                      <StatusBadge status={post.status} />
                     </div>
                   ))}
                 </div>
@@ -2394,8 +2255,8 @@ export default function DashboardClient() {
         )}
 
         {activeTab === "compose" && (
-          <div className="space-y-6">
-            <div>
+          <div className="space-y-4">
+            <div className="sr-only sm:not-sr-only">
               <h2 className="text-2xl font-bold text-zinc-100">Compose & Schedule</h2>
               <p className="text-sm text-zinc-400">
                 Publish immediately or schedule across Instagram, Facebook, and YouTube.
@@ -2403,7 +2264,7 @@ export default function DashboardClient() {
             </div>
             <form
               onSubmit={handleCreatePost}
-              className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6"
+              className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 sm:space-y-5 sm:p-6"
             >
               {composeCard && (
                 <p className="flex items-center justify-between gap-3 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-200">
@@ -2422,7 +2283,7 @@ export default function DashboardClient() {
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <label className="block text-sm font-medium text-zinc-200">
-                    Target Accounts
+                    Post to
                     {activeProject !== "all" && (
                       <span className="ml-2 text-xs font-normal text-zinc-500">
                         (filtered by project)
@@ -2464,7 +2325,9 @@ export default function DashboardClient() {
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-1.5 sm:gap-2.5">
-                    {visibleAccounts.map((acc) => {
+                    {visibleAccounts
+                      .filter((a, i) => allTargets || i < 8 || selectedAccounts.includes(a.id))
+                      .map((acc) => {
                       const checked = selectedAccounts.includes(acc.id);
                       return (
                         <button
@@ -2496,6 +2359,15 @@ export default function DashboardClient() {
                         </button>
                       );
                     })}
+                    {visibleAccounts.length > 8 && (
+                      <button
+                        type="button"
+                        onClick={() => setAllTargets((v) => !v)}
+                        className="rounded-lg border border-dashed border-zinc-700 px-2.5 py-2 text-xs font-semibold text-indigo-300 hover:bg-zinc-850"
+                      >
+                        {allTargets ? "Show fewer" : `Show all ${visibleAccounts.length}`}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -2515,7 +2387,7 @@ export default function DashboardClient() {
                       : hasInstagram
                         ? "Instagram Caption"
                         : "Facebook Post Text"
-                    : "Shared Caption / Description (All Selected Platforms)";
+                    : "Caption";
                 const singlePlaceholder =
                   selectedPlatformCount === 1 && hasYouTube
                     ? "Write your YouTube video description, timestamps, and links..."
@@ -2568,7 +2440,7 @@ export default function DashboardClient() {
 
               <div>
                 <label className="block text-sm font-medium text-zinc-200 mb-1.5">
-                  Media (Images / Videos / Reels / Shorts)
+                  Media
                 </label>
                 <div className="flex flex-wrap gap-2">
                   <input
@@ -2594,7 +2466,7 @@ export default function DashboardClient() {
                     <Upload className="h-4 w-4" />
                     {uploadingFile
                       ? uploadProgressLabel || "Uploading..."
-                      : "Upload File (up to 5 GB)"}
+                      : "Upload a file (up to 5 GB)"}
                     <input
                       type="file"
                       accept="image/*,video/*"
@@ -3214,46 +3086,47 @@ export default function DashboardClient() {
 
           return (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-2xl font-bold text-zinc-100">Posts Queue</h2>
-                <div className="flex flex-wrap items-center gap-2">
-                  {posts.some(
-                    (p) => p.status === "scheduled" || p.status === "pending_approval"
-                  ) && (
-                    <button
-                      onClick={() => setShowBulkReschedule(true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition"
-                    >
-                      <CalendarClock className="h-3.5 w-3.5" />
-                      Space Queue
-                    </button>
-                  )}
-                  {[
-                    ["all", "All"],
-                    ["pending_approval", `Pending Approval${pendingApprovalCount > 0 ? ` (${pendingApprovalCount})` : ""}`],
-                    ["scheduled", "Scheduled"],
-                    ["published", "Published"],
-                    ["failed", "Failed"],
-                  ].map(([st, label]) => (
-                    <button
-                      key={st}
-                      onClick={() => setQueueFilter(st)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                        queueFilter === st
-                          ? "bg-indigo-600 text-white"
-                          : st === "pending_approval" && pendingApprovalCount > 0
-                          ? "border border-indigo-500/40 bg-indigo-500/10 text-indigo-300"
-                          : "border border-zinc-800 bg-zinc-900 text-zinc-400"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
+              <ScreenHead title="Posts Queue">
+                <div className="min-w-0 max-w-full">
+                  <ChipRow>
+                    {[
+                      ["all", "All"],
+                      ["pending_approval", `To approve${pendingApprovalCount > 0 ? ` ${pendingApprovalCount}` : ""}`],
+                      ["scheduled", "Scheduled"],
+                      ["published", "Published"],
+                      ["failed", "Failed"],
+                    ].map(([st, label]) => (
+                      <button
+                        key={st}
+                        type="button"
+                        aria-pressed={queueFilter === st}
+                        onClick={() => setQueueFilter(st)}
+                        className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${
+                          queueFilter === st
+                            ? "border-indigo-600 bg-indigo-600 text-white"
+                            : st === "pending_approval" && pendingApprovalCount > 0
+                            ? "border-sky-500/40 bg-sky-500/10 text-sky-300"
+                            : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-100"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                    {posts.some((p) => p.status === "scheduled" || p.status === "pending_approval") && (
+                      <button
+                        type="button"
+                        onClick={() => setShowBulkReschedule(true)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-zinc-850"
+                      >
+                        <CalendarClock className="h-3.5 w-3.5" /> Space out
+                      </button>
+                    )}
+                  </ChipRow>
                 </div>
-              </div>
-              <div className={queueFilter === "published" ? "space-y-2" : "space-y-3"}>
+              </ScreenHead>
+              <div className="space-y-2">
                 {groups.length === 0 ? (
-                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-10 text-center text-sm text-zinc-400">
+                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 text-center text-xs text-zinc-400">
                     No posts found.
                   </div>
                 ) : (
@@ -3320,7 +3193,7 @@ export default function DashboardClient() {
                     const displayTitle =
                       group.items.find((p) => p.target?.title)?.target?.title ||
                       "";
-                    const captionText = primary.text || "(No caption)";
+                    const captionText = primary.text || (displayTitle ? "" : "(No caption)");
                     const isLong =
                       captionText.length > 140 ||
                       captionText.split("\n").length > 2;
@@ -3425,7 +3298,7 @@ export default function DashboardClient() {
                     return (
                       <div
                         key={group.key}
-                        className={`rounded-xl border p-4 space-y-2.5 ${
+                        className={`flex flex-col gap-2 rounded-xl border p-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:[&>*]:col-span-2 sm:[&>*:nth-child(-n+2)]:col-span-1 ${
                           isPublishing
                             ? "border-sky-500/40 bg-sky-500/5"
                             : pendingItems.length > 0
@@ -3437,10 +3310,7 @@ export default function DashboardClient() {
                           <div className="flex flex-wrap items-center gap-2">
                             <div className="flex items-center gap-1.5">
                               {group.items.map((item) => (
-                                <PlatformBadge
-                                  key={item.id}
-                                  platform={item.platform}
-                                />
+                                <PlatformBadge key={item.id} platform={item.platform} small />
                               ))}
                             </div>
                             <span className="text-sm font-semibold text-zinc-100">
@@ -3448,7 +3318,7 @@ export default function DashboardClient() {
                             </span>
                             {activeProject === "all" && (() => {
                               const pr = projectById.get(accountProjectMap.get(primary.accountId) || "");
-                              return pr ? (
+                              return pr && !uniqueAccountNames.some((n) => isSameProjectName(n, pr.name)) ? (
                                 <span
                                   className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-3xs font-semibold text-zinc-200"
                                   style={{ borderColor: pr.color }}
@@ -3466,11 +3336,13 @@ export default function DashboardClient() {
                             <StatusBadge status={headerStatus} />
                             {primary.scheduledTime && (
                               <span className="text-2xs text-zinc-400">
-                                • {new Date(primary.scheduledTime).toLocaleString()}
+                                {shortWhen(primary.scheduledTime)}
                               </span>
                             )}
                           </div>
-                          <div className="flex flex-wrap items-center gap-2">
+                        </div>
+
+                        <div className="order-last flex flex-wrap items-center gap-1.5 sm:order-none sm:self-start">
                             {!isMulti && liveItems[0]?.publicUrl && (
                               <a
                                 href={liveItems[0].publicUrl}
@@ -3492,7 +3364,7 @@ export default function DashboardClient() {
                                     className="inline-flex items-center gap-1 rounded-md bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
                                   >
                                     <Check className="h-3.5 w-3.5" />
-                                    Approve &amp; Schedule
+                                    Approve
                                   </button>
                                 )}
                                 <button
@@ -3503,7 +3375,7 @@ export default function DashboardClient() {
                                   className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition"
                                 >
                                   <Play className="h-3 w-3" />
-                                  Approve &amp; Publish Now
+                                  Post now
                                 </button>
                               </>
                             )}
@@ -3554,7 +3426,6 @@ export default function DashboardClient() {
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
-                          </div>
                         </div>
 
                         {isMulti && (
@@ -3623,26 +3494,28 @@ export default function DashboardClient() {
                         )}
 
                         {!isPublishing && pendingItems.length > 0 && (
-                          <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-200">
-                            <strong>Waiting for your approval:</strong> This YouTube draft is saved only inside FlowCrisp and will not upload to YouTube until you click Approve above.
-                          </div>
+                          <p className="text-2xs text-zinc-500">
+                            Saved only in FlowCrisp. Nothing is posted until you approve.
+                          </p>
                         )}
 
                         <div className="space-y-1">
                           {displayTitle && (
-                            <p className="text-xs font-semibold text-zinc-100">
+                            <p className="text-sm font-semibold text-zinc-100">
                               {String(displayTitle)}
                             </p>
                           )}
-                          <p
-                            className={`text-sm text-zinc-300 ${
-                              isExpanded
-                                ? "whitespace-pre-wrap"
-                                : "line-clamp-2 whitespace-pre-line"
-                            }`}
-                          >
-                            {captionText}
-                          </p>
+                          {captionText && (
+                            <p
+                              className={`text-xs text-zinc-300 ${
+                                isExpanded
+                                  ? "whitespace-pre-wrap"
+                                  : "line-clamp-2 whitespace-pre-line"
+                              }`}
+                            >
+                              {captionText}
+                            </p>
+                          )}
                           {isLong && (
                             <button
                               type="button"
@@ -3655,8 +3528,8 @@ export default function DashboardClient() {
                               className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition"
                             >
                               {isExpanded
-                                ? "Show less ▲"
-                                : "Show full caption ▼"}
+                                ? "Show less"
+                                : "Show full caption"}
                             </button>
                           )}
                         </div>
@@ -3752,7 +3625,10 @@ export default function DashboardClient() {
           const shownChannels = analyticsChannels.filter((ch) => shownIds.has(ch.accountId));
           const shownSocial = socialAnalytics.filter((sa) => shownIds.has(sa.accountId));
           const activeChannel =
-            shownChannels.find((ch) => ch.accountId === analyticsAccountId) || shownChannels[0] || null;
+            shownChannels.find((ch) => ch.accountId === analyticsAccountId) ||
+            shownChannels.find((ch) => !ch.error) ||
+            shownChannels[0] ||
+            null;
           const latestUpload = (activeChannel?.videos || [])
             .map((v) => v.publishedAt)
             .filter(Boolean)
@@ -3806,24 +3682,242 @@ export default function DashboardClient() {
           }
 
           return (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-2xl font-bold text-zinc-100">Analytics &amp; YouTube SEO</h2>
-                  <p className="text-sm text-zinc-400">
-                    Live YouTube channel performance, recent video stats, and built-in Title &amp; Tag optimizer.
-                  </p>
-                </div>
+            <div className="space-y-4 sm:space-y-5">
+              <ScreenHead
+                title="Analytics"
+                text="Live counts of your channels and accounts, their growth, and YouTube research."
+                phone={false}
+              >
                 <button
                   type="button"
                   onClick={loadAnalytics}
                   disabled={analyticsLoading}
-                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-850 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-850 disabled:opacity-50"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${analyticsLoading ? "animate-spin" : ""}`} />
-                  {analyticsLoading ? "Refreshing..." : "Refresh Live Stats"}
+                  {analyticsLoading ? "Loading" : "Refresh"}
+                </button>
+              </ScreenHead>
+
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-bold text-zinc-100">YouTube</h3>
+                {shownChannels.length > 1 && activeChannel && (
+                  <CompactPicker
+                    label="Channel"
+                    noun="channels"
+                    items={shownChannels.map((ch) => ({ value: ch.accountId, label: ch.title }))}
+                    value={activeChannel.accountId}
+                    onChange={setAnalyticsAccountId}
+                    className="ml-auto max-w-[70%] px-3 py-1.5 text-xs sm:w-60"
+                  />
+                )}
+                <button
+                  type="button"
+                  aria-label="Refresh"
+                  onClick={loadAnalytics}
+                  disabled={analyticsLoading}
+                  className={`shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-zinc-300 disabled:opacity-50 sm:hidden ${
+                    shownChannels.length > 1 ? "" : "ml-auto"
+                  }`}
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${analyticsLoading ? "animate-spin" : ""}`} />
                 </button>
               </div>
+
+              {analyticsLoading && analyticsChannels.length === 0 ? (
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 text-center text-xs text-zinc-400">
+                  Loading live YouTube channel analytics...
+                </div>
+              ) : shownChannels.length === 0 ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 p-3">
+                  <p className="text-xs text-zinc-300">
+                    {activeProject === "all"
+                      ? "No YouTube channel connected yet."
+                      : "No YouTube channel in this project."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowConnectModal(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-850"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Connect YouTube
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {activeChannel && (
+                    <div className="space-y-2.5">
+                      {activeChannel.error && (
+                        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+                          {activeChannel.error}
+                        </div>
+                      )}
+
+                      <StatStrip
+                        items={[
+                          {
+                            label: "Subscribers",
+                            value: shortCount(activeChannel.subscribers),
+                            hint: `@${activeChannel.handle}`,
+                          },
+                          { label: "Views", value: shortCount(activeChannel.totalViews), hint: "Lifetime" },
+                          {
+                            label: "Videos",
+                            value: activeChannel.videoCount.toLocaleString(),
+                            hint: `Latest ${activeChannel.videos.length} below`,
+                          },
+                          {
+                            label: "Latest upload",
+                            value: latestUpload
+                              ? new Date(latestUpload).toLocaleDateString(undefined, { day: "numeric", month: "short" })
+                              : "None yet",
+                          },
+                        ]}
+                      />
+
+                      {activeChannel.analytics28d && (
+                        <StatStrip
+                          items={[
+                            { label: "Views, 28 days", value: shortCount(activeChannel.analytics28d.views28d) },
+                            {
+                              label: "Watch time",
+                              value: `${shortCount(activeChannel.analytics28d.watchHours28d)} h`,
+                              hint: "Last 28 days",
+                            },
+                            {
+                              label: "Avg. duration",
+                              value: `${Math.floor(activeChannel.analytics28d.avgViewDurationSec / 60)}m ${activeChannel.analytics28d.avgViewDurationSec % 60}s`,
+                              hint: "Per view, last 28 days",
+                            },
+                            activeChannel.analytics28d.estimatedRevenue28d != null
+                              ? {
+                                  label: "Est. revenue",
+                                  value: `$${activeChannel.analytics28d.estimatedRevenue28d.toLocaleString()}`,
+                                  hint: "Last 28 days",
+                                }
+                              : {
+                                  label: "Subs gained",
+                                  value: `+${shortCount(activeChannel.analytics28d.subscribersGained28d)}`,
+                                  hint: "Last 28 days",
+                                },
+                          ]}
+                        />
+                      )}
+
+                      {/* Recent Videos Table */}
+                      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+                        <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-2 sm:px-4">
+                          <h3 className="text-xs font-semibold text-zinc-100">Recent videos</h3>
+                          <span className="text-3xs text-zinc-500">Live from YouTube</span>
+                        </div>
+                        {activeChannel.videos.length === 0 ? (
+                          <div className="p-6 text-center text-xs text-zinc-400">
+                            No uploaded videos found on this channel yet.
+                          </div>
+                        ) : (
+                          <div className="divide-y divide-zinc-800/80">
+                            {activeChannel.videos.map((v) => (
+                              <MediaRow
+                                key={v.id}
+                                href={v.url}
+                                thumb={v.thumbnail}
+                                wide
+                                title={v.title}
+                                note={`${v.publishedAt ? new Date(v.publishedAt).toLocaleDateString() : ""} · ${
+                                  v.tags.length > 0 ? `${v.tags.length} tags: ${v.tags.slice(0, 4).join(", ")}` : "No tags"
+                                }`}
+                                views={v.views}
+                                likes={v.likes}
+                                comments={v.comments}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Live Instagram & Facebook Reels/Videos Analytics */}
+              {shownSocial.length > 0 && (() => {
+                const activeSocial =
+                  shownSocial.find((sa) => sa.accountId === analyticsSocialId) || shownSocial[0];
+                return (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-2">
+                      <h3 className="shrink-0 text-sm font-bold text-zinc-100">Insta &amp; Facebook</h3>
+                      {shownSocial.length > 1 && (
+                        <CompactPicker
+                          label="Instagram or Facebook account"
+                          noun="accounts"
+                          items={shownSocial.map((sa) => ({
+                            value: sa.accountId,
+                            label: accounts.find((a) => a.id === sa.accountId)?.fullname || `@${sa.username}`,
+                            note: platformTag(sa.platform),
+                          }))}
+                          value={activeSocial.accountId}
+                          onChange={setAnalyticsSocialId}
+                          className="ml-auto max-w-[70%] px-3 py-1.5 text-xs sm:w-60"
+                        />
+                      )}
+                    </div>
+
+                    {activeSocial && (
+                      <div className="space-y-2.5">
+                        {activeSocial.error && (
+                          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+                            {activeSocial.error}
+                          </div>
+                        )}
+                        <StatStrip
+                          items={[
+                            {
+                              label: "Views",
+                              value: activeSocial.totalViews != null ? shortCount(activeSocial.totalViews) : "–",
+                              hint: activeSocial.posts.length === 1 ? "Latest post" : `Last ${activeSocial.posts.length} posts`,
+                            },
+                            { label: "Likes", value: shortCount(activeSocial.totalLikes), hint: "On these posts" },
+                            { label: "Comments", value: shortCount(activeSocial.totalComments), hint: "On these posts" },
+                            {
+                              label: "Engagement",
+                              value: `${activeSocial.avgEngagementRate}%`,
+                              hint: "(Likes + comments) / views",
+                            },
+                          ]}
+                        />
+
+                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
+                          <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-2 sm:px-4">
+                            <h4 className="text-xs font-semibold text-zinc-100">Recent posts</h4>
+                            <span className="text-3xs text-zinc-500">Live from Meta</span>
+                          </div>
+                          {activeSocial.posts.length === 0 ? (
+                            <div className="p-6 text-center text-xs text-zinc-400">
+                              No recent posts found for @{activeSocial.username}.
+                            </div>
+                          ) : (
+                            <div className="divide-y divide-zinc-800/80">
+                              {activeSocial.posts.map((p) => (
+                                <MediaRow
+                                  key={p.id}
+                                  href={p.url}
+                                  thumb={p.thumbnailUrl}
+                                  title={p.title}
+                                  note={`${p.publishedAt ? new Date(p.publishedAt).toLocaleDateString() : ""} · ${p.mediaType}`}
+                                  views={p.viewCount}
+                                  likes={p.likeCount}
+                                  comments={p.commentCount}
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <GrowthPanel accounts={visibleAccounts} />
 
@@ -3848,403 +3942,19 @@ export default function DashboardClient() {
                 }}
               />
 
-              {analyticsLoading && analyticsChannels.length === 0 ? (
-                <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">
-                  Loading live YouTube channel analytics...
-                </div>
-              ) : shownChannels.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 p-8 text-center space-y-3">
-                  <p className="text-sm text-zinc-300">
-                    {activeProject === "all"
-                      ? "No YouTube channel connected yet."
-                      : "No YouTube channel in this project."}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setShowConnectModal(true)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Connect YouTube Channel
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {shownChannels.length > 1 && activeChannel && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-2xs font-semibold text-zinc-500">Channel</span>
-                      <CompactPicker
-                        label="Channel"
-                        noun="channels"
-                        items={shownChannels.map((ch) => ({ value: ch.accountId, label: ch.title }))}
-                        value={activeChannel.accountId}
-                        onChange={setAnalyticsAccountId}
-                        className="flex-1 px-3 py-1.5 text-xs sm:w-60 sm:flex-none"
-                      />
-                    </div>
-                  )}
-
-                  {activeChannel && (
-                    <div className="space-y-5">
-                      {activeChannel.error && (
-                        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-                          {activeChannel.error}
-                        </div>
-                      )}
-
-                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
-                          <p className="text-xs text-zinc-400">Subscribers</p>
-                          <p className="mt-1 text-2xl font-bold text-zinc-100">
-                            {activeChannel.subscribers.toLocaleString()}
-                          </p>
-                          <p className="mt-0.5 text-2xs text-zinc-500">
-                            @{activeChannel.handle}
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
-                          <p className="text-xs text-zinc-400">Total Channel Views</p>
-                          <p className="mt-1 text-2xl font-bold text-indigo-300">
-                            {activeChannel.totalViews.toLocaleString()}
-                          </p>
-                          <p className="mt-0.5 text-2xs text-zinc-500">
-                            Lifetime views
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
-                          <p className="text-xs text-zinc-400">Published Videos</p>
-                          <p className="mt-1 text-2xl font-bold text-emerald-300">
-                            {activeChannel.videoCount.toLocaleString()}
-                          </p>
-                          <p className="mt-0.5 text-2xs text-zinc-500">
-                            Showing latest {activeChannel.videos.length}
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
-                          <p className="text-xs text-zinc-400">Latest Upload</p>
-                          <p className="mt-1 text-2xl font-bold text-amber-300">
-                            {latestUpload
-                              ? new Date(latestUpload).toLocaleDateString(
-                                  undefined,
-                                  { day: "numeric", month: "short" }
-                                )
-                              : "None yet"}
-                          </p>
-                          <p className="mt-0.5 text-2xs text-zinc-500">
-                            Newest video on the channel
-                          </p>
-                        </div>
-                      </div>
-
-                      {activeChannel.analytics28d && (
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                          <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
-                            <p className="text-2xs text-indigo-300/80">28-Day Views</p>
-                            <p className="mt-0.5 text-lg font-bold text-zinc-100">
-                              {activeChannel.analytics28d.views28d.toLocaleString()}
-                            </p>
-                          </div>
-                          <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
-                            <p className="text-2xs text-indigo-300/80">Watch Time (28d)</p>
-                            <p className="mt-0.5 text-lg font-bold text-zinc-100">
-                              {activeChannel.analytics28d.watchHours28d.toLocaleString()} hrs
-                            </p>
-                          </div>
-                          <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
-                            <p className="text-2xs text-indigo-300/80">Avg View Duration</p>
-                            <p className="mt-0.5 text-lg font-bold text-zinc-100">
-                              {Math.floor(activeChannel.analytics28d.avgViewDurationSec / 60)}m{" "}
-                              {activeChannel.analytics28d.avgViewDurationSec % 60}s
-                            </p>
-                          </div>
-                          <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3.5">
-                            <p className="text-2xs text-indigo-300/80">
-                              {activeChannel.analytics28d.estimatedRevenue28d != null
-                                ? "Est. Revenue (28d)"
-                                : "Subs Gained (28d)"}
-                            </p>
-                            <p className="mt-0.5 text-lg font-bold text-emerald-300">
-                              {activeChannel.analytics28d.estimatedRevenue28d != null
-                                ? `$${activeChannel.analytics28d.estimatedRevenue28d.toLocaleString()}`
-                                : `+${activeChannel.analytics28d.subscribersGained28d.toLocaleString()}`}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Recent Videos Table */}
-                      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
-                        <div className="border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
-                          <h3 className="text-sm font-semibold text-zinc-100">
-                            Recent Videos Performance
-                          </h3>
-                          <span className="text-xs text-zinc-400">
-                            Live from YouTube Data API
-                          </span>
-                        </div>
-                        {activeChannel.videos.length === 0 ? (
-                          <div className="p-6 text-center text-xs text-zinc-400">
-                            No uploaded videos found on this channel yet.
-                          </div>
-                        ) : (
-                          <div className="divide-y divide-zinc-800/80">
-                            {activeChannel.videos.map((v) => (
-                              <div
-                                key={v.id}
-                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-zinc-900/80"
-                              >
-                                <div className="flex items-start gap-3 min-w-0">
-                                  {v.thumbnail && (
-                                    <img
-                                      src={v.thumbnail}
-                                      alt={v.title}
-                                      className="h-14 w-24 shrink-0 rounded-lg object-cover border border-zinc-800"
-                                    />
-                                  )}
-                                  <div className="min-w-0">
-                                    <p className="truncate text-sm font-medium text-zinc-100">
-                                      {v.title}
-                                    </p>
-                                    <p className="text-2xs text-zinc-500 mt-0.5">
-                                      {v.publishedAt
-                                        ? new Date(v.publishedAt).toLocaleDateString()
-                                        : ""}
-                                      {v.tags.length > 0
-                                        ? ` • ${v.tags.length} tags`
-                                        : " • No tags"}
-                                    </p>
-                                    {v.tags.length > 0 && (
-                                      <div className="mt-1.5 flex flex-wrap gap-1">
-                                        {v.tags.slice(0, 4).map((t) => (
-                                          <span
-                                            key={t}
-                                            className="rounded bg-zinc-850 px-1.5 py-0.5 text-3xs text-zinc-300"
-                                          >
-                                            #{t}
-                                          </span>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-4 shrink-0 text-xs">
-                                  <div className="text-right">
-                                    <p className="font-semibold text-zinc-100">
-                                      {v.views.toLocaleString()}
-                                    </p>
-                                    <p className="text-3xs text-zinc-500">Views</p>
-                                  </div>
-                                  <div className="text-right">
-                                    <p className="font-semibold text-emerald-300">
-                                      {v.likes.toLocaleString()}
-                                    </p>
-                                    <p className="text-3xs text-zinc-500">Likes</p>
-                                  </div>
-                                  <div className="text-right">
-                                    <p className="font-semibold text-indigo-300">
-                                      {v.comments.toLocaleString()}
-                                    </p>
-                                    <p className="text-3xs text-zinc-500">Comments</p>
-                                  </div>
-                                  <a
-                                    href={v.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="rounded-lg border border-zinc-700 bg-zinc-850 px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-700 inline-flex items-center gap-1"
-                                  >
-                                    Watch <ExternalLink className="h-3 w-3" />
-                                  </a>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-
-              {/* Live Instagram & Facebook Reels/Videos Analytics */}
-              {shownSocial.length > 0 && (() => {
-                const activeSocial =
-                  shownSocial.find((sa) => sa.accountId === analyticsSocialId) || shownSocial[0];
-                return (
-                  <div className="space-y-4 pt-2 border-t border-zinc-800">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h3 className="text-lg font-bold text-zinc-100">
-                          Instagram &amp; Facebook Live Analytics
-                        </h3>
-                        <p className="text-xs text-zinc-400">
-                          Live Reels &amp; Videos views, likes, and comments from official Meta Graph API (zero credits).
-                        </p>
-                      </div>
-                    </div>
-
-                    {shownSocial.length > 1 && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xs font-semibold text-zinc-500">Account</span>
-                        <CompactPicker
-                          label="Instagram or Facebook account"
-                          noun="accounts"
-                          items={shownSocial.map((sa) => ({
-                            value: sa.accountId,
-                            label: accounts.find((a) => a.id === sa.accountId)?.fullname || `@${sa.username}`,
-                            note: platformTag(sa.platform),
-                          }))}
-                          value={activeSocial.accountId}
-                          onChange={setAnalyticsSocialId}
-                          className="flex-1 px-3 py-1.5 text-xs sm:w-60 sm:flex-none"
-                        />
-                      </div>
-                    )}
-
-                    {activeSocial && (
-                      <div className="space-y-4">
-                        {activeSocial.error && (
-                          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-                            {activeSocial.error}
-                          </div>
-                        )}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
-                            <p className="text-xs text-zinc-400">Recent Views (15 posts)</p>
-                            <p className="mt-1 text-2xl font-bold text-zinc-100">
-                              {activeSocial.totalViews != null
-                                ? activeSocial.totalViews.toLocaleString()
-                                : "—"}
-                            </p>
-                            <p className="mt-0.5 text-2xs text-zinc-500 capitalize">
-                              {activeSocial.platform} • @{activeSocial.username}
-                            </p>
-                          </div>
-                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
-                            <p className="text-xs text-zinc-400">Total Likes</p>
-                            <p className="mt-1 text-2xl font-bold text-pink-300">
-                              {activeSocial.totalLikes.toLocaleString()}
-                            </p>
-                            <p className="mt-0.5 text-2xs text-zinc-500">
-                              Across {activeSocial.posts.length} recent posts
-                            </p>
-                          </div>
-                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
-                            <p className="text-xs text-zinc-400">Total Comments</p>
-                            <p className="mt-1 text-2xl font-bold text-indigo-300">
-                              {activeSocial.totalComments.toLocaleString()}
-                            </p>
-                            <p className="mt-0.5 text-2xs text-zinc-500">
-                              Live Meta Graph count
-                            </p>
-                          </div>
-                          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
-                            <p className="text-xs text-zinc-400">Avg Engagement</p>
-                            <p className="mt-1 text-2xl font-bold text-amber-300">
-                              {activeSocial.avgEngagementRate}%
-                            </p>
-                            <p className="mt-0.5 text-2xs text-zinc-500">
-                              (Likes + Comments) / Views
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
-                          <div className="border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
-                            <h4 className="text-sm font-semibold text-zinc-100 capitalize">
-                              Recent {activeSocial.platform} Reels &amp; Posts
-                            </h4>
-                            <span className="text-xs text-zinc-400">
-                              Live from Meta Graph API
-                            </span>
-                          </div>
-                          {activeSocial.posts.length === 0 ? (
-                            <div className="p-6 text-center text-xs text-zinc-400">
-                              No recent posts found for @{activeSocial.username}.
-                            </div>
-                          ) : (
-                            <div className="divide-y divide-zinc-800/80">
-                              {activeSocial.posts.map((p) => (
-                                <div
-                                  key={p.id}
-                                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-zinc-900/80"
-                                >
-                                  <div className="flex items-start gap-3 min-w-0">
-                                    {p.thumbnailUrl && (
-                                      <img
-                                        src={p.thumbnailUrl}
-                                        alt=""
-                                        className="h-12 w-12 shrink-0 rounded-lg object-cover border border-zinc-800"
-                                      />
-                                    )}
-                                    <div className="min-w-0">
-                                      <p className="truncate text-sm font-medium text-zinc-100 max-w-md">
-                                        {p.title}
-                                      </p>
-                                      <p className="text-2xs text-zinc-500 mt-0.5">
-                                        {p.publishedAt
-                                          ? new Date(p.publishedAt).toLocaleDateString()
-                                          : ""}{" "}
-                                        • {p.mediaType}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center gap-4 shrink-0 text-xs">
-                                    <div className="text-right">
-                                      <p className="font-semibold text-zinc-100">
-                                        {p.viewCount != null
-                                          ? p.viewCount.toLocaleString()
-                                          : "—"}
-                                      </p>
-                                      <p className="text-3xs text-zinc-500">Views</p>
-                                    </div>
-                                    <div className="text-right">
-                                      <p className="font-semibold text-pink-300">
-                                        {p.likeCount.toLocaleString()}
-                                      </p>
-                                      <p className="text-3xs text-zinc-500">Likes</p>
-                                    </div>
-                                    <div className="text-right">
-                                      <p className="font-semibold text-indigo-300">
-                                        {p.commentCount.toLocaleString()}
-                                      </p>
-                                      <p className="text-3xs text-zinc-500">Comments</p>
-                                    </div>
-                                    <a
-                                      href={p.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="rounded-lg border border-zinc-700 bg-zinc-850 px-2.5 py-1.5 text-zinc-200 hover:bg-zinc-700 inline-flex items-center gap-1"
-                                    >
-                                      Open <ExternalLink className="h-3 w-3" />
-                                    </a>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
               {/* Built-in YouTube SEO & Tag Optimizer */}
-              <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/[0.04] p-5 space-y-4">
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-indigo-400" />
-                  <h3 className="text-sm font-semibold text-zinc-100">
-                    YouTube Title SEO Checker &amp; Tag Generator
-                  </h3>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-2.5 sm:p-4">
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-100">Title checker and tags</h3>
+                  <p className="text-2xs text-zinc-500">Test a YouTube title before you publish it.</p>
                 </div>
-                <p className="text-xs text-zinc-400">
-                  Test your video title before publishing — get an instant SEO score, tag pack, and send directly to Compose.
-                </p>
                 <input
                   type="text"
                   value={seoInput}
                   onChange={(e) => setSeoInput(e.target.value)}
-                  placeholder="Enter a video title or topic (e.g. Why 90% of Startups Fail in Year 1)"
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                  placeholder="Enter a video title or topic"
+                  aria-label="Video title or topic"
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500 focus:outline-none"
                 />
 
                 {cleanTopic && (
@@ -4756,7 +4466,7 @@ export default function DashboardClient() {
                       No accounts match this filter.
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3">
                       {filteredAccs.map((acc) => {
                         const hasImg = Boolean(acc.avatarUrl && !brokenAvatars[acc.id]);
                         const initial = (acc.fullname || acc.username || "?").slice(0, 1).toUpperCase();
@@ -4788,7 +4498,7 @@ export default function DashboardClient() {
                         return (
                           <div
                             key={acc.id}
-                            className="group rounded-xl border border-zinc-800/90 bg-zinc-900/60 hover:border-zinc-700 p-3 flex flex-col gap-2 sm:gap-2.5 transition"
+                            className="group rounded-xl border border-zinc-800/90 bg-zinc-900/60 hover:border-zinc-700 p-2.5 flex flex-col gap-1.5 sm:p-3 sm:gap-2.5 transition"
                           >
                             {/* Top Row: Real Avatar + Name/Handle + Actions */}
                             <div className="flex items-center gap-3 min-w-0">
@@ -4832,9 +4542,9 @@ export default function DashboardClient() {
                                 <a
                                   href={reconnectHref}
                                   title="Reconnect to refresh token & permissions"
-                                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-2xs font-semibold text-indigo-200 hover:bg-indigo-500/20 transition"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 p-1.5 text-2xs font-semibold text-zinc-500 transition hover:bg-zinc-850 sm:px-2 sm:py-1 sm:text-zinc-300"
                                 >
-                                  <RefreshCw className="h-3 w-3" />
+                                  <RefreshCw className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                                   <span className="hidden sm:inline">Reconnect</span>
                                 </a>
                                 <button
@@ -4848,7 +4558,7 @@ export default function DashboardClient() {
                               </div>
                             </div>
 
-                            <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-2xs text-zinc-500">
+                            <p className="hidden flex-wrap gap-x-3 gap-y-0.5 text-2xs text-zinc-500 sm:flex">
                               <span>Connected {formatConnectTime(acc.createdAt)}</span>
                               {acc.reconnectedAt && (
                                 <span className="text-zinc-300">
@@ -4868,6 +4578,14 @@ export default function DashboardClient() {
                                 showNote={false}
                                 className="max-w-[190px] px-2 py-1 text-2xs"
                               />
+                              <span
+                                title={`Connected ${formatConnectTime(acc.createdAt)}`}
+                                className="ml-auto truncate text-3xs text-zinc-500 sm:hidden"
+                              >
+                                {acc.reconnectedAt
+                                  ? `Reconnected ${shortDay(acc.reconnectedAt)}`
+                                  : `Connected ${shortDay(acc.createdAt)}`}
+                              </span>
 
                               <button
                                 type="button"
@@ -4882,7 +4600,8 @@ export default function DashboardClient() {
                                   </>
                                 ) : (
                                   <>
-                                    <span>{acc.id.slice(0, 8)}…</span>
+                                    <span className="sm:hidden">ID</span>
+                                    <span className="hidden sm:inline">{acc.id.slice(0, 8)}…</span>
                                     <Copy className="h-2.5 w-2.5" />
                                   </>
                                 )}
@@ -4901,38 +4620,34 @@ export default function DashboardClient() {
 
         {/* CONNECT YOUR AI (MCP + CHATGPT + REST API) */}
         {activeTab === "ai" && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold text-zinc-100">
-                Connect Your AI (MCP, ChatGPT & REST API)
-              </h2>
-              <p className="text-sm text-zinc-400">
-                Let Claude, Cursor, Antigravity, ChatGPT, or n8n manage your
-                Instagram, Facebook, and WhatsApp Cloud API workflows
-                using your personal API keys. (YouTube uploads, analytics, and
-                comments are strictly web-dashboard only and excluded from MCP
-                and REST API access.)
-              </p>
-            </div>
+          <div className="space-y-4 sm:space-y-5">
+            <ScreenHead
+              title="Connect your AI"
+              text="One API key lets Claude, Cursor, ChatGPT or n8n run your Instagram, Facebook and WhatsApp work."
+            />
+            <p className="text-2xs text-zinc-500">
+              YouTube uploads, analytics and comments work only here in the dashboard, not through an API key.
+            </p>
 
             {/* API Keys */}
             <div className="space-y-3">
               <form
                 onSubmit={handleCreateKey}
-                className="flex flex-wrap gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"
+                className="flex gap-2"
               >
                 <input
                   type="text"
                   value={newKeyName}
                   onChange={(e) => setNewKeyName(e.target.value)}
-                  placeholder="Key label (e.g. Claude Desktop, ChatGPT, n8n)"
-                  className="flex-1 min-w-[220px] rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100"
+                  placeholder="Name, such as Claude"
+                  aria-label="Name of the new key"
+                  className="flex-1 min-w-0 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                 >
-                  <Plus className="h-4 w-4" /> Generate Key
+                  <Plus className="h-3.5 w-3.5" /> New key
                 </button>
               </form>
 
@@ -4940,18 +4655,18 @@ export default function DashboardClient() {
                 {apiKeys.map((k) => (
                   <div
                     key={k.id}
-                    className="flex flex-wrap items-center justify-between gap-3 p-4"
+                    className="flex items-center justify-between gap-3 px-3 py-2 sm:px-4 sm:py-3"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-zinc-100">{k.name}</p>
-                      <code className="break-all text-xs text-indigo-300">{k.keyValue}</code>
+                      <code className="block truncate text-2xs text-zinc-500 sm:text-xs">{k.keyValue}</code>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         onClick={() => copyText(k.keyValue, k.id)}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-850 px-3 py-1.5 text-xs text-zinc-200"
                       >
-                        {copiedId === k.id ? "Copied" : "Copy Key"}
+                        {copiedId === k.id ? "Copied" : "Copy"}
                       </button>
                       <button
                         onClick={() => handleDeleteKey(k.id)}
@@ -4966,30 +4681,30 @@ export default function DashboardClient() {
             </div>
 
             {/* MCP Config */}
-            <div className="rounded-xl border border-indigo-500/30 bg-zinc-900/70 p-5 space-y-3">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2.5 sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-zinc-100">
-                  1. Claude Desktop / Cursor / Antigravity MCP Config
+                  1. Claude, Cursor and other MCP apps
                 </h3>
                 <button
                   onClick={() => copyText(mcpSnippet, "mcp-json")}
                   className="shrink-0 whitespace-nowrap rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
                 >
-                  {copiedId === "mcp-json" ? "Copied!" : "Copy MCP JSON"}
+                  {copiedId === "mcp-json" ? "Copied" : "Copy"}
                 </button>
               </div>
-              <pre className="overflow-x-auto rounded-lg border border-zinc-800 on-ink bg-ink p-4 text-xs text-zinc-300">
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 on-ink bg-ink p-3 text-2xs text-zinc-300 sm:p-4 sm:text-xs">
                 {mcpSnippet}
               </pre>
             </div>
 
             {/* ChatGPT Custom GPT Actions */}
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-2.5 text-xs">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2 text-xs sm:p-5">
               <h3 className="text-sm font-semibold text-zinc-100">
-                2. ChatGPT Custom GPT Actions (OpenAPI 3.1)
+                2. ChatGPT (custom GPT actions)
               </h3>
               <p className="text-zinc-400">
-                In ChatGPT → Create GPT → Actions → Import from URL:
+                In ChatGPT open Create GPT, then Actions, then Import from URL:
               </p>
               <div className="flex items-center justify-between gap-3 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
                 <code className="min-w-0 break-all text-emerald-300">{baseUrl}/api/openapi.json</code>
@@ -5003,16 +4718,16 @@ export default function DashboardClient() {
                 </button>
               </div>
               <p className="text-zinc-400">
-                Authentication: <strong>API Key → Bearer</strong> → paste your key above.
+                Under Authentication choose <strong>API key, Bearer</strong> and paste your key.
               </p>
             </div>
 
             {/* FlowCrisp v2 REST API */}
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-2.5 text-xs">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2 text-xs sm:p-5">
               <h3 className="text-sm font-semibold text-zinc-100">
-                3. FlowCrisp v2 REST API (n8n / Scripts / Other Projects)
+                3. REST API (n8n and scripts)
               </h3>
-              <pre className="overflow-x-auto rounded-lg border border-zinc-800 on-ink bg-ink p-4 text-zinc-300">
+              <pre className="overflow-x-auto rounded-lg border border-zinc-800 on-ink bg-ink p-3 text-2xs text-zinc-300 sm:p-4 sm:text-xs">
 {`curl -X POST "${baseUrl}/v2/posts" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer ${primaryKey}" \\
@@ -5047,43 +4762,35 @@ export default function DashboardClient() {
             max <= 0 ? 0 : Math.min(100, Math.round((used / max) * 100));
 
           return (
-            <div className="space-y-8">
-              <div>
-                <h2 className="text-2xl font-bold text-zinc-100">Plans &amp; Billing</h2>
-                <p className="text-sm text-zinc-400 mt-1">
-                  Review your active subscription, live usage quotas, and upgrade anytime.
-                </p>
-              </div>
+            <div className="space-y-5 sm:space-y-8">
+              <ScreenHead title="Plans & Billing" text="Your plan, what you have used, and upgrades." />
 
               {/* ACTIVE SUBSCRIPTION & LIVE USAGE SUMMARY CARD */}
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 space-y-6 shadow-sm">
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800/80 pb-5">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                        Your Active Plan
-                      </span>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-3 space-y-3 sm:p-6 sm:space-y-5">
+                <div className="flex items-start justify-between gap-4 border-b border-zinc-800/80 pb-3 sm:pb-5">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-3xs font-bold uppercase tracking-wide ${
+                        className={`rounded-full border px-2 py-0.5 text-3xs font-semibold ${
                           isFreePlan
                             ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
                             : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                         }`}
                       >
-                        {isFreePlan ? "FREE TIER" : "ACTIVE PAID PLAN"}
+                        {isFreePlan ? "Free" : "Active"}
                       </span>
                       {user?.has_all_access && (
                         <span className="rounded-full bg-indigo-500/20 border border-indigo-500/40 px-2.5 py-0.5 text-3xs font-bold text-indigo-300">
-                          ALL-ACCESS
+                          All-access
                         </span>
                       )}
                       {isOverAccountLimit && (
                         <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-3xs font-bold text-rose-300">
-                          OVER ACCOUNT LIMIT
+                          Over account limit
                         </span>
                       )}
                     </div>
-                    <h3 className="text-2xl font-bold text-zinc-100">
+                    <h3 className="text-lg font-bold text-zinc-100 sm:text-2xl">
                       {activePlan.name}
                     </h3>
                     <p className="text-xs text-zinc-400">
@@ -5097,8 +4804,8 @@ export default function DashboardClient() {
                     </p>
                   </div>
 
-                  <div className="text-left sm:text-right">
-                    <div className="text-2xl font-bold text-zinc-100">
+                  <div className="shrink-0 text-right">
+                    <div className="text-lg font-bold text-zinc-100 sm:text-2xl">
                       {isFreePlan
                         ? "₹0 / mo"
                         : billingCurrency === "INR"
@@ -5106,23 +4813,23 @@ export default function DashboardClient() {
                         : `$${activePlan.priceUsd} / mo`}
                     </div>
                     <p className="text-2xs text-zinc-400 mt-0.5">
-                      {isFreePlan ? "No active subscription" : "30-day billing cycle"}
+                      {isFreePlan ? "No subscription" : "every 30 days"}
                     </p>
                   </div>
                 </div>
 
                 {/* 4 Clean Live Usage Meters */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                   {/* Social Accounts */}
                   <div
-                    className={`rounded-xl border p-4 space-y-2 ${
+                    className={`rounded-lg border p-2.5 space-y-1.5 sm:p-4 ${
                       isOverAccountLimit
                         ? "border-rose-500/50 bg-rose-500/10"
                         : "border-zinc-800 bg-zinc-950/60"
                     }`}
                   >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-zinc-400">Social Accounts</span>
+                    <div className="flex items-center justify-between gap-1 text-2xs sm:text-xs">
+                      <span className="font-medium text-zinc-400">Accounts</span>
                       <span
                         className={`font-bold ${
                           isOverAccountLimit ? "text-rose-400" : "text-zinc-100"
@@ -5149,9 +4856,9 @@ export default function DashboardClient() {
                   </div>
 
                   {/* Monthly Posts */}
-                  <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-zinc-400">Monthly Posts</span>
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-2.5 space-y-1.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-1 text-2xs sm:text-xs">
+                      <span className="font-medium text-zinc-400">Posts / month</span>
                       <span className="font-bold text-zinc-100">
                         {postsUsed} / {postsMax}
                       </span>
@@ -5165,9 +4872,9 @@ export default function DashboardClient() {
                   </div>
 
                   {/* YT Research / Day */}
-                  <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-zinc-400">YT Research / Day</span>
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-2.5 space-y-1.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-1 text-2xs sm:text-xs">
+                      <span className="font-medium text-zinc-400">YT search / day</span>
                       <span className="font-bold text-zinc-100">
                         {researchUsed} / {researchMax}
                       </span>
@@ -5181,9 +4888,9 @@ export default function DashboardClient() {
                   </div>
 
                   {/* WhatsApp Numbers */}
-                  <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-zinc-400">WhatsApp Numbers</span>
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-2.5 space-y-1.5 sm:p-4">
+                    <div className="flex items-center justify-between gap-1 text-2xs sm:text-xs">
+                      <span className="font-medium text-zinc-400">WhatsApp no.</span>
                       <span className="font-bold text-zinc-100">
                         {waMax === 0
                           ? "Paid Only"
@@ -5202,10 +4909,7 @@ export default function DashboardClient() {
                 </div>
 
                 {/* App Entitlements Row */}
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <span className="text-2xs font-semibold uppercase tracking-wider text-zinc-400 mr-1">
-                    App Access:
-                  </span>
+                <div className="flex flex-wrap items-center gap-1.5">
                   {(Object.keys(APPS) as Array<keyof typeof APPS>).map((appKey) => {
                     const app = APPS[appKey];
                     const isUnlocked =
@@ -5213,13 +4917,13 @@ export default function DashboardClient() {
                       (user?.entitled_apps || ["social"]).includes(appKey);
                     const badgeLabel = isUnlocked
                       ? isFreePlan
-                        ? "Free Tier"
-                        : "Pro Unlocked"
-                      : "Paid Plan Required";
+                        ? "Free"
+                        : "Unlocked"
+                      : "Needs a paid plan";
                     return (
                       <span
                         key={app.id}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-2xs font-medium ${
                           isUnlocked
                             ? isFreePlan
                               ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-300"
@@ -5238,8 +4942,8 @@ export default function DashboardClient() {
               {/* UPGRADE / CUSTOMIZE SECTION */}
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-lg font-bold text-zinc-100">
-                    {isFreePlan ? "Upgrade Your Plan" : "Change or Expand Your Plan"}
+                  <h3 className="text-base font-bold text-zinc-100 sm:text-lg">
+                    {isFreePlan ? "Upgrade your plan" : "Change your plan"}
                   </h3>
                   <p className="text-xs text-zinc-400 mt-0.5">
                     Pick a single app or bundle both apps to save 15%.

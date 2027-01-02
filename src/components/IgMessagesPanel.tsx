@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Mail, RefreshCw, Send } from "lucide-react";
+import { ScreenHead } from "@/components/ScreenParts";
 import { CompactPicker } from "@/components/CompactPicker";
 
 interface AccountOption {
@@ -175,24 +176,14 @@ export default function IgMessagesPanel({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-zinc-100 flex items-center gap-2">
-            <Mail className="h-5 w-5 text-pink-400" />
-            Instagram DM Inbox
-          </h2>
-          <p className="text-xs text-zinc-400">
-            Read and reply to Instagram Direct Messages using official Meta Graph API (instagram_manage_messages).
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <ScreenHead title="Instagram DMs" text="Read and answer Instagram messages.">
           <CompactPicker
             label="Instagram account"
             noun="accounts"
             items={igAccounts.map((a) => ({ value: a.id, label: `@${a.username || a.fullname}` }))}
             value={selectedAccountId}
             onChange={setSelectedAccountId}
-            className="px-3 py-1.5 text-xs"
+            className="flex-1 px-3 py-1.5 text-xs sm:flex-none"
           />
           <button
             type="button"
@@ -203,8 +194,7 @@ export default function IgMessagesPanel({
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
-        </div>
-      </div>
+      </ScreenHead>
 
       {error && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
@@ -212,7 +202,7 @@ export default function IgMessagesPanel({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
         {/* Conversations list */}
         <div className="lg:col-span-4 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2 max-h-[540px] overflow-y-auto">
           <p className="text-xs font-semibold text-zinc-300 px-1">
@@ -260,10 +250,12 @@ export default function IgMessagesPanel({
         </div>
 
         {/* Message thread + reply */}
-        <div className="lg:col-span-8 rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex flex-col min-h-[420px] max-h-[540px]">
+        <div className={`lg:col-span-8 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 sm:p-4 flex-col lg:flex lg:min-h-[420px] max-h-[540px] ${
+            activeConv ? "flex min-h-[420px]" : "hidden"
+          }`}>
           {!activeConv ? (
             <div className="flex-1 flex items-center justify-center text-xs text-zinc-500">
-              Select a conversation on the left to view messages and reply.
+              Pick a conversation to read and answer it.
             </div>
           ) : (
             <>

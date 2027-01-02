@@ -1,5 +1,7 @@
 "use client";
 
+import { platformTag } from "@/components/CompactPicker";
+import { ChipRow } from "@/components/ScreenParts";
 import { useEffect, useRef, useState } from "react";
 
 interface GrowthPoint {
@@ -266,18 +268,18 @@ export default function GrowthPanel({ accounts }: { accounts: GrowthAccount[] })
     metric === "views" ? "Views" : focus?.platform === "youtube" ? "Subscribers" : "Followers";
 
   const chip = (on: boolean) =>
-    `rounded-full border px-3 py-1 text-xs font-medium ${
+    `shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${
       on
         ? "border-indigo-600 bg-indigo-600 text-white"
         : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-100"
     }`;
 
   return (
-    <section className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 sm:p-5">
+    <section className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900 p-3 sm:p-4">
       <div>
-        <h3 className="text-base font-bold text-zinc-100">Growth</h3>
-        <p className="text-xs text-zinc-400">
-          FlowCrisp saves your counts once a day, so you can see which account is rising.
+        <h3 className="text-sm font-bold text-zinc-100">Growth</h3>
+        <p className="text-2xs text-zinc-500">
+          Counts saved once a day, so you can see which account is rising.
         </p>
       </div>
 
@@ -304,26 +306,26 @@ export default function GrowthPanel({ accounts }: { accounts: GrowthAccount[] })
 
       {error && <p className="text-sm text-red-300">{error}</p>}
       {!history ? (
-        !error && <p className="py-8 text-center text-sm text-zinc-400">Loading...</p>
+        !error && <p className="py-4 text-center text-xs text-zinc-400">Loading...</p>
       ) : !focus ? (
-        <p className="py-8 text-center text-sm text-zinc-400">
+        <p className="py-4 text-center text-xs text-zinc-400">
           Nothing saved yet. The first counts appear within an hour, and the line starts the day after.
         </p>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <ChipRow>
             {RANGES.map((r) => (
               <button key={r} type="button" aria-pressed={days === r} onClick={() => setDays(r)} className={chip(days === r)}>
-                {r} days
+                <span aria-label={`${r} days`}>{r}d</span>
               </button>
             ))}
-            <span className="mx-1 h-4 w-px bg-zinc-700" />
+            <span className="mx-1 h-4 w-px shrink-0 bg-zinc-700" />
             {(["views", "followers"] as const).map((m) => (
               <button key={m} type="button" aria-pressed={metric === m} onClick={() => setMetric(m)} className={chip(metric === m)}>
                 {m === "views" ? "Views" : "Followers"}
               </button>
             ))}
-          </div>
+          </ChipRow>
 
           <div>
             <p className="text-xs text-zinc-400">
@@ -340,7 +342,7 @@ export default function GrowthPanel({ accounts }: { accounts: GrowthAccount[] })
                 <CountChart data={series} label={`${nameOf(focus)} ${metricLabel.toLowerCase()}`} />
               </>
             ) : (
-              <p className="mt-2 rounded-xl bg-zinc-850 px-4 py-6 text-center text-sm text-zinc-400">
+              <p className="mt-2 rounded-xl bg-zinc-850 px-3 py-3 text-center text-xs text-zinc-400">
                 {series.length === 1
                   ? `${compact(series[0].value)} on ${dayLabel(series[0].day)}. The line appears after the second day.`
                   : "This platform did not report this number."}
@@ -351,30 +353,32 @@ export default function GrowthPanel({ accounts }: { accounts: GrowthAccount[] })
           <table className="w-full text-left text-xs">
             <thead className="text-2xs text-zinc-500">
               <tr className="border-b border-zinc-800">
-                <th className="py-2 pr-3 font-semibold">Account</th>
-                <th className="px-2 py-2 text-right font-semibold">Views, {days} days</th>
-                <th className="py-2 pl-2 text-right font-semibold">Followers, {days} days</th>
+                <th className="py-1.5 pr-3 font-semibold">Account</th>
+                <th className="px-2 py-1.5 text-right font-semibold">Views</th>
+                <th className="py-1.5 pl-2 text-right font-semibold">Followers</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800 tabular-nums">
               {tracked.map((a) => (
                 <tr key={a.id} className={focus.id === a.id ? "bg-indigo-500/10" : ""}>
-                  <td className="py-2 pr-3">
+                  <td className="w-full max-w-0 py-1.5 pr-3">
+                    <span className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setAccountId(a.id)}
-                      className="text-left font-semibold text-zinc-100 underline-offset-2 hover:underline"
+                      className="min-w-0 truncate text-left font-semibold text-zinc-100 underline-offset-2 hover:underline"
                     >
                       {nameOf(a)}
                     </button>
-                    <span className="block text-2xs text-zinc-500 sm:ml-1.5 sm:inline">
-                      {PLATFORM[a.platform] || a.platform}
+                    <span className="shrink-0 text-3xs text-zinc-500" title={PLATFORM[a.platform] || a.platform}>
+                      {platformTag(a.platform)}
+                    </span>
                     </span>
                   </td>
-                  <td className="px-2 py-2 text-right">
+                  <td className="whitespace-nowrap px-2 py-1.5 text-right">
                     <ThenNow data={readings(history[a.id], startDay, "views")} />
                   </td>
-                  <td className="py-2 pl-2 text-right">
+                  <td className="whitespace-nowrap py-1.5 pl-2 text-right">
                     <ThenNow data={readings(history[a.id], startDay, "followers")} />
                   </td>
                 </tr>

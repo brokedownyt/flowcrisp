@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, CheckCircle2, ExternalLink, ListTodo, Loader2, Play, RotateCcw } from "lucide-react";
 import { ProjectPicker } from "@/components/CompactPicker";
+import { ScreenHead } from "@/components/ScreenParts";
 import type { BoardAction } from "@/components/ContentBoardPanel";
 import type { BoardProject, BoardRequest } from "@/lib/board.shared";
 
@@ -22,7 +23,7 @@ const PLATFORM: Record<string, string> = {
   facebook: "Facebook",
 };
 
-const rowCls = "rounded-xl border border-zinc-800 bg-zinc-900 p-3.5";
+const rowCls = "rounded-xl border border-zinc-800 bg-zinc-900 p-3";
 const primaryBtn =
   "inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50";
 const quietBtn =
@@ -55,7 +56,7 @@ function RequestRow({
 
   return (
     <div className={rowCls}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1">
           <ProjectLine project={project} extra={request.cardTitle || undefined} />
           <p className="text-sm font-semibold text-zinc-100">{request.title}</p>
@@ -188,13 +189,8 @@ export default function NeedsYouPanel<P extends WaitingPost>({
   const empty = requests.length + groups.size + failedPosts.length === 0;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-zinc-100">Needs You</h2>
-        <p className="text-sm text-zinc-400">
-          Everything that waits for your answer, in one list. Your AI sees what you decide.
-        </p>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <ScreenHead title="Needs You" text="Everything that waits for your answer, in one list." />
 
       {empty && (
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-10 text-center">
@@ -223,7 +219,7 @@ export default function NeedsYouPanel<P extends WaitingPost>({
         <section className="space-y-2">
           <h3 className="text-sm font-bold text-zinc-100">Posts that failed ({failedPosts.length})</h3>
           {failedPosts.map((p) => (
-            <div key={p.id} className={`${rowCls} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
+            <div key={p.id} className={`${rowCls} flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between`}>
               <div className="min-w-0 space-y-1">
                 <ProjectLine project={projectOfAccount(p.accountId)} extra={PLATFORM[p.platform] || p.platform} />
                 <p className="truncate text-sm font-semibold text-zinc-100">{p.target?.title || p.text}</p>
@@ -263,7 +259,7 @@ export default function NeedsYouPanel<P extends WaitingPost>({
             const first = posts[0];
             const working = posts.some((p) => publishingIds[p.id]);
             return (
-              <div key={key} className={`${rowCls} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
+              <div key={key} className={`${rowCls} flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between`}>
                 <div className="min-w-0 space-y-1">
                   <ProjectLine
                     project={projectOfAccount(first.accountId)}
@@ -313,7 +309,7 @@ export default function NeedsYouPanel<P extends WaitingPost>({
             });
             if (ok) setTodo("");
           }}
-          className="flex flex-col gap-2 rounded-2xl border border-dashed border-zinc-700 p-3 sm:flex-row sm:items-center"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-zinc-700 p-2.5"
         >
           <ListTodo className="hidden h-4 w-4 shrink-0 text-zinc-500 sm:block" />
           <input
@@ -323,14 +319,14 @@ export default function NeedsYouPanel<P extends WaitingPost>({
             onChange={(e) => setTodo(e.target.value)}
             placeholder="Add a to-do for yourself"
             aria-label="New to-do"
-            className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500"
+            className="w-full min-w-0 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 sm:w-auto sm:flex-1"
           />
           <ProjectPicker
             label="Project of the to-do"
             projects={projects}
             value={todoTarget}
             onChange={setTodoProject}
-            className="px-3 py-2 text-sm sm:w-48"
+            className="min-w-0 flex-1 px-3 py-2 text-xs sm:w-48 sm:flex-none"
           />
           <button type="submit" disabled={busy || !todo.trim()} className={`${quietBtn} justify-center py-2`}>
             Add

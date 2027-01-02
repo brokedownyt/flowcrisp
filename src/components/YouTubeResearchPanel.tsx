@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { CompactPicker } from "@/components/CompactPicker";
 import {
   Search,
   Users,
@@ -181,14 +182,14 @@ export default function YouTubeResearchPanel({
   const renderVideoCard = (v: ExplorerVideoItem) => (
     <div
       key={v.id}
-      className="flex flex-col sm:flex-row gap-3.5 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3.5 hover:border-zinc-700 transition"
+      className="flex gap-3 py-2.5"
     >
       {v.thumbnail && (
         <a
           href={v.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="relative shrink-0 sm:w-44 aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800"
+          className="relative shrink-0 self-start w-28 sm:w-44 aspect-video rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800"
         >
           <img
             src={v.thumbnail}
@@ -197,13 +198,13 @@ export default function YouTubeResearchPanel({
           />
         </a>
       )}
-      <div className="min-w-0 flex-1 space-y-2">
+      <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-start justify-between gap-2">
           <a
             href={v.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-semibold text-zinc-100 hover:text-indigo-300 line-clamp-2"
+            className="text-xs font-semibold text-zinc-100 hover:text-indigo-300 line-clamp-2 sm:text-sm"
           >
             {v.title}
           </a>
@@ -218,13 +219,13 @@ export default function YouTubeResearchPanel({
           </a>
         </div>
 
-        <p className="text-xs text-zinc-400">
+        <p className="text-2xs text-zinc-500">
           {v.channelTitle}
-          {v.channelSubscribers > 0 && ` • ${fmtNum(v.channelSubscribers)} subscribers`}
-          {v.publishedAt && ` • Published ${fmtDate(v.publishedAt)}`}
+          {v.channelSubscribers > 0 && ` · ${fmtNum(v.channelSubscribers)} subscribers`}
+          {v.publishedAt && ` · ${fmtDate(v.publishedAt)}`}
         </p>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-300">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-2xs text-zinc-300">
           <span className="inline-flex items-center gap-1">
             <Eye className="h-3.5 w-3.5 text-zinc-500" />
             {v.views.toLocaleString()} views
@@ -240,7 +241,7 @@ export default function YouTubeResearchPanel({
         </div>
 
         {v.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="hidden flex-wrap gap-1.5 pt-1 sm:flex">
             {v.tags.slice(0, 6).map((t) => (
               <span
                 key={t}
@@ -275,54 +276,50 @@ export default function YouTubeResearchPanel({
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-900 p-3 sm:p-4">
+      <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-lg font-bold text-zinc-100">
-            YouTube Video &amp; Channel Explorer
-          </h3>
-          <p className="text-xs text-zinc-400">
-            Web-dashboard-only explorer displaying official, unmodified YouTube Data API v3 video and channel statistics.
-          </p>
+          <h3 className="text-sm font-bold text-zinc-100">YouTube research</h3>
+          <p className="hidden text-2xs text-zinc-500 sm:block">Videos and channels, with the counts YouTube reports.</p>
         </div>
-        <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-900 p-1 text-xs font-semibold">
+        <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 text-2xs font-semibold">
           <button
             type="button"
             onClick={() => setMode("videos")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition ${
               mode === "videos"
                 ? "bg-indigo-600 text-white"
                 : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Search className="h-3.5 w-3.5" /> Video Search
+            <Search className="h-3.5 w-3.5" /> Videos
           </button>
           <button
             type="button"
             onClick={() => setMode("channel")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition ${
               mode === "channel"
                 ? "bg-indigo-600 text-white"
                 : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Users className="h-3.5 w-3.5" /> Channel Explorer
+            <Users className="h-3.5 w-3.5" /> Channel
           </button>
         </div>
       </div>
 
       {/* Recent Searches */}
       {history.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 text-2xs font-medium text-zinc-500">
-            <Clock className="h-3 w-3" /> Recent:
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+          <span className="inline-flex shrink-0 items-center gap-1 text-2xs font-medium text-zinc-500">
+            <Clock className="h-3 w-3" /> Recent
           </span>
           {history.slice(0, 8).map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => openHistoryItem(item)}
-              className="group inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-2xs text-zinc-300 hover:border-indigo-500/40 hover:text-zinc-100"
+              className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-2xs text-zinc-300 hover:border-indigo-500/40 hover:text-zinc-100"
             >
               <span>{item.query}</span>
               <span className="text-zinc-500">({item.summaryLabel})</span>
@@ -339,72 +336,86 @@ export default function YouTubeResearchPanel({
         <div className="space-y-4">
           <form
             onSubmit={runVideoSearch}
-            className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3"
+            className="space-y-2"
           >
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-2">
               <input
                 type="text"
                 value={videoQuery}
                 onChange={(e) => setVideoQuery(e.target.value)}
-                placeholder="Search YouTube videos (e.g. personal finance, cooking tutorials)..."
-                className="flex-1 min-w-[220px] rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                placeholder="Search YouTube videos"
+                aria-label="Search YouTube videos"
+                className="flex-1 min-w-0 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={videoLoading || !videoQuery.trim()}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
                 <Search className="h-4 w-4" />
-                {videoLoading ? "Searching..." : "Search Videos"}
+                {videoLoading ? "Searching" : "Search"}
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <select
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <CompactPicker
+                label="Sort by"
+                noun="orders"
+                keepOrder
+                items={[
+                  { value: "relevance", label: "Best match" },
+                  { value: "viewCount", label: "Most viewed" },
+                  { value: "date", label: "Newest" },
+                ]}
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as "relevance" | "viewCount" | "date")}
-                className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-200"
-              >
-                <option value="relevance">Sort: Relevance</option>
-                <option value="viewCount">Sort: View Count</option>
-                <option value="date">Sort: Upload Date</option>
-              </select>
-
-              <select
+                onChange={(v) => setSortBy(v as typeof sortBy)}
+                className="w-full px-2.5 py-1.5 text-xs"
+              />
+              <CompactPicker
+                label="Length"
+                noun="lengths"
+                keepOrder
+                items={[
+                  { value: "any", label: "Any length" },
+                  { value: "short", label: "Under 4 min" },
+                  { value: "medium", label: "4 to 20 min" },
+                  { value: "long", label: "Over 20 min" },
+                ]}
                 value={duration}
-                onChange={(e) => setDuration(e.target.value as "any" | "short" | "medium" | "long")}
-                className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-200"
-              >
-                <option value="any">Duration: Any</option>
-                <option value="short">Short (&lt; 4 min)</option>
-                <option value="medium">Medium (4–20 min)</option>
-                <option value="long">Long (&gt; 20 min)</option>
-              </select>
-
-              <select
+                onChange={(v) => setDuration(v as typeof duration)}
+                className="w-full px-2.5 py-1.5 text-xs"
+              />
+              <CompactPicker
+                label="Published"
+                noun="periods"
+                keepOrder
+                items={[
+                  { value: "7", label: "Last 7 days" },
+                  { value: "30", label: "Last 30 days" },
+                  { value: "90", label: "Last 90 days" },
+                  { value: "365", label: "Last year" },
+                  { value: "all", label: "All time" },
+                ]}
                 value={publishedDays}
-                onChange={(e) => setPublishedDays(e.target.value)}
-                className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-200"
-              >
-                <option value="7">Last 7 days</option>
-                <option value="30">Last 30 days</option>
-                <option value="90">Last 90 days</option>
-                <option value="365">Last 1 year</option>
-                <option value="all">All time</option>
-              </select>
-
-              <select
+                onChange={setPublishedDays}
+                className="w-full px-2.5 py-1.5 text-xs"
+              />
+              <CompactPicker
+                label="Country"
+                noun="countries"
+                keepOrder
+                items={[
+                  { value: "ANY", label: "Worldwide" },
+                  { value: "US", label: "United States" },
+                  { value: "IN", label: "India" },
+                  { value: "GB", label: "United Kingdom" },
+                  { value: "CA", label: "Canada" },
+                  { value: "AU", label: "Australia" },
+                ]}
                 value={regionCode}
-                onChange={(e) => setRegionCode(e.target.value)}
-                className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-200"
-              >
-                <option value="ANY">Region: Worldwide</option>
-                <option value="US">United States</option>
-                <option value="IN">India</option>
-                <option value="GB">United Kingdom</option>
-                <option value="CA">Canada</option>
-                <option value="AU">Australia</option>
-              </select>
+                onChange={setRegionCode}
+                className="w-full px-2.5 py-1.5 text-xs"
+              />
             </div>
           </form>
 
@@ -412,11 +423,11 @@ export default function YouTubeResearchPanel({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
                 <span>
-                  Showing <strong className="text-zinc-100">{videoResult.videos.length}</strong> official YouTube Data API v3 results for &ldquo;{videoResult.query}&rdquo;
+                  Showing <strong className="text-zinc-100">{videoResult.videos.length}</strong> YouTube results for &ldquo;{videoResult.query}&rdquo;
                 </span>
                 {videoResult.meta && (
                   <span>
-                    {videoResult.meta.cached ? "12h Cache" : "Live API"} • Daily Searches:{" "}
+                    {videoResult.meta.cached ? "Saved result" : "Live"} · Searches today:{" "}
                     {videoResult.meta.dailyUsed}/{videoResult.meta.dailyLimit}
                   </span>
                 )}
@@ -424,10 +435,10 @@ export default function YouTubeResearchPanel({
 
               {videoResult.videos.length === 0 ? (
                 <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-6 text-center text-xs text-zinc-400">
-                  No matching videos returned by YouTube Data API v3. Try broadening your filters.
+                  No matching videos. Try wider filters.
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="divide-y divide-zinc-800">
                   {videoResult.videos.map(renderVideoCard)}
                 </div>
               )}
@@ -440,34 +451,35 @@ export default function YouTubeResearchPanel({
         <div className="space-y-4">
           <form
             onSubmit={runChannelExplorer}
-            className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex flex-wrap gap-2"
+            className="flex gap-2"
           >
             <input
               type="text"
               value={channelQuery}
               onChange={(e) => setChannelQuery(e.target.value)}
-              placeholder="Enter YouTube @handle, Channel URL, or Channel ID (UC...)..."
-              className="flex-1 min-w-[220px] rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+              placeholder="@handle, channel link or ID"
+              aria-label="YouTube channel"
+              className="flex-1 min-w-0 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
             />
             <button
               type="submit"
               disabled={channelLoading || !channelQuery.trim()}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               <Users className="h-4 w-4" />
-              {channelLoading ? "Loading..." : "Inspect Channel"}
+              {channelLoading ? "Loading" : "Open"}
             </button>
           </form>
 
           {channelResult && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3.5">
                   {channelResult.channel.thumbnail && (
                     <img
                       src={channelResult.channel.thumbnail}
                       alt={channelResult.channel.title}
-                      className="h-14 w-14 rounded-full border border-zinc-700 object-cover"
+                      className="h-10 w-10 rounded-full border border-zinc-700 object-cover"
                     />
                   )}
                   <div>
@@ -502,10 +514,8 @@ export default function YouTubeResearchPanel({
               </div>
 
               <div className="space-y-3">
-                <p className="text-xs font-semibold text-zinc-400">
-                  Recent Uploads (Official YouTube Data API v3)
-                </p>
-                {channelResult.videos.map(renderVideoCard)}
+                <p className="text-xs font-semibold text-zinc-400">Recent uploads</p>
+                <div className="divide-y divide-zinc-800">{channelResult.videos.map(renderVideoCard)}</div>
               </div>
             </div>
           )}
