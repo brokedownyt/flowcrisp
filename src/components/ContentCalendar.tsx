@@ -52,8 +52,8 @@ const STATUS_STYLE: Record<string, { bar: string; badge: string; label: string }
     label: "Published",
   },
   pending_approval: {
-    bar: "border-indigo-500/40 bg-indigo-500/10 text-indigo-100",
-    badge: "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
+    bar: "border-blue-500/40 bg-blue-500/10 text-blue-100",
+    badge: "bg-blue-500/20 text-blue-300 border-blue-500/40",
     label: "Pending",
   },
   failed: {
@@ -509,7 +509,7 @@ export default function ContentCalendar({
         <div className="flex flex-wrap gap-3 text-xs">
           <span className="text-amber-300">● {summary.scheduled} scheduled</span>
           <span className="text-emerald-300">● {summary.published} published</span>
-          <span className="text-indigo-300">● {summary.pending_approval} pending</span>
+          <span className="text-blue-300">● {summary.pending_approval} pending</span>
           <span className="text-rose-300">● {summary.failed} failed</span>
         </div>
       </div>
