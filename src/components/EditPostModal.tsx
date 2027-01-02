@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { CalendarClock, Check, RefreshCw, Trash2, Upload, X } from "lucide-react";
+import { CompactPicker, accountRow } from "@/components/CompactPicker";
 import { uploadMediaFile } from "@/lib/clientUpload";
 
 export interface EditablePost {
@@ -315,17 +316,14 @@ export default function EditPostModal({
               <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                 Target Account ({activePost.platform})
               </label>
-              <select
+              <CompactPicker
+                label="Target account"
+                noun="accounts"
+                items={platformAccounts.map(accountRow)}
                 value={accountId}
-                onChange={(e) => setAccountId(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100"
-              >
-                {platformAccounts.map((acc) => (
-                  <option key={acc.id} value={acc.id}>
-                    {acc.fullname} ({acc.username})
-                  </option>
-                ))}
-              </select>
+                onChange={setAccountId}
+                className="w-full px-3 py-2 text-xs"
+              />
             </div>
 
             <div>

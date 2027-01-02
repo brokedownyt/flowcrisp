@@ -37,7 +37,7 @@ export function MarketingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-850 md:bg-zinc-950/95 md:backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 select-none shrink-0">

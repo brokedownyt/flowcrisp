@@ -28,7 +28,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf8f3",
+  // zinc-850, the phone header. Chrome on Android ignores a theme colour whose
+  // lightness is above 94%, so the ivory of the page (97%) left its bars lavender.
+  themeColor: "#f3efe6",
   colorScheme: "light",
 };
 

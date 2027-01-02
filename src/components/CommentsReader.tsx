@@ -18,6 +18,7 @@ import {
   ThumbsUp,
   Video,
 } from "lucide-react";
+import { CompactPicker, accountRow } from "@/components/CompactPicker";
 
 interface AccountOption {
   id: string;
@@ -453,17 +454,14 @@ export default function CommentsReader({
             </div>
           ) : (
             <>
-              <select
+              <CompactPicker
+                label="Account"
+                noun="accounts"
+                items={supportedAccounts.map(accountRow)}
                 value={selectedAccountId}
-                onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 focus:border-violet-500 focus:outline-none"
-              >
-                {supportedAccounts.map((acc) => (
-                  <option key={acc.id} value={acc.id}>
-                    [{acc.platform.toUpperCase()}] {acc.fullname} (@{acc.username})
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedAccountId}
+                className="w-full px-3 py-2 text-xs"
+              />
 
               {postsError && (
                 <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">

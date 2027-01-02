@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { ProjectPicker } from "@/components/CompactPicker";
 import {
   BOARD_STAGES,
   POSTING_GOALS,
@@ -261,19 +262,15 @@ function CardEditor({
             <label htmlFor="card-project" className={labelCls}>
               Project
             </label>
-            <select
+            <ProjectPicker
               id="card-project"
+              label="Project"
+              projects={projects}
               value={form.project}
               disabled={Boolean(card)}
-              onChange={(e) => set({ project: e.target.value })}
-              className={inputCls}
-            >
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+              onChange={(project) => set({ project })}
+              className="w-full px-3 py-2 text-sm"
+            />
           </div>
           <div>
             <label htmlFor="card-stage" className={labelCls}>
