@@ -2,13 +2,10 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import {
-  AlertTriangle,
   BarChart3,
-  CalendarClock,
   Check,
   CheckCircle2,
   Clock,
-  ExternalLink,
   Eye,
   Flame,
   FolderKanban,
@@ -22,9 +19,10 @@ import {
   Send,
   Sparkles,
   Users,
-  Zap,
 } from "lucide-react";
+import { PlatformViews, type PlatformViewGroup } from "@/components/PlatformViews";
 import PublishedPostCard from "@/components/PublishedPostCard";
+import { ScreenHead, StatStrip } from "@/components/ScreenParts";
 import {
   groupUploads,
   postUrlKey,
@@ -88,6 +86,7 @@ interface SocialAccountMetric {
   accountId: string;
   platform: "instagram" | "facebook";
   username: string;
+  error?: string;
   totalViews: number | null;
   totalLikes: number;
   totalComments: number;
@@ -242,7 +241,7 @@ function TopPostCard({ item, rank }: { item: TopPost; rank: number }) {
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/70 transition hover:border-indigo-500/50"
+      className="group flex w-full min-w-0 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/70 transition hover:border-indigo-500/50"
     >
       <div
         className={`relative w-full overflow-hidden bg-zinc-850 ${SHAPE_ASPECT[item.shape]}`}
@@ -402,6 +401,8 @@ export default function SocialDashboardPanel({
   openRequests: number;
   channelAlerts: ReactNode;
 }) {
+  const [allUploads, setAllUploads] = useState(false);
+  const [allProjects, setAllProjects] = useState(false);
   const [feedTab, setFeedTab] = useState<"uploaded" | "schedule">("uploaded");
   const [viralFilter, setViralFilter] = useState<
     "all" | "youtube" | "instagram" | "facebook"
@@ -506,6 +507,42 @@ export default function SocialDashboardPanel({
     [youtubeChannels]
   );
   const topYtChannel = ytChannelsByViews.find((ch) => !ch.error);
+
+  const metaGroup = (platform: "facebook" | "instagram", name: string, unit: string): PlatformViewGroup => {
+    const list = socialAnalytics.filter((sa) => sa.platform === platform);
+    const t = platform === "facebook" ? metaTotals.fb : metaTotals.ig;
+    return {
+      platform,
+      name,
+      size: `${list.length} ${unit}${list.length === 1 ? "" : "s"} · recent posts`,
+      kind: "Recent posts",
+      total: { ...t, share: metaTotals.views > 0 ? Math.round((t.views / metaTotals.views) * 100) : 0 },
+      rows: list.map((sa) => ({
+        id: sa.accountId,
+        name: accountById.get(sa.accountId)?.fullname || `@${sa.username}`,
+        note: `${vfmt(sa.totalLikes)} likes`,
+        views: sa.totalViews,
+        error: sa.error,
+      })),
+    };
+  };
+  const viewGroups: PlatformViewGroup[] = [
+    metaGroup("facebook", "Facebook", "page"),
+    metaGroup("instagram", "Instagram", "account"),
+    {
+      platform: "youtube",
+      name: "YouTube",
+      size: `${ytChannelsByViews.length} channel${ytChannelsByViews.length === 1 ? "" : "s"}`,
+      kind: "Lifetime views",
+      rows: ytChannelsByViews.map((ch) => ({
+        id: ch.accountId,
+        name: ch.title,
+        note: `${vfmt(ch.subscribers || 0)} subs`,
+        views: ch.totalViews || 0,
+        error: ch.error,
+      })),
+    },
+  ];
 
   // Top Performers / Viral Strip across YT + IG + FB (with thumbnails!)
   const viralGroups = useMemo(() => {
@@ -891,167 +928,87 @@ export default function SocialDashboardPanel({
   const total14Views = daily14.reduce((s, d) => s + d.views, 0);
 
   return (
-    <div className="space-y-6">
-      {/* HERO COMMAND HEADER */}
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/25 bg-zinc-900 p-5 sm:p-6">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-indigo-500/15 blur-3xl" />
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-2xs font-semibold text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live Multi-Platform Command Center · 0 Credits
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100">
-              Social Dashboard
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-400">
-              {projects.length} brand projects · {accounts.length} connected accounts ({ytCount} YT · {igCount} IG · {fbCount} FB)
-            </p>
-          </div>
+    <div className="space-y-4 sm:space-y-5">
+      <ScreenHead
+        title="Social Dashboard"
+        text={`${projects.length} projects · ${accounts.length} accounts (${ytCount} YT · ${igCount} IG · ${fbCount} FB)`}
+      >
+        <button
+          type="button"
+          onClick={() => onNavigateTab("compose")}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 sm:order-3 sm:flex-none"
+        >
+          <Send className="h-3.5 w-3.5" /> New post
+        </button>
+        <button
+          type="button"
+          onClick={onOpenConnect}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-850 sm:order-2 sm:flex-none"
+        >
+          <Plus className="h-3.5 w-3.5" /> Connect
+        </button>
+        <button
+          type="button"
+          onClick={onRefreshLive}
+          disabled={analyticsLoading}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-850 disabled:opacity-50 sm:order-1 sm:flex-none"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${analyticsLoading ? "animate-spin" : ""}`} />
+          {analyticsLoading ? "Loading" : "Refresh"}
+        </button>
+      </ScreenHead>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onRefreshLive}
-              disabled={analyticsLoading}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900/90 px-3.5 py-2 text-xs font-medium text-zinc-100 hover:bg-zinc-850 disabled:opacity-50 transition"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${analyticsLoading ? "animate-spin text-indigo-400" : ""}`}
-              />
-              {analyticsLoading ? "Syncing..." : "Refresh Live"}
-            </button>
-            <button
-              type="button"
-              onClick={onOpenConnect}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 text-xs font-medium text-indigo-200 hover:bg-indigo-500/25 transition"
-            >
-              <Plus className="h-3.5 w-3.5" /> Connect
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateTab("compose")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 transition"
-            >
-              <Send className="h-3.5 w-3.5" /> New Post
-            </button>
-          </div>
-        </div>
-
-        {/* Hero KPI Row */}
-        <div className="relative mt-5 grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur">
-            <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
-              <Eye className="h-3.5 w-3.5 shrink-0 text-indigo-400" /> Insta + FB Views
-            </p>
-            <p className="mt-1 text-2xl font-bold text-zinc-100 tabular-nums">
-              {vfmt(metaTotals.views)}
-            </p>
-            <p className="mt-0.5 text-2xs text-zinc-500">
-              Recent posts · {vfmt(metaTotals.likes)} likes
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur min-w-0">
-            <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
-              <Play className="h-3.5 w-3.5 shrink-0 text-red-400" /> Top YT Channel
-            </p>
-            <p className="mt-1 text-2xl font-bold text-zinc-100 tabular-nums">
-              {topYtChannel ? vfmt(topYtChannel.totalViews || 0) : "–"}
-            </p>
-            <p className="mt-0.5 text-2xs text-zinc-500 truncate">
-              {topYtChannel
-                ? `Lifetime views · ${topYtChannel.title}`
-                : "No channel data yet"}
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur">
-            <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-emerald-400" /> Published (7d)
-            </p>
-            <p className="mt-1 text-2xl font-bold text-emerald-300 tabular-nums">
-              {published7d.length}
-            </p>
-            <p className="mt-0.5 text-2xs text-zinc-500">
-              {total14Uploads} in last 14 days
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-white/10 bg-zinc-950/60 p-3.5 backdrop-blur">
-            <p className="text-2xs font-medium text-zinc-400 flex items-center gap-1">
-              <CalendarClock className="h-3.5 w-3.5 text-sky-400" /> Scheduled Queue
-            </p>
-            <p className="mt-1 text-2xl font-bold text-sky-300 tabular-nums">
-              {scheduledUpcoming.length}
-            </p>
-            <p className="mt-0.5 text-2xs text-zinc-500">
-              {scheduledUpcoming[0]?.scheduledTime
-                ? `Next ${untilEn(scheduledUpcoming[0].scheduledTime)}`
-                : "Queue empty"}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onNavigateTab("needs-you")}
-            className={`rounded-xl border p-3.5 text-left backdrop-blur ${
-              actionCount > 0
-                ? "border-amber-500/40 bg-amber-500/10"
-                : "border-white/10 bg-zinc-950/60"
-            }`}
-          >
-            <p className="text-2xs font-medium text-zinc-300 flex items-center gap-1">
-              <AlertTriangle
-                className={`h-3.5 w-3.5 ${
-                  actionCount > 0
-                    ? "text-amber-400"
-                    : "text-zinc-500"
-                }`}
-              />
-              Needs You
-            </p>
-            <p
-              className={`mt-1 text-2xl font-bold tabular-nums ${
-                actionCount > 0
-                  ? "text-amber-300"
-                  : "text-zinc-300"
-              }`}
-            >
-              {actionCount}
-            </p>
-            <p className="mt-0.5 text-2xs text-zinc-400">
-              {pendingApproval.length + openRequests} to answer · {failedRecent.length} failed
-            </p>
-          </button>
-        </div>
-      </div>
+      <StatStrip
+        items={[
+          {
+            label: "Needs you",
+            value: actionCount,
+            tone: actionCount > 0 ? "text-amber-300" : undefined,
+            hint: `${pendingApproval.length + openRequests} to answer · ${failedRecent.length} failed`,
+            onClick: () => onNavigateTab("needs-you"),
+          },
+          {
+            label: "Scheduled",
+            value: scheduledUpcoming.length,
+            hint: scheduledUpcoming[0]?.scheduledTime
+              ? `Next ${untilEn(scheduledUpcoming[0].scheduledTime)}`
+              : "Nothing planned",
+            onClick: () => onNavigateTab("queue"),
+          },
+          { label: "Posted 7d", value: published7d.length, hint: "Through FlowCrisp, last 7 days" },
+          {
+            label: "IG + FB",
+            value: vfmt(metaTotals.views),
+            hint: `Views of recent posts · ${vfmt(metaTotals.likes)} likes`,
+          },
+          {
+            label: "Top YT",
+            value: topYtChannel ? vfmt(topYtChannel.totalViews || 0) : "–",
+            hint: topYtChannel ? `Lifetime views · ${topYtChannel.title}` : "No channel data yet",
+          },
+        ]}
+      />
 
       {channelAlerts}
 
       {/* 1-CLICK ACTION CENTER (INLINE APPROVE & RETRY) */}
       {(pendingApproval.length > 0 || failedRecent.length > 0) && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/8 p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-amber-400" />
-              <h3 className="text-sm font-bold text-zinc-100">
-                1-Click Action Center
-              </h3>
-              <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-3xs font-bold text-amber-200">
-                {pendingApproval.length + failedRecent.length} pending
-              </span>
-            </div>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-2 sm:p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="flex items-center gap-1.5 text-sm font-bold text-zinc-100">
+              <Sparkles className="h-4 w-4 text-amber-400" /> Quick actions
+              <span className="font-medium text-zinc-500">{pendingApproval.length + failedRecent.length}</span>
+            </h3>
             <button
               type="button"
               onClick={() => onNavigateTab("needs-you")}
-              className="text-xs text-amber-300 hover:text-amber-200 font-medium"
+              className="text-xs font-semibold text-indigo-300 hover:text-indigo-200"
             >
-              See all in Needs You →
+              See all
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 divide-y divide-zinc-800 lg:divide-y-0">
             {pendingApproval.slice(0, 4).map((p) => {
               const acc = accountById.get(p.accountId);
               const proj = acc?.projectId ? projectById.get(acc.projectId) : null;
@@ -1059,7 +1016,7 @@ export default function SocialDashboardPanel({
               return (
                 <div
                   key={p.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-amber-500/25 bg-zinc-950/80 p-3"
+                  className="flex items-center justify-between gap-2.5 py-2"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -1079,7 +1036,7 @@ export default function SocialDashboardPanel({
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-zinc-300 truncate mt-1">
+                    <p className="text-xs text-zinc-400 truncate mt-0.5">
                       {p.target?.title || p.text || "(Draft awaiting approval)"}
                     </p>
                   </div>
@@ -1118,7 +1075,7 @@ export default function SocialDashboardPanel({
               return (
                 <div
                   key={p.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-red-500/25 bg-zinc-950/80 p-3"
+                  className="flex items-center justify-between gap-2.5 py-2"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -1129,7 +1086,7 @@ export default function SocialDashboardPanel({
                         {proj?.name || acc?.fullname || acc?.username || "Account"}
                       </span>
                     </div>
-                    <p className="text-xs text-zinc-300 truncate mt-1">
+                    <p className="text-xs text-zinc-400 truncate mt-0.5">
                       {p.target?.title || p.text}
                     </p>
                     {p.errorMessage && (
@@ -1142,7 +1099,7 @@ export default function SocialDashboardPanel({
                     type="button"
                     disabled={busy}
                     onClick={() => onRetryPost(p.id, p.platform)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-2xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 shrink-0"
+                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-2xs font-semibold text-zinc-200 hover:bg-zinc-850 disabled:opacity-50 shrink-0"
                   >
                     {busy ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -1160,11 +1117,11 @@ export default function SocialDashboardPanel({
 
       {/* TOP PERFORMERS / VIRAL STRIP (WITH THUMBNAILS) */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Flame className="h-4 w-4 text-orange-400" />
             <h3 className="text-sm font-bold text-zinc-100">
-              Top Performers Across Platforms
+              Top posts
             </h3>
           </div>
           <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 gap-0.5">
@@ -1206,14 +1163,19 @@ export default function SocialDashboardPanel({
                   {group.label}
                 </h4>
                 <div
-                  className={`grid gap-3 ${
-                    group.shape === "long"
-                      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
+                  className={`no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:grid sm:gap-3 sm:px-0 ${
+                    group.shape === "long" ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-3 lg:grid-cols-6"
                   }`}
                 >
                   {group.items.map((item, idx) => (
-                    <TopPostCard key={item.id} item={item} rank={idx + 1} />
+                    <div
+                      key={item.id}
+                      className={`flex shrink-0 snap-start sm:w-auto ${
+                        group.shape === "long" ? "w-[58vw]" : "w-[36vw]"
+                      }`}
+                    >
+                      <TopPostCard item={item} rank={idx + 1} />
+                    </div>
                   ))}
                 </div>
               </section>
@@ -1225,122 +1187,19 @@ export default function SocialDashboardPanel({
       {/* VISUAL CHARTS ROW: PLATFORM BREAKDOWN + 14-DAY ACTIVITY CHART */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Platform Views Breakdown */}
-        <div className="lg:col-span-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-indigo-400" />
-              Insta &amp; FB Views
-            </h3>
-            <span className="text-2xs text-zinc-400 tabular-nums">
-              {vfmt(metaTotals.views)} on recent posts
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            {[
-              {
-                name: "Facebook",
-                bar: "bg-blue-500",
-                ...metaTotals.fb,
-                extra: `${fbCount} pages`,
-              },
-              {
-                name: "Instagram",
-                bar: "bg-pink-500",
-                ...metaTotals.ig,
-                extra: `${igCount} accounts`,
-              },
-            ].map((row) => {
-              const pct =
-                metaTotals.views > 0
-                  ? Math.round((row.views / metaTotals.views) * 100)
-                  : 0;
-              return (
-                <div key={row.name} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-zinc-200 flex items-center gap-2">
-                      <span className={`h-2.5 w-2.5 rounded-full ${row.bar}`} />
-                      {row.name}
-                      <span className="text-3xs text-zinc-500 font-normal">
-                        ({row.extra})
-                      </span>
-                    </span>
-                    <span className="font-bold text-zinc-100 tabular-nums">
-                      {vfmt(row.views)}{" "}
-                      <span className="text-3xs text-zinc-400 font-normal">
-                        ({pct}%)
-                      </span>
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full rounded-full bg-zinc-950 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${row.bar}`}
-                      style={{ width: `${Math.max(pct, row.views > 0 ? 2 : 0)}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-3xs text-zinc-500">
-                    <span>{row.likes.toLocaleString()} likes</span>
-                    <span>{row.comments.toLocaleString()} comments</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="space-y-2 border-t border-zinc-800 pt-4">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-zinc-100 flex items-center gap-2">
-                <Play className="h-4 w-4 text-red-400" />
-                YouTube Channels
-              </h3>
-              <span className="text-2xs text-zinc-400">Lifetime views</span>
-            </div>
-            {ytChannelsByViews.length === 0 ? (
-              <p className="text-xs text-zinc-500">
-                {ytCount > 0
-                  ? "Click Refresh Live to load your channels."
-                  : "No YouTube channel connected yet."}
-              </p>
-            ) : (
-              <ul className="max-h-44 overflow-y-auto divide-y divide-zinc-800/70">
-                {ytChannelsByViews.map((ch) => (
-                  <li
-                    key={ch.accountId}
-                    className="flex items-center justify-between gap-3 py-1.5 text-xs"
-                  >
-                    <span className="min-w-0 truncate font-semibold text-zinc-200">
-                      {ch.title}
-                    </span>
-                    {ch.error ? (
-                      <span
-                        title={ch.error}
-                        className="shrink-0 text-2xs text-amber-300"
-                      >
-                        Could not load
-                      </span>
-                    ) : (
-                      <span className="shrink-0 tabular-nums">
-                        <span className="text-3xs text-zinc-500">
-                          {vfmt(ch.subscribers || 0)} subs
-                        </span>{" "}
-                        <span className="ml-1.5 font-bold text-zinc-100">
-                          {vfmt(ch.totalViews || 0)}
-                        </span>
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+        <div className="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900 p-3 sm:p-4">
+          <h3 className="mb-2.5 flex items-center gap-2 text-sm font-bold text-zinc-100">
+            <BarChart3 className="h-4 w-4 text-indigo-400" /> Views by platform
+          </h3>
+          <PlatformViews groups={viewGroups} />
         </div>
 
         {/* 14-Day Posting & Views Activity Bar Chart */}
-        <div className="lg:col-span-7 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 flex flex-col justify-between space-y-3">
+        <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900 p-3 sm:p-4 flex flex-col justify-between space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-bold text-zinc-100">
-                14-Day Upload Consistency &amp; Reach
+                Uploads, last 14 days
               </h3>
               <p className="text-2xs text-zinc-400">
                 {hoveredDay != null && daily14[hoveredDay]
@@ -1348,12 +1207,9 @@ export default function SocialDashboardPanel({
                   : `${total14Uploads} uploads · ${vfmt(total14Views)} Insta + FB views in last 14 days`}
               </p>
             </div>
-            <span className="text-3xs text-zinc-500">
-              Hover any bar for details
-            </span>
           </div>
 
-          <div className="h-44 flex items-end gap-1.5 pt-2">
+          <div className="h-28 sm:h-44 lg:h-64 flex items-end gap-1 sm:gap-1.5 pt-1">
             {daily14.map((d, idx) => {
               const hPct =
                 d.uploads > 0
@@ -1365,6 +1221,7 @@ export default function SocialDashboardPanel({
                   key={d.key}
                   onMouseEnter={() => setHoveredDay(idx)}
                   onMouseLeave={() => setHoveredDay(null)}
+                  onClick={() => setHoveredDay(idx)}
                   className="flex-1 min-w-0 flex flex-col items-center gap-1 h-full cursor-pointer"
                 >
                   <span
@@ -1401,12 +1258,12 @@ export default function SocialDashboardPanel({
       </div>
 
       {/* PROJECT HEALTH SCORECARD TABLE */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden">
-        <div className="border-b border-zinc-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900 overflow-hidden">
+        <div className="border-b border-zinc-800 px-3 py-2.5 sm:px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FolderKanban className="h-4 w-4 text-indigo-400" />
             <h3 className="text-sm font-bold text-zinc-100">
-              Projects Health Scorecard ({projectCards.length})
+              Projects <span className="font-medium text-zinc-500">{projectCards.length}</span>
             </h3>
           </div>
           <button
@@ -1414,7 +1271,7 @@ export default function SocialDashboardPanel({
             onClick={() => onNavigateTab("accounts")}
             className="text-xs text-indigo-400 hover:text-indigo-300 font-medium"
           >
-            Manage Projects &amp; Accounts →
+            Manage
           </button>
         </div>
 
@@ -1436,7 +1293,7 @@ export default function SocialDashboardPanel({
           <>
             {/* Mobile Scorecard Cards */}
             <div className="md:hidden divide-y divide-zinc-800/70">
-              {projectCards.map((pc) => {
+              {(allProjects ? projectCards : projectCards.slice(0, 8)).map((pc) => {
                 const gapCls =
                   pc.gapDays == null
                     ? "text-zinc-500"
@@ -1446,92 +1303,66 @@ export default function SocialDashboardPanel({
                     ? "text-amber-300"
                     : "text-red-400";
                 return (
-                  <div key={pc.id} className="p-3.5 space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
+                  <div key={pc.id} className="flex items-center gap-2.5 px-3 py-2">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-2">
                         <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0"
+                          className="h-2 w-2 shrink-0 rounded-full"
                           style={{ backgroundColor: pc.color }}
                         />
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-zinc-100 truncate">
-                            {pc.name}
-                          </p>
-                          {pc.ytChannels.length === 1 && !pc.ytChannels[0].error && (
-                            <p className="text-3xs text-zinc-500">
-                              {vfmt(pc.ytChannels[0].subscribers || 0)} subs
-                            </p>
+                        <p className="min-w-0 truncate text-xs font-bold text-zinc-100">{pc.name}</p>
+                        <span className={`ml-auto shrink-0 text-2xs font-medium ${gapCls}`}>
+                          {pc.lastUpload ? agoEn(pc.lastUpload) : "No upload"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pl-4">
+                        <ProjectViews project={pc} />
+                        <span className="flex shrink-0 items-center gap-0.5" title="Last 7 days, today on the right">
+                          {pc.streak7.map((hit, i) => (
+                            <span
+                              key={i}
+                              className={`h-2 w-2 rounded-sm ${hit ? "bg-emerald-500" : "bg-zinc-800"}`}
+                            />
+                          ))}
+                        </span>
+                      </div>
+                      {(pc.nextPost?.scheduledTime || pc.approvalCount > 0 || pc.failCount > 0) && (
+                        <p className="flex flex-wrap gap-x-2 pl-4 text-3xs font-semibold">
+                          {pc.nextPost?.scheduledTime && (
+                            <span className="text-sky-300">
+                              Next {untilEn(pc.nextPost.scheduledTime)} ({pc.schedCount})
+                            </span>
                           )}
-                        </div>
-                      </div>
-                      <span className={`text-2xs font-semibold shrink-0 ${gapCls}`}>
-                        {pc.lastUpload ? agoEn(pc.lastUpload) : "Never"}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap gap-1">
-                        {pc.accounts.map((a) => (
-                          <span
-                            key={a.id}
-                            className={`rounded-full border px-2 py-0.5 text-3xs font-semibold ${platBadge(
-                              a.platform
-                            )}`}
-                          >
-                            {platShort(a.platform)}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="flex items-center gap-1" title="Last 7 days streak">
-                        {pc.streak7.map((hit, i) => (
-                          <span
-                            key={i}
-                            className={`h-2.5 w-2.5 rounded-sm ${
-                              hit ? "bg-emerald-500" : "bg-zinc-850"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    <ProjectViews project={pc} />
-
-                    <div className="flex items-center justify-between gap-2 text-2xs">
-                      <div className="truncate">
-                        {pc.nextPost?.scheduledTime ? (
-                          <span className="text-sky-300 font-medium">
-                            Next {untilEn(pc.nextPost.scheduledTime)} ({pc.schedCount})
-                          </span>
-                        ) : (
-                          <span className="text-zinc-500">Nothing scheduled</span>
-                        )}
-                        {pc.approvalCount > 0 && (
-                          <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-3xs font-bold text-amber-300">
-                            {pc.approvalCount} approve
-                          </span>
-                        )}
-                        {pc.failCount > 0 && (
-                          <span className="ml-1.5 rounded bg-red-500/20 px-1.5 py-0.5 text-3xs font-bold text-red-300">
-                            {pc.failCount} fail
-                          </span>
-                        )}
-                      </div>
-                      {pc.id !== "__unassigned__" && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onSelectProject(pc.id);
-                            onNavigateTab("compose");
-                          }}
-                          className="shrink-0 rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-2.5 py-1 text-2xs font-semibold text-indigo-200"
-                        >
-                          Post →
-                        </button>
+                          {pc.approvalCount > 0 && <span className="text-amber-300">{pc.approvalCount} to approve</span>}
+                          {pc.failCount > 0 && <span className="text-red-300">{pc.failCount} failed</span>}
+                        </p>
                       )}
                     </div>
+                    {pc.id !== "__unassigned__" && (
+                      <button
+                        type="button"
+                        aria-label={`New post for ${pc.name}`}
+                        onClick={() => {
+                          onSelectProject(pc.id);
+                          onNavigateTab("compose");
+                        }}
+                        className="shrink-0 rounded-lg border border-zinc-700 p-2 text-zinc-300 hover:bg-zinc-850"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 );
               })}
+              {projectCards.length > 8 && (
+                <button
+                  type="button"
+                  onClick={() => setAllProjects((v) => !v)}
+                  className="w-full py-2 text-2xs font-semibold text-indigo-300 hover:text-indigo-200"
+                >
+                  {allProjects ? "Show fewer" : `Show all ${projectCards.length}`}
+                </button>
+              )}
             </div>
 
             {/* Desktop Scorecard Table */}
@@ -1663,13 +1494,13 @@ export default function SocialDashboardPanel({
       </div>
 
       {/* LIVE ACTIVITY FEED (WITH THUMBNAILS!) */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-4">
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-2.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950 p-1 gap-1">
+          <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 gap-0.5">
             <button
               type="button"
               onClick={() => setFeedTab("uploaded")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-md px-2.5 py-1 text-2xs font-semibold transition ${
                 feedTab === "uploaded"
                   ? "bg-indigo-600 text-white"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -1680,7 +1511,7 @@ export default function SocialDashboardPanel({
             <button
               type="button"
               onClick={() => setFeedTab("schedule")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-md px-2.5 py-1 text-2xs font-semibold transition ${
                 feedTab === "schedule"
                   ? "bg-indigo-600 text-white"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -1689,11 +1520,7 @@ export default function SocialDashboardPanel({
               Scheduled ({scheduledUpcoming.length})
             </button>
           </div>
-          <span className="text-2xs text-zinc-500">
-            {analyticsLoading
-              ? "Updating live views..."
-              : "Live YT + IG + FB views (0 credits)"}
-          </span>
+          {analyticsLoading && <span className="text-2xs text-zinc-500">Loading...</span>}
         </div>
 
         {/* Uploaded Tab with Thumbnails */}
@@ -1704,7 +1531,7 @@ export default function SocialDashboardPanel({
                 No uploads in the last 14 days. Click &ldquo;Refresh Live&rdquo; to sync live posts.
               </p>
             ) : (
-              recentUploads.map((item) => (
+              recentUploads.slice(0, allUploads ? undefined : 6).map((item) => (
                 <PublishedPostCard
                   key={item.key}
                   name={item.groupName}
@@ -1719,6 +1546,16 @@ export default function SocialDashboardPanel({
               ))
             )}
           </div>
+        )}
+
+        {feedTab === "uploaded" && recentUploads.length > 6 && (
+          <button
+            type="button"
+            onClick={() => setAllUploads((v) => !v)}
+            className="w-full rounded-lg border border-zinc-800 py-1.5 text-2xs font-semibold text-zinc-300 hover:bg-zinc-850"
+          >
+            {allUploads ? "Show fewer" : `Show all ${recentUploads.length}`}
+          </button>
         )}
 
         {/* Upcoming Schedule Tab */}
@@ -1738,7 +1575,7 @@ export default function SocialDashboardPanel({
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3"
+                    className="flex items-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 p-2"
                   >
                     <div className="w-16 shrink-0 rounded-lg bg-indigo-500/10 border border-indigo-500/20 py-1.5 text-center">
                       <p className="text-xs font-bold text-indigo-300 leading-tight">
