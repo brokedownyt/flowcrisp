@@ -3,7 +3,7 @@ import { ensureDb, type SocialAccountRow } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { getValidYouTubeAccessToken } from "@/lib/publishers/youtube";
 import { listUserSocialMetrics, type SocialPostSummary } from "@/lib/comments";
-import { saveLastUpload } from "@/lib/growth";
+import { saveLastUpload, savePostViews } from "@/lib/growth";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +47,10 @@ interface SocialAccountAnalytics {
   accountId: string;
   platform: "instagram" | "facebook";
   username: string;
+  /** Views of the recent posts listed here. */
   totalViews: number | null;
+  /** Views of every post FlowCrisp has seen on this account. */
+  trackedViews: number | null;
   totalLikes: number;
   totalComments: number;
   avgEngagementRate: number;
@@ -288,8 +291,11 @@ export async function GET() {
     ytAccounts.map((acc) => fetchYouTubeChannelAnalytics(acc))
   );
 
+  const tracked = await Promise.all(
+    socialRaw.accounts.map((acc) => savePostViews(acc.accountId, acc.posts).catch(() => null))
+  );
   const socialAccounts: SocialAccountAnalytics[] = socialRaw.accounts.map(
-    (acc) => {
+    (acc, i) => {
       const hasAnyViews = acc.posts.some((p) => p.viewCount != null);
       const totalViews = hasAnyViews
         ? acc.posts.reduce((sum, p) => sum + (p.viewCount || 0), 0)
@@ -308,6 +314,7 @@ export async function GET() {
         platform: acc.platform,
         username: acc.username,
         totalViews,
+        trackedViews: tracked[i],
         totalLikes,
         totalComments,
         avgEngagementRate,

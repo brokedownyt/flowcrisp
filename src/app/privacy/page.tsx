@@ -135,7 +135,14 @@ export default function PrivacyPolicyPage() {
               upload/publish videos or Shorts that you explicitly create and
               confirm inside the web dashboard. We do not scrape YouTube, do not
               download or import YouTube audiovisual content, and do not create
-              derived metrics from YouTube API Data.
+              scores, estimates or other derived metrics from YouTube API Data.
+            </li>
+            <li>
+              <strong>Optional YouTube Total:</strong> Only if you confirm that
+              all your connected YouTube channels belong to you, your dashboard
+              adds up their view counts. The total is marked as added up by
+              FlowCrisp, is never mixed with other platforms, is not stored,
+              and only you can see it. You can hide it again at any time.
             </li>
             <li>
               <strong>Optional YouTube History:</strong> Only if you turn it on

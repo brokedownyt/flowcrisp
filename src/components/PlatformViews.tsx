@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { shortCount } from "@/components/ScreenParts";
+import { compact, type Progress } from "@/components/growthData";
 
 export interface PlatformViewRow {
   id: string;
   name: string;
   /** Small text before the number, such as "22 subs". */
   note: string;
+  progress?: Progress | null;
   views: number | null;
   error?: string;
 }
@@ -18,14 +19,19 @@ export interface PlatformViewGroup {
   name: string;
   /** "7 pages" */
   size: string;
-  /** What the numbers count: "Recent posts", "Lifetime views". */
-  kind: string;
+  /** Connected accounts, also those whose numbers are not loaded yet. */
+  accounts: number;
+  /** What the views count, in one sentence. */
+  meaning: string;
   rows: PlatformViewRow[];
-  /** Instagram and Facebook only. YouTube's rules do not allow adding up channels. */
-  total?: { views: number; likes: number; comments: number; share: number };
+  /** Undefined while the user has not confirmed that all YouTube channels are their own. */
+  total?: number | null;
+  progress?: Progress | null;
+  /** The total was added up from several YouTube channels; taking the confirmation back hides it. */
+  addedUp?: { onHide: () => void };
 }
 
-const COLOR = { facebook: "bg-blue-500", instagram: "bg-pink-500", youtube: "bg-red-500" };
+export const PLATFORM_COLOR = { facebook: "bg-blue-500", instagram: "bg-pink-500", youtube: "bg-red-500" };
 const FIRST_ROWS = 5;
 const STORE = "fc_platform_views_closed";
 
@@ -65,13 +71,11 @@ export function PlatformViews({ groups }: { groups: PlatformViewGroup[] }) {
               onClick={() => toggle(g.platform)}
               className="flex w-full items-center gap-2 text-left text-xs"
             >
-              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${COLOR[g.platform]}`} />
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${PLATFORM_COLOR[g.platform]}`} />
               <span className="text-sm font-bold text-zinc-100">{g.name}</span>
               <span className="min-w-0 flex-1 truncate text-2xs text-zinc-500">{g.size}</span>
-              {g.total ? (
-                <span className="shrink-0 font-bold tabular-nums text-zinc-100">{shortCount(g.total.views)}</span>
-              ) : (
-                <span className="shrink-0 text-2xs text-zinc-500">{g.kind}</span>
+              {g.total != null && (
+                <span className="shrink-0 font-bold tabular-nums text-zinc-100">{compact(g.total)}</span>
               )}
               <ChevronDown
                 className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${open ? "rotate-180" : ""}`}
@@ -93,41 +97,43 @@ export function PlatformViews({ groups }: { groups: PlatformViewGroup[] }) {
                           </span>
                         ) : (
                           <>
-                            <span className="shrink-0 text-3xs tabular-nums text-zinc-500">{r.note}</span>
+                            <span
+                              title={r.progress ? `${r.progress.value} ${r.progress.when}` : undefined}
+                              className={`shrink-0 text-3xs tabular-nums ${r.progress?.up ? "font-semibold text-emerald-300" : "text-zinc-500"}`}
+                            >
+                              {r.progress?.up ? r.progress.value : r.note}
+                            </span>
                             <span className="w-14 shrink-0 text-right font-bold tabular-nums text-zinc-100">
-                              {r.views == null ? "–" : shortCount(r.views)}
+                              {r.views == null ? "–" : compact(r.views)}
                             </span>
                           </>
                         )}
                       </li>
                     ))}
                   </ul>
-                  {rows.length > FIRST_ROWS && (
-                    <button
-                      type="button"
-                      onClick={() => setFull(flip(full, g.platform))}
-                      className="pt-1 text-2xs font-semibold text-indigo-300 hover:text-indigo-200"
-                    >
-                      {full.includes(g.platform) ? "Show fewer" : `Show all ${rows.length}`}
-                    </button>
-                  )}
+                  <div className="flex flex-wrap gap-x-4 text-2xs font-semibold text-indigo-300">
+                    {rows.length > FIRST_ROWS && (
+                      <button
+                        type="button"
+                        onClick={() => setFull(flip(full, g.platform))}
+                        className="pt-1 hover:text-indigo-200"
+                      >
+                        {full.includes(g.platform) ? "Show fewer" : `Show all ${rows.length}`}
+                      </button>
+                    )}
+                    {g.addedUp && (
+                      <button type="button" onClick={g.addedUp.onHide} className="pt-1 hover:text-indigo-200">
+                        Hide the total
+                      </button>
+                    )}
+                  </div>
                 </>
               )
-            ) : g.total ? (
-              <>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-850">
-                  <div className={`h-full rounded-full ${COLOR[g.platform]}`} style={{ width: `${g.total.share}%` }} />
-                </div>
-                <p className="mt-1 flex justify-between text-3xs tabular-nums text-zinc-500">
-                  <span>{g.total.likes.toLocaleString()} likes</span>
-                  <span>{g.total.comments.toLocaleString()} comments</span>
-                </p>
-              </>
             ) : (
               top && (
                 <p className="mt-1 flex justify-between gap-2 text-3xs tabular-nums text-zinc-500">
                   <span className="truncate">Most viewed: {top.name}</span>
-                  <span>{shortCount(top.views!)}</span>
+                  <span>{compact(top.views!)}</span>
                 </p>
               )
             )}

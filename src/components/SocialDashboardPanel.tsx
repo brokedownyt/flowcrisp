@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   BarChart3,
   Check,
@@ -20,6 +20,8 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { gained, requestGrowth, weekAgo, type GrowthData } from "@/components/growthData";
+import { PlatformTotals } from "@/components/PlatformTotals";
 import { PlatformViews, type PlatformViewGroup } from "@/components/PlatformViews";
 import PublishedPostCard from "@/components/PublishedPostCard";
 import { ScreenHead, StatStrip } from "@/components/ScreenParts";
@@ -87,7 +89,10 @@ interface SocialAccountMetric {
   platform: "instagram" | "facebook";
   username: string;
   error?: string;
+  /** Views of the recent posts below. */
   totalViews: number | null;
+  /** Views of every post FlowCrisp has seen; never goes down. */
+  trackedViews: number | null;
   totalLikes: number;
   totalComments: number;
   posts: Array<{
@@ -308,7 +313,9 @@ function TopPostCard({ item, rank }: { item: TopPost; rank: number }) {
   );
 }
 
-/** One line per platform. YouTube counts stay per channel and are never summed. */
+const accountViews = (sa: SocialAccountMetric) => sa.trackedViews ?? sa.totalViews;
+
+/** One line per platform. YouTube counts stay per channel here. */
 function ProjectViews({
   project,
 }: {
@@ -331,7 +338,7 @@ function ProjectViews({
             key: "facebook",
             platform: "facebook",
             views: project.fbViews,
-            hint: "Views on recent Facebook posts",
+            hint: "Views of the Facebook posts FlowCrisp has seen",
           },
         ]
       : []),
@@ -341,7 +348,7 @@ function ProjectViews({
             key: "instagram",
             platform: "instagram",
             views: project.igViews,
-            hint: "Views on recent Instagram posts",
+            hint: "Views of the Instagram posts FlowCrisp has seen",
           },
         ]
       : []),
@@ -478,63 +485,72 @@ export default function SocialDashboardPanel({
     [posts]
   );
 
-  // Instagram and Facebook totals (recent synced posts). YouTube is never
-  // added in: its API policies do not allow summed or calculated numbers.
-  const metaTotals = useMemo(() => {
-    const ig = { views: 0, likes: 0, comments: 0 };
-    const fb = { views: 0, likes: 0, comments: 0 };
-    for (const sa of socialAnalytics) {
-      const bucket = sa.platform === "instagram" ? ig : fb;
-      bucket.views += sa.totalViews || 0;
-      bucket.likes += sa.totalLikes || 0;
-      bucket.comments += sa.totalComments || 0;
-    }
-    return {
-      ig,
-      fb,
-      views: ig.views + fb.views,
-      likes: ig.likes + fb.likes,
-      comments: ig.comments + fb.comments,
-    };
-  }, [socialAnalytics]);
+  const [growth, setGrowth] = useState<GrowthData | null>(null);
+  useEffect(() => {
+    requestGrowth().then(setGrowth).catch(() => {});
+  }, []);
 
-  // YouTube channels as YouTube reports them, most viewed first
-  const ytChannelsByViews = useMemo(
-    () =>
-      [...youtubeChannels].sort(
-        (a, b) => (b.totalViews || 0) - (a.totalViews || 0)
-      ),
-    [youtubeChannels]
-  );
-  const topYtChannel = ytChannelsByViews.find((ch) => !ch.error);
-
+  // One total per platform. Platforms are never added to each other.
+  const pointsOf = (accountId: string) => growth?.accounts[accountId] || [];
   const metaGroup = (platform: "facebook" | "instagram", name: string, unit: string): PlatformViewGroup => {
-    const list = socialAnalytics.filter((sa) => sa.platform === platform);
-    const t = platform === "facebook" ? metaTotals.fb : metaTotals.ig;
+    const rows = socialAnalytics
+      .filter((sa) => sa.platform === platform)
+      .map((sa) => ({ ...sa, now: accountViews(sa), points: pointsOf(sa.accountId) }));
     return {
       platform,
       name,
-      size: `${list.length} ${unit}${list.length === 1 ? "" : "s"} · recent posts`,
-      kind: "Recent posts",
-      total: { ...t, share: metaTotals.views > 0 ? Math.round((t.views / metaTotals.views) * 100) : 0 },
-      rows: list.map((sa) => ({
-        id: sa.accountId,
-        name: accountById.get(sa.accountId)?.fullname || `@${sa.username}`,
-        note: `${vfmt(sa.totalLikes)} likes`,
-        views: sa.totalViews,
-        error: sa.error,
+      size: `${rows.length} ${unit}${rows.length === 1 ? "" : "s"}`,
+      accounts: accounts.filter((a) => a.platform === platform).length,
+      meaning: `Views of every ${name} post FlowCrisp has seen on your ${unit}s`,
+      total: rows.some((r) => r.now != null) ? rows.reduce((sum, r) => sum + (r.now || 0), 0) : null,
+      progress: gained(rows),
+      rows: rows.map((r) => ({
+        id: r.accountId,
+        name: accountById.get(r.accountId)?.fullname || `@${r.username}`,
+        note: `${vfmt(r.totalLikes)} likes`,
+        progress: gained([r]),
+        views: r.now,
+        error: r.now == null ? r.error : undefined,
       })),
     };
   };
+
+  const ytAccounts = accounts.filter((a) => a.platform === "youtube");
+  const ytOwn = new Set(growth?.youtubeOwnChannels);
+  // One channel needs no adding up, so it needs no confirmation either
+  const ytMayAdd = ytAccounts.length === 1 || ytAccounts.every((a) => ytOwn.has(a.id));
+  const ytLoaded = youtubeChannels
+    .filter((ch) => !ch.error)
+    .map((ch) => ({ now: ch.totalViews || 0, points: pointsOf(ch.accountId) }));
+  const saveOwnChannels = async (ids: string[], saveHistory = false) =>
+    setGrowth(
+      await requestGrowth({ youtubeOwnChannels: ids, ...(saveHistory ? { youtubeHistory: true } : {}) })
+    );
   const viewGroups: PlatformViewGroup[] = [
-    metaGroup("facebook", "Facebook", "page"),
     metaGroup("instagram", "Instagram", "account"),
+    metaGroup("facebook", "Facebook", "page"),
     {
       platform: "youtube",
       name: "YouTube",
-      size: `${ytChannelsByViews.length} channel${ytChannelsByViews.length === 1 ? "" : "s"}`,
-      kind: "Lifetime views",
-      rows: ytChannelsByViews.map((ch) => ({
+      size:
+        `${youtubeChannels.length} channel${youtubeChannels.length === 1 ? "" : "s"} · ` +
+        (ytLoaded.length < youtubeChannels.length
+          ? `${youtubeChannels.length - ytLoaded.length} not loaded`
+          : "lifetime"),
+      accounts: ytAccounts.length,
+      meaning: "Lifetime views of your channels, as YouTube reports them",
+      total:
+        ytMayAdd && ytLoaded.length > 0
+          ? ytLoaded.reduce((sum, ch) => sum + ch.now, 0)
+          : ytMayAdd || !growth
+          ? null
+          : undefined,
+      progress: ytMayAdd ? weekAgo(ytLoaded) : null,
+      addedUp:
+        ytMayAdd && ytAccounts.length > 1
+          ? { onHide: () => void saveOwnChannels([]).catch(() => {}) }
+          : undefined,
+      rows: youtubeChannels.map((ch) => ({
         id: ch.accountId,
         name: ch.title,
         note: `${vfmt(ch.subscribers || 0)} subs`,
@@ -618,9 +634,10 @@ export default function SocialDashboardPanel({
       label: string;
       dayNum: string;
       uploads: number;
-      views: number;
+      ig: number;
+      fb: number;
     }> = [];
-    const byKey = new Map<string, { uploads: number; views: number }>();
+    const byKey = new Map<string, { uploads: number; ig: number; fb: number }>();
     for (let i = 13; i >= 0; i--) {
       const d = new Date(Date.now() - i * 86400000);
       const k = dayKey(d.toISOString());
@@ -628,40 +645,32 @@ export default function SocialDashboardPanel({
         day: "numeric",
         month: "short",
       });
-      days.push({ key: k, label: lbl, dayNum: String(d.getDate()), uploads: 0, views: 0 });
-      byKey.set(k, { uploads: 0, views: 0 });
+      days.push({ key: k, label: lbl, dayNum: String(d.getDate()), uploads: 0, ig: 0, fb: 0 });
+      byKey.set(k, { uploads: 0, ig: 0, fb: 0 });
     }
     const seen = new Set<string>();
-    const track = (id: string, iso: string, views: number) => {
+    const track = (id: string, iso: string, platform?: "instagram" | "facebook", views = 0) => {
       if (seen.has(id)) return;
       seen.add(id);
       const bucket = byKey.get(dayKey(iso));
       if (bucket) {
         bucket.uploads += 1;
-        bucket.views += views || 0;
+        if (platform) bucket[platform === "instagram" ? "ig" : "fb"] += views;
       }
     };
     for (const ch of youtubeChannels) {
-      // Uploads only: YouTube views are not added to the other platforms
-      for (const v of ch.videos || []) track(`yt-${v.id}`, v.publishedAt, 0);
+      for (const v of ch.videos || []) track(`yt-${v.id}`, v.publishedAt);
     }
     for (const sa of socialAnalytics) {
       for (const p of sa.posts || [])
-        track(`${sa.platform}-${p.id}`, p.publishedAt, p.viewCount || 0);
+        track(`${sa.platform}-${p.id}`, p.publishedAt, sa.platform, p.viewCount || 0);
     }
     for (const p of posts) {
       if (p.status === "published") {
-        track(
-          `fc-${p.id}`,
-          p.publishedAt || p.scheduledTime || p.createdAt,
-          0
-        );
+        track(`fc-${p.id}`, p.publishedAt || p.scheduledTime || p.createdAt);
       }
     }
-    return days.map((d) => {
-      const b = byKey.get(d.key)!;
-      return { ...d, uploads: b.uploads, views: b.views };
-    });
+    return days.map((d) => ({ ...d, ...byKey.get(d.key)! }));
   }, [youtubeChannels, socialAnalytics, posts]);
 
   // Last 7 day keys for project posting streak dots
@@ -767,11 +776,10 @@ export default function SocialDashboardPanel({
         const yt = ytByAccId.get(a.id);
         if (yt) ytChannels.push(yt);
         const sa = socByAccId.get(a.id);
-        if (sa && sa.totalViews != null) {
-          if (sa.platform === "instagram")
-            igViews = (igViews || 0) + sa.totalViews;
-          if (sa.platform === "facebook")
-            fbViews = (fbViews || 0) + sa.totalViews;
+        const views = sa && accountViews(sa);
+        if (sa && views != null) {
+          if (sa.platform === "instagram") igViews = (igViews || 0) + views;
+          if (sa.platform === "facebook") fbViews = (fbViews || 0) + views;
         }
       }
 
@@ -924,8 +932,13 @@ export default function SocialDashboardPanel({
   const fbCount = accounts.filter((a) => a.platform === "facebook").length;
 
   const maxDailyUploads = Math.max(1, ...daily14.map((d) => d.uploads));
-  const total14Uploads = daily14.reduce((s, d) => s + d.uploads, 0);
-  const total14Views = daily14.reduce((s, d) => s + d.views, 0);
+  const total14 = {
+    uploads: daily14.reduce((s, d) => s + d.uploads, 0),
+    ig: daily14.reduce((s, d) => s + d.ig, 0),
+    fb: daily14.reduce((s, d) => s + d.fb, 0),
+  };
+  const activityText = (d: { uploads: number; ig: number; fb: number }) =>
+    `${d.uploads} upload${d.uploads === 1 ? "" : "s"} · their views: Instagram ${vfmt(d.ig)}, Facebook ${vfmt(d.fb)}`;
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -936,14 +949,14 @@ export default function SocialDashboardPanel({
         <button
           type="button"
           onClick={() => onNavigateTab("compose")}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 sm:order-3 sm:flex-none"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 sm:order-3 sm:flex-none"
         >
           <Send className="h-3.5 w-3.5" /> New post
         </button>
         <button
           type="button"
           onClick={onOpenConnect}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-850 sm:order-2 sm:flex-none"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-850 sm:order-2 sm:flex-none"
         >
           <Plus className="h-3.5 w-3.5" /> Connect
         </button>
@@ -951,7 +964,7 @@ export default function SocialDashboardPanel({
           type="button"
           onClick={onRefreshLive}
           disabled={analyticsLoading}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-850 disabled:opacity-50 sm:order-1 sm:flex-none"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-850 disabled:opacity-50 sm:order-1 sm:flex-none"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${analyticsLoading ? "animate-spin" : ""}`} />
           {analyticsLoading ? "Loading" : "Refresh"}
@@ -976,17 +989,14 @@ export default function SocialDashboardPanel({
             onClick: () => onNavigateTab("queue"),
           },
           { label: "Posted 7d", value: published7d.length, hint: "Through FlowCrisp, last 7 days" },
-          {
-            label: "IG + FB",
-            value: vfmt(metaTotals.views),
-            hint: `Views of recent posts · ${vfmt(metaTotals.likes)} likes`,
-          },
-          {
-            label: "Top YT",
-            value: topYtChannel ? vfmt(topYtChannel.totalViews || 0) : "–",
-            hint: topYtChannel ? `Lifetime views · ${topYtChannel.title}` : "No channel data yet",
-          },
         ]}
+      />
+
+      <PlatformTotals
+        groups={viewGroups}
+        youtubeHistory={growth?.youtubeHistory ?? true}
+        onConfirmYouTube={(saveHistory) => saveOwnChannels(ytAccounts.map((a) => a.id), saveHistory)}
+        onOpenGrowth={() => onNavigateTab("analytics")}
       />
 
       {channelAlerts}
@@ -1203,8 +1213,8 @@ export default function SocialDashboardPanel({
               </h3>
               <p className="text-2xs text-zinc-400">
                 {hoveredDay != null && daily14[hoveredDay]
-                  ? `${daily14[hoveredDay].label}: ${daily14[hoveredDay].uploads} upload(s) · ${vfmt(daily14[hoveredDay].views)} Insta + FB views`
-                  : `${total14Uploads} uploads · ${vfmt(total14Views)} Insta + FB views in last 14 days`}
+                  ? `${daily14[hoveredDay].label}: ${activityText(daily14[hoveredDay])}`
+                  : activityText(total14)}
               </p>
             </div>
           </div>

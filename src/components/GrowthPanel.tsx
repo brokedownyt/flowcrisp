@@ -2,13 +2,17 @@
 
 import { platformTag } from "@/components/CompactPicker";
 import { ChipRow } from "@/components/ScreenParts";
+import {
+  compact,
+  dayLabel,
+  daysBack,
+  readings,
+  requestGrowth,
+  type GrowthData,
+  type GrowthPoint,
+  type Reading,
+} from "@/components/growthData";
 import { useEffect, useRef, useState } from "react";
-
-interface GrowthPoint {
-  day: string;
-  followers: number | null;
-  views: number | null;
-}
 
 interface GrowthAccount {
   id: string;
@@ -20,7 +24,6 @@ interface GrowthAccount {
 type Metric = "views" | "followers";
 
 const RANGES = [7, 30, 90] as const;
-const DAY_MS = 86_400_000;
 const HEIGHT = 220;
 const PAD = { top: 16, right: 16, bottom: 26, left: 54 };
 
@@ -29,47 +32,6 @@ const PLATFORM: Record<string, string> = {
   instagram: "Instagram",
   facebook: "Facebook",
 };
-
-interface GrowthData {
-  youtubeHistory: boolean;
-  accounts: Record<string, GrowthPoint[]>;
-}
-
-async function requestGrowth(init?: RequestInit): Promise<GrowthData> {
-  const res = await fetch("/api/dashboard/growth", init);
-  if (!res.ok) throw new Error("Request failed");
-  return res.json();
-}
-
-const toDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-const daysBack = (days: number) => toDay(Date.now() - days * DAY_MS);
-
-function compact(n: number): string {
-  const abs = Math.abs(n);
-  const sign = n < 0 ? "-" : "";
-  if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(2).replace(/\.?0+$/, "")}M`;
-  if (abs >= 1e4) return `${sign}${(abs / 1e3).toFixed(1).replace(/\.0$/, "")}K`;
-  return `${sign}${abs.toLocaleString("en-US")}`;
-}
-
-const dayLabel = (day: string) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
-
-interface Reading {
-  day: string;
-  value: number;
-}
-
-/** Recorded counts of the window, starting with the last one known on its first day. */
-function readings(points: GrowthPoint[], startDay: string, metric: Metric): Reading[] {
-  const all = points.flatMap((p) => (p[metric] == null ? [] : [{ day: p.day, value: p[metric] }]));
-  const before = all.filter((r) => r.day <= startDay);
-  return [...before.slice(-1), ...all.filter((r) => r.day > startDay)];
-}
 
 function niceTicks(min: number, max: number): number[] {
   const span = Math.max(max - min, 1);
@@ -241,13 +203,7 @@ export default function GrowthPanel({ accounts }: { accounts: GrowthAccount[] })
   const switchYouTube = async (on: boolean) => {
     setSaving(true);
     try {
-      show(
-        await requestGrowth({
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ youtubeHistory: on }),
-        })
-      );
+      show(await requestGrowth({ youtubeHistory: on }));
     } catch {
       setError("Could not save. Please try again.");
     }

@@ -86,6 +86,35 @@ async function readYouTube(account: SocialAccountRow): Promise<Snapshot> {
   };
 }
 
+/**
+ * Meta has no lifetime total for an account, so its total is the sum of every post seen so far.
+ * Call it with the newest 15 posts only: older ones would look like new views.
+ */
+export async function savePostViews(
+  accountId: string,
+  posts: Array<{ id: string; viewCount: number | null }>
+): Promise<number | null> {
+  const db = await ensureDb();
+  const now = new Date().toISOString();
+  const withViews = posts.filter((p) => p.viewCount != null);
+  if (withViews.length > 0) {
+    await db.batch(
+      withViews.map((p) => ({
+        sql: `INSERT INTO account_post_views (account_id, post_id, views, updated_at) VALUES (?, ?, ?, ?)
+              ON CONFLICT(account_id, post_id) DO UPDATE SET
+                views = MAX(account_post_views.views, excluded.views), updated_at = excluded.updated_at`,
+        args: [accountId, p.id, Number(p.viewCount), now],
+      })),
+      "write"
+    );
+  }
+  const sum = await db.execute({
+    sql: "SELECT SUM(views) AS v FROM account_post_views WHERE account_id = ?",
+    args: [accountId],
+  });
+  return toCount(sum.rows[0]?.v);
+}
+
 async function readMeta(account: SocialAccountRow): Promise<Snapshot> {
   const posts = await listAccountPosts(account, 15);
   const base =
@@ -100,28 +129,9 @@ async function readMeta(account: SocialAccountRow): Promise<Snapshot> {
     // Follower count is optional
   }
 
-  // Meta has no lifetime total for an account, so the total is the sum of every post seen so far
-  const db = await ensureDb();
-  const now = new Date().toISOString();
-  const withViews = posts.filter((p) => p.viewCount != null);
-  if (withViews.length > 0) {
-    await db.batch(
-      withViews.map((p) => ({
-        sql: `INSERT INTO account_post_views (account_id, post_id, views, updated_at) VALUES (?, ?, ?, ?)
-              ON CONFLICT(account_id, post_id) DO UPDATE SET
-                views = MAX(account_post_views.views, excluded.views), updated_at = excluded.updated_at`,
-        args: [account.id, p.id, Number(p.viewCount), now],
-      })),
-      "write"
-    );
-  }
-  const sum = await db.execute({
-    sql: "SELECT SUM(views) AS v FROM account_post_views WHERE account_id = ?",
-    args: [account.id],
-  });
   return {
     followers,
-    totalViews: toCount(sum.rows[0]?.v),
+    totalViews: await savePostViews(account.id, posts),
     lastUploadAt: newest(posts.map((p) => p.publishedAt)),
   };
 }
@@ -285,6 +295,20 @@ export async function setYouTubeHistory(userId: string, on: boolean) {
   );
 }
 
+/**
+ * YouTube lets an app add up channels of one owner only, and only for that owner. Google does not
+ * tell FlowCrisp who owns a channel, so the user says it; an empty list takes it back.
+ */
+export async function setOwnYouTubeChannels(userId: string, accountIds: string[]) {
+  const db = await ensureDb();
+  const mine = await db.execute({ sql: YOUTUBE_IDS, args: [userId] });
+  const ids = mine.rows.map((r) => String(r.id)).filter((id) => accountIds.includes(id));
+  await db.execute({
+    sql: "UPDATE users SET youtube_own_channels = ? WHERE id = ?",
+    args: [ids.length ? JSON.stringify(ids) : null, userId],
+  });
+}
+
 export interface GrowthPoint {
   day: string;
   followers: number | null;
@@ -294,7 +318,11 @@ export interface GrowthPoint {
 /** Daily history per account for the web dashboard (never exposed through the API or MCP). */
 export async function getGrowth(
   userId: string
-): Promise<{ youtubeHistory: boolean; accounts: Record<string, GrowthPoint[]> }> {
+): Promise<{
+  youtubeHistory: boolean;
+  youtubeOwnChannels: string[];
+  accounts: Record<string, GrowthPoint[]>;
+}> {
   const db = await ensureDb();
   // One extra day, so a 90-day window has a starting value
   const since = new Date(Date.now() - 91 * 24 * HOUR_MS).toISOString().slice(0, 10);
@@ -313,8 +341,12 @@ export async function getGrowth(
     });
   }
   const user = await db.execute({
-    sql: "SELECT youtube_history_at FROM users WHERE id = ? LIMIT 1",
+    sql: "SELECT youtube_history_at, youtube_own_channels FROM users WHERE id = ? LIMIT 1",
     args: [userId],
   });
-  return { youtubeHistory: Boolean(user.rows[0]?.youtube_history_at), accounts: byAccount };
+  return {
+    youtubeHistory: Boolean(user.rows[0]?.youtube_history_at),
+    youtubeOwnChannels: JSON.parse(String(user.rows[0]?.youtube_own_channels || "[]")),
+    accounts: byAccount,
+  };
 }
