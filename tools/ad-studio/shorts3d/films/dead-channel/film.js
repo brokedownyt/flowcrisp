@@ -5,7 +5,7 @@ export const GAPS = { lead: .12, std: .28, after: [1.95, .22, .35, .3, .4, .35, 
 // the word of each line on which something happens: [line, word]
 export const CUES = {
   en: { this: [1, 0], tag: [1, 2], eleven: [1, 4], days: [1, 5], and: [1, 6], owner: [1, 8], worst: [2, 0], done: [2, 4], nobody: [2, 6], post: [2, 8], fc: [3, 0], tapAll: [3, 2], puts: [3, 7], row: [3, 9], top: [3, 11], tap: [4, 1], sched: [4, 4], yt: [4, 5], ig: [4, 6], fb: [4, 8], six: [5, 0], alive: [5, 2], check: [6, 0], name: [6, 3], free: [6, 5] },
-  hi: { this: [1, 0], tag: [1, 2], eleven: [1, 3], days: [1, 8], and: [1, 9], owner: [1, 10], worst: [2, 0], done: [2, 3], nobody: [2, 7], post: [2, 8], fc: [3, 0], tapAll: [3, 2], puts: [3, 8], row: [3, 10], top: [3, 11], tap: [4, 0], sched: [4, 3], yt: [4, 6], ig: [4, 7], fb: [4, 9], six: [5, 0], alive: [5, 2], check: [6, 0], name: [6, 2], free: [6, 8] } };
+  hi: { this: [1, 0], tag: [1, 2], eleven: [1, 3], days: [1, 8], and: [1, 9], owner: [1, 10], worst: [2, 0], done: [2, 3], nobody: [2, 7], post: [2, 8], fc: [3, 0], tapAll: [3, 2], puts: [3, 8], row: [3, 10], top: [3, 11], tap: [4, 1], sched: [4, 3], yt: [4, 6], ig: [4, 7], fb: [4, 9], six: [5, 0], alive: [5, 2], check: [6, 0], name: [6, 2], free: [6, 8] } };
 const TXT = { en: { a: "One of these 6 channels is", b: "DEAD", a2: "6 channels.", b2: "ALL ALIVE", find: "Find it", url: "flowcrisp.com", free: "Free in beta", demo: "Demo channels" }, hi: { a: "In 6 channels me se ek", b: "MAR CHUKA HAI", a2: "6 channels.", b2: "SAB ZINDA", find: "Dhoondo", url: "flowcrisp.com", free: "Beta me free", demo: "Demo channels" } };
 const SEQ = { dragon: 72, skate: 109, rails: 74, ronin: 109, snow: 88, city: 83 };
 const PLACE = [["dragon", -1, 1], ["city", 0, 1], ["ronin", 1, 1], ["snow", -1, 0], ["rails", 0, 0], ["skate", 1, 0]];
@@ -60,14 +60,15 @@ export async function make(canvas, ov, lang) {
   // --- camera
   const day0 = C.fc - .16, wide = C.six - .2, endT = C.name - .12;   // three worlds: night shop, day close-up, day shop
   const back0 = C.and - .2, in0 = C.worst - .2, count0 = C.tag + .2, count1 = C.days + .1;   // the tag counts up, then a look at the five that play on
+  const n4 = Math.min(T.lines[4].s, C.tap - .5);   // the approve screen must be there well before the tap
   const H = (x, y) => { const p = hero.at(x, y); return [p.x, p.y + PH / 2 + 1.2, p.z + 3]; };
   const at = (x, y, dist, dx = 0, dy = 0) => { const l = H(x, y); return { l, p: [l[0] + dx, l[1] + dy, l[2] + dist] }; };
   const keys = [
     { t: 0, p: [0, 2.25, 11.0], l: [0, 1.95, 0], v: 28.5, a: .25 }, { t: T.lines[0].e + 1.7, p: [0, 2.2, 10.2], l: [0, 1.92, 0], v: 28.5, a: .25, e: "lin" },
     { t: C.this + .42, p: [-.30, 1.32, 4.15], l: [.05, .74, .1], v: 28, a: 1.1 }, { t: back0, p: [.02, 1.28, 3.86], l: [.06, .78, .1], v: 28, a: 1.1, e: "lin" }, { t: back0 + .55, p: [0, 2.12, 9.9], l: [0, 1.72, 0], v: 28.5, a: .25 }, { t: in0, p: [.06, 2.08, 9.45], l: [0, 1.7, 0], v: 28.5, a: .25, e: "lin" }, { t: in0 + .42, p: [.34, 1.22, 3.72], l: [.06, .80, .1], v: 28, a: 1.1 },
     { t: C.done + .1, p: [.10, 1.15, 3.9], l: [.05, .80, .1], v: 28, a: .9 }, { t: C.nobody - .1, p: [.02, 1.10, 3.75], l: [.05, .78, .1], v: 28, a: .9, e: "lin" }, { t: C.post + .1, p: [-.06, .82, 2.30], l: [-.03, .55, .14], v: 28, a: .9 }, { t: day0, p: [-.05, .82, 2.22], l: [-.03, .55, .14], v: 28, a: .9, e: "lin" },
-    { t: day0, cut: true, ...at(202, 470, 4.15, .5, -.1), v: 28, a: .9 }, { t: C.tapAll - .3, ...at(202, 430, 2.62, .10, -.05), a: .9 }, { t: C.tapAll + .5, ...at(202, 470, 2.60, .06, -.05), a: .9, e: "lin" }, { t: C.row + .15, ...at(152, 445, 1.98, -.14, -.10), a: .9 }, { t: T.lines[4].s - .42, ...at(152, 445, 1.92, -.17, -.10), a: .9, e: "lin" },
-    { t: T.lines[4].s + .1, ...at(202, 300, 2.55, -.04, -.08), a: .9 }, { t: C.tap + .1, ...at(160, 245, 1.90, .05, -.08), a: .9 }, { t: C.sched - .1, ...at(176, 200, 2.42, .08, -.08), a: .9 }, { t: C.yt - .1, ...at(176, 205, 2.36, .08, -.08), a: .9, e: "lin" }, { t: C.yt + .3, ...at(202, 400, 3.05, 0, 0), a: .7 }, { t: wide, ...at(202, 410, 2.95, 0, 0), a: .7, e: "lin" },
+    { t: day0, cut: true, ...at(202, 470, 4.15, .5, -.1), v: 28, a: .9 }, { t: C.tapAll - .3, ...at(202, 430, 2.62, .10, -.05), a: .9 }, { t: C.tapAll + .5, ...at(202, 470, 2.60, .06, -.05), a: .9, e: "lin" }, { t: C.row + .15, ...at(152, 445, 1.98, -.14, -.10), a: .9 }, { t: n4 - .42, ...at(152, 445, 1.92, -.17, -.10), a: .9, e: "lin" },
+    { t: n4 + .1, ...at(202, 300, 2.55, -.04, -.08), a: .9 }, { t: C.tap + .2, ...at(160, 245, 1.90, .05, -.08), a: .9 }, { t: C.sched - .1, ...at(176, 200, 2.42, .08, -.08), a: .9 }, { t: C.yt - .1, ...at(176, 205, 2.36, .08, -.08), a: .9, e: "lin" }, { t: C.yt + .3, ...at(202, 400, 3.05, 0, 0), a: .7 }, { t: wide, ...at(202, 410, 2.95, 0, 0), a: .7, e: "lin" },
     { t: wide, cut: true, p: [0, 1.55, 6.6], l: [.0, 1.2, 0], v: 28.5, a: .5 }, { t: C.alive + .1, p: [0, 2.2, 10.5], l: [0, 1.94, 0], a: .25, e: "out" }, { t: endT, p: [0, 2.2, 10.7], l: [0, 1.95, 0], a: .3, e: "lin" }, { t: endT + .6, p: [0, 2.22, 10.8], l: [0, 1.95, 0], f: 3.2, a: 1.6 }, { t: T.end, p: [0, 2.25, 11], l: [0, 1.95, 0], f: 3.2, a: 1.6, e: "lin" }];
 
   async function frame(i) {
@@ -97,7 +98,7 @@ export async function make(canvas, ov, lang) {
     hero.visible = close; world.visible = true;
     if (close) {
       const rise = back(t, day0 - .05, day0 + .75, 1.1), fl = Math.sin(t * 1.5) * .008; hero.position.set(0, 1.2 + fl - (1 - rise) * 2.2, 3); hero.rotation.set(0, mix(-1.0, 0, rise) + Math.sin(t * .9) * .03, mix(.18, 0, rise));
-      const n4 = T.lines[4].s, tA = C.tapAll, sl = ease(t, n4 - .16, n4 + .16), tP = C.tap + .12, hu = hero.u; hu.slide.value = 0; hu.wipe.value = 0;
+      const tA = C.tapAll, sl = ease(t, n4 - .16, n4 + .16), tP = C.tap + .3, hu = hero.u; hu.slide.value = 0; hu.wipe.value = 0;
       if (t < n4 - .16) { hu.map.value = A.a; hu.map2.value = A.b; const w = ease(t, tA, tA + .42); hu.wipe.value = w > 0 ? mix(.45, 1, w) : 0; }
       else if (sl < 1) { hu.map.value = A.b; hu.map2.value = A.d; hu.slide.value = Math.max(sl, .0001); } else hu.map.value = t < tP + .1 ? A.d : A.e3;
       const q = back(t, C.row - .2, C.row + .2, 1.6) * (1 - ease(t, n4 - .34, n4 - .16)), q2 = back(t, n4 + .2, n4 + .5, 1.4) * (1 - lin(t, tP + .08, tP + .1)), q3 = back(t, C.sched - .08, C.sched + .24, 1.8) * (t > tP + .1) * (1 - ease(t, C.yt - .1, C.yt + .2)); row.lift(t > C.row - .2 ? q : 0, .05); appr.lift(t > n4 + .2 ? q2 : 0, .04); done.lift(t > tP + .1 ? q3 : 0, .05);

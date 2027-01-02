@@ -73,7 +73,8 @@
   5. **Words over UI go in a dark pill;** plain white captions vanish on app screens and phone pictures. Keep close-ups wide enough that names are never cut.
   6. Check the first and last frames of every source clip: old burnt-in titles and black strips hide there.
   7. One browser per render worker: pages of one browser share one GPU process and wait for each other (2x faster on 4 cores).
-  8. **Posts from the same world:** `render.mjs ... plate` gives pictures without words, `posts/week1.mjs` turns them into 4:5 posts. Ask a real question in the caption; do not write "comment A" or "tag a friend", Facebook shows such posts less.
+  8. **The button must be seen before it is tapped:** at least 0.6 s on screen. In Hinglish the line starts with "Approve", so the tap came while the screen was still sliding in; check every language on the contact sheet, not only the first.
+  9. **Posts from the same world:** `render.mjs ... plate` gives pictures without words, `posts/week1.mjs` turns them into 4:5 posts. Ask a real question in the caption; do not write "comment A" or "tag a friend", Facebook shows such posts less.
 
 ---
 
