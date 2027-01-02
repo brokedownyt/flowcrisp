@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <h1 className="mt-1 text-3xl font-bold text-zinc-100">Privacy Policy</h1>
           <p className="mt-2 text-xs text-zinc-400">
-            Effective Date: December 15, 2026 • Domain: https://flowcrisp.com
+            Effective Date: January 2, 2027 • Domain: https://flowcrisp.com
           </p>
         </div>
 
@@ -136,6 +136,16 @@ export default function PrivacyPolicyPage() {
               confirm inside the web dashboard. We do not scrape YouTube, do not
               download or import YouTube audiovisual content, and do not create
               derived metrics from YouTube API Data.
+            </li>
+            <li>
+              <strong>Optional YouTube History:</strong> Only if you turn it on
+              in Analytics, FlowCrisp saves the view and subscriber counts that
+              YouTube reports for your connected channels once a day, so you can
+              look back at them. Only you can see this history. We confirm your
+              channel authorization daily, and the history is deleted when you
+              turn it off, disconnect the channel, or within 7 days after the
+              authorization stops working. To remind you about quiet channels we
+              also keep the date of your latest public video, refreshed daily.
             </li>
             <li>
               We never sell Google user data, never use it for advertising, and

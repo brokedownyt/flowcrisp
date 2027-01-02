@@ -87,7 +87,7 @@ export function extractYouTubeVideoId(input: string): string | null {
   return m ? m[1] : null;
 }
 
-function resolveInstagramGraphBase(account: SocialAccountRow): string {
+export function resolveInstagramGraphBase(account: SocialAccountRow): string {
   try {
     const meta = account.metadata ? JSON.parse(account.metadata) : {};
     if (

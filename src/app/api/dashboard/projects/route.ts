@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ensureDb } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { generateUniqueProjectSlug, sanitizeProjectColor } from "@/lib/projects";
+import { deleteProjectBoard } from "@/lib/board";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -114,6 +115,7 @@ export async function DELETE(req: NextRequest) {
     sql: "UPDATE social_accounts SET project_id = NULL WHERE project_id = ? AND user_id = ?",
     args: [id, user.id],
   });
+  await deleteProjectBoard(user.id, id);
   await db.execute({
     sql: "DELETE FROM social_projects WHERE id = ? AND user_id = ?",
     args: [id, user.id],

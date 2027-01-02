@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   LayoutDashboard,
   Send,
   CalendarClock,
+  BellRing,
   CalendarDays,
+  Columns3,
   Pencil,
   Users,
   Bot,
@@ -65,22 +67,44 @@ import EditPostModal from "@/components/EditPostModal";
 import BulkRescheduleModal from "@/components/BulkRescheduleModal";
 import { uploadMediaFile } from "@/lib/clientUpload";
 import ContentCalendar from "@/components/ContentCalendar";
+import ContentBoardPanel, { type BoardAction } from "@/components/ContentBoardPanel";
+import NeedsYouPanel from "@/components/NeedsYouPanel";
+import ChannelAlerts from "@/components/ChannelAlerts";
+import GrowthPanel from "@/components/GrowthPanel";
+import type {
+  BoardActivity,
+  BoardCard,
+  BoardProject,
+  BoardRequest,
+  ChannelHealth,
+} from "@/lib/board.shared";
 import { PROJECT_COLORS, type SocialProjectItem } from "@/lib/projects.shared";
 
-type TabId =
-  | "overview"
-  | "social-dashboard"
-  | "compose"
-  | "whatsapp"
-  | "queue"
-  | "calendar"
-  | "comments"
-  | "ig-dms"
-  | "analytics"
-  | "accounts"
-  | "ai"
-  | "billing"
-  | "admin";
+const SOCIAL_TAB_IDS = [
+  "social-dashboard",
+  "needs-you",
+  "board",
+  "compose",
+  "calendar",
+  "queue",
+  "comments",
+  "ig-dms",
+  "analytics",
+  "accounts",
+] as const;
+const TAB_IDS = ["overview", ...SOCIAL_TAB_IDS, "whatsapp", "ai", "billing", "admin"] as const;
+type TabId = (typeof TAB_IDS)[number];
+
+const isSocialTab = (tab: TabId) => (SOCIAL_TAB_IDS as readonly TabId[]).includes(tab);
+
+interface BoardData {
+  projects: BoardProject[];
+  cards: BoardCard[];
+  requests: BoardRequest[];
+  activity: BoardActivity[];
+  health: ChannelHealth[];
+}
+const EMPTY_BOARD: BoardData = { projects: [], cards: [], requests: [], activity: [], health: [] };
 
 interface CurrentUser {
   id: string;
@@ -145,6 +169,10 @@ interface PostItem {
   errorMessage: string | null;
   createdAt: string;
 }
+
+const failedThisWeek = (p: PostItem) =>
+  p.status === "failed" &&
+  Date.now() - new Date(p.scheduledTime || p.createdAt).getTime() <= 7 * 86_400_000;
 
 interface ApiKeyItem {
   id: string;
@@ -417,8 +445,30 @@ export default function DashboardClient() {
     }
   };
 
+  const handleMakeProject = async (accountId: string, name: string) => {
+    try {
+      const res = await fetch("/api/dashboard/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, color: PROJECT_COLORS[projects.length % PROJECT_COLORS.length] }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to create project");
+      const move = await fetch("/api/dashboard/accounts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: accountId, projectId: data.id }),
+      });
+      if (!move.ok) throw new Error("Project created, but the account could not be moved.");
+      showToast("success", `Project "${name}" created.`);
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Failed to create project");
+    }
+    await Promise.all([loadProjects(), loadAll()]);
+  };
+
   const handleDeleteProject = async (id: string, name: string) => {
-    if (!window.confirm(`Delete project "${name}"? Accounts and posts are NOT deleted — accounts just become Unassigned.`)) return;
+    if (!window.confirm(`Delete project "${name}" and its content board? Accounts and posts are NOT deleted — accounts just become Unassigned.`)) return;
     const res = await fetch(`/api/dashboard/projects?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     if (!res.ok) {
       showToast("error", "Failed to delete project");
@@ -461,6 +511,13 @@ export default function DashboardClient() {
       ? !a.projectId
       : a.projectId === activeProject;
   const visibleAccounts = accounts.filter(accountMatchesProject);
+
+  // Content board, requests and channel alerts
+  const [board, setBoard] = useState<BoardData>(EMPTY_BOARD);
+  const [boardLoaded, setBoardLoaded] = useState(false);
+  const [boardBusy, setBoardBusy] = useState(false);
+  const [composeCard, setComposeCard] = useState<BoardCard | null>(null);
+  const boardSeq = useRef(0);
 
   const [apiKeys, setApiKeys] = useState<ApiKeyItem[]>([]);
   const [adminUsers, setAdminUsers] = useState<AdminUserRow[]>([]);
@@ -688,29 +745,46 @@ export default function DashboardClient() {
     loadAll();
   }, [loadAll]);
 
-  const socialTabIds: TabId[] = [
-    "social-dashboard",
-    "compose",
-    "calendar",
-    "queue",
-    "comments",
-    "ig-dms",
-    "analytics",
-    "accounts",
-  ];
+  // The board follows posts, projects and live numbers; only the newest answer is kept
+  useEffect(() => {
+    if (loading) return;
+    const seq = ++boardSeq.current;
+    fetch("/api/dashboard/board")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("failed"))))
+      .then((data: BoardData) => {
+        if (seq !== boardSeq.current) return;
+        setBoard(data);
+        setBoardLoaded(true);
+      })
+      .catch(() => {
+        if (seq === boardSeq.current) showToast("error", "Could not load the content board.");
+      });
+  }, [loading, posts, projects, analyticsChannels, showToast]);
+
+  const runBoardAction: BoardAction = async (body) => {
+    setBoardBusy(true);
+    try {
+      const res = await fetch("/api/dashboard/board", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not save.");
+      boardSeq.current++;
+      setBoard(data);
+      return true;
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Could not save.");
+      return false;
+    } finally {
+      setBoardBusy(false);
+    }
+  };
 
   const selectTab = useCallback((nextTab: TabId) => {
     setActiveTab(nextTab);
-    if (
-      nextTab === "social-dashboard" ||
-      nextTab === "compose" ||
-      nextTab === "calendar" ||
-      nextTab === "queue" ||
-      nextTab === "comments" ||
-      nextTab === "ig-dms" ||
-      nextTab === "analytics" ||
-      nextTab === "accounts"
-    ) {
+    if (isSocialTab(nextTab)) {
       setSocialMenuOpen(true);
     } else if (nextTab === "whatsapp") {
       setWhatsappMenuOpen(true);
@@ -733,40 +807,16 @@ export default function DashboardClient() {
   // Sync browser/mobile Back & Forward buttons with in-app dashboard tabs
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const validTabs: TabId[] = [
-      "overview",
-      "social-dashboard",
-      "compose",
-      "whatsapp",
-      "queue",
-      "calendar",
-      "comments",
-      "ig-dms",
-      "analytics",
-      "accounts",
-      "ai",
-      "billing",
-      "admin",
-    ];
     const onPopState = () => {
       const sp = new URLSearchParams(window.location.search);
       const rawTab = sp.get("tab");
       const mapped = (
         rawTab === "social" ? "social-dashboard" : rawTab || "overview"
       ) as TabId;
-      const target: TabId = validTabs.includes(mapped) ? mapped : "overview";
+      const target: TabId = TAB_IDS.includes(mapped) ? mapped : "overview";
       setActiveTab(target);
       setMobileMenuOpen(false);
-      if (
-        target === "social-dashboard" ||
-        target === "compose" ||
-        target === "calendar" ||
-        target === "queue" ||
-        target === "comments" ||
-        target === "ig-dms" ||
-        target === "analytics" ||
-        target === "accounts"
-      ) {
+      if (isSocialTab(target)) {
         setSocialMenuOpen(true);
       } else if (target === "whatsapp") {
         setWhatsappMenuOpen(true);
@@ -809,34 +859,10 @@ export default function DashboardClient() {
     const tab = (
       rawTab === "social" ? "social-dashboard" : rawTab
     ) as TabId | null;
-    const validTabs: TabId[] = [
-      "overview",
-      "social-dashboard",
-      "compose",
-      "whatsapp",
-      "queue",
-      "calendar",
-      "comments",
-      "ig-dms",
-      "analytics",
-      "accounts",
-      "ai",
-      "billing",
-      "admin",
-    ];
-    const resolvedTab = tab && validTabs.includes(tab) ? tab : null;
+    const resolvedTab = tab && TAB_IDS.includes(tab) ? tab : null;
     if (resolvedTab) {
       setActiveTab(resolvedTab);
-      if (
-        resolvedTab === "social-dashboard" ||
-        resolvedTab === "compose" ||
-        resolvedTab === "calendar" ||
-        resolvedTab === "queue" ||
-        resolvedTab === "comments" ||
-        resolvedTab === "ig-dms" ||
-        resolvedTab === "analytics" ||
-        resolvedTab === "accounts"
-      ) {
+      if (isSocialTab(resolvedTab)) {
         setSocialMenuOpen(true);
       } else if (resolvedTab === "whatsapp") {
         setWhatsappMenuOpen(true);
@@ -955,6 +981,7 @@ export default function DashboardClient() {
               : undefined,
           mediaUrls,
           scheduledTime,
+          cardId: composeCard?.id,
           target: {
             title: ytTitle.trim() || undefined,
             tags: parsedTags.length > 0 ? parsedTags : undefined,
@@ -1000,6 +1027,7 @@ export default function DashboardClient() {
         setIgAltText("");
         setFbTitle("");
         setFbLink("");
+        setComposeCard(null);
       }
       await loadAll();
       setCalendarKey((k) => k + 1);
@@ -1398,12 +1426,23 @@ export default function DashboardClient() {
     (a) => a.platform === "facebook"
   );
 
+  const pendingPosts = posts.filter((p) => p.status === "pending_approval");
+  const recentFailedPosts = posts.filter(failedThisWeek);
+
   const socialSubTabs: Array<{
     id: TabId;
     label: string;
     icon: React.ReactNode;
+    badge?: number;
   }> = [
     { id: "social-dashboard", label: "Dashboard", icon: <LayoutDashboard className="h-3.5 w-3.5" /> },
+    {
+      id: "needs-you",
+      label: "Needs You",
+      icon: <BellRing className="h-3.5 w-3.5" />,
+      badge: board.requests.length + pendingPosts.length + recentFailedPosts.length,
+    },
+    { id: "board", label: "Content Board", icon: <Columns3 className="h-3.5 w-3.5" /> },
     { id: "compose", label: "Compose & Schedule", icon: <Send className="h-3.5 w-3.5" /> },
     { id: "calendar", label: "Calendar", icon: <CalendarDays className="h-3.5 w-3.5" /> },
     { id: "queue", label: "Posts Queue", icon: <CalendarClock className="h-3.5 w-3.5" /> },
@@ -1413,7 +1452,7 @@ export default function DashboardClient() {
     { id: "accounts", label: "Social Accounts", icon: <Users className="h-3.5 w-3.5" /> },
   ];
 
-  const isSocialActive = socialTabIds.includes(activeTab);
+  const isSocialActive = isSocialTab(activeTab);
   const isWhatsAppActive = activeTab === "whatsapp";
 
   const whatsappSubTabs: Array<{
@@ -1617,6 +1656,11 @@ export default function DashboardClient() {
                     >
                       {sub.icon}
                       {sub.label}
+                      {Boolean(sub.badge) && (
+                        <span className="ml-auto rounded-full bg-indigo-600 px-1.5 text-3xs font-bold tabular-nums text-white">
+                          {sub.badge}
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -1888,6 +1932,63 @@ export default function DashboardClient() {
             onSelectProject={(projectId) => setActiveProject(projectId)}
             onNavigateTab={(tab) => selectTab(tab)}
             onOpenConnect={() => setShowConnectModal(true)}
+            openRequests={board.requests.length}
+            channelAlerts={
+              <ChannelAlerts
+                channels={board.health}
+                busy={boardBusy}
+                onAction={runBoardAction}
+                onOpenBoard={(projectId) => {
+                  setActiveProject(projectId);
+                  selectTab("board");
+                }}
+                onMakeProject={handleMakeProject}
+              />
+            }
+          />
+        )}
+
+        {activeTab === "needs-you" && (
+          <NeedsYouPanel
+            projects={board.projects}
+            requests={board.requests.filter((r) =>
+              activeProject === "all" || r.projectId === activeProject
+            )}
+            pendingPosts={pendingPosts.filter(postInProject)}
+            failedPosts={recentFailedPosts.filter(postInProject)}
+            projectOfAccount={(id) => projectById.get(accountProjectMap.get(id) || "")}
+            defaultProjectId={projectById.has(activeProject) ? activeProject : ""}
+            publishingIds={publishingIds}
+            busy={boardBusy}
+            onAction={runBoardAction}
+            onApprovePosts={handleApproveGroup}
+            onRetryPost={(p) => handleRetryPost(p.id, p.platform)}
+            onOpenQueue={() => selectTab("queue")}
+          />
+        )}
+
+        {activeTab === "board" && (
+          <ContentBoardPanel
+            projects={board.projects}
+            cards={board.cards}
+            requests={board.requests}
+            activity={board.activity}
+            activeProject={activeProject}
+            loading={!boardLoaded}
+            busy={boardBusy}
+            onAction={runBoardAction}
+            onNewProject={() => selectTab("accounts")}
+            onCreatePost={(card) => {
+              setComposeCard(card);
+              setActiveProject(card.projectId);
+              setSelectedAccounts(
+                accounts.filter((a) => a.projectId === card.projectId).map((a) => a.id)
+              );
+              setYtTitle(card.title.slice(0, 100));
+              setFbTitle(card.title);
+              setCaption((prev) => prev || card.title);
+              selectTab("compose");
+            }}
           />
         )}
 
@@ -1935,7 +2036,7 @@ export default function DashboardClient() {
                     🎉 Founding Creator Public Beta — All Apps Unlocked Free ($0/mo)
                   </p>
                   <p className="text-xs text-zinc-300">
-                    You have full access to FlowCrisp Social (10 accounts, 300 posts/mo), WhatsApp Cloud API (2 numbers, 0% markup), and all 30 MCP tools. Early creators lock 50% off forever when paid tiers launch.
+                    You have full access to FlowCrisp Social (10 accounts, 300 posts/mo), WhatsApp Cloud API (2 numbers, 0% markup), and all 38 MCP tools. Early creators lock 50% off forever when paid tiers launch.
                   </p>
                 </div>
                 <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-2xs font-bold text-emerald-300">
@@ -2309,6 +2410,20 @@ export default function DashboardClient() {
               onSubmit={handleCreatePost}
               className="space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6"
             >
+              {composeCard && (
+                <p className="flex items-center justify-between gap-3 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-200">
+                  <span className="min-w-0 truncate">
+                    From the board: <strong>{composeCard.title}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setComposeCard(null)}
+                    className="shrink-0 font-semibold hover:text-indigo-100"
+                  >
+                    Unlink
+                  </button>
+                </p>
+              )}
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <label className="block text-sm font-medium text-zinc-200">
@@ -3704,6 +3819,8 @@ export default function DashboardClient() {
                   {analyticsLoading ? "Refreshing..." : "Refresh Live Stats"}
                 </button>
               </div>
+
+              <GrowthPanel accounts={visibleAccounts} />
 
               <YouTubeResearchPanel
                 showToast={showToast}

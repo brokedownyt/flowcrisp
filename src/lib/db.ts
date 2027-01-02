@@ -423,6 +423,66 @@ export async function ensureDb(): Promise<Client> {
         FOREIGN KEY (flow_id) REFERENCES wa_flows(id) ON DELETE CASCADE
       )`,
       `CREATE INDEX IF NOT EXISTS idx_wa_flows_acct ON wa_flows(wa_account_id, is_active)`,
+      `CREATE TABLE IF NOT EXISTS board_cards (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        project_id TEXT NOT NULL,
+        external_key TEXT,
+        title TEXT NOT NULL,
+        stage TEXT NOT NULL DEFAULT 'idea',
+        stage_note TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        format TEXT NOT NULL DEFAULT '',
+        link_url TEXT NOT NULL DEFAULT '',
+        due_at TEXT,
+        published_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(user_id, project_id, external_key)
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_board_cards_user ON board_cards(user_id, project_id, stage)`,
+      `CREATE TABLE IF NOT EXISTS board_requests (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        project_id TEXT NOT NULL,
+        card_id TEXT,
+        kind TEXT NOT NULL DEFAULT 'approval',
+        title TEXT NOT NULL,
+        detail TEXT NOT NULL DEFAULT '',
+        link_url TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'open',
+        response_note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        responded_at TEXT
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_board_requests_user ON board_requests(user_id, status, created_at DESC)`,
+      `CREATE TABLE IF NOT EXISTS board_activity (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        project_id TEXT NOT NULL,
+        card_id TEXT,
+        actor TEXT NOT NULL DEFAULT 'user',
+        text TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_board_activity_project ON board_activity(user_id, project_id, created_at DESC)`,
+      `CREATE TABLE IF NOT EXISTS account_metrics_daily (
+        account_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        day_key TEXT NOT NULL,
+        followers INTEGER,
+        total_views INTEGER,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (account_id, day_key)
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_account_metrics_user_day ON account_metrics_daily(user_id, day_key)`,
+      `CREATE TABLE IF NOT EXISTS account_post_views (
+        account_id TEXT NOT NULL,
+        post_id TEXT NOT NULL,
+        views INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (account_id, post_id)
+      )`,
     ],
     "write"
   );
@@ -443,6 +503,19 @@ export async function ensureDb(): Promise<Client> {
   await safeAddColumn(db, "social_accounts", "project_id TEXT");
   // Set only when an existing account is connected again (updated_at also moves on token refresh and project changes)
   await safeAddColumn(db, "social_accounts", "reconnected_at TEXT");
+  // Newest public post on the platform, and the last time the daily metrics job tried / succeeded
+  await safeAddColumn(db, "social_accounts", "last_upload_at TEXT");
+  await safeAddColumn(db, "social_accounts", "metrics_checked_at TEXT");
+  await safeAddColumn(db, "social_accounts", "metrics_ok_at TEXT");
+  // Set when the user allowed FlowCrisp to keep a daily history of their YouTube counts
+  await safeAddColumn(db, "users", "youtube_history_at TEXT");
+  // Content board: posting goal, pause, reminder snooze, instructions for AI agents
+  await safeAddColumn(db, "social_projects", "posting_goal TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "social_projects", "is_paused INTEGER NOT NULL DEFAULT 0");
+  await safeAddColumn(db, "social_projects", "snooze_until TEXT");
+  await safeAddColumn(db, "social_projects", "ai_instructions TEXT NOT NULL DEFAULT ''");
+  await safeAddColumn(db, "social_projects", "last_work_at TEXT");
+  await safeAddColumn(db, "posts", "card_id TEXT");
   await safeAddColumn(db, "media_assets", "user_id TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "posts", "user_id TEXT NOT NULL DEFAULT ''");
   try {

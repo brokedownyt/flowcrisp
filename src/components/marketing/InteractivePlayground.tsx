@@ -509,7 +509,7 @@ export function InteractivePlayground({ isLoggedIn }: { isLoggedIn: boolean }) {
                 {MCP_CONFIGS[mcpClient].snippet}
               </pre>
               <p className="text-2xs text-zinc-500">
-                26 live MCP tools (10 IG &amp; FB Social + 11 WhatsApp Cloud API + 5 Suite). YouTube features remain strictly web-dashboard-only inside <code className="text-zinc-300">flowcrisp.com/app</code>.
+                38 live MCP tools (18 IG &amp; FB Social + 15 WhatsApp Cloud API + 5 Suite). YouTube features remain strictly web-dashboard-only inside <code className="text-zinc-300">flowcrisp.com/app</code>.
               </p>
             </div>
           )}
