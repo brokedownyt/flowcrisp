@@ -509,6 +509,8 @@ export async function ensureDb(): Promise<Client> {
   await safeAddColumn(db, "social_accounts", "metrics_ok_at TEXT");
   // Set when the user allowed FlowCrisp to keep a daily history of their YouTube counts
   await safeAddColumn(db, "users", "youtube_history_at TEXT");
+  // JSON list of the YouTube accounts the user confirmed as their own, so that the dashboard may add them up
+  await safeAddColumn(db, "users", "youtube_own_channels TEXT");
   // Content board: posting goal, pause, reminder snooze, instructions for AI agents
   await safeAddColumn(db, "social_projects", "posting_goal TEXT NOT NULL DEFAULT ''");
   await safeAddColumn(db, "social_projects", "is_paused INTEGER NOT NULL DEFAULT 0");

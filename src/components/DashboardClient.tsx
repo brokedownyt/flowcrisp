@@ -658,6 +658,7 @@ export default function DashboardClient() {
       platform: "instagram" | "facebook";
       username: string;
       totalViews: number | null;
+      trackedViews: number | null;
       totalLikes: number;
       totalComments: number;
       avgEngagementRate: number;
