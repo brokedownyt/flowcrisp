@@ -9,6 +9,7 @@ import {
   type ChannelHealth,
   type HealthStatus,
 } from "@/lib/board.shared";
+import { isSameProjectName } from "@/lib/projects.shared";
 
 const STATUS: Record<HealthStatus, { label: string; cls: string; icon: typeof Clock }> = {
   forgotten: { label: "No work, no video", cls: "bg-red-500/15 text-red-300", icon: AlertTriangle },
@@ -177,7 +178,9 @@ export default function ChannelAlerts({
                     onClick={() => onMakeProject(c.accountId!, c.name)}
                     className="justify-self-start rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-50"
                   >
-                    Make a project
+                    {channels.some((p) => !p.accountId && isSameProjectName(p.name, c.name))
+                      ? "Add to its project"
+                      : "Make a project"}
                   </button>
                 )}
               </li>
