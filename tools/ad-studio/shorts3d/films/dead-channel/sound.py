@@ -14,7 +14,7 @@ def sound(T, C, S, put, cut, mus, fx, day0, wide):
     put(fx, S["pop"], C["done"], .3, True); put(fx, S["whoosh"], C["post"] - .12, .22, True)
     put(fx, S["lights"], day0 + .02, .42, True); put(fx, S["whoosh"], day0 + .28, .3, True)
     put(fx, S["tap"], C["tapAll"], .55, True); put(fx, S["whoosh"], C["row"] - .1, .2, True); put(fx, S["pop"], C["row"] + .08, .34, True)
-    put(fx, S["whoosh"], T["lines"][4][0] - .05, .2, True); put(fx, S["tap"], C["tap"] + .12, .7, True); put(fx, S["chime"], C["sched"] - .06, .4)
+    put(fx, S["whoosh"], C["tap"] - .45, .2, True); put(fx, S["tap"], C["tap"] + .3, .7, True); put(fx, S["chime"], C["sched"] - .06, .4)
     for k in ("yt", "ig", "fb"): put(fx, S["pop"], C[k] - .02, .5, True)
     put(fx, S["powerup"], C["six"] - .05, .42); put(fx, S["slump"], C["six"] + .46, .3, True)
     for i in range(5): put(fx, S["pop"], C["alive"] - .05 + i * .06, .2, True)
