@@ -15,7 +15,6 @@ interface VideoMetric {
   views: number;
   likes: number;
   comments: number;
-  engagementRate: number;
   tags: string[];
   url: string;
   /** True for vertical or square videos; null when YouTube did not report the shape. */
@@ -39,7 +38,6 @@ interface YouTubeChannelAnalytics {
   subscribers: number;
   totalViews: number;
   videoCount: number;
-  avgEngagementRate: number;
   analytics28d: YouTubeAnalytics28d | null;
   videos: VideoMetric[];
   error?: string;
@@ -69,7 +67,6 @@ async function fetchYouTubeChannelAnalytics(
     subscribers: 0,
     totalViews: 0,
     videoCount: 0,
-    avgEngagementRate: 0,
     analytics28d: null,
     videos: [],
   };
@@ -172,8 +169,6 @@ async function fetchYouTubeChannelAnalytics(
       const views = Number(v.statistics?.viewCount || 0);
       const likes = Number(v.statistics?.likeCount || 0);
       const comments = Number(v.statistics?.commentCount || 0);
-      const engagementRate =
-        views > 0 ? Number((((likes + comments) / views) * 100).toFixed(2)) : 0;
       const width = Number(v.player?.embedWidth || 0);
       const height = Number(v.player?.embedHeight || 0);
       return {
@@ -187,7 +182,6 @@ async function fetchYouTubeChannelAnalytics(
         views,
         likes,
         comments,
-        engagementRate,
         tags: v.snippet?.tags || [],
         url: `https://www.youtube.com/watch?v=${v.id}`,
         isShort: width > 0 && height > 0 ? width <= height : null,
@@ -201,10 +195,6 @@ async function fetchYouTubeChannelAnalytics(
         .filter((v) => v.status?.privacyStatus === "public")
         .map((v) => v.snippet?.publishedAt)
     );
-    if (videos.length > 0) {
-      const sumEng = videos.reduce((acc, v) => acc + v.engagementRate, 0);
-      base.avgEngagementRate = Number((sumEng / videos.length).toFixed(2));
-    }
 
     // Best-effort 28-day YouTube Analytics (requires yt-analytics.readonly scope)
     try {

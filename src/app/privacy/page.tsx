@@ -196,9 +196,14 @@ export default function PrivacyPolicyPage() {
             If you grant the Instagram insights permission, we also read the view
             counts of your own recent Instagram posts and Reels. We use them only
             to show you views, engagement rates, and top posts for the accounts
-            you connected, in your dashboard and through your own API key. We
-            request these numbers live from Meta when they are needed and do not
-            store them in our database.
+            you connected, in your dashboard and through your own API key.
+          </p>
+          <p>
+            For the Growth chart in Analytics, we save the view counts of your
+            recent Instagram and Facebook posts and the follower count of the
+            connected account, refreshed daily. Only you can see this history,
+            and it is deleted when you disconnect the account or delete your
+            FlowCrisp account.
           </p>
         </section>
 

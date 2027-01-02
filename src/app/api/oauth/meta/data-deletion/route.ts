@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
+import { deleteAccountMetrics } from "@/lib/growth";
 
 function base64UrlDecode(input: string): Buffer {
   const padded = input.replace(/-/g, "+").replace(/_/g, "/");
@@ -84,10 +85,15 @@ export async function POST(req: NextRequest) {
 
   if (payload.user_id) {
     const db = await ensureDb();
+    const accounts = await db.execute({
+      sql: "SELECT id FROM social_accounts WHERE platform IN ('facebook', 'instagram') AND external_id = ?",
+      args: [String(payload.user_id)],
+    });
     await db.execute({
       sql: "DELETE FROM social_accounts WHERE platform IN ('facebook', 'instagram') AND external_id = ?",
       args: [String(payload.user_id)],
     });
+    for (const row of accounts.rows) await deleteAccountMetrics(String(row.id));
   }
 
   const confirmationCode = `fc_del_${crypto.randomBytes(8).toString("hex")}`;
