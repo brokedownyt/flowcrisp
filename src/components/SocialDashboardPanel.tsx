@@ -78,6 +78,7 @@ interface YtChannelMetric {
     likes: number;
     comments: number;
     url: string;
+    isShort?: boolean | null;
   }>;
 }
 
@@ -94,6 +95,8 @@ interface SocialAccountMetric {
     title: string;
     url: string;
     thumbnailUrl?: string | null;
+    mediaType?: string;
+    orientation?: "portrait" | "landscape";
     publishedAt: string;
     viewCount: number | null;
     likeCount: number;
@@ -177,6 +180,131 @@ function platBadge(p: string): string {
   if (p === "youtube") return "border-red-500/35 bg-red-500/15 text-red-300";
   if (p === "instagram") return "border-pink-500/35 bg-pink-500/15 text-pink-300";
   return "border-blue-500/35 bg-blue-500/15 text-blue-300";
+}
+
+type PostShape = "short" | "long" | "photo";
+
+interface TopPost {
+  id: string;
+  platform: "youtube" | "instagram" | "facebook";
+  shape: PostShape;
+  groupName: string;
+  groupColor: string;
+  title: string;
+  /** Best cover first; the next one is used when it fails to load. */
+  thumbnails: string[];
+  url: string;
+  publishedAt: string;
+  views: number;
+  likes: number;
+  comments: number;
+}
+
+function ytShape(v: YtChannelMetric["videos"][number]): PostShape {
+  const isShort = v.isShort ?? /#shorts?\b/i.test(v.title);
+  return isShort ? "short" : "long";
+}
+
+/** API covers are always 16:9, so a Short also gets YouTube's vertical cover. */
+function ytThumbnails(v: YtChannelMetric["videos"][number]): string[] {
+  const wide = v.thumbnail || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`;
+  return ytShape(v) === "short"
+    ? [`https://i.ytimg.com/vi/${v.id}/oar2.jpg`, wide]
+    : [wide];
+}
+
+function socialShape(p: SocialAccountMetric["posts"][number]): PostShape {
+  const isReel = p.mediaType === "REEL" || /\/reels?\//.test(p.url);
+  if (!isReel && p.mediaType !== "VIDEO") return "photo";
+  if (p.orientation) return p.orientation === "portrait" ? "short" : "long";
+  return isReel ? "short" : "long";
+}
+
+const SHAPE_ASPECT: Record<PostShape, string> = {
+  short: "aspect-[9/16]",
+  long: "aspect-video",
+  photo: "aspect-[4/5]",
+};
+
+const PLATFORM_SOLID: Record<TopPost["platform"], string> = {
+  youtube: "bg-red-600",
+  instagram: "bg-pink-600",
+  facebook: "bg-blue-600",
+};
+
+function TopPostCard({ item, rank }: { item: TopPost; rank: number }) {
+  const [failed, setFailed] = useState(0);
+  const cover = item.thumbnails[failed];
+  return (
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/70 transition hover:border-indigo-500/50"
+    >
+      <div
+        className={`relative w-full overflow-hidden bg-zinc-850 ${SHAPE_ASPECT[item.shape]}`}
+      >
+        {cover ? (
+          <img
+            src={cover}
+            alt=""
+            loading="lazy"
+            onError={() => setFailed((n) => n + 1)}
+            onLoad={(e) => {
+              // YouTube answers a missing cover with a 120px grey placeholder
+              const isPlaceholder = e.currentTarget.naturalWidth <= 120;
+              if (isPlaceholder && failed < item.thumbnails.length - 1) {
+                setFailed((n) => n + 1);
+              }
+            }}
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-zinc-500">
+            <Play className="h-8 w-8" />
+          </div>
+        )}
+        <div className="absolute left-2 top-2 flex items-center gap-1">
+          <span className="rounded-md bg-black/75 px-1.5 py-0.5 text-3xs font-bold text-white">
+            #{rank}
+          </span>
+          <span
+            className={`rounded-md px-1.5 py-0.5 text-3xs font-bold text-white ${PLATFORM_SOLID[item.platform]}`}
+          >
+            {platShort(item.platform)}
+          </span>
+        </div>
+        <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-xs font-bold tabular-nums text-white">
+          <Eye className="h-3 w-3" />
+          {vfmt(item.views)}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-2.5">
+        <span className="flex min-w-0 items-center gap-1.5 text-xs font-bold text-zinc-100">
+          <span
+            className="h-2 w-2 shrink-0 rounded-full"
+            style={{ backgroundColor: item.groupColor }}
+          />
+          <span className="truncate">{item.groupName}</span>
+        </span>
+        <p className="line-clamp-2 break-words text-xs leading-snug text-zinc-300">
+          {item.title}
+        </p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pt-1 text-2xs tabular-nums text-zinc-400">
+          <span className="inline-flex items-center gap-1">
+            <Heart className="h-3 w-3" />
+            {vfmt(item.likes)}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <MessageSquare className="h-3 w-3" />
+            {vfmt(item.comments)}
+          </span>
+          <span>{agoEn(item.publishedAt)}</span>
+        </div>
+      </div>
+    </a>
+  );
 }
 
 export default function SocialDashboardPanel({
@@ -330,21 +458,8 @@ export default function SocialDashboardPanel({
   }, [youtubeChannels, socialAnalytics]);
 
   // Top Performers / Viral Strip across YT + IG + FB (with thumbnails!)
-  const viralItems = useMemo(() => {
-    type ViralCard = {
-      id: string;
-      platform: "youtube" | "instagram" | "facebook";
-      groupName: string;
-      groupColor: string;
-      title: string;
-      thumbnail: string | null;
-      url: string;
-      publishedAt: string;
-      views: number;
-      likes: number;
-      comments: number;
-    };
-    const items: ViralCard[] = [];
+  const viralGroups = useMemo(() => {
+    const items: TopPost[] = [];
     const resolveGroup = (accountId: string) => {
       const acc = accountById.get(accountId);
       const proj = acc?.projectId ? projectById.get(acc.projectId) : null;
@@ -363,7 +478,8 @@ export default function SocialDashboardPanel({
           groupName: grp.name,
           groupColor: grp.color,
           title: v.title,
-          thumbnail: v.thumbnail || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+          shape: ytShape(v),
+          thumbnails: ytThumbnails(v),
           url: v.url,
           publishedAt: v.publishedAt,
           views: v.views || 0,
@@ -381,7 +497,8 @@ export default function SocialDashboardPanel({
           groupName: grp.name,
           groupColor: grp.color,
           title: p.title,
-          thumbnail: p.thumbnailUrl || null,
+          shape: socialShape(p),
+          thumbnails: p.thumbnailUrl ? [p.thumbnailUrl] : [],
           url: p.url,
           publishedAt: p.publishedAt,
           views: p.viewCount ?? 0,
@@ -391,10 +508,20 @@ export default function SocialDashboardPanel({
       }
     }
 
-    return items
-      .filter((x) => (viralFilter === "all" ? true : x.platform === viralFilter))
-      .sort((a, b) => b.views - a.views || b.likes - a.likes)
-      .slice(0, 6);
+    const ranked = items
+      .filter((x) => viralFilter === "all" || x.platform === viralFilter)
+      .sort((a, b) => b.views - a.views || b.likes - a.likes);
+    const top = (shape: PostShape) =>
+      ranked.filter((x) => x.shape === shape).slice(0, 6);
+    return [
+      { shape: "short" as const, label: "Shorts & Reels", items: top("short") },
+      { shape: "long" as const, label: "Long videos", items: top("long") },
+      {
+        shape: "photo" as const,
+        label: "Photo posts",
+        items: top("photo").filter((x) => x.views > 0),
+      },
+    ].filter((g) => g.items.length > 0);
   }, [youtubeChannels, socialAnalytics, accountById, projectById, viralFilter]);
 
   // 14-day daily uploads + views activity chart
@@ -593,6 +720,7 @@ export default function SocialDashboardPanel({
     type Row = UploadRecord & {
       views: number | null;
       thumbnail: string | null;
+      shape: PostShape | null;
       hasOwnTitle: boolean;
     };
     const projectOf = (accountId: string) =>
@@ -624,6 +752,7 @@ export default function SocialDashboardPanel({
           views: v.views,
           thumbnail:
             v.thumbnail || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+          shape: ytShape(v),
         });
       }
     }
@@ -644,6 +773,7 @@ export default function SocialDashboardPanel({
           mediaUrl: source?.mediaUrls?.[0] || null,
           views: p.viewCount,
           thumbnail: p.thumbnailUrl || null,
+          shape: socialShape(p),
         });
       }
     }
@@ -663,6 +793,7 @@ export default function SocialDashboardPanel({
         mediaUrl: p.mediaUrls?.[0] || null,
         views: null,
         thumbnail: null,
+        shape: null,
       });
     }
 
@@ -690,6 +821,7 @@ export default function SocialDashboardPanel({
           title: lead.title || "Published post",
           thumbnail:
             yt?.thumbnail || items.find((i) => i.thumbnail)?.thumbnail || null,
+          shape: yt?.shape || items.find((i) => i.thumbnail)?.shape || null,
           at: items.reduce(
             (latest, i) =>
               new Date(i.at).getTime() > new Date(latest).getTime()
@@ -1022,82 +1154,31 @@ export default function SocialDashboardPanel({
           </div>
         </div>
 
-        {viralItems.length === 0 ? (
+        {viralGroups.length === 0 ? (
           <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/40 p-6 text-center text-xs text-zinc-400">
             {analyticsLoading
               ? "Loading top performing Shorts, Reels & Videos..."
               : "Click Refresh Live to load top performing posts across YT, FB & Insta."}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {viralItems.map((item, idx) => (
-              <a
-                key={item.id}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-indigo-500/50 transition flex flex-col"
-              >
-                <div className="relative h-36 w-full bg-zinc-950 overflow-hidden">
-                  {item.thumbnail ? (
-                    <img
-                      src={item.thumbnail}
-                      alt={item.title}
-                      className="h-full w-full object-cover group-hover:scale-105 transition duration-300"
-                    />
-                  ) : (
-                    <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-950 text-zinc-600">
-                      <Play className="h-8 w-8" />
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-                  <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                    <span className="rounded-md bg-black/70 backdrop-blur px-1.5 py-0.5 text-3xs font-bold text-white">
-                      #{idx + 1}
-                    </span>
-                    <span
-                      className={`rounded-md border px-1.5 py-0.5 text-3xs font-bold backdrop-blur ${platBadge(
-                        item.platform
-                      )}`}
-                    >
-                      {platShort(item.platform)}
-                    </span>
-                  </div>
-                  <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between gap-2">
-                    <div className="inline-flex items-center gap-1 rounded-full bg-black/75 backdrop-blur border border-white/10 px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
-                      {vfmt(item.views)}
-                      <Eye className="h-3 w-3 text-sky-400" />
-                    </div>
-                    <div className="flex items-center gap-2 text-2xs text-white bg-black/60 backdrop-blur rounded-full px-2 py-0.5">
-                      <span className="inline-flex items-center gap-0.5">
-                        <Heart className="h-2.5 w-2.5 text-pink-400" />
-                        {vfmt(item.likes)}
-                      </span>
-                      <span className="inline-flex items-center gap-0.5">
-                        <MessageSquare className="h-2.5 w-2.5 text-indigo-400" />
-                        {vfmt(item.comments)}
-                      </span>
-                    </div>
-                  </div>
+          <div className="space-y-5">
+            {viralGroups.map((group) => (
+              <section key={group.shape} className="space-y-2.5">
+                <h4 className="text-xs font-semibold text-zinc-300">
+                  {group.label}
+                </h4>
+                <div
+                  className={`grid gap-3 ${
+                    group.shape === "long"
+                      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
+                  }`}
+                >
+                  {group.items.map((item, idx) => (
+                    <TopPostCard key={item.id} item={item} rank={idx + 1} />
+                  ))}
                 </div>
-                <div className="p-3 space-y-1 flex-1 flex flex-col justify-between">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-100 truncate">
-                      <span
-                        className="h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: item.groupColor }}
-                      />
-                      {item.groupName}
-                    </span>
-                    <span className="text-3xs text-zinc-500 shrink-0">
-                      {agoEn(item.publishedAt)}
-                    </span>
-                  </div>
-                  <p className="text-xs text-zinc-300 line-clamp-2 leading-snug group-hover:text-zinc-100 transition">
-                    {item.title}
-                  </p>
-                </div>
-              </a>
+              </section>
             ))}
           </div>
         )}
@@ -1654,6 +1735,7 @@ export default function SocialDashboardPanel({
                   color={item.groupColor}
                   title={item.title}
                   thumbnail={item.thumbnail}
+                  shape={item.shape}
                   time={agoEn(item.at)}
                   timeTitle={new Date(item.at).toLocaleString()}
                   platforms={item.platforms}

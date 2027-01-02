@@ -17,6 +17,8 @@ interface VideoMetric {
   engagementRate: number;
   tags: string[];
   url: string;
+  /** True for vertical or square videos; null when YouTube did not report the shape. */
+  isShort: boolean | null;
 }
 
 interface YouTubeAnalytics28d {
@@ -137,7 +139,7 @@ async function fetchYouTubeChannelAnalytics(
     if (videoIds.length === 0) return base;
 
     const vidRes = await fetch(
-      `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${encodeURIComponent(videoIds.join(","))}`,
+      `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,player&maxWidth=720&maxHeight=720&id=${encodeURIComponent(videoIds.join(","))}`,
       {
         headers: { Authorization: `Bearer ${accessToken}` },
         cache: "no-store",
@@ -160,6 +162,7 @@ async function fetchYouTubeChannelAnalytics(
           likeCount?: string;
           commentCount?: string;
         };
+        player?: { embedWidth?: string | number; embedHeight?: string | number };
       }>;
     };
 
@@ -169,6 +172,8 @@ async function fetchYouTubeChannelAnalytics(
       const comments = Number(v.statistics?.commentCount || 0);
       const engagementRate =
         views > 0 ? Number((((likes + comments) / views) * 100).toFixed(2)) : 0;
+      const width = Number(v.player?.embedWidth || 0);
+      const height = Number(v.player?.embedHeight || 0);
       return {
         id: v.id,
         title: v.snippet?.title || "Untitled",
@@ -183,6 +188,7 @@ async function fetchYouTubeChannelAnalytics(
         engagementRate,
         tags: v.snippet?.tags || [],
         url: `https://www.youtube.com/watch?v=${v.id}`,
+        isShort: width > 0 && height > 0 ? width <= height : null,
       };
     });
 

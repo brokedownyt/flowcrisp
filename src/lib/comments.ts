@@ -16,6 +16,8 @@ export interface SocialPostSummary {
   url: string;
   thumbnailUrl: string | null;
   mediaType: string;
+  /** Known only when the platform reports the frame size. */
+  orientation?: "portrait" | "landscape";
   publishedAt: string;
   likeCount: number;
   commentCount: number;
@@ -421,6 +423,7 @@ async function listFacebookPagePosts(
     created_time?: string;
     permalink_url?: string;
     picture?: string;
+    format?: Array<{ width?: number; height?: number; picture?: string }>;
     views?: number;
     likes?: { summary?: { total_count?: number } };
     comments?: { summary?: { total_count?: number } };
@@ -445,14 +448,21 @@ async function listFacebookPagePosts(
   await Promise.all(
     videoEndpoints.map(async ({ edge, mediaType, fields }) => {
       try {
-        const url = `${FB_GRAPH_BASE}/${pageId}/${edge}?fields=${encodeURIComponent(
-          fields
-        )}&limit=${limit}&access_token=${token}`;
-        const res = await fetch(url);
-        const data = (await res.json()) as {
-          data?: FbVideoRow[];
-          error?: { message?: string };
+        const load = async (fieldList: string) => {
+          const res = await fetch(
+            `${FB_GRAPH_BASE}/${pageId}/${edge}?fields=${encodeURIComponent(
+              fieldList
+            )}&limit=${limit}&access_token=${token}`
+          );
+          const data = (await res.json()) as {
+            data?: FbVideoRow[];
+            error?: { message?: string };
+          };
+          return { res, data };
         };
+        // `format` adds the frame size and a sharper cover; do without it if refused
+        let { res, data } = await load(`${fields},format`);
+        if (!res.ok || data.error) ({ res, data } = await load(fields));
         if (!res.ok || data.error) {
           errors.push(`${edge}: ${data.error?.message || res.statusText}`);
           return;
@@ -469,14 +479,22 @@ async function listFacebookPagePosts(
             typeof v.views === "number" && Number.isFinite(v.views)
               ? v.views
               : existing?.viewCount ?? null;
+          const largest = (v.format || [])
+            .filter((f) => f.picture && f.width && f.height)
+            .sort((a, b) => b.width! * b.height! - a.width! * a.height!)[0];
           byId.set(id, {
             id,
             platform: "facebook",
             title: text.slice(0, 90) + (text.length > 90 ? "…" : ""),
             caption: text,
             url: fullUrl,
-            thumbnailUrl: v.picture || existing?.thumbnailUrl || null,
+            thumbnailUrl: largest?.picture || existing?.thumbnailUrl || v.picture || null,
             mediaType: existing?.mediaType === "REEL" ? "REEL" : mediaType,
+            orientation: largest
+              ? largest.width! <= largest.height!
+                ? "portrait"
+                : "landscape"
+              : existing?.orientation,
             publishedAt: v.created_time || existing?.publishedAt || new Date().toISOString(),
             likeCount: Math.max(
               Number(v.likes?.summary?.total_count || 0),

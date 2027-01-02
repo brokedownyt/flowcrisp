@@ -72,6 +72,7 @@ export default function PublishedPostCard({
   color,
   title,
   thumbnail,
+  shape,
   time,
   timeTitle,
   platforms,
@@ -82,6 +83,8 @@ export default function PublishedPostCard({
   color: string;
   title: string;
   thumbnail: string | null;
+  /** Shorts get a vertical cover and long videos a wide one; otherwise square. */
+  shape?: "short" | "long" | "photo" | null;
   time: string;
   timeTitle?: string;
   platforms: PublishedPlatform[];
@@ -95,7 +98,15 @@ export default function PublishedPostCard({
   return (
     <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/60 p-2 transition hover:border-zinc-700">
       <div className="flex items-center gap-2.5">
-        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-850">
+        <div
+          className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-850 ${
+            shape === "short"
+              ? "h-16 w-9"
+              : shape === "long"
+                ? "h-12 w-[5.25rem]"
+                : "h-14 w-14"
+          }`}
+        >
           <Play className="h-4 w-4 text-zinc-500" />
           {thumbnail && (
             <img
