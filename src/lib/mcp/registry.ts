@@ -22,7 +22,12 @@ import {
   resolveCardId,
   saveCard,
 } from "@/lib/board";
-import { BOARD_HAPPENED_AT_HELP, BOARD_STAGE_IDS } from "@/lib/board.shared";
+import {
+  BOARD_ANSWER_IN_HELP,
+  BOARD_ANSWER_URL_HELP,
+  BOARD_HAPPENED_AT_HELP,
+  BOARD_STAGE_IDS,
+} from "@/lib/board.shared";
 import {
   getPostCommentsForAccount,
   getUserSocialAccount,
@@ -427,6 +432,8 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         title: { type: "string", description: "What the owner has to decide or do, in one line (required for a new request)" },
         detail: { type: "string" },
         linkUrl: { type: "string", description: "Link to what should be checked" },
+        answerIn: { type: "string", description: BOARD_ANSWER_IN_HELP },
+        answerUrl: { type: "string", description: BOARD_ANSWER_URL_HELP },
         happenedAt: { type: "string", description: BOARD_HAPPENED_AT_HELP },
         withdrawId: { type: "string", description: "Id of an open request to take back; the other fields are then ignored" },
       },

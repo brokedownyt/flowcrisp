@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CheckCircle2, ExternalLink, ListTodo, Loader2, Play, RotateCcw } from "lucide-react";
+import { Check, CheckCircle2, ExternalLink, ListTodo, Loader2, MessageCircle, Play, RotateCcw } from "lucide-react";
 import { ProjectPicker } from "@/components/CompactPicker";
 import { ScreenHead } from "@/components/ScreenParts";
 import type { BoardAction } from "@/components/ContentBoardPanel";
@@ -53,6 +53,8 @@ function RequestRow({
   const [note, setNote] = useState("");
   const answer = (status: string) =>
     onAction({ action: "answer_request", id: request.id, status, note });
+  // The one who asked cannot read answers from here, so no button may look like an answer
+  const elsewhere = Boolean(request.answerIn || request.answerUrl);
 
   return (
     <div className={rowCls}>
@@ -73,9 +75,20 @@ function RequestRow({
               <ExternalLink className="h-3.5 w-3.5" /> Open to check
             </a>
           )}
+          {elsewhere && (
+            <p className="text-2xs text-zinc-500">
+              {request.answerIn ? `Waits for your answer in: ${request.answerIn}` : "Waits for your answer in its chat"}
+            </p>
+          )}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          {request.kind === "approval" ? (
+          {elsewhere ? (
+            request.answerUrl && (
+              <a href={request.answerUrl} target="_blank" rel="noreferrer" className={primaryBtn}>
+                <MessageCircle className="h-3.5 w-3.5" /> Answer in chat
+              </a>
+            )
+          ) : request.kind === "approval" ? (
             <>
               <button type="button" disabled={busy} onClick={() => answer("approved")} className={primaryBtn}>
                 <Check className="h-3.5 w-3.5" /> Approve
@@ -93,9 +106,10 @@ function RequestRow({
             type="button"
             disabled={busy}
             onClick={() => answer("dismissed")}
+            title={elsewhere ? "Only takes it off this list. It does not answer the chat." : undefined}
             className="px-2 py-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-200"
           >
-            Remove
+            {elsewhere ? "Hide" : "Remove"}
           </button>
         </div>
       </div>
