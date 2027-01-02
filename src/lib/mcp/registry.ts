@@ -16,6 +16,7 @@ import {
 } from "@/lib/plans";
 import {
   assertAccountNotPaused,
+  answerRequest,
   createRequest,
   getBoardForAgents,
   resolveCardId,
@@ -416,21 +417,24 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
     app: "social",
     name: "flowcrisp_ask_owner",
     description:
-      "[FlowCrisp Social] Ask the owner for an approval (script, preview, thumbnail) or give them a to-do. It appears in their 'Needs You' list. Only the owner can answer; read the answer later with flowcrisp_get_board.",
+      "[FlowCrisp Social] Ask the owner for an approval (script, preview, thumbnail) or give them a to-do. It appears in their 'Needs You' list. Only the owner can answer; read the answer later with flowcrisp_get_board. Pass withdrawId to take back an open request that no longer needs an answer.",
     inputSchema: {
       type: "object",
-      required: ["title"],
       properties: {
         project: { type: "string", description: "Project id or slug (not needed with cardId)" },
         cardId: { type: "string", description: "Card this is about" },
         kind: { type: "string", enum: ["approval", "todo"], description: "Default: approval" },
-        title: { type: "string", description: "What the owner has to decide or do, in one line" },
+        title: { type: "string", description: "What the owner has to decide or do, in one line (required for a new request)" },
         detail: { type: "string" },
         linkUrl: { type: "string", description: "Link to what should be checked" },
         happenedAt: { type: "string", description: BOARD_HAPPENED_AT_HELP },
+        withdrawId: { type: "string", description: "Id of an open request to take back; the other fields are then ignored" },
       },
     },
-    handler: async (userId, args) => createRequest(userId, args, "ai"),
+    handler: async (userId, args) =>
+      args.withdrawId
+        ? answerRequest(userId, String(args.withdrawId), "dismissed", "", "ai")
+        : createRequest(userId, args, "ai"),
   },
   {
     app: "social",

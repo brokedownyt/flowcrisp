@@ -43,6 +43,7 @@ ${toolLines}
 - POST /v2/board/cards (Add or update a card: project, externalKey, title, stage idea|script|making|review|scheduled|published, stageNote, notes, format, linkUrl, dueAt; happenedAt with a past date only for records brought over from another tool)
 - PATCH/DELETE /v2/board/cards/:id
 - GET/POST /v2/board/requests (Ask the owner for an approval or to-do: project or cardId, kind approval|todo, title, detail, linkUrl; only the owner answers, in the dashboard)
+- DELETE /v2/board/requests/:id (Take back an open request that no longer needs an answer)
 - GET /v2/comments?action=posts|comments&accountId=...&postId=... (Instagram & Facebook Pages only)
 
 ## 4. FlowCrisp WhatsApp Cloud API v27.0 (/v2/whatsapp)
