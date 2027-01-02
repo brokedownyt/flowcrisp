@@ -21,3 +21,10 @@ export interface SocialProjectItem {
   createdAt: string;
   updatedAt: string;
 }
+
+/** Names that differ only in case, spaces or symbols are the same brand. */
+export function isSameProjectName(a: string, b: string): boolean {
+  const key = (s: string) =>
+    s.toLowerCase().replace(/&/g, "and").replace(/[^\p{L}\p{N}]+/gu, "");
+  return key(a) !== "" && key(a) === key(b);
+}

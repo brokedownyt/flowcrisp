@@ -78,7 +78,7 @@ import type {
   BoardRequest,
   ChannelHealth,
 } from "@/lib/board.shared";
-import { PROJECT_COLORS, type SocialProjectItem } from "@/lib/projects.shared";
+import { PROJECT_COLORS, isSameProjectName, type SocialProjectItem } from "@/lib/projects.shared";
 
 const SOCIAL_TAB_IDS = [
   "social-dashboard",
@@ -447,20 +447,26 @@ export default function DashboardClient() {
 
   const handleMakeProject = async (accountId: string, name: string) => {
     try {
-      const res = await fetch("/api/dashboard/projects", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, color: PROJECT_COLORS[projects.length % PROJECT_COLORS.length] }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to create project");
+      // A project with this name may already exist, e.g. made by the user's AI
+      let projectId = projects.find((p) => isSameProjectName(p.name, name))?.id;
+      const existed = Boolean(projectId);
+      if (!projectId) {
+        const res = await fetch("/api/dashboard/projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, color: PROJECT_COLORS[projects.length % PROJECT_COLORS.length] }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to create project");
+        projectId = data.id;
+      }
       const move = await fetch("/api/dashboard/accounts", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: accountId, projectId: data.id }),
+        body: JSON.stringify({ id: accountId, projectId }),
       });
-      if (!move.ok) throw new Error("Project created, but the account could not be moved.");
-      showToast("success", `Project "${name}" created.`);
+      if (!move.ok) throw new Error("The account could not be moved into the project.");
+      showToast("success", existed ? `Added to project "${name}".` : `Project "${name}" created.`);
     } catch (err) {
       showToast("error", err instanceof Error ? err.message : "Failed to create project");
     }
