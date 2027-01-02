@@ -565,14 +565,14 @@ export function WhatsAppFlowBuilder({
                           height="20"
                           rx="6"
                           fill="#ffffff"
-                          stroke="#cfcadf"
+                          stroke="var(--color-zinc-700)"
                           strokeWidth="1"
                         />
                         <text
                           x={midX}
                           y={midY + 3}
                           textAnchor="middle"
-                          fill="#4a25d0"
+                          fill="var(--color-indigo-300)"
                           fontSize="11"
                           fontWeight="600"
                         >

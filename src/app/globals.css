@@ -13,24 +13,26 @@
    ramps back so the same classes stay readable inside it.
    ============================================================================ */
 @theme {
-  /* Brand: violet taken from the logo; neutrals carry a trace of the same hue */
-  --color-ink: #17122b;
+  /* Brand: one accent (indigo/violet ramps are aliases of it); neutrals carry a
+     trace of the same hue. --color-star is the star in the logo. */
+  --color-ink: #0a1633;
+  --color-star: #ffc53d;
 
-  --color-zinc-950: #f8f7fc;
+  --color-zinc-950: #f6f8fc;
   --color-zinc-900: #ffffff;
-  --color-zinc-850: #f1eff8;
-  --color-zinc-800: #e5e2ef;
-  --color-zinc-700: #cfcadf;
-  --color-zinc-600: #716b88;
-  --color-zinc-500: #676180;
-  --color-zinc-400: #504a66;
-  --color-zinc-300: #3a3453;
-  --color-zinc-200: #28223e;
-  --color-zinc-100: #17122b;
-  --color-zinc-50: #0e0a1f;
+  --color-zinc-850: #edf1f8;
+  --color-zinc-800: #dfe5f0;
+  --color-zinc-700: #c5cede;
+  --color-zinc-600: #66718a;
+  --color-zinc-500: #5b667f;
+  --color-zinc-400: #434e68;
+  --color-zinc-300: #2e3953;
+  --color-zinc-200: #1c2742;
+  --color-zinc-100: #0a1633;
+  --color-zinc-50: #050c1f;
 
-  --color-indigo-50: #1e0f5c; --color-indigo-100: #2b1580; --color-indigo-200: #371ba3; --color-indigo-300: #4a25d0; --color-indigo-400: #5b34eb; --color-indigo-500: #7c5cff; --color-indigo-600: #5b34eb; --color-indigo-700: #4a25d0;
-  --color-violet-50: #2a1065; --color-violet-100: #3a1688; --color-violet-200: #4a1fa8; --color-violet-300: #6a33dc; --color-violet-400: #7a42f0; --color-violet-500: #935fff; --color-violet-600: #7a42f0; --color-violet-700: #6530d4;
+  --color-indigo-50: #071a4d; --color-indigo-100: #0a2670; --color-indigo-200: #0d3396; --color-indigo-300: #0f41c4; --color-indigo-400: #1552ea; --color-indigo-500: #3d78ff; --color-indigo-600: #1552ea; --color-indigo-700: #0f41c4;
+  --color-violet-50: #071a4d; --color-violet-100: #0a2670; --color-violet-200: #0d3396; --color-violet-300: #0f41c4; --color-violet-400: #1552ea; --color-violet-500: #3d78ff; --color-violet-600: #1552ea; --color-violet-700: #0f41c4;
   --color-purple-50: #2e1065; --color-purple-100: #421789; --color-purple-200: #5620ab; --color-purple-300: #7430d6; --color-purple-400: #8540e8; --color-purple-500: #9b5cf6; --color-purple-600: #8540e8; --color-purple-700: #6c2bc8;
   --color-emerald-50: #02291d; --color-emerald-100: #033d2b; --color-emerald-200: #045039; --color-emerald-300: #066b4e; --color-emerald-400: #08805d; --color-emerald-500: #12a87b; --color-emerald-600: #08805d; --color-emerald-700: #066b4e;
   --color-green-50: #02291d; --color-green-100: #033d2b; --color-green-200: #045039; --color-green-300: #066b4e; --color-green-400: #08805d; --color-green-500: #12a87b; --color-green-600: #08805d; --color-green-700: #066b4e;
@@ -42,7 +44,7 @@
   --color-rose-50: #4c0519; --color-rose-100: #6b0a25; --color-rose-200: #880f31; --color-rose-300: #ad1741; --color-rose-400: #cc1f4e; --color-rose-500: #f0446e; --color-rose-600: #d12452; --color-rose-700: #ad1741;
   --color-red-50: #450a0a; --color-red-100: #641010; --color-red-200: #821616; --color-red-300: #a81d1d; --color-red-400: #c92525; --color-red-500: #ec4343; --color-red-600: #d12b2b; --color-red-700: #a81d1d;
   --color-pink-50: #4a0a2b; --color-pink-100: #680f3d; --color-pink-200: #85144f; --color-pink-300: #ab1c67; --color-pink-400: #c8257b; --color-pink-500: #e8479a; --color-pink-600: #c8257b; --color-pink-700: #a61b63;
-  --color-fuchsia-50: #430a4a; --color-fuchsia-100: #5c0f66; --color-fuchsia-200: #751482; --color-fuchsia-300: #941da4; --color-fuchsia-400: #ab27bd; --color-fuchsia-500: #cb4bdc; --color-fuchsia-600: #ab27bd; --color-fuchsia-700: #8a1b99;
+  --color-fuchsia-50: var(--color-pink-50); --color-fuchsia-100: var(--color-pink-100); --color-fuchsia-200: var(--color-pink-200); --color-fuchsia-300: var(--color-pink-300); --color-fuchsia-400: var(--color-pink-400); --color-fuchsia-500: var(--color-pink-500); --color-fuchsia-600: var(--color-pink-600); --color-fuchsia-700: var(--color-pink-700);
 
   /* Type: nothing in the UI goes below 11px */
   --text-3xs: 0.6875rem;
@@ -58,11 +60,11 @@
   --text-lg: 1.1875rem;
   --text-lg--line-height: 1.75rem;
 
-  /* Soft, violet-tinted elevation */
-  --shadow-md: 0 2px 8px -2px rgb(35 20 90 / 0.1);
-  --shadow-lg: 0 6px 16px -6px rgb(35 20 90 / 0.14);
-  --shadow-xl: 0 12px 28px -10px rgb(35 20 90 / 0.16);
-  --shadow-2xl: 0 24px 56px -20px rgb(35 20 90 / 0.2);
+  /* Soft, brand-tinted elevation */
+  --shadow-md: 0 2px 8px -2px rgb(10 30 90 / 0.1);
+  --shadow-lg: 0 6px 16px -6px rgb(10 30 90 / 0.14);
+  --shadow-xl: 0 12px 28px -10px rgb(10 30 90 / 0.16);
+  --shadow-2xl: 0 24px 56px -20px rgb(10 30 90 / 0.2);
 }
 
 @theme inline {
@@ -124,22 +126,22 @@ select {
 
 /* Dark panels (footer, closing CTA, code, phone mockups) */
 @utility on-ink {
-  --color-zinc-950: #17122b;
-  --color-zinc-900: #221b3d;
-  --color-zinc-850: #2c244c;
-  --color-zinc-800: #352c58;
-  --color-zinc-700: #4a4072;
-  --color-zinc-600: #8f87ad;
-  --color-zinc-500: #a39bc0;
-  --color-zinc-400: #bcb5d4;
-  --color-zinc-300: #d6d1e6;
-  --color-zinc-200: #e8e5f2;
+  --color-zinc-950: #0a1633;
+  --color-zinc-900: #13224a;
+  --color-zinc-850: #1b2c5a;
+  --color-zinc-800: #24376b;
+  --color-zinc-700: #3a4f88;
+  --color-zinc-600: #8492b8;
+  --color-zinc-500: #9aa7c9;
+  --color-zinc-400: #b5c0dc;
+  --color-zinc-300: #d1d9ec;
+  --color-zinc-200: #e6ebf6;
   --color-zinc-100: #ffffff;
   --color-zinc-50: #ffffff;
-  --color-indigo-100: #ece7ff;
-  --color-indigo-200: #d9cfff;
-  --color-indigo-300: #c5b6ff;
-  --color-indigo-400: #ab96ff;
+  --color-indigo-100: #e6eeff;
+  --color-indigo-200: #cfdeff;
+  --color-indigo-300: #b3cbff;
+  --color-indigo-400: #8fb2ff;
   --color-emerald-100: #d3f8e9;
   --color-emerald-200: #a8efd3;
   --color-emerald-300: #7ee5bd;
