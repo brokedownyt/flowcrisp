@@ -301,6 +301,14 @@ export async function GET() {
           responses: { "201": { description: "Request created" } },
         },
       },
+      "/v2/board/requests/{id}": {
+        delete: {
+          operationId: "withdrawOwnerRequest",
+          summary: "Take back an open request that no longer needs an answer",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { "200": { description: "Request withdrawn" } },
+        },
+      },
       "/v2/whatsapp/accounts": {
         get: {
           operationId: "listWhatsAppAccounts",
