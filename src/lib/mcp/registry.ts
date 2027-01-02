@@ -21,7 +21,7 @@ import {
   resolveCardId,
   saveCard,
 } from "@/lib/board";
-import { BOARD_STAGE_IDS } from "@/lib/board.shared";
+import { BOARD_HAPPENED_AT_HELP, BOARD_STAGE_IDS } from "@/lib/board.shared";
 import {
   getPostCommentsForAccount,
   getUserSocialAccount,
@@ -407,6 +407,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         format: { type: "string", enum: ["short", "long", "photo"] },
         linkUrl: { type: "string", description: "Link to the script, preview or finished video" },
         dueAt: { type: "string", description: "Planned date, ISO-8601" },
+        happenedAt: { type: "string", description: BOARD_HAPPENED_AT_HELP },
       },
     },
     handler: async (userId, args) => saveCard(userId, args, "ai"),
@@ -426,6 +427,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         title: { type: "string", description: "What the owner has to decide or do, in one line" },
         detail: { type: "string" },
         linkUrl: { type: "string", description: "Link to what should be checked" },
+        happenedAt: { type: "string", description: BOARD_HAPPENED_AT_HELP },
       },
     },
     handler: async (userId, args) => createRequest(userId, args, "ai"),

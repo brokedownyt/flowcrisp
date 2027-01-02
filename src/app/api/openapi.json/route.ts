@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAllSettings } from "@/lib/settings";
-import { BOARD_STAGE_IDS } from "@/lib/board.shared";
+import { BOARD_HAPPENED_AT_HELP, BOARD_STAGE_IDS } from "@/lib/board.shared";
 
 export async function GET() {
   const settings = await getAllSettings();
@@ -251,6 +251,7 @@ export async function GET() {
                     format: { type: "string", enum: ["short", "long", "photo"] },
                     linkUrl: { type: "string" },
                     dueAt: { type: "string", format: "date-time" },
+                    happenedAt: { type: "string", format: "date-time", description: BOARD_HAPPENED_AT_HELP },
                   },
                 },
               },
@@ -291,6 +292,7 @@ export async function GET() {
                     title: { type: "string" },
                     detail: { type: "string" },
                     linkUrl: { type: "string" },
+                    happenedAt: { type: "string", format: "date-time", description: BOARD_HAPPENED_AT_HELP },
                   },
                 },
               },

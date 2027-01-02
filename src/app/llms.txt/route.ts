@@ -40,7 +40,7 @@ ${toolLines}
 - GET /v2/drafts?project=... (List local FlowCrisp workspace drafts & queued items for duplicate checks — zero external API calls or OAuth data)
 - POST /v2/drafts (Stage a local workspace draft as pending_approval for manual human review & 1-click approval inside ${baseUrl}/app?tab=queue; accepts project, title, text, mediaUrls, tags, categoryId, privacyStatus, thumbnailUrl, scheduledTime; auto-blocks duplicates with 409; never calls YouTube API or publishes automatically)
 - GET /v2/board?project=... (Content board: paused switch and the owner's instructions, cards, requests. Read it before any work; if paused is true, do nothing for that project)
-- POST /v2/board/cards (Add or update a card: project, externalKey, title, stage idea|script|making|review|scheduled|published, stageNote, notes, format, linkUrl, dueAt)
+- POST /v2/board/cards (Add or update a card: project, externalKey, title, stage idea|script|making|review|scheduled|published, stageNote, notes, format, linkUrl, dueAt; happenedAt with a past date only for records brought over from another tool)
 - PATCH/DELETE /v2/board/cards/:id
 - GET/POST /v2/board/requests (Ask the owner for an approval or to-do: project or cardId, kind approval|todo, title, detail, linkUrl; only the owner answers, in the dashboard)
 - GET /v2/comments?action=posts|comments&accountId=...&postId=... (Instagram & Facebook Pages only)
