@@ -1,0 +1,22 @@
+{
+  "en": { "voice": "cjVigY5qzO86Huf0OWal", "model": "eleven_multilingual_v2", "settings": { "stability": 0.42, "similarity_boost": 0.78, "style": 0.3 },
+    "lines": [
+      { "say": "One of these six channels is dead. Find it." },
+      { "say": "This one. Nothing posted for eleven days. And the owner had no idea." },
+      { "say": "The worst part? The video was finished. Nobody pressed post." },
+      { "say": "FlowCrisp watches every channel for you, and puts the forgotten one right on top." },
+      { "say": "Tap approve, and it's scheduled. YouTube, Instagram and Facebook." },
+      { "say": "Six channels. All alive." },
+      { "say": "Check yours on FlowCrisp. It's free in beta." }
+    ] },
+  "hi": { "voice": "FmBhnvP58BK0vz65OOj7", "model": "eleven_multilingual_v2", "settings": { "stability": 0.42, "similarity_boost": 0.8, "style": 0.3 },
+    "lines": [
+      { "say": "इन छह चैनल्स में से एक मर चुका है। ढूँढो।", "show": "In 6 channels me se ek mar chuka hai. Dhoondo." },
+      { "say": "ये वाला। ग्यारह दिन से कुछ पोस्ट नहीं हुआ। और मालिक को पता ही नहीं।", "show": "Ye wala. 11 din se kuch post nahi hua. Aur maalik ko pata hi nahi." },
+      { "say": "सबसे बुरी बात? वीडियो बन चुका था। बस पोस्ट करना भूल गए।", "show": "Sabse buri baat? Video ban chuka tha. Bas post karna bhool gaye." },
+      { "say": "फ्लोक्रिस्प हर चैनल पर नज़र रखता है, और भूला हुआ चैनल सबसे ऊपर दिखाता है।", "show": "FlowCrisp har channel par nazar rakhta hai, aur bhoola hua channel sabse upar dikhata hai." },
+      { "say": "अप्रूव दबाओ, और शेड्यूल हो गया। यूट्यूब, इंस्टाग्राम और फेसबुक।", "show": "Approve dabao, aur schedule ho gaya. YouTube, Instagram aur Facebook." },
+      { "say": "छह चैनल। सब ज़िंदा।", "show": "6 channels. Sab zinda." },
+      { "say": "अपने चैनल फ्लोक्रिस्प पर चेक करो। बीटा में फ्री है।", "show": "Apne channel FlowCrisp par check karo. Beta me free hai." }
+    ] }
+}
