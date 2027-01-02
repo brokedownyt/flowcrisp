@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ensureDb } from "@/lib/db";
 import { requireApiKey } from "@/lib/auth";
 import { resolveUserProjectId } from "@/lib/projects";
+import { BoardError, resolveCardId } from "@/lib/board";
 
 const CreateDraftSchema = z.object({
   project: z.string().trim().min(1).optional(),
@@ -19,6 +20,8 @@ const CreateDraftSchema = z.object({
   thumbnailUrl: z.string().optional(),
   scheduledTime: z.string().datetime().optional().nullable(),
   allowDuplicate: z.boolean().optional(),
+  /** Content board card that should follow this draft */
+  cardId: z.string().optional(),
 });
 
 /**
@@ -252,6 +255,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const cardId = await resolveCardId(auth.userId, data.cardId);
     const draftId = crypto.randomUUID();
     const now = new Date().toISOString();
     const targetConfig: Record<string, unknown> = {
@@ -269,8 +273,8 @@ export async function POST(req: NextRequest) {
     await db.execute({
       sql: `INSERT INTO posts (
               id, user_id, account_id, platform, status, text, media_urls, target_config,
-              scheduled_time, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, 'pending_approval', ?, ?, ?, ?, ?, ?)`,
+              scheduled_time, created_at, updated_at, card_id
+            ) VALUES (?, ?, ?, ?, 'pending_approval', ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         draftId,
         auth.userId,
@@ -282,6 +286,7 @@ export async function POST(req: NextRequest) {
         data.scheduledTime || null,
         now,
         now,
+        cardId,
       ],
     });
 
@@ -301,7 +306,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to save draft" },
-      { status: 500 }
+      { status: err instanceof BoardError ? err.status : 500 }
     );
   }
 }

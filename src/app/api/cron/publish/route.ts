@@ -6,6 +6,7 @@ import { runDueScheduledPosts } from "@/lib/publishers";
 import { getAllSettings } from "@/lib/settings";
 import { getCurrentUser } from "@/lib/session";
 import { processDueWaCampaigns } from "@/lib/whatsappPhase2";
+import { recordDueMetrics } from "@/lib/growth";
 
 function safeSecretEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a, "utf8");
@@ -156,11 +157,13 @@ async function handleCron(req: NextRequest) {
   const summary = await runDueScheduledPosts();
   const waBroadcasts = await processDueWaCampaigns(25);
   const cleanedUploads = await cleanupExpiredUploads();
+  const metricsSaved = await recordDueMetrics().catch(() => 0);
   return NextResponse.json({
     ok: true,
     ranAt: new Date().toISOString(),
     cleanedUploads,
     waBroadcasts,
+    metricsSaved,
     ...summary,
   });
 }

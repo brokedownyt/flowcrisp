@@ -6,6 +6,7 @@ import { requireApiKey } from "@/lib/auth";
 import { checkUserUsageLimits, recordMonthlyPostUsage } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
 import { resolveUserProjectId } from "@/lib/projects";
+import { BoardError, assertAccountNotPaused, resolveCardId } from "@/lib/board";
 
 const CreatePostSchema = z.object({
   post: z.object({
@@ -28,6 +29,8 @@ const CreatePostSchema = z.object({
       .optional(),
   }),
   scheduledTime: z.string().datetime().optional().nullable(),
+  /** Content board card that should follow this post */
+  cardId: z.string().optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -161,6 +164,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    await assertAccountNotPaused(auth.userId, post.accountId);
+    const cardId = await resolveCardId(auth.userId, parsed.data.cardId);
+
     const isFutureSchedule =
       Boolean(scheduledTime) &&
       new Date(scheduledTime!).getTime() > Date.now() + 5000;
@@ -168,8 +174,8 @@ export async function POST(req: NextRequest) {
     await db.execute({
       sql: `INSERT INTO posts (
               id, user_id, account_id, platform, status, text, media_urls, target_config,
-              scheduled_time, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?)`,
+              scheduled_time, created_at, updated_at, card_id
+            ) VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         postId,
         auth.userId,
@@ -181,6 +187,7 @@ export async function POST(req: NextRequest) {
         scheduledTime || null,
         now,
         now,
+        cardId,
       ],
     });
     await recordMonthlyPostUsage(auth.userId, 1);
@@ -209,7 +216,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to create post" },
-      { status: 500 }
+      { status: err instanceof BoardError ? err.status : 500 }
     );
   }
 }

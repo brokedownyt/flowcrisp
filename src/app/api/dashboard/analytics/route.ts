@@ -3,6 +3,7 @@ import { ensureDb, type SocialAccountRow } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { getValidYouTubeAccessToken } from "@/lib/publishers/youtube";
 import { listUserSocialMetrics, type SocialPostSummary } from "@/lib/comments";
+import { saveLastUpload } from "@/lib/growth";
 
 export const dynamic = "force-dynamic";
 
@@ -139,7 +140,7 @@ async function fetchYouTubeChannelAnalytics(
     if (videoIds.length === 0) return base;
 
     const vidRes = await fetch(
-      `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,player&maxWidth=720&maxHeight=720&id=${encodeURIComponent(videoIds.join(","))}`,
+      `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,player,status&maxWidth=720&maxHeight=720&id=${encodeURIComponent(videoIds.join(","))}`,
       {
         headers: { Authorization: `Bearer ${accessToken}` },
         cache: "no-store",
@@ -163,6 +164,7 @@ async function fetchYouTubeChannelAnalytics(
           commentCount?: string;
         };
         player?: { embedWidth?: string | number; embedHeight?: string | number };
+        status?: { privacyStatus?: string };
       }>;
     };
 
@@ -193,6 +195,12 @@ async function fetchYouTubeChannelAnalytics(
     });
 
     base.videos = videos;
+    await saveLastUpload(
+      account.id,
+      (vidData.items || [])
+        .filter((v) => v.status?.privacyStatus === "public")
+        .map((v) => v.snippet?.publishedAt)
+    );
     if (videos.length > 0) {
       const sumEng = videos.reduce((acc, v) => acc + v.engagementRate, 0);
       base.avgEngagementRate = Number((sumEng / videos.length).toFixed(2));
@@ -317,6 +325,12 @@ export async function GET() {
         error: acc.error,
       };
     }
+  );
+
+  await Promise.all(
+    socialRaw.accounts.map((acc) =>
+      saveLastUpload(acc.accountId, acc.posts.map((p) => p.publishedAt))
+    )
   );
 
   const byPlatform: Record<

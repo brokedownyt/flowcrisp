@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAllSettings } from "@/lib/settings";
+import { BOARD_STAGE_IDS } from "@/lib/board.shared";
 
 export async function GET() {
   const settings = await getAllSettings();
@@ -210,6 +211,92 @@ export async function GET() {
           responses: {
             "200": { description: "List of posts or viewer comments" },
           },
+        },
+      },
+      "/v2/board": {
+        get: {
+          operationId: "getContentBoard",
+          summary:
+            "Read the content board before any work: paused switch, the owner's instructions, requests, and (with a project) its cards",
+          parameters: [
+            {
+              name: "project",
+              in: "query",
+              required: false,
+              description: "Project (brand) id or slug; without it you get a summary of all projects",
+              schema: { type: "string" },
+            },
+          ],
+          responses: { "200": { description: "Content board" } },
+        },
+      },
+      "/v2/board/cards": {
+        post: {
+          operationId: "saveBoardCard",
+          summary: "Add a card, or update the card with the same project and externalKey",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["project", "title"],
+                  properties: {
+                    project: { type: "string" },
+                    externalKey: { type: "string", description: "Your own id for this video" },
+                    title: { type: "string" },
+                    stage: { type: "string", enum: BOARD_STAGE_IDS },
+                    stageNote: { type: "string", description: "Short note, e.g. Stage 7/15" },
+                    notes: { type: "string" },
+                    format: { type: "string", enum: ["short", "long", "photo"] },
+                    linkUrl: { type: "string" },
+                    dueAt: { type: "string", format: "date-time" },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Card updated" },
+            "201": { description: "Card created" },
+          },
+        },
+      },
+      "/v2/board/requests": {
+        get: {
+          operationId: "listOwnerRequests",
+          summary: "Read the owner's answers to your requests",
+          parameters: ["project", "status", "id"].map((name) => ({
+            name,
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+          })),
+          responses: { "200": { description: "List of requests" } },
+        },
+        post: {
+          operationId: "askOwner",
+          summary: "Ask the owner for an approval or give them a to-do (shown in Needs You)",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["title"],
+                  properties: {
+                    project: { type: "string" },
+                    cardId: { type: "string" },
+                    kind: { type: "string", enum: ["approval", "todo"] },
+                    title: { type: "string" },
+                    detail: { type: "string" },
+                    linkUrl: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+          responses: { "201": { description: "Request created" } },
         },
       },
       "/v2/whatsapp/accounts": {

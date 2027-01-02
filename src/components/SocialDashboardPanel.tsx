@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   BarChart3,
@@ -321,6 +321,8 @@ export default function SocialDashboardPanel({
   onSelectProject,
   onNavigateTab,
   onOpenConnect,
+  openRequests,
+  channelAlerts,
 }: {
   projects: ProjectItem[];
   accounts: AccountItem[];
@@ -334,13 +336,14 @@ export default function SocialDashboardPanel({
   onRefreshLive: () => void;
   onSelectProject: (projectId: string) => void;
   onNavigateTab: (
-    tab: "compose" | "queue" | "calendar" | "comments" | "ig-dms" | "analytics" | "accounts"
+    tab: "needs-you" | "compose" | "queue" | "calendar" | "comments" | "ig-dms" | "analytics" | "accounts"
   ) => void;
   onOpenConnect: () => void;
+  /** Open approvals and to-dos on the content board */
+  openRequests: number;
+  channelAlerts: ReactNode;
 }) {
-  const [feedTab, setFeedTab] = useState<"uploaded" | "gap" | "schedule">(
-    "uploaded"
-  );
+  const [feedTab, setFeedTab] = useState<"uploaded" | "schedule">("uploaded");
   const [viralFilter, setViralFilter] = useState<
     "all" | "youtube" | "instagram" | "facebook"
   >("all");
@@ -842,14 +845,7 @@ export default function SocialDashboardPanel({
       .slice(0, 20);
   }, [youtubeChannels, socialAnalytics, posts, accountById, projectById]);
 
-  const gapSorted = useMemo(
-    () =>
-      [...projectCards].sort(
-        (a, b) => (b.gapDays ?? 9999) - (a.gapDays ?? 9999)
-      ),
-    [projectCards]
-  );
-
+  const actionCount = pendingApproval.length + failedRecent.length + openRequests;
   const ytCount = accounts.filter((a) => a.platform === "youtube").length;
   const igCount = accounts.filter((a) => a.platform === "instagram").length;
   const fbCount = accounts.filter((a) => a.platform === "facebook").length;
@@ -958,9 +954,11 @@ export default function SocialDashboardPanel({
             </p>
           </div>
 
-          <div
-            className={`rounded-xl border p-3.5 backdrop-blur ${
-              pendingApproval.length + failedRecent.length > 0
+          <button
+            type="button"
+            onClick={() => onNavigateTab("needs-you")}
+            className={`rounded-xl border p-3.5 text-left backdrop-blur ${
+              actionCount > 0
                 ? "border-amber-500/40 bg-amber-500/10"
                 : "border-white/10 bg-zinc-950/60"
             }`}
@@ -968,28 +966,30 @@ export default function SocialDashboardPanel({
             <p className="text-2xs font-medium text-zinc-300 flex items-center gap-1">
               <AlertTriangle
                 className={`h-3.5 w-3.5 ${
-                  pendingApproval.length + failedRecent.length > 0
+                  actionCount > 0
                     ? "text-amber-400"
                     : "text-zinc-500"
                 }`}
               />
-              Action Required
+              Needs You
             </p>
             <p
               className={`mt-1 text-2xl font-bold tabular-nums ${
-                pendingApproval.length + failedRecent.length > 0
+                actionCount > 0
                   ? "text-amber-300"
                   : "text-zinc-300"
               }`}
             >
-              {pendingApproval.length + failedRecent.length}
+              {actionCount}
             </p>
             <p className="mt-0.5 text-2xs text-zinc-400">
-              {pendingApproval.length} approve · {failedRecent.length} failed
+              {pendingApproval.length + openRequests} to answer · {failedRecent.length} failed
             </p>
-          </div>
+          </button>
         </div>
       </div>
+
+      {channelAlerts}
 
       {/* 1-CLICK ACTION CENTER (INLINE APPROVE & RETRY) */}
       {(pendingApproval.length > 0 || failedRecent.length > 0) && (
@@ -1006,10 +1006,10 @@ export default function SocialDashboardPanel({
             </div>
             <button
               type="button"
-              onClick={() => onNavigateTab("queue")}
+              onClick={() => onNavigateTab("needs-you")}
               className="text-xs text-amber-300 hover:text-amber-200 font-medium"
             >
-              View Full Queue →
+              See all in Needs You →
             </button>
           </div>
 
@@ -1675,7 +1675,7 @@ export default function SocialDashboardPanel({
         )}
       </div>
 
-      {/* 3-TAB LIVE ACTIVITY FEED (WITH THUMBNAILS!) */}
+      {/* LIVE ACTIVITY FEED (WITH THUMBNAILS!) */}
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950 p-1 gap-1">
@@ -1689,17 +1689,6 @@ export default function SocialDashboardPanel({
               }`}
             >
               Uploaded ({recentUploads.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFeedTab("gap")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                feedTab === "gap"
-                  ? "bg-indigo-600 text-white"
-                  : "text-zinc-400 hover:text-zinc-200"
-              }`}
-            >
-              Upload Gap ({gapSorted.length})
             </button>
             <button
               type="button"
@@ -1742,51 +1731,6 @@ export default function SocialDashboardPanel({
                 />
               ))
             )}
-          </div>
-        )}
-
-        {/* Upload Gap Tab */}
-        {feedTab === "gap" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            {gapSorted.map((g) => (
-              <div
-                key={g.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: g.color }}
-                    />
-                    <p className="text-sm font-semibold text-zinc-100 truncate">
-                      {g.name}
-                    </p>
-                  </div>
-                  <p className="text-2xs text-zinc-400 mt-0.5">
-                    Last upload: {g.lastUpload ? agoEn(g.lastUpload) : "Never"} ·{" "}
-                    {g.nextPost?.scheduledTime
-                      ? `Next ${untilEn(g.nextPost.scheduledTime)}`
-                      : "Nothing scheduled"}
-                  </p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold ${
-                    g.gapDays == null || g.gapDays >= 4
-                      ? "bg-red-500/15 text-red-300"
-                      : g.gapDays >= 2
-                      ? "bg-amber-500/15 text-amber-300"
-                      : "bg-emerald-500/15 text-emerald-300"
-                  }`}
-                >
-                  {g.gapDays == null
-                    ? "—"
-                    : g.gapDays < 1
-                    ? `${Math.max(1, Math.round(g.gapDays * 24))}h`
-                    : `${Math.floor(g.gapDays)}d`}
-                </span>
-              </div>
-            ))}
           </div>
         )}
 

@@ -15,6 +15,14 @@ import {
   type AppId,
 } from "@/lib/plans";
 import {
+  assertAccountNotPaused,
+  createRequest,
+  getBoardForAgents,
+  resolveCardId,
+  saveCard,
+} from "@/lib/board";
+import { BOARD_STAGE_IDS } from "@/lib/board.shared";
+import {
   getPostCommentsForAccount,
   getUserSocialAccount,
   listAccountPosts,
@@ -370,6 +378,60 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
   },
   {
     app: "social",
+    name: "flowcrisp_get_board",
+    description:
+      "[FlowCrisp Social] Read the content board. ALWAYS call this before you plan, make or post anything for a project: if 'paused' is true, do no work for it, and follow the owner's 'instructions'. Also returns the owner's answers to your requests (status approved, changes or done, with responseNote). Without a project you get a summary of all projects; with one you also get its cards.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        project: { type: "string", description: "Project id or slug" },
+      },
+    },
+    handler: (userId, args) => getBoardForAgents(userId, args.project),
+  },
+  {
+    app: "social",
+    name: "flowcrisp_save_card",
+    description:
+      "[FlowCrisp Social] Add a video or post idea to a project's content board, or update it as the work moves on. Pass your own stable externalKey so that the same card is updated next time. The card moves to Review, Scheduled and Published by itself along with a FlowCrisp draft or post that has the same title or cardId.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        project: { type: "string", description: "Project id or slug (required for a new card)" },
+        externalKey: { type: "string", description: "Your own id for this video, unique in the project" },
+        cardId: { type: "string", description: "Update this card instead of project + externalKey" },
+        title: { type: "string" },
+        stage: { type: "string", enum: BOARD_STAGE_IDS },
+        stageNote: { type: "string", description: "Short progress note shown on the card, e.g. 'Stage 7/15' or 'Voice done'" },
+        notes: { type: "string", description: "Longer notes, script link or plan" },
+        format: { type: "string", enum: ["short", "long", "photo"] },
+        linkUrl: { type: "string", description: "Link to the script, preview or finished video" },
+        dueAt: { type: "string", description: "Planned date, ISO-8601" },
+      },
+    },
+    handler: async (userId, args) => saveCard(userId, args, "ai"),
+  },
+  {
+    app: "social",
+    name: "flowcrisp_ask_owner",
+    description:
+      "[FlowCrisp Social] Ask the owner for an approval (script, preview, thumbnail) or give them a to-do. It appears in their 'Needs You' list. Only the owner can answer; read the answer later with flowcrisp_get_board.",
+    inputSchema: {
+      type: "object",
+      required: ["title"],
+      properties: {
+        project: { type: "string", description: "Project id or slug (not needed with cardId)" },
+        cardId: { type: "string", description: "Card this is about" },
+        kind: { type: "string", enum: ["approval", "todo"], description: "Default: approval" },
+        title: { type: "string", description: "What the owner has to decide or do, in one line" },
+        detail: { type: "string" },
+        linkUrl: { type: "string", description: "Link to what should be checked" },
+      },
+    },
+    handler: async (userId, args) => createRequest(userId, args, "ai"),
+  },
+  {
+    app: "social",
     name: "flowcrisp_publish_post",
     description:
       "[FlowCrisp Social] Publish or schedule a post to Instagram (Image, Reel, Story, Multi-Image Carousel) or Facebook Page (Text, Photo, Video). YouTube is strictly web-dashboard-only and excluded from MCP/API access.",
@@ -413,6 +475,10 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           type: "string",
           description: "Optional link attachment URL for Facebook Page text posts",
         },
+        cardId: {
+          type: "string",
+          description: "Optional content board card (from flowcrisp_get_board) that should move along with this post",
+        },
       },
     },
     handler: async (userId, args) => {
@@ -448,6 +514,9 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
         );
       }
 
+      await assertAccountNotPaused(userId, accountId);
+      const cardId = await resolveCardId(userId, args.cardId);
+
       const postId = crypto.randomUUID();
       const now = new Date().toISOString();
       const targetConfig = {
@@ -465,8 +534,8 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
       await db.execute({
         sql: `INSERT INTO posts (
                 id, user_id, account_id, platform, status, text, media_urls, target_config,
-                scheduled_time, created_at, updated_at
-              ) VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?)`,
+                scheduled_time, created_at, updated_at, card_id
+              ) VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?, ?)`,
         args: [
           postId,
           userId,
@@ -478,6 +547,7 @@ export const MCP_TOOL_REGISTRY: McpToolDefinition[] = [
           scheduledTime,
           now,
           now,
+          cardId,
         ],
       });
       await recordMonthlyPostUsage(userId, 1);

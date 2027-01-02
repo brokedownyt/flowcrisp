@@ -7,6 +7,7 @@ import {
   recordMonthlyPostUsage,
 } from "@/lib/session";
 import { publishPostById } from "@/lib/publishers";
+import { BoardError, resolveCardId } from "@/lib/board";
 
 export async function GET(req: NextRequest) {
   const user = await getCurrentUser();
@@ -98,6 +99,7 @@ export async function POST(req: NextRequest) {
       mediaUrls?: string[];
       scheduledTime?: string | null;
       target?: Record<string, unknown>;
+      cardId?: string;
     };
 
     if (!body.accountIds || body.accountIds.length === 0) {
@@ -119,6 +121,7 @@ export async function POST(req: NextRequest) {
     }
 
     const db = await ensureDb();
+    const cardId = await resolveCardId(user.id, body.cardId);
     const now = new Date().toISOString();
     const scheduledTime = body.scheduledTime || null;
     const isFuture =
@@ -156,8 +159,8 @@ export async function POST(req: NextRequest) {
       await db.execute({
         sql: `INSERT INTO posts (
                 id, user_id, account_id, platform, status, text, media_urls, target_config,
-                scheduled_time, created_at, updated_at
-              ) VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?)`,
+                scheduled_time, created_at, updated_at, card_id
+              ) VALUES (?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?, ?)`,
         args: [
           postId,
           user.id,
@@ -169,6 +172,7 @@ export async function POST(req: NextRequest) {
           scheduledTime,
           now,
           now,
+          cardId,
         ],
       });
       await recordMonthlyPostUsage(user.id, 1);
@@ -192,7 +196,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to create post" },
-      { status: 500 }
+      { status: err instanceof BoardError ? err.status : 500 }
     );
   }
 }

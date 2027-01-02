@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { ensureDb } from "@/lib/db";
 import { resolveUserProjectId } from "@/lib/projects";
 import { checkUserUsageLimits, getCurrentUser } from "@/lib/session";
+import { deleteAccountMetrics } from "@/lib/growth";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -160,6 +161,7 @@ export async function DELETE(req: NextRequest) {
     sql: "DELETE FROM social_accounts WHERE id = ? AND user_id = ?",
     args: [id, user.id],
   });
+  if (acct) await deleteAccountMetrics(id);
 
   if (platform === "youtube") {
     // Per YouTube API Services Developer Policies (Sections III.D.2.c & III.E.4.g):
