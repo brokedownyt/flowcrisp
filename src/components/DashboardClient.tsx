@@ -59,6 +59,7 @@ import YouTubeResearchPanel from "@/components/YouTubeResearchPanel";
 import CommentsReader from "@/components/CommentsReader";
 import IgMessagesPanel from "@/components/IgMessagesPanel";
 import PublishedPostCard from "@/components/PublishedPostCard";
+import { CompactPicker, ProjectPicker, platformTag } from "@/components/CompactPicker";
 import { groupUploads, postUrlKey } from "@/lib/uploadGroups";
 import SocialDashboardPanel from "@/components/SocialDashboardPanel";
 import WhatsAppPanel, { type WhatsAppSubTab } from "@/components/WhatsAppPanel";
@@ -228,7 +229,8 @@ declare global {
   }
 }
 
-function PlatformBadge({ platform }: { platform: string }) {
+/** `small` shortens the name to YT, IG or FB on phones. */
+function PlatformBadge({ platform, small }: { platform: string; small?: boolean }) {
   const styles: Record<string, string> = {
     instagram:
       "bg-pink-500/12 text-pink-300 border-pink-500/30",
@@ -237,11 +239,18 @@ function PlatformBadge({ platform }: { platform: string }) {
   };
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
-        styles[platform] || "bg-zinc-850 text-zinc-300 border-zinc-700"
-      }`}
+      className={`inline-flex shrink-0 items-center rounded-full border py-0.5 font-medium capitalize ${
+        small ? "px-1.5 text-3xs sm:px-2.5 sm:text-xs" : "px-2.5 text-xs"
+      } ${styles[platform] || "bg-zinc-850 text-zinc-300 border-zinc-700"}`}
     >
-      {platform}
+      {small ? (
+        <>
+          <span className="sm:hidden">{platformTag(platform)}</span>
+          <span className="hidden sm:inline">{platform}</span>
+        </>
+      ) : (
+        platform
+      )}
     </span>
   );
 }
@@ -665,8 +674,8 @@ export default function DashboardClient() {
       }>;
     }>
   >([]);
-  const [selectedAnalyticsIdx, setSelectedAnalyticsIdx] = useState(0);
-  const [selectedSocialIdx, setSelectedSocialIdx] = useState(0);
+  const [analyticsAccountId, setAnalyticsAccountId] = useState("");
+  const [analyticsSocialId, setAnalyticsSocialId] = useState("");
   const [seoInput, setSeoInput] = useState("");
 
   const [queueFilter, setQueueFilter] = useState<string>("all");
@@ -838,8 +847,6 @@ export default function DashboardClient() {
       if (!res.ok) throw new Error(data.error || "Failed to load analytics");
       setAnalyticsChannels(data.youtubeChannels || []);
       setSocialAnalytics(data.socialAccounts || []);
-      setSelectedAnalyticsIdx(0);
-      setSelectedSocialIdx(0);
     } catch (err) {
       showToast(
         "error",
@@ -1456,6 +1463,11 @@ export default function DashboardClient() {
     { id: "accounts", label: "Social Accounts", icon: <Users className="h-3.5 w-3.5" /> },
   ];
 
+  const openNewProject = () => {
+    selectTab("accounts");
+    setProjectsManagerOpen(true);
+  };
+
   const isSocialActive = isSocialTab(activeTab);
   const isWhatsAppActive = activeTab === "whatsapp";
 
@@ -1498,7 +1510,7 @@ export default function DashboardClient() {
   return (
     <div className="flex min-h-screen flex-col md:flex-row bg-zinc-950 text-zinc-100">
       {/* Mobile Sticky Top Header Bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur px-4 py-3 md:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-850 px-4 py-3 md:hidden">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
@@ -1836,54 +1848,33 @@ export default function DashboardClient() {
 
         {/* FLOWCRISP SOCIAL PROJECT SWITCHER (Navigation lives cleanly in the left sidebar) */}
         {isSocialActive && (
-          <div className="mb-5 space-y-2.5 border-b border-zinc-800/80 pb-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
+          <div className="mb-4 space-y-2.5 border-b border-zinc-800/80 pb-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="hidden items-center gap-2.5 sm:flex">
                 <Send className="h-4 w-4 text-indigo-400" />
                 <span className="text-sm font-bold text-zinc-100">FlowCrisp Social</span>
                 <span className="rounded-full bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 text-3xs font-medium text-indigo-300">
                   Publishing • Comments • SEO
                 </span>
               </div>
-            </div>
-            {/* PROJECT SWITCHER */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="mr-1 text-2xs font-semibold uppercase tracking-wide text-zinc-500">Project</span>
-              <button
-                type="button"
-                onClick={() => setActiveProject("all")}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === "all" ? "border-indigo-500/60 bg-indigo-500/20 text-indigo-100" : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-100"}`}
-              >
-                All Projects ({accounts.length})
-              </button>
-              {projects.map((pr) => (
-                <button
-                  key={pr.id}
-                  type="button"
-                  onClick={() => setActiveProject(pr.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === pr.id ? "bg-zinc-850 text-zinc-100" : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:text-zinc-100"}`}
-                  style={activeProject === pr.id ? { borderColor: pr.color } : undefined}
-                >
-                  <span className="h-2 w-2 rounded-full" style={{ background: pr.color }} />
-                  {pr.name} ({pr.accountCount || 0})
-                </button>
-              ))}
-              {unassignedCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setActiveProject("none")}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${activeProject === "none" ? "border-zinc-500 bg-zinc-850 text-zinc-100" : "border-dashed border-zinc-700 text-zinc-500 hover:text-zinc-100"}`}
-                >
-                  Unassigned ({unassignedCount})
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => selectTab("accounts")}
-                className="rounded-full border border-dashed border-indigo-500/40 px-3 py-1 text-xs font-medium text-indigo-300 hover:bg-indigo-500/10"
-              >
-                + New Project
-              </button>
+              {/* PROJECT SWITCHER */}
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+                <span className="text-2xs font-semibold text-zinc-500">Project</span>
+                <ProjectPicker
+                  label="Project"
+                  projects={projects}
+                  value={activeProject}
+                  onChange={setActiveProject}
+                  first={{ value: "all", label: "All Projects", note: accounts.length }}
+                  last={
+                    unassignedCount > 0 || activeProject === "none"
+                      ? { value: "none", label: "Unassigned", note: unassignedCount }
+                      : undefined
+                  }
+                  onNew={{ label: "New project", run: openNewProject }}
+                  className="flex-1 px-3 py-1.5 text-xs sm:w-60 sm:flex-none"
+                />
+              </div>
             </div>
             {(() => {
               const soonCutoff = Date.now() + 7 * 24 * 60 * 60 * 1000;
@@ -1981,7 +1972,7 @@ export default function DashboardClient() {
             loading={!boardLoaded}
             busy={boardBusy}
             onAction={runBoardAction}
-            onNewProject={() => selectTab("accounts")}
+            onNewProject={openNewProject}
             onCreatePost={(card) => {
               setComposeCard(card);
               setActiveProject(card.projectId);
@@ -2472,7 +2463,7 @@ export default function DashboardClient() {
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-1.5 sm:gap-2.5">
                     {visibleAccounts.map((acc) => {
                       const checked = selectedAccounts.includes(acc.id);
                       return (
@@ -2486,21 +2477,22 @@ export default function DashboardClient() {
                                 : [...prev, acc.id]
                             )
                           }
-                          className={`flex items-center justify-between rounded-lg border p-3 text-left transition ${
+                          aria-pressed={checked}
+                          className={`flex min-w-0 items-center justify-between gap-1.5 rounded-lg border px-2.5 py-2 text-left transition sm:p-3 ${
                             checked
                               ? "border-indigo-500 bg-indigo-500/15"
                               : "border-zinc-800 bg-zinc-950/60 hover:border-zinc-700"
                           }`}
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-zinc-100">
+                            <p className="truncate text-xs sm:text-sm font-medium text-zinc-100">
                               {acc.fullname}
                             </p>
-                            <p className="truncate text-xs text-zinc-400">
+                            <p className="hidden truncate text-xs text-zinc-400 sm:block">
                               @{acc.username.replace(/^@+/, "")}
                             </p>
                           </div>
-                          <PlatformBadge platform={acc.platform} />
+                          <PlatformBadge platform={acc.platform} small />
                         </button>
                       );
                     })}
@@ -3756,7 +3748,11 @@ export default function DashboardClient() {
 
         {/* ANALYTICS & SEO */}
         {activeTab === "analytics" && (() => {
-          const activeChannel = analyticsChannels[selectedAnalyticsIdx] || null;
+          const shownIds = new Set(visibleAccounts.map((a) => a.id));
+          const shownChannels = analyticsChannels.filter((ch) => shownIds.has(ch.accountId));
+          const shownSocial = socialAnalytics.filter((sa) => shownIds.has(sa.accountId));
+          const activeChannel =
+            shownChannels.find((ch) => ch.accountId === analyticsAccountId) || shownChannels[0] || null;
           const latestUpload = (activeChannel?.videos || [])
             .map((v) => v.publishedAt)
             .filter(Boolean)
@@ -3856,10 +3852,12 @@ export default function DashboardClient() {
                 <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">
                   Loading live YouTube channel analytics...
                 </div>
-              ) : analyticsChannels.length === 0 ? (
+              ) : shownChannels.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 p-8 text-center space-y-3">
                   <p className="text-sm text-zinc-300">
-                    No YouTube channel connected yet.
+                    {activeProject === "all"
+                      ? "No YouTube channel connected yet."
+                      : "No YouTube channel in this project."}
                   </p>
                   <button
                     type="button"
@@ -3871,22 +3869,17 @@ export default function DashboardClient() {
                 </div>
               ) : (
                 <>
-                  {analyticsChannels.length > 1 && (
-                    <div className="flex flex-wrap gap-2">
-                      {analyticsChannels.map((ch, idx) => (
-                        <button
-                          key={ch.accountId}
-                          type="button"
-                          onClick={() => setSelectedAnalyticsIdx(idx)}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                            selectedAnalyticsIdx === idx
-                              ? "border-indigo-500 bg-indigo-500/20 text-indigo-200"
-                              : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
-                          }`}
-                        >
-                          {ch.title} (@{ch.handle})
-                        </button>
-                      ))}
+                  {shownChannels.length > 1 && activeChannel && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xs font-semibold text-zinc-500">Channel</span>
+                      <CompactPicker
+                        label="Channel"
+                        noun="channels"
+                        items={shownChannels.map((ch) => ({ value: ch.accountId, label: ch.title }))}
+                        value={activeChannel.accountId}
+                        onChange={setAnalyticsAccountId}
+                        className="flex-1 px-3 py-1.5 text-xs sm:w-60 sm:flex-none"
+                      />
                     </div>
                   )}
 
@@ -4072,8 +4065,9 @@ export default function DashboardClient() {
               )}
 
               {/* Live Instagram & Facebook Reels/Videos Analytics */}
-              {socialAnalytics.length > 0 && (() => {
-                const activeSocial = socialAnalytics[selectedSocialIdx] || socialAnalytics[0];
+              {shownSocial.length > 0 && (() => {
+                const activeSocial =
+                  shownSocial.find((sa) => sa.accountId === analyticsSocialId) || shownSocial[0];
                 return (
                   <div className="space-y-4 pt-2 border-t border-zinc-800">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -4087,27 +4081,23 @@ export default function DashboardClient() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {socialAnalytics.map((sa, idx) => (
-                        <button
-                          key={sa.accountId}
-                          type="button"
-                          onClick={() => setSelectedSocialIdx(idx)}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                            selectedSocialIdx === idx
-                              ? sa.platform === "instagram"
-                                ? "border-pink-500 bg-pink-500/20 text-pink-200"
-                                : "border-blue-500 bg-blue-500/20 text-blue-200"
-                              : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
-                          }`}
-                        >
-                          <span className="uppercase text-3xs mr-1.5 opacity-80">
-                            {sa.platform === "instagram" ? "IG" : "FB"}
-                          </span>
-                          @{sa.username}
-                        </button>
-                      ))}
-                    </div>
+                    {shownSocial.length > 1 && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xs font-semibold text-zinc-500">Account</span>
+                        <CompactPicker
+                          label="Instagram or Facebook account"
+                          noun="accounts"
+                          items={shownSocial.map((sa) => ({
+                            value: sa.accountId,
+                            label: accounts.find((a) => a.id === sa.accountId)?.fullname || `@${sa.username}`,
+                            note: platformTag(sa.platform),
+                          }))}
+                          value={activeSocial.accountId}
+                          onChange={setAnalyticsSocialId}
+                          className="flex-1 px-3 py-1.5 text-xs sm:w-60 sm:flex-none"
+                        />
+                      </div>
+                    )}
 
                     {activeSocial && (
                       <div className="space-y-4">
@@ -4351,9 +4341,10 @@ export default function DashboardClient() {
         {activeTab === "accounts" && (
           <div className="space-y-4">
             {/* Compact Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <h2 className="text-xl sm:text-2xl font-bold text-zinc-100 tracking-tight">
+                {/* The phone header already names this screen */}
+                <h2 className="sr-only sm:not-sr-only sm:text-2xl font-bold text-zinc-100 tracking-tight">
                   Social Accounts
                 </h2>
                 {usage && (
@@ -4370,6 +4361,7 @@ export default function DashboardClient() {
                   >
                     {usage.accountsUsed} /{" "}
                     {usage.plan.maxAccounts === -1 ? "∞" : usage.plan.maxAccounts}
+                    <span className="sm:hidden"> accounts</span>
                   </span>
                 )}
               </div>
@@ -4467,7 +4459,7 @@ export default function DashboardClient() {
                 </div>
               </div>
               {projects.length > 0 && (
-                <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-1.5 md:grid-cols-2">
                   {projects.map((pr) => {
                     const isEditing = editingProjectId === pr.id;
                     if (isEditing) {
@@ -4531,23 +4523,22 @@ export default function DashboardClient() {
                       );
                     }
                     return (
-                      <div key={pr.id} className="flex items-start justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
-                        <div className="flex min-w-0 items-start gap-2.5">
-                          <span className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ background: pr.color }} />
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-zinc-100">{pr.name}</p>
+                      <div key={pr.id} className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 py-1.5 pl-3 pr-1.5">
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: pr.color }} />
+                          <div className="min-w-0 flex-1" title={pr.description || undefined}>
+                            <p className="truncate text-xs font-semibold text-zinc-100">{pr.name}</p>
                             {pr.description && (
-                              <p className="truncate text-xs text-zinc-400">{pr.description}</p>
+                              <p className="hidden truncate text-2xs text-zinc-500 sm:block">{pr.description}</p>
                             )}
-                            <p className="text-2xs text-zinc-500 mt-0.5">
-                              {pr.accountCount || 0} accounts
-                              {(pr.platforms || []).length > 0 &&
-                                " • " +
-                                  (pr.platforms || [])
-                                    .map((pl) => (pl === "instagram" ? "IG" : pl === "facebook" ? "FB" : "YT") + "✓")
-                                    .join(" ")}
-                            </p>
                           </div>
+                          <span className="shrink-0 text-2xs text-zinc-500">
+                            {(pr.platforms || []).length > 0
+                              ? (pr.platforms || [])
+                                  .map((pl) => (pl === "instagram" ? "IG" : pl === "facebook" ? "FB" : "YT"))
+                                  .join(" · ")
+                              : "No accounts"}
+                          </span>
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
                           <button
@@ -4727,7 +4718,7 @@ export default function DashboardClient() {
                 <div className="space-y-3">
                   {/* Compact Filter + Search Row */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 gap-0.5">
+                    <div className="inline-flex shrink-0 rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 gap-0.5">
                       {(
                         [
                           ["all", `All (${visibleAccounts.length})`],
@@ -4754,8 +4745,9 @@ export default function DashboardClient() {
                       type="text"
                       value={accountsQuery}
                       onChange={(e) => setAccountsQuery(e.target.value)}
-                      placeholder="Search accounts..."
-                      className="w-full sm:w-56 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+                      placeholder="Search"
+                      aria-label="Search accounts"
+                      className="min-w-[96px] flex-1 sm:w-56 sm:flex-none rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
                     />
                   </div>
 
@@ -4766,7 +4758,6 @@ export default function DashboardClient() {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                       {filteredAccs.map((acc) => {
-                        const proj = projects.find((p) => p.id === acc.projectId);
                         const hasImg = Boolean(acc.avatarUrl && !brokenAvatars[acc.id]);
                         const initial = (acc.fullname || acc.username || "?").slice(0, 1).toUpperCase();
                         const platDot =
@@ -4797,7 +4788,7 @@ export default function DashboardClient() {
                         return (
                           <div
                             key={acc.id}
-                            className="group rounded-xl border border-zinc-800/90 bg-zinc-900/60 hover:border-zinc-700 p-3 flex flex-col gap-2.5 transition"
+                            className="group rounded-xl border border-zinc-800/90 bg-zinc-900/60 hover:border-zinc-700 p-3 flex flex-col gap-2 sm:gap-2.5 transition"
                           >
                             {/* Top Row: Real Avatar + Name/Handle + Actions */}
                             <div className="flex items-center gap-3 min-w-0">
@@ -4867,26 +4858,16 @@ export default function DashboardClient() {
                             </p>
 
                             {/* Compact Footer: Project Picker + Tiny Copy ID Chip */}
-                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <span
-                                  className="h-2 w-2 rounded-full shrink-0"
-                                  style={{ backgroundColor: proj?.color || "#52525b" }}
-                                />
-                                <select
-                                  value={acc.projectId || ""}
-                                  onChange={(e) => handleMoveAccount(acc.id, e.target.value)}
-                                  className="max-w-[155px] truncate rounded-md border border-zinc-800/90 bg-zinc-950/80 px-2 py-0.5 text-2xs text-zinc-300 focus:border-indigo-500 focus:outline-none"
-                                  title="Assign to brand project"
-                                >
-                                  <option value="">Unassigned</option>
-                                  {projects.map((pr) => (
-                                    <option key={pr.id} value={pr.id}>
-                                      {pr.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
+                            <div className="flex items-center justify-between gap-2 sm:border-t sm:border-zinc-800/70 sm:pt-2">
+                              <ProjectPicker
+                                label={`Project of ${acc.fullname}`}
+                                projects={projects}
+                                value={acc.projectId || ""}
+                                onChange={(next) => handleMoveAccount(acc.id, next)}
+                                last={{ value: "", label: "Unassigned" }}
+                                showNote={false}
+                                className="max-w-[190px] px-2 py-1 text-2xs"
+                              />
 
                               <button
                                 type="button"

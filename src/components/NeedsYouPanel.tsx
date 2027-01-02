@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, CheckCircle2, ExternalLink, ListTodo, Loader2, Play, RotateCcw } from "lucide-react";
+import { ProjectPicker } from "@/components/CompactPicker";
 import type { BoardAction } from "@/components/ContentBoardPanel";
 import type { BoardProject, BoardRequest } from "@/lib/board.shared";
 
@@ -324,18 +325,13 @@ export default function NeedsYouPanel<P extends WaitingPost>({
             aria-label="New to-do"
             className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500"
           />
-          <select
+          <ProjectPicker
+            label="Project of the to-do"
+            projects={projects}
             value={todoTarget}
-            onChange={(e) => setTodoProject(e.target.value)}
-            aria-label="Project of the to-do"
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"
-          >
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+            onChange={setTodoProject}
+            className="px-3 py-2 text-sm sm:w-48"
+          />
           <button type="submit" disabled={busy || !todo.trim()} className={`${quietBtn} justify-center py-2`}>
             Add
           </button>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Mail, RefreshCw, Send } from "lucide-react";
+import { CompactPicker } from "@/components/CompactPicker";
 
 interface AccountOption {
   id: string;
@@ -185,17 +186,14 @@ export default function IgMessagesPanel({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <select
+          <CompactPicker
+            label="Instagram account"
+            noun="accounts"
+            items={igAccounts.map((a) => ({ value: a.id, label: `@${a.username || a.fullname}` }))}
             value={selectedAccountId}
-            onChange={(e) => setSelectedAccountId(e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-100 focus:border-pink-500 focus:outline-none"
-          >
-            {igAccounts.map((acc) => (
-              <option key={acc.id} value={acc.id}>
-                @{acc.username || acc.fullname}
-              </option>
-            ))}
-          </select>
+            onChange={setSelectedAccountId}
+            className="px-3 py-1.5 text-xs"
+          />
           <button
             type="button"
             onClick={() => loadConversations(selectedAccountId)}
